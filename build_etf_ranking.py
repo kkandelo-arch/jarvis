@@ -73,7 +73,10 @@ def classify_exposure(name):
     if "나스닥100" in n: return "미국대표지수", "NASDAQ100"
     if "필라델피아반도체" in n: return "반도체", "PHLX_SEMI"
     if "반도체" in n:
-        if "AI" in n and ("TOP2" in n or "소부장" in n): return "AI반도체", "AI_SEMI_" + ("TOP2" if "TOP2" in n else "EQUIP")
+        if "AI" in n:
+            if "TOP2" in n: return "AI반도체", "AI_SEMI_TOP2"
+            if any(x in n for x in ["소부장", "핵심장비", "장비"]): return "AI반도체", "AI_SEMI_EQUIP"
+            return "AI반도체", "AI_SEMI_BROAD"
         return "반도체", "SEMI_" + ("TOP10" if "TOP10" in n else "BROAD")
     if "휴머노이드" in n or "로봇" in n: return "로봇", "ROBOTICS"
     if "전력" in n or "전력설비" in n: return "전력인프라", "POWER"
