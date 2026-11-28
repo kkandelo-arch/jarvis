@@ -1,8 +1,9 @@
 """
-DC 자비스 - DART 스마트발굴 v1.5
-당해 연도 3분기 -> 반기 -> 1분기 -> 전년도 연간 순으로 최신 공시를 우선 사용한다.
+DC 자비스 - DART 스마트발굴 v1.6
+기업별 DART 공시검색(list.json)으로 최신 유효 정기보고서를 탐색한다.
+정기보고서의 사업연도·보고서 종류·접수일을 확인한 뒤 재무 API를 조회한다.
 분기·반기 손익은 당기 3개월(thstrm_amount)과 전년 동기(frmtrm_q_amount)를 비교한다.
-실제 접수일과 보고서 코드, 연결/별도 구분을 구성종목별로 보존한다.
+실제 접수번호·접수일·보고서명·연결/별도 구분을 구성종목별로 보존한다.
 개별 종목 증가율은 -100%~+300% 범위로 클리핑한 뒤 가중평균한다.
 """
 import json
@@ -15,18 +16,18 @@ from pykrx import stock
 
 DART_API_KEY = os.environ["DART_API_KEY"]
 DART_FINANCIAL_URL = "https://opendart.fss.or.kr/api/fnlttSinglAcntAll.json"
+DART_DISCLOSURE_URL = "https://opendart.fss.or.kr/api/list.json"
 
 TOP_N_HOLDINGS = 5
 REQUEST_DELAY_SEC = 0.3
 
-CUR_YEAR = datetime.now().year
-REPORT_ATTEMPTS = [
-    (CUR_YEAR, "11014", "3분기보고서", "7~9월"),
-    (CUR_YEAR, "11012", "반기보고서", "4~6월"),
-    (CUR_YEAR, "11013", "1분기보고서", "1~3월"),
-    (CUR_YEAR - 1, "11011", "사업보고서", "연간"),
-]
 FS_DIV_ATTEMPTS = ["CFS", "OFS"]
+PERIODIC_REPORT_CODES = {
+    "사업보고서": "11011",
+    "반기보고서": "11012",
+    "1분기보고서": "11013",
+    "3분기보고서": "11014",
+}
 CORP_MAP_TIMESTAMP = None
 
 
@@ -95,8 +96,121 @@ def parse_amount(raw):
         return None
 
 
+def _report_period(report_name):
+    """DART 공시명에서 정기보고서 종류와 대상 사업연도를 추출한다."""
+    import re
+
+    name = (report_name or "").strip()
+    match = re.search(r"\\((20\\d{2})[.\\-/](0[369]|12)\\)", name)
+    if not match:
+        match = re.search(r"(20\\d{2})\\s*년?\\s*(3분기|반기|1분기|사업)", name)
+        if not match:
+            return None
+        year = int(match.group(1))
+        label = match.group(2)
+        code = {
+            "3분기": "11014", "반기": "11012",
+            "1분기": "11013", "사업": "11011",
+        }[label]
+        period_month = {"11014": 9, "11012": 6, "11013": 3, "11011": 12}[code]
+    else:
+        year = int(match.group(1))
+        month = int(match.group(2))
+        if "사업보고서" in name and month == 12:
+            code = "11011"
+        elif "반기보고서" in name and month == 6:
+            code = "11012"
+        elif "분기보고서" in name and month == 3:
+            code = "11013"
+        elif "분기보고서" in name and month == 9:
+            code = "11014"
+        else:
+            return None
+        period_month = month
+
+    report_label = {
+        "11011": "사업보고서", "11012": "반기보고서",
+        "11013": "1분기보고서", "11014": "3분기보고서",
+    }[code]
+    period_label = {
+        "11011": "연간", "11012": "4~6월",
+        "11013": "1~3월", "11014": "7~9월",
+    }[code]
+    return {
+        "year": year,
+        "report_code": code,
+        "report_name": report_label,
+        "period_label": period_label,
+        "period_key": year * 100 + period_month,
+    }
+
+
+def get_latest_periodic_reports(corp_code):
+    """
+    공시검색 API에서 회사별 최신 정기보고서를 찾는다.
+    last_reprt_at=Y로 정정 제출본을 포함한 최종보고서 기준으로 조회한다.
+    """
+    today = datetime.now()
+    params = {
+        "crtfc_key": DART_API_KEY,
+        "corp_code": corp_code,
+        "bgn_de": (today - timedelta(days=800)).strftime("%Y%m%d"),
+        "end_de": today.strftime("%Y%m%d"),
+        "last_reprt_at": "Y",
+        "pblntf_ty": "A",
+        "sort": "date",
+        "sort_mth": "desc",
+        "page_no": "1",
+        "page_count": "100",
+    }
+    try:
+        response = requests.get(DART_DISCLOSURE_URL, params=params, timeout=20)
+        data = response.json()
+    except Exception as exc:
+        print(f"[경고] {corp_code} DART 공시목록 조회 실패: {exc}")
+        return []
+
+    if data.get("status") != "000":
+        if data.get("status") != "013":
+            print(f"[경고] {corp_code} DART 공시목록 오류: {data.get('status')} {data.get('message')}")
+        return []
+
+    candidates = []
+    for item in data.get("list", []):
+        report_name = item.get("report_nm", "")
+        period = _report_period(report_name)
+        if not period:
+            continue
+        receipt_no = item.get("rcept_no") or ""
+        receipt_date = item.get("rcept_dt") or (receipt_no[:8] if len(receipt_no) >= 8 else "")
+        if not receipt_date:
+            continue
+        candidates.append({
+            **period,
+            "filing_date": receipt_date,
+            "receipt_no": receipt_no or None,
+            "disclosure_name": report_name,
+        })
+
+    # 대상기간이 가장 최신인 보고서를 우선하고, 동일 기간이면 최근 접수본을 우선한다.
+    candidates.sort(
+        key=lambda item: (item["period_key"], item["filing_date"]),
+        reverse=True,
+    )
+    return candidates
+
+
 def get_net_income_growth(corp_code, corp_name, debug_shown):
-    for year, reprt_code, report_name, period_label in REPORT_ATTEMPTS:
+    reports = get_latest_periodic_reports(corp_code)
+    if not reports:
+        return None, None
+
+    for report in reports:
+        year = report["year"]
+        reprt_code = report["report_code"]
+        report_name = report["report_name"]
+        period_label = report["period_label"]
+
         for fs_div in FS_DIV_ATTEMPTS:
             try:
                 params = {
@@ -110,37 +224,37 @@ def get_net_income_growth(corp_code, corp_name, debug_shown):
                 data = resp.json()
 
                 if not debug_shown[0]:
-                    print(f"[디버그] DART 응답 예시(연도{year}, 보고서{reprt_code}, {fs_div}): status={data.get('status')}")
+                    print(
+                        f"[디버그] DART 재무응답 예시(연도{year}, 보고서{reprt_code}, {fs_div}): "
+                        f"status={data.get('status')}"
+                    )
                     debug_shown[0] = True
 
                 if data.get("status") != "000":
                     continue
 
                 rows = [
-                    r for r in data.get("list", [])
-                    if r.get("sj_div") in ("IS", "CIS")
-                    and r.get("account_nm") == "당기순이익"
+                    row for row in data.get("list", [])
+                    if row.get("sj_div") in ("IS", "CIS")
+                    and row.get("account_nm") == "당기순이익"
                 ]
                 if not rows:
                     rows = [
-                        r for r in data.get("list", [])
-                        if r.get("sj_div") in ("IS", "CIS")
-                        and "당기순이익" in (r.get("account_nm") or "")
+                        row for row in data.get("list", [])
+                        if row.get("sj_div") in ("IS", "CIS")
+                        and "당기순이익" in (row.get("account_nm") or "")
                     ]
                 if not rows:
                     continue
 
-                # 연결 손익계산서의 당기순이익 행을 우선 선택한다.
-                row = next((r for r in rows if r.get("sj_div") == "CIS"), rows[0])
+                row = next((item for item in rows if item.get("sj_div") == "CIS"), rows[0])
                 this_term = parse_amount(row.get("thstrm_amount"))
                 if reprt_code == "11011":
                     prev_raw = row.get("frmtrm_amount")
                     comparison_basis = "전년 연간"
                 else:
-                    # 분기·반기 손익계산서의 전년 동기 3개월 금액을 우선 사용한다.
                     prev_raw = row.get("frmtrm_q_amount")
                     comparison_basis = "전년 동기 3개월"
-                    # 전년 동기 3개월 값이 없으면 연간/누적 값으로 대체하지 않는다.
                     if prev_raw in (None, "", "-"):
                         continue
 
@@ -150,24 +264,25 @@ def get_net_income_growth(corp_code, corp_name, debug_shown):
 
                 growth_pct = (this_term - prev_term) / abs(prev_term) * 100
                 growth_pct = max(-100, min(300, growth_pct))
-                receipt_no = row.get("rcept_no") or ""
-                filing_date = receipt_no[:8] if len(receipt_no) >= 8 else None
-                source = f"{year}년 {report_name} {fs_div} ({period_label})"
                 metadata = {
-                    "source": source,
+                    "source": f"{year}년 {report_name} {fs_div} ({period_label})",
                     "report_year": year,
                     "report_code": reprt_code,
                     "report_name": report_name,
+                    "disclosure_name": report.get("disclosure_name"),
                     "period_label": period_label,
-                    "filing_date": filing_date,
-                    "receipt_no": receipt_no or None,
+                    "filing_date": report.get("filing_date"),
+                    "receipt_no": report.get("receipt_no"),
                     "fs_div": fs_div,
                     "comparison_basis": comparison_basis,
                 }
                 return round(growth_pct, 2), metadata
 
-            except Exception as e:
-                print(f"[경고] {corp_code} DART 조회 실패({year}/{reprt_code}/{fs_div}): {e}")
+            except Exception as exc:
+                print(
+                    f"[경고] {corp_code} 재무조회 실패"
+                    f"({year}/{reprt_code}/{fs_div}): {exc}"
+                )
                 continue
 
     return None, None
