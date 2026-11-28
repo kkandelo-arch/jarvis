@@ -42,7 +42,7 @@ def score_vix(vix):
 
 def score_hy_spread(spread):
     if spread is None:
-        return 0, 0
+        return None, None
     if spread < 3.5:
         return spread, 10
     if spread < 5:
@@ -54,7 +54,7 @@ def score_hy_spread(spread):
 
 def score_yield_curve(spread_10y2y):
     if spread_10y2y is None:
-        return 0, 0
+        return None, None
     if spread_10y2y < 0:
         return spread_10y2y, 80
     if spread_10y2y < 0.5:
@@ -68,7 +68,7 @@ def score_kospi_drawdown():
 
     if len(closes) < 5:
         print("[경고] 코스피 데이터 부족, 낙폭 계산 스킵")
-        return 0, 0
+        return None, None
 
     window = closes.tail(20)
     median = window.median()
@@ -82,7 +82,7 @@ def score_kospi_drawdown():
         print(f"[경고] 이상치로 제외됨: {removed.round(2).tolist()}")
 
     if cleaned.empty:
-        return 0, 0
+        return None, None
 
     high20 = cleaned.max()
     last = closes.iloc[-1]  # 가장 최근 종가는 이상치 필터와 무관하게 그대로 사용
