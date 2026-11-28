@@ -58,10 +58,11 @@
   .badge.주의 { background: #fef9c3; color: #ca8a04; }
   .badge.경고 { background: #fee2e2; color: #dc2626; }
   .badge.위험 { background: #fee2e2; color: #991b1b; }
-  .badge.매수후보 { background: #dbeafe; color: #1d4ed8; }
-  .badge.관심종목 { background: #e0e7ff; color: #4338ca; }
+  .badge.매수후보, .badge.매수기회 { background: #dbeafe; color: #1d4ed8; }
+  .badge.관심종목, .badge.관심 { background: #e0e7ff; color: #4338ca; }
   .badge.관망 { background: #f1f5f9; color: #64748b; }
-  .badge.제외권장 { background: #f1f5f9; color: #94a3b8; }
+  .badge.제외권장, .badge.기회부족 { background: #f1f5f9; color: #64748b; }
+  .badge.판단보류 { background: #ffedd5; color: #c2410c; }
   .badge.긴급 { background: #fee2e2; color: #991b1b; }
   .badge.경고lv { background: #ffedd5; color: #c2410c; }
   .badge.정보 { background: #f1f5f9; color: #64748b; }
@@ -612,45 +613,45 @@ async function loadDashboard() {
     </div>`;
   }
 
-  // ④ 오늘의 발굴결과
+  // ④ 오늘의 발굴결과: 시장위험과 ETF 매수기회는 별도 표시
   if (discovery && discovery.top5) {
-    let reliabilityHtml = "";
-    if (backtest) {
-      reliabilityHtml = `<div class="reliability-line">
-        📊 이 시스템의 매수신호는 지난 1년간 <strong>${backtest.overall_buy_signal_count}건</strong> 검증되어
-        <strong>${backtest.overall_buy_signal_win_rate_pct}%</strong> 적중률을 기록했습니다.
+    const mr = discovery.market_risk || {};
+    const counts = discovery.decision_counts || {};
+    const riskText = mr.level || risk?.level || "데이터부족";
+    const riskScore = mr.score ?? risk?.composite_score ?? "-";
+    const marketRiskHtml = `
+      <div class="component-row">
+        <span class="component-label">시장 위험도 (별도 산출)</span>
+        <span class="component-value">${riskScore}점 <span class="badge ${riskText}">${riskText}</span></span>
+      </div>
+      <div style="font-size:11px;color:var(--text-sub);margin:4px 0 10px">
+        시장 위험도는 ETF 매수기회 점수에 합산하거나 감점하지 않습니다. 시장 위험과 개별 ETF 기회는 별개로 판단합니다.
       </div>`;
-    }
-
+    const countHtml = ["매수기회","관심","관망","판단보류","기회부족"].map(k =>
+      `<span class="tag">${k} ${counts[k] ?? 0}</span>`).join(" ");
     const sortNote = `<div style="font-size:11px;color:var(--text-sub);margin-bottom:10px">
-      조정점수(5지표 가중합산×백테스트신뢰도) 높은 순 정렬 · <strong>매수후보</strong>(75점~) ·
-      <strong>관심종목</strong>(60~74점) · 관망(45~59점) · 제외권장(45점 미만)
+      ETF 자체의 20일·60일 추세, 기관·외국인 순매수/거래대금 비율, 거래량으로 산출합니다.
+      데이터 충족률 65% 미만은 점수와 무관하게 판단보류합니다. 백테스트는 점수 감점이 아닌 검증상태로만 표시합니다.
     </div>`;
-
-    const confBadge = (r) => {
-      const label = r.backtest_confidence?.label || "검증전";
-      const winRate = r.backtest_confidence?.backtest_win_rate_pct;
-      const sample = r.backtest_confidence?.backtest_sample_count;
-      const detail = winRate != null ? `승률${winRate}%·${sample}건` : label;
-      return `<span class="badge 신뢰-${label}">${detail}</span>`;
+    const validationBadge = (r) => {
+      const v = r.backtest_validation || {};
+      const detail = v.sample_count ? `${v.label} · ${v.sample_count}건` : (v.label || "검증전");
+      return `<span class="badge 신뢰-검증전">백테스트 ${detail}</span>`;
     };
-
+    const scoreText = (r) => r.opportunity_score == null ? "점수 산출 불가" : `기회점수 ${r.opportunity_score} · 데이터 충족률 ${r.coverage_pct ?? 0}%`;
     let topHtml = discovery.top5.map(r => `
       <div class="item-row">
         <div>
           <div class="item-name">${r.name}</div>
-          <div class="item-reason" style="color:var(--text-sub);font-size:11px">조정점수 ${r.adjusted_score} · ${"⭐".repeat(r.stars)}</div>
-          <div class="item-reason">${r.reason}</div>
-          <div class="tag-row">
-            ${confBadge(r)}
+          <div class="item-reason" style="color:var(--text-sub);font-size:11px">${scoreText(r)}</div>
+          <div class="item-reason">${r.reason || ""}</div>
+          <div class="tag-row">${validationBadge(r)}
             ${r.leading_actor && r.leading_actor !== "정보없음" ? `<span class="tag">${r.leading_actor} 주도</span>` : ""}
             ${r.volume_evaluation ? `<span class="tag">거래량 ${r.volume_evaluation}</span>` : ""}
-                      </div>
+          </div>
         </div>
         <span class="badge ${r.decision}">${r.decision}</span>
-      </div>
-    `).join("");
-
+      </div>`).join("");
     let allHtml = "";
     if (discovery.all_results && discovery.all_results.length > 0) {
       allHtml = discovery.all_results.map((r, i) => `
@@ -658,28 +659,30 @@ async function loadDashboard() {
           <div class="compact-row" data-idx="${i}" style="cursor:pointer">
             <span>${r.name} <span style="color:var(--text-sub)">▾</span></span>
             <span style="display:flex;gap:6px;align-items:center">
-              조정점수 ${r.adjusted_score}
+              ${r.opportunity_score == null ? "점수없음" : r.opportunity_score + "점"}
               <span class="badge ${r.decision}" style="font-size:10px;padding:2px 8px">${r.decision}</span>
             </span>
           </div>
           <div class="all-detail" data-detail="${i}" style="display:none;padding:8px 4px 12px;font-size:12px;color:var(--text-sub)">
-            <div style="margin-bottom:6px">${r.reason}</div>
-            <div class="tag-row">
-              ${confBadge(r)}
+            <div style="margin-bottom:6px">${r.reason || ""}</div>
+            <div class="tag-row">${validationBadge(r)}
+              <span class="tag">데이터 충족률 ${r.coverage_pct ?? 0}%</span>
               ${r.leading_actor && r.leading_actor !== "정보없음" ? `<span class="tag">${r.leading_actor} 주도</span>` : ""}
               ${r.volume_evaluation ? `<span class="tag">거래량 ${r.volume_evaluation}</span>` : ""}
             </div>
           </div>
-        </div>
-      `).join("");
+        </div>`).join("");
     }
-
     html += `<div class="card">
-      <p class="card-title">오늘의 발굴결과 TOP5 <span>${batchBadge(discovery.timestamp)}</span></p>
-      ${reliabilityHtml}
+      <p class="card-title">ETF 매수기회 분석 TOP5 <span>${batchBadge(discovery.timestamp)}</span></p>
+      ${marketRiskHtml}
+      <div class="tag-row" style="margin-bottom:8px">${countHtml}</div>
       ${sortNote}
       ${topHtml}
-      <button class="expand-btn" id="toggleAllBtn">기본 30개 종목 전체보기 (탭하면 근거 펼쳐짐) ▾</button>
+      <div style="font-size:10px;color:var(--text-sub);margin-top:8px">
+        기본 30개는 거래대금과 기초노출 분산으로 구성한 감시대상이며, 매수추천 30개라는 뜻이 아닙니다.
+      </div>
+      <button class="expand-btn" id="toggleAllBtn">감시대상 전체보기 (탭하면 근거 펼쳐짐) ▾</button>
       <div id="allResultsBox" style="display:none;margin-top:6px">${allHtml}</div>
     </div>`;
   }
