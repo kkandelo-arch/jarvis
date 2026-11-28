@@ -640,6 +640,13 @@ async function loadDashboard() {
       return `<span class="badge 신뢰-검증전">백테스트 ${detail} · 참고용</span>`;
     };
     const scoreText = (r) => r.opportunity_score == null ? "점수 산출 불가" : `기회점수 ${r.opportunity_score} · 데이터 충족률 ${r.coverage_pct ?? 0}%`;
+    const dartPeriodTags = (r) => {
+      const c = r.components || {};
+      const periods = c.dart_financial_report_periods || [];
+      if (!periods.length) return '<span class="tag">DART 실적자료 미확보</span>';
+      const date = c.dart_financial_data_as_of ? ` · 최근 접수 ${c.dart_financial_data_as_of}` : "";
+      return `<span class="tag">실적기준 ${periods.join(" / ")}${date}</span>`;
+    };
     let topHtml = discovery.top5.map(r => `
       <div class="item-row">
         <div>
@@ -647,6 +654,7 @@ async function loadDashboard() {
           <div class="item-reason" style="color:var(--text-sub);font-size:11px">${scoreText(r)}</div>
           <div class="item-reason">${r.reason || ""}</div>
           <div class="tag-row">${validationBadge(r)}
+            ${dartPeriodTags(r)}
             ${r.origin ? `<span class="tag">${r.origin}</span>` : ""}
             ${["기관","외국인"].includes(r.leading_actor) ? `<span class="tag">${r.leading_actor} 주도</span>` : ""}
             ${r.volume_evaluation ? `<span class="tag">거래량 ${r.volume_evaluation}</span>` : ""}
@@ -668,6 +676,7 @@ async function loadDashboard() {
           <div class="all-detail" data-detail="${i}" style="display:none;padding:8px 4px 12px;font-size:12px;color:var(--text-sub)">
             <div style="margin-bottom:6px">${r.reason || ""}</div>
             <div class="tag-row">${validationBadge(r)}
+              ${dartPeriodTags(r)}
               <span class="tag">데이터 충족률 ${r.coverage_pct ?? 0}%</span>
               ${r.origin ? `<span class="tag">${r.origin}</span>` : ""}
               ${["기관","외국인"].includes(r.leading_actor) ? `<span class="tag">${r.leading_actor} 주도</span>` : ""}
