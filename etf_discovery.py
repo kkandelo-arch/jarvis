@@ -89,6 +89,8 @@ def load_smart_scores():
             continue
         result[ticker] = {
             "smart_score": item.get("smart_score"),
+            "weighted_avg_growth_pct": item.get("weighted_avg_growth_pct"),
+            "oldest_financial_data_as_of": item.get("oldest_financial_data_as_of"),
             "analysis_status": item.get("analysis_status"),
             "analysis_reason": item.get("analysis_reason"),
             "financial_data_as_of": item.get("financial_data_as_of"),
@@ -231,6 +233,8 @@ def main():
                     (float(closes.tail(250).max()) - float(closes.tail(250).min())) * 100, 1)
                     if len(closes) >= 20 and float(closes.tail(250).max()) != float(closes.tail(250).min()) else None,
                 "dart_smart_score_reference": smart_map.get(ticker, {}).get("smart_score"),
+                "dart_weighted_avg_growth_pct": smart_map.get(ticker, {}).get("weighted_avg_growth_pct"),
+                "dart_oldest_financial_data_as_of": smart_map.get(ticker, {}).get("oldest_financial_data_as_of"),
                 "dart_analysis_status": smart_map.get(ticker, {}).get("analysis_status", "DART 결과 미확보"),
                 "dart_analysis_reason": smart_map.get(ticker, {}).get("analysis_reason"),
                 "dart_financial_data_as_of": smart_map.get(ticker, {}).get("financial_data_as_of"),
