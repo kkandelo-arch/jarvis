@@ -499,8 +499,17 @@ def main():
             print(f"[디버그] {etf_name}({etf_ticker}) 부분분석 점수 {smart_score} · 상위{TOP_N_HOLDINGS} 비중 {holdings_meta['top_n_weight_pct']}% · 분석완료 비중 {round(sum(h['weight'] for h in holding_scores)*100,2)}%")
 
         except Exception as e:
-            print(f"[경고] {etf_name}({etf_ticker}) 처리 중 오류, 스킵: {e}")
-            continue
+            print(f"[경고] {etf_name}({etf_ticker}) 처리 중 오류: {e}")
+            results.append({
+                "ticker": etf_ticker,
+                "name": etf_name,
+                "smart_score": None,
+                "analysis_status": "분석오류",
+                "analysis_reason": f"처리 중 예외 발생: {type(e).__name__}",
+                "financial_data_weight_coverage_pct": 0.0,
+                "growth_comparable_weight_coverage_pct": 0.0,
+                "holdings": [],
+            })
 
     output = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
