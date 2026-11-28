@@ -101,9 +101,9 @@ def _report_period(report_name):
     import re
 
     name = (report_name or "").strip()
-    match = re.search(r"\\((20\\d{2})[.\\-/](0[369]|12)\\)", name)
+    match = re.search(r"\((20\d{2})[./-](0[369]|12)\)", name)
     if not match:
-        match = re.search(r"(20\\d{2})\\s*년?\\s*(3분기|반기|1분기|사업)", name)
+        match = re.search(r"(20\d{2})\s*년?\s*(3분기|반기|1분기|사업)", name)
         if not match:
             return None
         year = int(match.group(1))
@@ -148,7 +148,7 @@ def _report_period(report_name):
 def get_latest_periodic_reports(corp_code):
     """
     공시검색 API에서 회사별 최신 정기보고서를 찾는다.
-    last_reprt_at=Y로 정정 제출본을 포함한 최종보고서 기준으로 조회한다.
+    last_reprt_at=Y로 DART가 제공하는 최종보고서 기준으로 조회한다.
     """
     today = datetime.now()
     params = {
