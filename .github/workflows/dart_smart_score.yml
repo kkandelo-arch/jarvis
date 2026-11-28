@@ -23,11 +23,18 @@ jobs:
           KRX_PW: ${{ secrets.KRX_PW }}
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
         run: python dart_smart_score.py
+      - name: DART 결과를 반영해 ETF 화면 데이터 재생성
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+        run: python etf_discovery.py
       - name: 결과 커밋
         run: |
           git config user.name "dc-jarvis-bot"
           git config user.email "actions@github.com"
-          git add data/dart_smart_scores.json
+          git add data/dart_smart_scores.json data/etf_discovery.json
           git diff --cached --quiet || git commit -m "DART 스마트발굴 결과 자동 갱신"
           git pull --no-rebase -X ours
           git push
