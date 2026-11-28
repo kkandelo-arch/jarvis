@@ -35,7 +35,7 @@ def load_universe():
     for item in ranking.get("top30", []):
         ticker = item.get("ticker")
         if ticker and ticker not in seen:
-            universe.append((ticker, item.get("name", ticker), "기본(분산 거래대금상위)"))
+            universe.append((ticker, item.get("name", ticker), "기본 감시 · " + item.get("category", "분류대기")))
             seen.add(ticker)
     custom = read_json("data/custom_universe.json", [])
     for item in custom if isinstance(custom, list) else []:
@@ -67,11 +67,14 @@ def load_backtest_validation():
             label = "표본충분"
         elif count > 0 and win_rate is not None:
             label = "표본제한"
+        elif item.get("total_test_points", 0) >= 30:
+            label = "매수신호표본없음"
         else:
             label = "검증전"
         result[item.get("ticker")] = {
             "label": label, "sample_count": count, "win_rate_pct": win_rate,
             "method": bt.get("method"),
+            "compatibility": "참고용(현행 기회점수 모델과 상이)",
         }
     return result
 
