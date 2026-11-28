@@ -30,7 +30,7 @@ def get_fred_latest(series_id):
 
 def score_vix(vix):
     if vix is None:
-        return 0, 0
+        return None, None
     if vix < 15:
         return vix, 10
     if vix < 25:
@@ -153,11 +153,23 @@ def main():
     dd_raw, dd_score = score_kospi_drawdown()
     market_indices = get_market_indices()
 
-    composite = round(
-        vix_score * 0.30 + hy_score * 0.30 + curve_score * 0.20 + dd_score * 0.20
+    weighted = [
+        ("vix", vix_score, 0.30),
+        ("high_yield_spread", hy_score, 0.30),
+        ("yield_curve_10y2y", curve_score, 0.20),
+        ("kospi_drawdown", dd_score, 0.20),
+    ]
+    available_weight = sum(weight for _, score, weight in weighted if score is not None)
+    composite = (
+        round(sum(score * weight for _, score, weight in weighted if score is not None) / available_weight)
+        if available_weight > 0 else None
     )
+    coverage_pct = round(available_weight * 100)
 
-    if composite < 30:
+    # 위험지표 누락을 저위험(0점)으로 간주하지 않는다.
+    if coverage_pct < 75 or composite is None:
+        level = "데이터부족"
+    elif composite < 30:
         level = "안정"
     elif composite < 55:
         level = "주의"
@@ -170,6 +182,9 @@ def main():
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "composite_score": composite,
         "level": level,
+        "coverage_pct": coverage_pct,
+        "available_components": [key for key, score, _ in weighted if score is not None],
+        "missing_components": [key for key, score, _ in weighted if score is None],
         "components": {
             "vix": {"raw": round(vix_raw, 2), "score": vix_score, "as_of": "미국 전일 기준(FRED)"},
             "high_yield_spread": {"raw": round(hy_raw, 2), "score": hy_score, "as_of": "미국 전일 기준(FRED)"},
