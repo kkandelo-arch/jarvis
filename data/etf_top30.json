@@ -6,10 +6,10 @@
   "category_counts": {
     "국내지수": 3,
     "미국대표지수": 2,
+    "반도체": 3,
     "AI반도체": 4,
     "로봇": 1,
     "2차전지": 1,
-    "반도체": 1,
     "전력인프라": 1,
     "금": 1,
     "방산우주": 1,
@@ -20,13 +20,11 @@
     "조선": 1,
     "금융": 2,
     "엔터테인먼트": 1,
-    "AI": 1,
+    "통신인프라": 1,
     "에너지전환": 1,
     "미국성장": 1,
     "일본대표지수": 1,
-    "리츠": 1,
-    "국내그룹주": 1,
-    "기타": 1
+    "리츠": 1
   },
   "top30": [
     {
@@ -70,8 +68,8 @@
       "name": "TIGER 반도체TOP10",
       "trading_value": 254465425807,
       "market_cap": 24514.14,
-      "category": "AI반도체",
-      "exposure_key": "AI_SEMI_BROAD",
+      "category": "반도체",
+      "exposure_key": "SEMI_TOP10",
       "selection_reason": "거래대금순위·기초노출분산"
     },
     {
@@ -81,6 +79,15 @@
       "market_cap": 11523.28,
       "category": "AI반도체",
       "exposure_key": "AI_SEMI_TOP2",
+      "selection_reason": "거래대금순위·기초노출분산"
+    },
+    {
+      "ticker": "091160",
+      "name": "KODEX 반도체",
+      "trading_value": 150042505321,
+      "market_cap": 87753.13,
+      "category": "반도체",
+      "exposure_key": "SEMI_BROAD",
       "selection_reason": "거래대금순위·기초노출분산"
     },
     {
@@ -126,6 +133,15 @@
       "market_cap": 21851.29,
       "category": "전력인프라",
       "exposure_key": "POWER",
+      "selection_reason": "거래대금순위·기초노출분산"
+    },
+    {
+      "ticker": "471990",
+      "name": "KODEX AI반도체핵심장비",
+      "trading_value": 44483366756,
+      "market_cap": 17893.67,
+      "category": "AI반도체",
+      "exposure_key": "AI_SEMI_BROAD",
       "selection_reason": "거래대금순위·기초노출분산"
     },
     {
@@ -223,8 +239,8 @@
       "name": "KODEX 미국AI광통신네트워크",
       "trading_value": 10983315302,
       "market_cap": 6495.24,
-      "category": "AI",
-      "exposure_key": "AI_GENERAL",
+      "category": "통신인프라",
+      "exposure_key": "OPTICAL_NETWORK",
       "selection_reason": "거래대금순위·기초노출분산"
     },
     {
@@ -279,24 +295,6 @@
       "market_cap": 3689.11,
       "category": "리츠",
       "exposure_key": "REIT",
-      "selection_reason": "거래대금순위·기초노출분산"
-    },
-    {
-      "ticker": "102780",
-      "name": "KODEX 삼성그룹",
-      "trading_value": 6046546988,
-      "market_cap": 19448.28,
-      "category": "국내그룹주",
-      "exposure_key": "SAMSUNG_GROUP",
-      "selection_reason": "거래대금순위·기초노출분산"
-    },
-    {
-      "ticker": "476760",
-      "name": "ACE 미국30년국채액티브",
-      "trading_value": 5904875353,
-      "market_cap": 8643.48,
-      "category": "기타",
-      "exposure_key": "NAME:ACE미국30년국채액티브",
       "selection_reason": "거래대금순위·기초노출분산"
     }
   ]
