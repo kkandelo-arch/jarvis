@@ -89,6 +89,8 @@ def load_smart_scores():
             continue
         result[ticker] = {
             "smart_score": item.get("smart_score"),
+            "analysis_status": item.get("analysis_status"),
+            "analysis_reason": item.get("analysis_reason"),
             "financial_data_as_of": item.get("financial_data_as_of"),
             "report_periods": item.get("report_periods", []),
             "analysis_scope": item.get("analysis_scope"),
@@ -96,7 +98,10 @@ def load_smart_scores():
             "top_n_holdings_count": item.get("top_n_holdings_count"),
             "top_n_weight_coverage_pct": item.get("top_n_weight_coverage_pct"),
             "mapped_weight_coverage_pct": item.get("mapped_weight_coverage_pct"),
+            "financial_data_weight_coverage_pct": item.get("financial_data_weight_coverage_pct"),
+            "growth_comparable_weight_coverage_pct": item.get("growth_comparable_weight_coverage_pct"),
             "scored_weight_coverage_pct": item.get("scored_weight_coverage_pct"),
+            "score_capped": item.get("score_capped"),
             "holdings_date": item.get("holdings_date"),
         }
     return result
@@ -226,6 +231,8 @@ def main():
                     (float(closes.tail(250).max()) - float(closes.tail(250).min())) * 100, 1)
                     if len(closes) >= 20 and float(closes.tail(250).max()) != float(closes.tail(250).min()) else None,
                 "dart_smart_score_reference": smart_map.get(ticker, {}).get("smart_score"),
+                "dart_analysis_status": smart_map.get(ticker, {}).get("analysis_status", "DART 결과 미확보"),
+                "dart_analysis_reason": smart_map.get(ticker, {}).get("analysis_reason"),
                 "dart_financial_data_as_of": smart_map.get(ticker, {}).get("financial_data_as_of"),
                 "dart_financial_report_periods": smart_map.get(ticker, {}).get("report_periods", []),
                 "dart_analysis_scope": smart_map.get(ticker, {}).get("analysis_scope"),
@@ -233,7 +240,10 @@ def main():
                 "dart_top_n_holdings_count": smart_map.get(ticker, {}).get("top_n_holdings_count"),
                 "dart_top_n_weight_coverage_pct": smart_map.get(ticker, {}).get("top_n_weight_coverage_pct"),
                 "dart_mapped_weight_coverage_pct": smart_map.get(ticker, {}).get("mapped_weight_coverage_pct"),
+                "dart_financial_data_weight_coverage_pct": smart_map.get(ticker, {}).get("financial_data_weight_coverage_pct"),
+                "dart_growth_comparable_weight_coverage_pct": smart_map.get(ticker, {}).get("growth_comparable_weight_coverage_pct"),
                 "dart_scored_weight_coverage_pct": smart_map.get(ticker, {}).get("scored_weight_coverage_pct"),
+                "dart_score_capped": smart_map.get(ticker, {}).get("score_capped"),
                 "dart_holdings_date": smart_map.get(ticker, {}).get("holdings_date"),
                 "dart_score_used": False,
             }
