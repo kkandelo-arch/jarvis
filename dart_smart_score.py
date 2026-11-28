@@ -27,6 +27,7 @@ REPORT_ATTEMPTS = [
     (CUR_YEAR - 1, "11011", "사업보고서", "연간"),
 ]
 FS_DIV_ATTEMPTS = ["CFS", "OFS"]
+CORP_MAP_TIMESTAMP = None
 
 
 def load_universe():
@@ -42,8 +43,10 @@ def load_universe():
 
 
 def load_corp_map():
+    global CORP_MAP_TIMESTAMP
     with open("data/dart_corp_map.json", "r", encoding="utf-8") as f:
         data = json.load(f)
+    CORP_MAP_TIMESTAMP = data.get("timestamp")
     return data.get("mapping", {})
 
 
@@ -263,6 +266,7 @@ def main():
 
     output = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
+        "corp_map_timestamp": CORP_MAP_TIMESTAMP,
         "scored_count": len(results),
         "results": results,
     }
