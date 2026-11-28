@@ -136,15 +136,6 @@
       "selection_reason": "거래대금순위·기초노출분산"
     },
     {
-      "ticker": "471990",
-      "name": "KODEX AI반도체핵심장비",
-      "trading_value": 44483366756,
-      "market_cap": 17893.67,
-      "category": "AI반도체",
-      "exposure_key": "AI_SEMI_BROAD",
-      "selection_reason": "거래대금순위·기초노출분산"
-    },
-    {
       "ticker": "411060",
       "name": "ACE KRX금현물",
       "trading_value": 29591213667,
@@ -241,6 +232,15 @@
       "market_cap": 6495.24,
       "category": "통신인프라",
       "exposure_key": "OPTICAL_NETWORK",
+      "selection_reason": "거래대금순위·기초노출분산"
+    },
+    {
+      "ticker": "471760",
+      "name": "TIGER AI반도체핵심공정",
+      "trading_value": 10436892719,
+      "market_cap": 9073.7,
+      "category": "AI반도체",
+      "exposure_key": "AI_SEMI_BROAD",
       "selection_reason": "거래대금순위·기초노출분산"
     },
     {
