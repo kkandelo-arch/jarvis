@@ -25,7 +25,8 @@
     "미국성장": 1,
     "일본대표지수": 1,
     "리츠": 1,
-    "기타": 2
+    "국내그룹주": 1,
+    "기타": 1
   },
   "top30": [
     {
@@ -285,17 +286,17 @@
       "name": "KODEX 삼성그룹",
       "trading_value": 6046546988,
       "market_cap": 19448.28,
-      "category": "기타",
-      "exposure_key": "NAME:KODEX삼성그룹",
+      "category": "국내그룹주",
+      "exposure_key": "SAMSUNG_GROUP",
       "selection_reason": "거래대금순위·기초노출분산"
     },
     {
-      "ticker": "451060",
-      "name": "1Q 200액티브",
-      "trading_value": 5934834565,
-      "market_cap": 24362.85,
+      "ticker": "476760",
+      "name": "ACE 미국30년국채액티브",
+      "trading_value": 5904875353,
+      "market_cap": 8643.48,
       "category": "기타",
-      "exposure_key": "NAME:1Q200액티브",
+      "exposure_key": "NAME:ACE미국30년국채액티브",
       "selection_reason": "거래대금순위·기초노출분산"
     }
   ]
