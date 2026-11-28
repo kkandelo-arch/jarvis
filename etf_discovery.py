@@ -312,12 +312,15 @@ def main():
     with open("data/etf_discovery.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
 
-    for r in candidates[:5]:
-        send_notification(
-            title=f"🎯 DC 자비스 매수기회 · {r['name']}",
-            body=f"기회점수 {r['opportunity_score']} · 시장위험 {market_risk['level']}\n{r['reason']}",
-            url="https://kkandelo-arch.github.io/jarvis/",
-        )
+    # DART workflow에서 화면 데이터만 재생성할 때 중복 푸시를 보내지 않도록 제어한다.
+    disable_push = os.environ.get("DISABLE_PUSH_NOTIFICATIONS", "").lower() in {"1", "true", "yes"}
+    if not disable_push:
+        for r in candidates[:5]:
+            send_notification(
+                title=f"🎯 DC 자비스 매수기회 · {r['name']}",
+                body=f"기회점수 {r['opportunity_score']} · 시장위험 {market_risk['level']}\n{r['reason']}",
+                url="https://kkandelo-arch.github.io/jarvis/",
+            )
 
 
 if __name__ == "__main__":
