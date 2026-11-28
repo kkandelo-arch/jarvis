@@ -343,10 +343,11 @@ def get_net_income_growth(corp_code, corp_name, debug_shown):
     return None, None
 
 def score_growth(growth_pct):
+    """순이익 성장률 점수: 0% 성장=50점, -100% 이하=0점, +100% 이상=100점."""
     if growth_pct is None:
         return None
-    clipped = max(-30, min(100, growth_pct))
-    return round((clipped + 30) * 100 / 130)
+    clipped = max(-100, min(100, growth_pct))
+    return round(50 + clipped / 2)
 
 
 def main():
@@ -448,7 +449,7 @@ def main():
                 )
             if comparable_coverage_pct >= MIN_COMPARABLE_WEIGHT_COVERAGE_PCT:
                 smart_score = score_growth(weighted_growth)
-                score_capped = "상단" if weighted_growth >= 100 else "하단" if weighted_growth <= -30 else None
+                score_capped = "상단" if weighted_growth >= 100 else "하단" if weighted_growth <= -100 else None
                 analysis_status = "부분분석 참고가능"
             elif comparable_weight > 0:
                 analysis_status = "대표성 부족"
