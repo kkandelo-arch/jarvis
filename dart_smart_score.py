@@ -62,18 +62,24 @@ def find_holdings_date(ticker):
 def get_top_holdings(etf_ticker):
     df = find_holdings_date(etf_ticker)
     if df is None or df.empty:
-        return []
+        return [], {"holding_count": 0, "top_n_weight_pct": 0.0, "holdings_date": None}
 
     df = df.copy()
     df["금액"] = df["금액"].astype(float)
     total = df["금액"].sum()
     if total <= 0:
-        return []
+        return [], {"holding_count": 0, "top_n_weight_pct": 0.0, "holdings_date": None}
 
     df["계산비중"] = df["금액"] / total
-    df = df.sort_values("계산비중", ascending=False).head(TOP_N_HOLDINGS)
-
-    return [(idx, round(row["계산비중"], 4)) for idx, row in df.iterrows()]
+    df = df.sort_values("계산비중", ascending=False)
+    all_count = len(df)
+    selected = df.head(TOP_N_HOLDINGS)
+    meta = {
+        "holding_count": all_count,
+        "top_n_weight_pct": round(float(selected["계산비중"].sum()) * 100, 2),
+        "holdings_date": datetime.now().strftime("%Y%m%d"),
+    }
+    return [(idx, round(row["계산비중"], 6)) for idx, row in selected.iterrows()], meta
 
 
 def parse_amount(raw):
@@ -179,17 +185,19 @@ def main():
 
     for etf_ticker, etf_name in universe:
         try:
-            holdings = get_top_holdings(etf_ticker)
+            holdings, holdings_meta = get_top_holdings(etf_ticker)
             if not holdings:
                 print(f"[경고] {etf_name}({etf_ticker}) 구성종목 조회 실패, 스킵")
                 continue
 
             holding_scores = []
+            mapped_weight = 0.0
             for stock_code, weight in holdings:
                 corp_info = corp_map.get(stock_code)
                 if not corp_info:
                     print(f"[정보] {etf_name} 구성종목 {stock_code} DART 매핑 없음(상장사 아닐 수 있음), 스킵")
                     continue
+                mapped_weight += weight
 
                 growth_pct, source_meta = get_net_income_growth(
                     corp_info["corp_code"], corp_info["corp_name"], debug_shown
@@ -228,6 +236,13 @@ def main():
                     "smart_score": smart_score,
                     "weighted_avg_growth_pct": round(weighted_growth, 2),
                     "scored_holdings_count": len(holding_scores),
+                    "holdings_total_count": holdings_meta["holding_count"],
+                    "top_n_holdings_count": len(holdings),
+                    "top_n_weight_coverage_pct": holdings_meta["top_n_weight_pct"],
+                    "mapped_weight_coverage_pct": round(mapped_weight * 100, 2),
+                    "scored_weight_coverage_pct": round(sum(h["weight"] for h in holding_scores) * 100, 2),
+                    "analysis_scope": f"상위 {TOP_N_HOLDINGS}개 구성종목 부분분석",
+                    "holdings_date": holdings_meta["holdings_date"],
                     "financial_data_as_of": max(
                         (h["filing_date"] for h in holding_scores if h.get("filing_date")),
                         default=None,
@@ -239,7 +254,7 @@ def main():
                     "holdings": holding_scores,
                 }
             )
-            print(f"[디버그] {etf_name}({etf_ticker}) 스마트점수 {smart_score} (가중평균 증가율 {round(weighted_growth,2)}%)")
+            print(f"[디버그] {etf_name}({etf_ticker}) 부분분석 점수 {smart_score} · 상위{TOP_N_HOLDINGS} 비중 {holdings_meta["top_n_weight_pct"]}% · 분석완료 비중 {round(sum(h["weight"] for h in holding_scores)*100,2)}%")
 
         except Exception as e:
             print(f"[경고] {etf_name}({etf_ticker}) 처리 중 오류, 스킵: {e}")
