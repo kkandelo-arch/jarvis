@@ -88,7 +88,12 @@ def classify_exposure(name):
     if "증권" in n: return "금융", "SECURITIES"
     if "KPOP" in n or "K-POP" in n: return "엔터테인먼트", "KPOP"
     if "광통신" in n: return "통신인프라", "OPTICAL_NETWORK"
-    if "미국테크TOP10" in n: return "미국빅테크", "US_MEGA_TECH"
+    if "미국테크TOP10" in n or "미국빅테크" in n: return "미국빅테크", "US_MEGA_TECH"
+    if "엔비디아" in n: return "AI반도체", "NVIDIA_VALUE_CHAIN"
+    if "태양광" in n or "ESS" in n: return "에너지전환", "SOLAR_ESS"
+    if "나스닥성장" in n: return "미국성장", "US_GROWTH"
+    if "은행" in n: return "금융", "BANKS"
+    if "일본" in n or "니케이" in n: return "일본대표지수", "NIKKEI225"
     if "배당" in n: return "배당", "DIVIDEND"
     return "기타", "NAME:" + n
 
