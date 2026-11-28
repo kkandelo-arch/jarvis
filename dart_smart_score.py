@@ -53,6 +53,7 @@ def find_holdings_date(ticker):
         try:
             df = stock.get_etf_portfolio_deposit_file(ticker, candidate)
             if not df.empty:
+                df.attrs["holdings_date"] = candidate
                 return df
         except Exception:
             continue
@@ -77,7 +78,7 @@ def get_top_holdings(etf_ticker):
     meta = {
         "holding_count": all_count,
         "top_n_weight_pct": round(float(selected["계산비중"].sum()) * 100, 2),
-        "holdings_date": datetime.now().strftime("%Y%m%d"),
+        "holdings_date": df.attrs.get("holdings_date"),
     }
     return [(idx, round(row["계산비중"], 6)) for idx, row in selected.iterrows()], meta
 
@@ -238,7 +239,7 @@ def main():
                     "scored_holdings_count": len(holding_scores),
                     "holdings_total_count": holdings_meta["holding_count"],
                     "top_n_holdings_count": len(holdings),
-                    "top_n_weight_coverage_pct": holdings_meta["top_n_weight_pct"],
+                    "top_n_weight_coverage_pct": holdings_meta['top_n_weight_pct'],
                     "mapped_weight_coverage_pct": round(mapped_weight * 100, 2),
                     "scored_weight_coverage_pct": round(sum(h["weight"] for h in holding_scores) * 100, 2),
                     "analysis_scope": f"상위 {TOP_N_HOLDINGS}개 구성종목 부분분석",
