@@ -300,7 +300,11 @@ def get_net_income_growth(corp_code, corp_name, debug_shown):
                     growth_status = "흑자전환"
                 elif prev_term < 0 and this_term == 0:
                     growth_status = "손익분기 도달"
-                elif prev_term <= 0 and this_term <= 0:
+                elif prev_term == 0 and this_term < 0:
+                    growth_status = "적자전환"
+                elif prev_term == 0 and this_term == 0:
+                    growth_status = "순이익 0 유지"
+                elif prev_term < 0 and this_term < 0:
                     if abs(this_term) < abs(prev_term):
                         growth_status = "적자지속·손실축소"
                     elif abs(this_term) > abs(prev_term):
@@ -363,7 +367,7 @@ def main():
                     "name": etf_name,
                     "smart_score": None,
                     "analysis_status": "구성종목 미확보",
-                    "analysis_reason": "KRX 구성종목 조회 실패 또는 비주식형·해외자산형 ETF",
+                    "analysis_reason": "KRX 구성종목 원천 조회 실패로 편입종목을 확인하지 못함",
                     "holdings_total_count": holdings_meta.get("holding_count", 0),
                     "top_n_holdings_count": 0,
                     "top_n_weight_coverage_pct": 0.0,
