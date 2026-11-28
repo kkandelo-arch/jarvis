@@ -115,7 +115,7 @@ def score_supply_flow(ticker, ohlcv):
 
 def evaluate_volume(ohlcv):
     if "거래량" not in ohlcv.columns or len(ohlcv) < 20:
-        return None, None
+        return None, None, "데이터부족"
     volumes = ohlcv["거래량"].dropna()
     if len(volumes) < 20:
         return None, None
