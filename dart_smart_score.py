@@ -20,6 +20,8 @@ DART_DISCLOSURE_URL = "https://opendart.fss.or.kr/api/list.json"
 
 TOP_N_HOLDINGS = 5
 REQUEST_DELAY_SEC = 0.3
+HOLDINGS_RETRY_DELAYS = (1.0, 2.0)
+MIN_COMPARABLE_WEIGHT_COVERAGE_PCT = 50.0
 
 FS_DIV_ATTEMPTS = ["CFS", "OFS"]
 CORP_MAP_TIMESTAMP = None
@@ -46,15 +48,28 @@ def load_corp_map():
 
 
 def find_holdings_date(ticker):
+    last_error = None
     for i in range(10):
         candidate = (datetime.now() - timedelta(days=i)).strftime("%Y%m%d")
-        try:
-            df = stock.get_etf_portfolio_deposit_file(ticker, candidate)
-            if not df.empty:
-                df.attrs["holdings_date"] = candidate
-                return df
-        except Exception:
-            continue
+        for attempt, delay in enumerate((0.0, *HOLDINGS_RETRY_DELAYS)):
+            if delay:
+                time.sleep(delay)
+            try:
+                df = stock.get_etf_portfolio_deposit_file(ticker, candidate)
+                if df is not None and not df.empty:
+                    df.attrs["holdings_date"] = candidate
+                    return df
+                break
+            except Exception as exc:
+                last_error = exc
+                print(
+                    f"[경고] {ticker} 구성종목 조회 실패 "
+                    f"(기준일 {candidate}, 재시도 {attempt + 1}/3): {exc}"
+                )
+                continue
+        time.sleep(REQUEST_DELAY_SEC)
+    if last_error:
+        print(f"[경고] {ticker} 최근 10일 구성종목 최종 조회 실패: {last_error}")
     return None
 
 
@@ -253,11 +268,35 @@ def get_net_income_growth(corp_code, corp_name, debug_shown):
                         continue
 
                 prev_term = parse_amount(prev_raw)
-                if this_term is None or prev_term is None or prev_term == 0:
+                if this_term is None or prev_term is None:
                     continue
 
-                growth_pct = (this_term - prev_term) / abs(prev_term) * 100
-                growth_pct = max(-100, min(300, growth_pct))
+                # 순이익의 기준값이 0 이하이면 통상적인 성장률(%)은 경제적으로 유효하지 않다.
+                # 절댓값 분모로 나누면 적자→흑자 전환이 수백 % 성장으로 왜곡되므로
+                # 흑자성장과 손익전환을 별도 상태로 보존한다.
+                growth_pct = None
+                if prev_term > 0 and this_term > 0:
+                    growth_pct = (this_term - prev_term) / prev_term * 100
+                    growth_pct = max(-100, min(300, growth_pct))
+                    growth_status = "흑자기준 성장률 계산"
+                elif prev_term > 0 and this_term < 0:
+                    growth_status = "적자전환"
+                elif prev_term > 0 and this_term == 0:
+                    growth_status = "순이익 0"
+                elif prev_term <= 0 and this_term > 0:
+                    growth_status = "흑자전환"
+                elif prev_term < 0 and this_term == 0:
+                    growth_status = "손익분기 도달"
+                elif prev_term <= 0 and this_term <= 0:
+                    if abs(this_term) < abs(prev_term):
+                        growth_status = "적자지속·손실축소"
+                    elif abs(this_term) > abs(prev_term):
+                        growth_status = "적자지속·손실확대"
+                    else:
+                        growth_status = "적자지속·변동없음"
+                else:
+                    growth_status = "비교불가"
+
                 metadata = {
                     "source": f"{year}년 {report_name} {fs_div} ({period_label})",
                     "report_year": year,
@@ -269,8 +308,12 @@ def get_net_income_growth(corp_code, corp_name, debug_shown):
                     "receipt_no": report.get("receipt_no"),
                     "fs_div": fs_div,
                     "comparison_basis": comparison_basis,
+                    "growth_status": growth_status,
+                    "current_net_income_amount": this_term,
+                    "prior_net_income_amount": prev_term,
+                    "account_name": row.get("account_nm"),
                 }
-                return round(growth_pct, 2), metadata
+                return (round(growth_pct, 2) if growth_pct is not None else None), metadata
 
             except Exception as exc:
                 print(
@@ -300,7 +343,22 @@ def main():
         try:
             holdings, holdings_meta = get_top_holdings(etf_ticker)
             if not holdings:
-                print(f"[경고] {etf_name}({etf_ticker}) 구성종목 조회 실패, 스킵")
+                print(f"[경고] {etf_name}({etf_ticker}) 구성종목 조회 실패")
+                results.append({
+                    "ticker": etf_ticker,
+                    "name": etf_name,
+                    "smart_score": None,
+                    "analysis_status": "구성종목 미확보",
+                    "analysis_reason": "KRX 구성종목 조회 실패 또는 비주식형·해외자산형 ETF",
+                    "holdings_total_count": holdings_meta.get("holding_count", 0),
+                    "top_n_holdings_count": 0,
+                    "top_n_weight_coverage_pct": 0.0,
+                    "mapped_weight_coverage_pct": 0.0,
+                    "financial_data_weight_coverage_pct": 0.0,
+                    "growth_comparable_weight_coverage_pct": 0.0,
+                    "holdings_date": holdings_meta.get("holdings_date"),
+                    "holdings": [],
+                })
                 continue
 
             holding_scores = []
@@ -317,8 +375,8 @@ def main():
                 )
                 time.sleep(REQUEST_DELAY_SEC)
 
-                if growth_pct is None:
-                    print(f"[정보] {corp_info['corp_name']}({stock_code}) 순이익 데이터 조회 실패, 스킵")
+                if source_meta is None:
+                    print(f"[정보] {corp_info['corp_name']}({stock_code}) 유효한 순이익 자료 미확보")
                     continue
 
                 holding_scores.append(
@@ -330,30 +388,76 @@ def main():
                         **source_meta,
                     }
                 )
-                print(f"[디버그] {corp_info['corp_name']} 사용된 기준: {source_meta['source']} · 접수일 {source_meta['filing_date']}, 증가율 {growth_pct}%")
+                print(
+                    f"[디버그] {corp_info['corp_name']} 사용된 기준: {source_meta['source']} "
+                    f"· 접수일 {source_meta['filing_date']} · "
+                    f"손익상태 {source_meta['growth_status']} · 성장률 {growth_pct}"
+                )
 
             if not holding_scores:
-                print(f"[경고] {etf_name}({etf_ticker}) 유효한 재무데이터 없음, 스킵")
+                status = "DART 매핑없음" if mapped_weight <= 0 else "재무자료 미확보"
+                print(f"[경고] {etf_name}({etf_ticker}) {status}")
+                results.append({
+                    "ticker": etf_ticker,
+                    "name": etf_name,
+                    "smart_score": None,
+                    "analysis_status": status,
+                    "analysis_reason": "상위 구성종목에서 DART 재무자료를 확보하지 못함",
+                    "holdings_total_count": holdings_meta["holding_count"],
+                    "top_n_holdings_count": len(holdings),
+                    "top_n_weight_coverage_pct": holdings_meta["top_n_weight_pct"],
+                    "mapped_weight_coverage_pct": round(mapped_weight * 100, 2),
+                    "financial_data_weight_coverage_pct": 0.0,
+                    "growth_comparable_weight_coverage_pct": 0.0,
+                    "holdings_date": holdings_meta["holdings_date"],
+                    "holdings": [],
+                })
                 continue
 
-            total_weight = sum(h["weight"] for h in holding_scores)
-            weighted_growth = sum(
-                h["net_income_growth_pct"] * (h["weight"] / total_weight) for h in holding_scores
-            )
-            smart_score = score_growth(weighted_growth)
+            financial_weight = sum(h["weight"] for h in holding_scores)
+            comparable = [h for h in holding_scores if h.get("net_income_growth_pct") is not None]
+            comparable_weight = sum(h["weight"] for h in comparable)
+            financial_coverage_pct = round(financial_weight * 100, 2)
+            comparable_coverage_pct = round(comparable_weight * 100, 2)
+
+            weighted_growth = None
+            smart_score = None
+            score_capped = None
+            if comparable_weight > 0:
+                weighted_growth = sum(
+                    h["net_income_growth_pct"] * (h["weight"] / comparable_weight)
+                    for h in comparable
+                )
+            if comparable_coverage_pct >= MIN_COMPARABLE_WEIGHT_COVERAGE_PCT:
+                smart_score = score_growth(weighted_growth)
+                score_capped = "상단" if weighted_growth >= 100 else "하단" if weighted_growth <= -30 else None
+                analysis_status = "부분분석 참고가능"
+            elif comparable_weight > 0:
+                analysis_status = "대표성 부족"
+            else:
+                analysis_status = "손익전환·적자 상태로 성장률 비교불가"
 
             results.append(
                 {
                     "ticker": etf_ticker,
                     "name": etf_name,
                     "smart_score": smart_score,
-                    "weighted_avg_growth_pct": round(weighted_growth, 2),
-                    "scored_holdings_count": len(holding_scores),
+                    "weighted_avg_growth_pct": round(weighted_growth, 2) if weighted_growth is not None else None,
+                    "scored_holdings_count": len(comparable),
+                    "financial_holdings_count": len(holding_scores),
                     "holdings_total_count": holdings_meta["holding_count"],
                     "top_n_holdings_count": len(holdings),
                     "top_n_weight_coverage_pct": holdings_meta['top_n_weight_pct'],
                     "mapped_weight_coverage_pct": round(mapped_weight * 100, 2),
-                    "scored_weight_coverage_pct": round(sum(h["weight"] for h in holding_scores) * 100, 2),
+                    "financial_data_weight_coverage_pct": financial_coverage_pct,
+                    "growth_comparable_weight_coverage_pct": comparable_coverage_pct,
+                    "scored_weight_coverage_pct": comparable_coverage_pct,
+                    "analysis_status": analysis_status,
+                    "analysis_reason": (
+                        f"흑자 기준 성장률 비교 가능 편입비중 {comparable_coverage_pct}% "
+                        f"(최소 기준 {MIN_COMPARABLE_WEIGHT_COVERAGE_PCT}%)"
+                    ),
+                    "score_capped": score_capped,
                     "analysis_scope": f"상위 {TOP_N_HOLDINGS}개 구성종목 부분분석",
                     "holdings_date": holdings_meta["holdings_date"],
                     "financial_data_as_of": max(
@@ -376,7 +480,14 @@ def main():
     output = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "corp_map_timestamp": CORP_MAP_TIMESTAMP,
-        "scored_count": len(results),
+        "universe_count": len(universe),
+        "scored_count": sum(1 for item in results if item.get("smart_score") is not None),
+        "analyzed_count": sum(1 for item in results if item.get("holdings")),
+        "unavailable_count": sum(1 for item in results if item.get("smart_score") is None),
+        "status_counts": {
+            status: sum(1 for item in results if item.get("analysis_status") == status)
+            for status in sorted({item.get("analysis_status", "상태미분류") for item in results})
+        },
         "results": results,
     }
 
