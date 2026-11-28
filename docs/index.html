@@ -645,7 +645,12 @@ async function loadDashboard() {
       const periods = c.dart_financial_report_periods || [];
       if (!periods.length) return '<span class="tag">DART 실적자료 미확보</span>';
       const date = c.dart_financial_data_as_of ? ` · 최근 접수 ${c.dart_financial_data_as_of}` : "";
-      return `<span class="tag">실적기준 ${periods.join(" / ")}${date}</span>`;
+      const scope = c.dart_analysis_scope ? ` · ${c.dart_analysis_scope}` : "";
+      const coverage = c.dart_scored_weight_coverage_pct != null
+        ? ` · ETF 전체 대비 실적분석 비중 ${c.dart_scored_weight_coverage_pct}%` : "";
+      const topCoverage = c.dart_top_n_weight_coverage_pct != null
+        ? ` · 상위 구성종목 비중 ${c.dart_top_n_weight_coverage_pct}%` : "";
+      return `<span class="tag">실적기준 ${periods.join(" / ")}${date}${scope}${topCoverage}${coverage}</span>`;
     };
     let topHtml = discovery.top5.map(r => `
       <div class="item-row">
