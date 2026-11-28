@@ -10,11 +10,13 @@ from datetime import datetime, timezone
 import requests
 import yfinance as yf
 
-FRED_API_KEY = os.environ["FRED_API_KEY"]
+FRED_API_KEY = os.environ.get("FRED_API_KEY", "")
 FRED_BASE = "https://api.stlouisfed.org/fred/series/observations"
 
 
 def get_fred_latest(series_id):
+    if not FRED_API_KEY:
+        return None
     params = {
         "series_id": series_id,
         "api_key": FRED_API_KEY,
