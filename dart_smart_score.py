@@ -130,8 +130,9 @@ def get_net_income_growth(corp_code, corp_name, debug_shown):
                     # 분기·반기 손익계산서의 전년 동기 3개월 금액을 우선 사용한다.
                     prev_raw = row.get("frmtrm_q_amount")
                     comparison_basis = "전년 동기 3개월"
+                    # 전년 동기 3개월 값이 없으면 연간/누적 값으로 대체하지 않는다.
                     if prev_raw in (None, "", "-"):
-                        prev_raw = row.get("frmtrm_amount")
+                        continue
 
                 prev_term = parse_amount(prev_raw)
                 if this_term is None or prev_term is None or prev_term == 0:
