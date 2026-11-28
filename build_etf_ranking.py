@@ -189,7 +189,7 @@ def main():
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "data_as_of": TO,
         "ranking_basis": "거래대금 상위 후보 중 동일 기초지수·테마 중복 및 단일 카테고리 쏠림(최대 5개)을 제한한 분산 감시목록. 투자추천 순위가 아님.",
-        "selection_policy": "거래대금 내림차순 + 기초노출 중복 제거 + 카테고리별 최대 5개. 동일 지수의 운용사별 ETF는 대표 1개만 우선 선정.",
+        "selection_policy": "거래대금 내림차순 + 기초노출 중복 제거 + 1차 카테고리별 최대 5개. 30개 미달 시 중복 노출 없이 부족분 충원.",
         "category_counts": {k: sum(1 for x in top30 if x.get("category") == k) for k in sorted(set(x.get("category") for x in top30))},
         "top30": top30,
     }
