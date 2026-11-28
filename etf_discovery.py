@@ -82,8 +82,17 @@ def load_backtest_validation():
 
 def load_smart_scores():
     data = read_json("data/dart_smart_scores.json", {})
-    return {x.get("ticker"): x.get("smart_score") for x in data.get("results", [])
-            if x.get("ticker") and isinstance(x.get("smart_score"), (int, float))}
+    result = {}
+    for item in data.get("results", []):
+        ticker = item.get("ticker")
+        if not ticker:
+            continue
+        result[ticker] = {
+            "smart_score": item.get("smart_score"),
+            "financial_data_as_of": item.get("financial_data_as_of"),
+            "report_periods": item.get("report_periods", []),
+        }
+    return result
 
 
 def score_return(value, low=-10.0, high=10.0):
@@ -209,7 +218,9 @@ def main():
                 "band_position_pct": round((float(closes.iloc[-1]) - float(closes.tail(250).min())) /
                     (float(closes.tail(250).max()) - float(closes.tail(250).min())) * 100, 1)
                     if len(closes) >= 20 and float(closes.tail(250).max()) != float(closes.tail(250).min()) else None,
-                "dart_smart_score_reference": smart_map.get(ticker),
+                "dart_smart_score_reference": smart_map.get(ticker, {}).get("smart_score"),
+                "dart_financial_data_as_of": smart_map.get(ticker, {}).get("financial_data_as_of"),
+                "dart_financial_report_periods": smart_map.get(ticker, {}).get("report_periods", []),
                 "dart_score_used": False,
             }
 
