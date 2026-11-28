@@ -28,6 +28,14 @@ def get_fred_latest(series_id):
     return float(obs["value"]) if obs["value"] != "." else None
 
 
+def safe_fred_latest(series_id):
+    try:
+        return get_fred_latest(series_id)
+    except Exception as exc:
+        print(f"[경고] FRED {series_id} 조회 실패: {exc}")
+        return None
+
+
 def score_vix(vix):
     if vix is None:
         return None, None
@@ -143,14 +151,18 @@ def get_market_indices():
 
 
 def main():
-    vix_val = get_fred_latest("VIXCLS")
-    hy_val = get_fred_latest("BAMLH0A0HYM2")
-    curve_val = get_fred_latest("T10Y2Y")
+    vix_val = safe_fred_latest("VIXCLS")
+    hy_val = safe_fred_latest("BAMLH0A0HYM2")
+    curve_val = safe_fred_latest("T10Y2Y")
 
     vix_raw, vix_score = score_vix(vix_val)
     hy_raw, hy_score = score_hy_spread(hy_val)
     curve_raw, curve_score = score_yield_curve(curve_val)
-    dd_raw, dd_score = score_kospi_drawdown()
+    try:
+        dd_raw, dd_score = score_kospi_drawdown()
+    except Exception as exc:
+        print(f"[경고] 코스피 낙폭 조회 실패: {exc}")
+        dd_raw, dd_score = None, None
     market_indices = get_market_indices()
 
     weighted = [
@@ -186,10 +198,10 @@ def main():
         "available_components": [key for key, score, _ in weighted if score is not None],
         "missing_components": [key for key, score, _ in weighted if score is None],
         "components": {
-            "vix": {"raw": round(vix_raw, 2), "score": vix_score, "as_of": "미국 전일 기준(FRED)"},
-            "high_yield_spread": {"raw": round(hy_raw, 2), "score": hy_score, "as_of": "미국 전일 기준(FRED)"},
-            "yield_curve_10y2y": {"raw": round(curve_raw, 2), "score": curve_score, "as_of": "미국 전일 기준(FRED)"},
-            "kospi_drawdown_pct": {"raw": round(dd_raw, 2), "score": dd_score, "as_of": "한국 당일 기준"},
+            "vix": {"raw": round(vix_raw, 2) if vix_raw is not None else None, "score": vix_score, "as_of": "미국 전일 기준(FRED)"},
+            "high_yield_spread": {"raw": round(hy_raw, 2) if hy_raw is not None else None, "score": hy_score, "as_of": "미국 전일 기준(FRED)"},
+            "yield_curve_10y2y": {"raw": round(curve_raw, 2) if curve_raw is not None else None, "score": curve_score, "as_of": "미국 전일 기준(FRED)"},
+            "kospi_drawdown_pct": {"raw": round(dd_raw, 2) if dd_raw is not None else None, "score": dd_score, "as_of": "한국 당일 기준"},
         },
         "market_indices": market_indices,
     }
