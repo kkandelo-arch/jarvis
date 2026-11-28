@@ -22,12 +22,6 @@ TOP_N_HOLDINGS = 5
 REQUEST_DELAY_SEC = 0.3
 
 FS_DIV_ATTEMPTS = ["CFS", "OFS"]
-PERIODIC_REPORT_CODES = {
-    "사업보고서": "11011",
-    "반기보고서": "11012",
-    "1분기보고서": "11013",
-    "3분기보고서": "11014",
-}
 CORP_MAP_TIMESTAMP = None
 
 
