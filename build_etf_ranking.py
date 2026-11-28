@@ -63,6 +63,62 @@ def get_latest_metrics(ticker, debug_columns_shown, retry=True):
         return None, None, debug_columns_shown
 
 
+def classify_exposure(name):
+    """동일 지수·테마의 운용사별 중복을 줄이기 위한 기초노출 분류."""
+    n = name.upper().replace(" ", "")
+    if "코스닥150" in n: return "국내지수", "KOSDAQ150"
+    if "200" in n and any(x in n for x in ["KODEX", "TIGER", "RISE", "PLUS", "ACE"]): return "국내지수", "KOSPI200"
+    if "S&P500" in n or "S&P" in n: return "미국대표지수", "SP500"
+    if "나스닥100" in n: return "미국대표지수", "NASDAQ100"
+    if "필라델피아반도체" in n: return "반도체", "PHLX_SEMI"
+    if "반도체" in n:
+        if "AI" in n and ("TOP2" in n or "소부장" in n): return "AI반도체", "AI_SEMI_" + ("TOP2" if "TOP2" in n else "EQUIP")
+        return "반도체", "SEMI_" + ("TOP10" if "TOP10" in n else "BROAD")
+    if "휴머노이드" in n or "로봇" in n: return "로봇", "ROBOTICS"
+    if "AI" in n: return "AI", "AI_GENERAL"
+    if "2차전지" in n or "배터리" in n: return "2차전지", "BATTERY"
+    if "전력" in n or "전력설비" in n: return "전력인프라", "POWER"
+    if "바이오" in n or "헬스케어" in n: return "바이오헬스", "BIO_HEALTH"
+    if "방산" in n or "우주" in n: return "방산우주", "DEFENSE_SPACE"
+    if "금현물" in n or "골드" in n: return "금", "GOLD"
+    if "리츠" in n: return "리츠", "REIT"
+    if "배당" in n or "커버드콜" in n: return "배당인컴", "DIVIDEND_INCOME"
+    return "기타", "NAME:" + n
+
+
+def select_diversified_top30(ranked, limit=30):
+    """거래대금 순위를 유지하되 동일 기초노출 중복과 단일 테마 쏠림을 제한."""
+    selected, seen, counts = [], set(), {}
+    for item in ranked:
+        category, exposure = classify_exposure(item["name"])
+        if exposure in seen or counts.get(category, 0) >= 5:
+            continue
+        row = dict(item)
+        row["category"] = category
+        row["exposure_key"] = exposure
+        row["selection_reason"] = "거래대금순위·기초노출분산"
+        selected.append(row)
+        seen.add(exposure)
+        counts[category] = counts.get(category, 0) + 1
+        if len(selected) >= limit:
+            break
+    # 카테고리 상한 때문에 30개 미만이면 중복 노출만 제외하고 추가 충원
+    if len(selected) < limit:
+        for item in ranked:
+            category, exposure = classify_exposure(item["name"])
+            if exposure in seen:
+                continue
+            row = dict(item)
+            row["category"] = category
+            row["exposure_key"] = exposure
+            row["selection_reason"] = "거래대금순위·부족분충원"
+            selected.append(row)
+            seen.add(exposure)
+            if len(selected) >= limit:
+                break
+    return selected
+
+
 def main():
     etfs = load_master_list()
     if not etfs:
@@ -103,12 +159,12 @@ def main():
         raise SystemExit("[중단] ETF 시세 수집 결과가 0개입니다. 기존 랭킹 파일은 보존합니다.")
 
     ranked.sort(key=lambda x: x["trading_value"], reverse=True)
-    top30 = ranked[:30]
+    top30 = select_diversified_top30(ranked, 30)
 
     output_full = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "data_as_of": TO,
-        "ranking_basis": "최근 거래대금 상위 (레버리지/인버스/순수채권형/금리연동/환헤지(H) 제외, 주식+채권 혼합형과 커버드콜은 포함)",
+        "ranking_basis": "최근 거래대금 후보 풀. 최종 30개는 기초노출 중복과 카테고리 쏠림을 제한해 선정.",
         "total_ranked": len(ranked),
         "failed_count": fail_count,
         "ranking": ranked,
@@ -116,7 +172,9 @@ def main():
     output_top30 = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "data_as_of": TO,
-        "ranking_basis": "최근 거래대금 상위 30개 (레버리지/인버스/순수채권형/금리연동/환헤지(H) 제외, 주식+채권 혼합형과 커버드콜은 포함)",
+        "ranking_basis": "거래대금 상위 후보 중 동일 기초지수·테마 중복 및 단일 카테고리 쏠림(최대 5개)을 제한한 분산 감시목록. 투자추천 순위가 아님.",
+        "selection_policy": "거래대금 내림차순 + 기초노출 중복 제거 + 카테고리별 최대 5개. 동일 지수의 운용사별 ETF는 대표 1개만 우선 선정.",
+        "category_counts": {k: sum(1 for x in top30 if x.get("category") == k) for k in sorted(set(x.get("category") for x in top30))},
         "top30": top30,
     }
 
