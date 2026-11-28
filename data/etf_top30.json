@@ -1,187 +1,301 @@
 {
-  "timestamp": "2026-11-28T11:42:19.085434+00:00",
+  "timestamp": "2026-11-28T11:42:19.085413+00:00",
   "data_as_of": "20261128",
-  "ranking_basis": "최근 거래대금 상위 30개 (레버리지/인버스/순수채권형/금리연동/환헤지(H) 제외, 주식+채권 혼합형과 커버드콜은 포함)",
+  "ranking_basis": "거래대금 상위 후보 중 동일 기초지수·테마 중복 및 단일 카테고리 쏠림(1차 최대 5개)을 제한한 분산 감시목록. 투자추천 순위가 아님.",
+  "selection_policy": "최근 거래대금 내림차순, 동일 기초지수·테마 중복 제거, 1차 카테고리별 최대 5개, 30개 미달 시 중복 노출 없이 부족분 충원.",
+  "category_counts": {
+    "국내지수": 3,
+    "미국대표지수": 2,
+    "반도체": 3,
+    "AI반도체": 4,
+    "로봇": 1,
+    "2차전지": 1,
+    "전력인프라": 1,
+    "금": 1,
+    "방산우주": 1,
+    "뷰티": 1,
+    "바이오헬스": 1,
+    "배당": 1,
+    "미국빅테크": 1,
+    "조선": 1,
+    "금융": 2,
+    "엔터테인먼트": 1,
+    "통신인프라": 1,
+    "에너지전환": 1,
+    "미국성장": 1,
+    "일본대표지수": 1,
+    "리츠": 1
+  },
   "top30": [
     {
       "ticker": "069500",
       "name": "KODEX 200",
-      "trading_value": 1478696816630.0,
-      "market_cap": 76975.85
+      "trading_value": 1478696816630,
+      "market_cap": 76975.85,
+      "category": "국내지수",
+      "exposure_key": "KOSPI200",
+      "selection_reason": "거래대금순위·기초노출분산"
     },
     {
       "ticker": "229200",
       "name": "KODEX 코스닥150",
-      "trading_value": 1279486796957.0,
-      "market_cap": 11900.23
-    },
-    {
-      "ticker": "102110",
-      "name": "TIGER 200",
-      "trading_value": 598601286280.0,
-      "market_cap": 76748.85
+      "trading_value": 1279486796957,
+      "market_cap": 11900.23,
+      "category": "국내지수",
+      "exposure_key": "KOSDAQ150",
+      "selection_reason": "거래대금순위·기초노출분산"
     },
     {
       "ticker": "360750",
       "name": "TIGER 미국S&P500",
-      "trading_value": 572773525041.0,
-      "market_cap": 23801.22
+      "trading_value": 572773525041,
+      "market_cap": 23801.22,
+      "category": "미국대표지수",
+      "exposure_key": "SP500",
+      "selection_reason": "거래대금순위·기초노출분산"
     },
     {
       "ticker": "133690",
       "name": "TIGER 미국나스닥100",
-      "trading_value": 527703280947.0,
-      "market_cap": 154007.7
-    },
-    {
-      "ticker": "379810",
-      "name": "KODEX 미국나스닥100",
-      "trading_value": 434840788108.0,
-      "market_cap": 23004.92
-    },
-    {
-      "ticker": "379800",
-      "name": "KODEX 미국S&P500",
-      "trading_value": 405322894732.0,
-      "market_cap": 21577.09
+      "trading_value": 527703280947,
+      "market_cap": 154007.7,
+      "category": "미국대표지수",
+      "exposure_key": "NASDAQ100",
+      "selection_reason": "거래대금순위·기초노출분산"
     },
     {
       "ticker": "396500",
       "name": "TIGER 반도체TOP10",
-      "trading_value": 254465425807.0,
-      "market_cap": 24514.14
+      "trading_value": 254465425807,
+      "market_cap": 24514.14,
+      "category": "반도체",
+      "exposure_key": "SEMI_TOP10",
+      "selection_reason": "거래대금순위·기초노출분산"
     },
     {
       "ticker": "0167A0",
       "name": "SOL AI반도체TOP2플러스",
-      "trading_value": 173988208646.0,
-      "market_cap": 11523.28
+      "trading_value": 173988208646,
+      "market_cap": 11523.28,
+      "category": "AI반도체",
+      "exposure_key": "AI_SEMI_TOP2",
+      "selection_reason": "거래대금순위·기초노출분산"
     },
     {
       "ticker": "091160",
       "name": "KODEX 반도체",
-      "trading_value": 150042505321.0,
-      "market_cap": 87753.13
+      "trading_value": 150042505321,
+      "market_cap": 87753.13,
+      "category": "반도체",
+      "exposure_key": "SEMI_BROAD",
+      "selection_reason": "거래대금순위·기초노출분산"
     },
     {
       "ticker": "0148J0",
       "name": "TIGER 코리아휴머노이드로봇산업",
-      "trading_value": 130810664524.0,
-      "market_cap": 9129.71
-    },
-    {
-      "ticker": "232080",
-      "name": "TIGER 코스닥150",
-      "trading_value": 130333153357.0,
-      "market_cap": 12137.93
-    },
-    {
-      "ticker": "395160",
-      "name": "KODEX AI반도체TOP2플러스",
-      "trading_value": 118454720107.0,
-      "market_cap": 25975.13
-    },
-    {
-      "ticker": "148020",
-      "name": "RISE 200",
-      "trading_value": 87769731023.0,
-      "market_cap": 77195.49
-    },
-    {
-      "ticker": "498400",
-      "name": "KODEX 200타겟위클리커버드콜",
-      "trading_value": 85652842101.0,
-      "market_cap": 14001.31
-    },
-    {
-      "ticker": "0219E0",
-      "name": "KODEX 200커버드콜액티브",
-      "trading_value": 84311238184.0,
-      "market_cap": 5543.35
-    },
-    {
-      "ticker": "472150",
-      "name": "TIGER 배당커버드콜액티브",
-      "trading_value": 59941500745.0,
-      "market_cap": 13462.0
-    },
-    {
-      "ticker": "0162Z0",
-      "name": "RISE 삼성전자SK하이닉스채권혼합50",
-      "trading_value": 57890568880.0,
-      "market_cap": 11180.36
+      "trading_value": 130810664524,
+      "market_cap": 9129.71,
+      "category": "로봇",
+      "exposure_key": "ROBOTICS",
+      "selection_reason": "거래대금순위·기초노출분산"
     },
     {
       "ticker": "305720",
       "name": "KODEX 2차전지산업",
-      "trading_value": 53182891814.0,
-      "market_cap": 12348.84
+      "trading_value": 53182891814,
+      "market_cap": 12348.84,
+      "category": "2차전지",
+      "exposure_key": "BATTERY",
+      "selection_reason": "거래대금순위·기초노출분산"
     },
     {
       "ticker": "381180",
       "name": "TIGER 미국필라델피아반도체나스닥",
-      "trading_value": 52130889030.0,
-      "market_cap": 30453.12
-    },
-    {
-      "ticker": "152100",
-      "name": "PLUS 200",
-      "trading_value": 51252884588.0,
-      "market_cap": 77733.71
+      "trading_value": 52130889030,
+      "market_cap": 30453.12,
+      "category": "반도체",
+      "exposure_key": "PHLX_SEMI",
+      "selection_reason": "거래대금순위·기초노출분산"
     },
     {
       "ticker": "455850",
       "name": "SOL AI반도체소부장",
-      "trading_value": 47898813159.0,
-      "market_cap": 18050.55
+      "trading_value": 47898813159,
+      "market_cap": 18050.55,
+      "category": "AI반도체",
+      "exposure_key": "AI_SEMI_EQUIP",
+      "selection_reason": "거래대금순위·기초노출분산"
     },
     {
       "ticker": "487240",
       "name": "KODEX AI전력핵심설비",
-      "trading_value": 45171798870.0,
-      "market_cap": 21851.29
-    },
-    {
-      "ticker": "471990",
-      "name": "KODEX AI반도체핵심장비",
-      "trading_value": 44483366756.0,
-      "market_cap": 17893.67
-    },
-    {
-      "ticker": "426030",
-      "name": "TIME 미국나스닥100액티브",
-      "trading_value": 39826576881.0,
-      "market_cap": 33258.81
-    },
-    {
-      "ticker": "364980",
-      "name": "TIGER 2차전지TOP10",
-      "trading_value": 36110818934.0,
-      "market_cap": 8534.78
-    },
-    {
-      "ticker": "390390",
-      "name": "KODEX 미국반도체",
-      "trading_value": 35314708217.0,
-      "market_cap": 38320.47
-    },
-    {
-      "ticker": "0177N0",
-      "name": "KODEX 삼성전자SK하이닉스채권혼합50",
-      "trading_value": 31646257036.0,
-      "market_cap": 11815.87
-    },
-    {
-      "ticker": "278530",
-      "name": "KODEX 200TR",
-      "trading_value": 31582583166.0,
-      "market_cap": 27918.96
+      "trading_value": 45171798870,
+      "market_cap": 21851.29,
+      "category": "전력인프라",
+      "exposure_key": "POWER",
+      "selection_reason": "거래대금순위·기초노출분산"
     },
     {
       "ticker": "411060",
       "name": "ACE KRX금현물",
-      "trading_value": 29591213667.0,
-      "market_cap": 21944.15
+      "trading_value": 29591213667,
+      "market_cap": 21944.15,
+      "category": "금",
+      "exposure_key": "GOLD",
+      "selection_reason": "거래대금순위·기초노출분산"
+    },
+    {
+      "ticker": "0080G0",
+      "name": "KODEX 방산TOP10",
+      "trading_value": 23944606369,
+      "market_cap": 6719.91,
+      "category": "방산우주",
+      "exposure_key": "DEFENSE_SPACE",
+      "selection_reason": "거래대금순위·기초노출분산"
+    },
+    {
+      "ticker": "0008T0",
+      "name": "SOL 화장품TOP3플러스",
+      "trading_value": 23625042062,
+      "market_cap": 15524.68,
+      "category": "뷰티",
+      "exposure_key": "BEAUTY",
+      "selection_reason": "거래대금순위·기초노출분산"
+    },
+    {
+      "ticker": "462900",
+      "name": "KoAct 바이오헬스케어액티브",
+      "trading_value": 23603443643,
+      "market_cap": 12594.98,
+      "category": "바이오헬스",
+      "exposure_key": "BIO_HEALTH",
+      "selection_reason": "거래대금순위·기초노출분산"
+    },
+    {
+      "ticker": "458730",
+      "name": "TIGER 미국배당다우존스",
+      "trading_value": 20538070644,
+      "market_cap": 14900.19,
+      "category": "배당",
+      "exposure_key": "DIVIDEND",
+      "selection_reason": "거래대금순위·기초노출분산"
+    },
+    {
+      "ticker": "381170",
+      "name": "TIGER 미국테크TOP10 INDXX",
+      "trading_value": 20335116455,
+      "market_cap": 26519.46,
+      "category": "미국빅테크",
+      "exposure_key": "US_MEGA_TECH",
+      "selection_reason": "거래대금순위·기초노출분산"
+    },
+    {
+      "ticker": "466920",
+      "name": "SOL 조선TOP3플러스",
+      "trading_value": 17497432499,
+      "market_cap": 17102.69,
+      "category": "조선",
+      "exposure_key": "SHIPBUILDING",
+      "selection_reason": "거래대금순위·기초노출분산"
+    },
+    {
+      "ticker": "102970",
+      "name": "KODEX 증권",
+      "trading_value": 14898369614,
+      "market_cap": 14644.75,
+      "category": "금융",
+      "exposure_key": "SECURITIES",
+      "selection_reason": "거래대금순위·기초노출분산"
+    },
+    {
+      "ticker": "226490",
+      "name": "KODEX 코스피",
+      "trading_value": 14033335107,
+      "market_cap": 50967.22,
+      "category": "국내지수",
+      "exposure_key": "KOSPI_COMPOSITE",
+      "selection_reason": "거래대금순위·기초노출분산"
+    },
+    {
+      "ticker": "475050",
+      "name": "ACE KPOP포커스",
+      "trading_value": 13350268569,
+      "market_cap": 8349.07,
+      "category": "엔터테인먼트",
+      "exposure_key": "KPOP",
+      "selection_reason": "거래대금순위·기초노출분산"
+    },
+    {
+      "ticker": "0173Y0",
+      "name": "KODEX 미국AI광통신네트워크",
+      "trading_value": 10983315302,
+      "market_cap": 6495.24,
+      "category": "통신인프라",
+      "exposure_key": "OPTICAL_NETWORK",
+      "selection_reason": "거래대금순위·기초노출분산"
+    },
+    {
+      "ticker": "471760",
+      "name": "TIGER AI반도체핵심공정",
+      "trading_value": 10436892719,
+      "market_cap": 9073.7,
+      "category": "AI반도체",
+      "exposure_key": "AI_SEMI_BROAD",
+      "selection_reason": "거래대금순위·기초노출분산"
+    },
+    {
+      "ticker": "483320",
+      "name": "ACE 엔비디아밸류체인액티브",
+      "trading_value": 8654139659,
+      "market_cap": 15474.13,
+      "category": "AI반도체",
+      "exposure_key": "NVIDIA_VALUE_CHAIN",
+      "selection_reason": "거래대금순위·기초노출분산"
+    },
+    {
+      "ticker": "457990",
+      "name": "PLUS 태양광&ESS",
+      "trading_value": 8635083604,
+      "market_cap": 26594.24,
+      "category": "에너지전환",
+      "exposure_key": "SOLAR_ESS",
+      "selection_reason": "거래대금순위·기초노출분산"
+    },
+    {
+      "ticker": "466940",
+      "name": "TIGER 은행고배당플러스TOP10",
+      "trading_value": 8342721240,
+      "market_cap": 22514.61,
+      "category": "금융",
+      "exposure_key": "BANKS",
+      "selection_reason": "거래대금순위·기초노출분산"
+    },
+    {
+      "ticker": "0015B0",
+      "name": "KoAct 미국나스닥성장기업액티브",
+      "trading_value": 7439197336,
+      "market_cap": 12470.69,
+      "category": "미국성장",
+      "exposure_key": "US_GROWTH",
+      "selection_reason": "거래대금순위·기초노출분산"
+    },
+    {
+      "ticker": "241180",
+      "name": "TIGER 일본니케이225",
+      "trading_value": 6432303665,
+      "market_cap": 29888.15,
+      "category": "일본대표지수",
+      "exposure_key": "NIKKEI225",
+      "selection_reason": "거래대금순위·기초노출분산"
+    },
+    {
+      "ticker": "329200",
+      "name": "TIGER 리츠부동산인프라",
+      "trading_value": 6162731578,
+      "market_cap": 3689.11,
+      "category": "리츠",
+      "exposure_key": "REIT",
+      "selection_reason": "거래대금순위·기초노출분산"
     }
   ]
 }

@@ -58,10 +58,11 @@
   .badge.주의 { background: #fef9c3; color: #ca8a04; }
   .badge.경고 { background: #fee2e2; color: #dc2626; }
   .badge.위험 { background: #fee2e2; color: #991b1b; }
-  .badge.매수후보 { background: #dbeafe; color: #1d4ed8; }
-  .badge.관심종목 { background: #e0e7ff; color: #4338ca; }
+  .badge.매수후보, .badge.매수기회 { background: #dbeafe; color: #1d4ed8; }
+  .badge.관심종목, .badge.관심 { background: #e0e7ff; color: #4338ca; }
   .badge.관망 { background: #f1f5f9; color: #64748b; }
-  .badge.제외권장 { background: #f1f5f9; color: #94a3b8; }
+  .badge.제외권장, .badge.기회부족 { background: #f1f5f9; color: #64748b; }
+  .badge.판단보류, .badge.데이터부족 { background: #ffedd5; color: #c2410c; }
   .badge.긴급 { background: #fee2e2; color: #991b1b; }
   .badge.경고lv { background: #ffedd5; color: #c2410c; }
   .badge.정보 { background: #f1f5f9; color: #64748b; }
@@ -542,8 +543,9 @@ async function loadDashboard() {
   const watchRows = [...customWatch, ...defaultWatch.filter(x => !customWatch.some(w => w.ticker === x.ticker))];
   html += `<div class="card">
     <p class="card-title">감시종목 (${watchRows.length}개)</p>
-    <div class="item-reason" style="margin-bottom:8px">사용자 등록 ${customWatch.length}개 · 기본 거래대금 상위 ${defaultWatch.length}개</div>
-    ${watchRows.length ? watchRows.map(w => `<div class="item-row"><div><div class="item-name">${w.name}</div><div class="item-reason">${w.ticker}${customWatch.some(c=>c.ticker===w.ticker) ? " · 직접 등록" : " · 기본 감시"}</div></div></div>`).join("") : '<div class="empty">등록된 감시종목이 없습니다</div>'}
+    <div class="item-reason" style="margin-bottom:8px">직접 등록 ${customWatch.length}개 · 기본 분산 감시목록 ${defaultWatch.length}개</div>
+    <div class="item-reason" style="margin-bottom:8px">기본 목록은 거래대금 상위 후보에서 동일 기초지수·테마 중복과 단일 카테고리 쏠림을 줄여 선정합니다. 매수 추천 순위가 아닙니다.</div>
+    ${watchRows.length ? watchRows.map(w => `<div class="item-row"><div><div class="item-name">${w.name}</div><div class="item-reason">${w.ticker}${customWatch.some(c=>c.ticker===w.ticker) ? " · 직접 등록" : " · " + (w.category || "기본 감시")}</div></div></div>`).join("") : '<div class="empty">등록된 감시종목이 없습니다</div>'}
   </div>`;
 
   // ② 리밸런싱 검토 (보유종목 최우선 정렬)
@@ -612,45 +614,59 @@ async function loadDashboard() {
     </div>`;
   }
 
-  // ④ 오늘의 발굴결과
+  // ④ 오늘의 발굴결과: 시장위험과 ETF 매수기회는 별도 표시
   if (discovery && discovery.top5) {
-    let reliabilityHtml = "";
-    if (backtest) {
-      reliabilityHtml = `<div class="reliability-line">
-        📊 이 시스템의 매수신호는 지난 1년간 <strong>${backtest.overall_buy_signal_count}건</strong> 검증되어
-        <strong>${backtest.overall_buy_signal_win_rate_pct}%</strong> 적중률을 기록했습니다.
+    const mr = discovery.market_risk || {};
+    const counts = discovery.decision_counts || {};
+    const riskText = mr.level || risk?.level || "데이터부족";
+    const riskScore = mr.score ?? risk?.composite_score ?? "-";
+    const marketRiskHtml = `
+      <div class="component-row">
+        <span class="component-label">시장 위험도 (별도 산출)</span>
+        <span class="component-value">${riskScore}점 <span class="badge ${riskText}">${riskText}</span></span>
+      </div>
+      <div style="font-size:11px;color:var(--text-sub);margin:4px 0 10px">
+        시장 위험도는 ETF 매수기회 점수에 합산하거나 감점하지 않습니다. 시장 위험과 개별 ETF 기회는 별개로 판단합니다. 위험지표 충족률 ${mr.coverage_pct ?? risk?.coverage_pct ?? 0}%.
       </div>`;
-    }
-
+    const countHtml = ["매수기회","관심","관망","판단보류","기회부족"].map(k =>
+      `<span class="tag">${k} ${counts[k] ?? 0}</span>`).join(" ");
     const sortNote = `<div style="font-size:11px;color:var(--text-sub);margin-bottom:10px">
-      조정점수(5지표 가중합산×백테스트신뢰도) 높은 순 정렬 · <strong>매수후보</strong>(75점~) ·
-      <strong>관심종목</strong>(60~74점) · 관망(45~59점) · 제외권장(45점 미만)
+      ETF 자체의 20일·60일 추세, 기관·외국인 순매수/거래대금 비율, 거래량으로 산출합니다.
+      데이터 충족률 65% 미만은 점수와 무관하게 판단보류합니다. 백테스트는 점수 감점이 아닌 검증상태로만 표시합니다.
     </div>`;
-
-    const confBadge = (r) => {
-      const label = r.backtest_confidence?.label || "검증전";
-      const winRate = r.backtest_confidence?.backtest_win_rate_pct;
-      const sample = r.backtest_confidence?.backtest_sample_count;
-      const detail = winRate != null ? `승률${winRate}%·${sample}건` : label;
-      return `<span class="badge 신뢰-${label}">${detail}</span>`;
+    const validationBadge = (r) => {
+      const v = r.backtest_validation || {};
+      const detail = v.sample_count ? `${v.label} · ${v.sample_count}건` : (v.label || "검증전");
+      return `<span class="badge 신뢰-검증전">백테스트 ${detail} · 참고용</span>`;
     };
-
+    const scoreText = (r) => r.opportunity_score == null ? "점수 산출 불가" : `기회점수 ${r.opportunity_score} · 데이터 충족률 ${r.coverage_pct ?? 0}%`;
+    const dartPeriodTags = (r) => {
+      const c = r.components || {};
+      const periods = c.dart_financial_report_periods || [];
+      if (!periods.length) return '<span class="tag">DART 실적자료 미확보</span>';
+      const date = c.dart_financial_data_as_of ? ` · 최근 접수 ${c.dart_financial_data_as_of}` : "";
+      const scope = c.dart_analysis_scope ? ` · ${c.dart_analysis_scope}` : "";
+      const coverage = c.dart_scored_weight_coverage_pct != null
+        ? ` · ETF 전체 대비 실적분석 비중 ${c.dart_scored_weight_coverage_pct}%` : "";
+      const topCoverage = c.dart_top_n_weight_coverage_pct != null
+        ? ` · 상위 구성종목 비중 ${c.dart_top_n_weight_coverage_pct}%` : "";
+      return `<span class="tag">실적기준 ${periods.join(" / ")}${date}${scope}${topCoverage}${coverage}</span>`;
+    };
     let topHtml = discovery.top5.map(r => `
       <div class="item-row">
         <div>
           <div class="item-name">${r.name}</div>
-          <div class="item-reason" style="color:var(--text-sub);font-size:11px">조정점수 ${r.adjusted_score} · ${"⭐".repeat(r.stars)}</div>
-          <div class="item-reason">${r.reason}</div>
-          <div class="tag-row">
-            ${confBadge(r)}
-            ${r.leading_actor && r.leading_actor !== "정보없음" ? `<span class="tag">${r.leading_actor} 주도</span>` : ""}
+          <div class="item-reason" style="color:var(--text-sub);font-size:11px">${scoreText(r)}</div>
+          <div class="item-reason">${r.reason || ""}</div>
+          <div class="tag-row">${validationBadge(r)}
+            ${dartPeriodTags(r)}
+            ${r.origin ? `<span class="tag">${r.origin}</span>` : ""}
+            ${["기관","외국인"].includes(r.leading_actor) ? `<span class="tag">${r.leading_actor} 주도</span>` : ""}
             ${r.volume_evaluation ? `<span class="tag">거래량 ${r.volume_evaluation}</span>` : ""}
-                      </div>
+          </div>
         </div>
         <span class="badge ${r.decision}">${r.decision}</span>
-      </div>
-    `).join("");
-
+      </div>`).join("");
     let allHtml = "";
     if (discovery.all_results && discovery.all_results.length > 0) {
       allHtml = discovery.all_results.map((r, i) => `
@@ -658,28 +674,32 @@ async function loadDashboard() {
           <div class="compact-row" data-idx="${i}" style="cursor:pointer">
             <span>${r.name} <span style="color:var(--text-sub)">▾</span></span>
             <span style="display:flex;gap:6px;align-items:center">
-              조정점수 ${r.adjusted_score}
+              ${r.opportunity_score == null ? "점수없음" : r.opportunity_score + "점"}
               <span class="badge ${r.decision}" style="font-size:10px;padding:2px 8px">${r.decision}</span>
             </span>
           </div>
           <div class="all-detail" data-detail="${i}" style="display:none;padding:8px 4px 12px;font-size:12px;color:var(--text-sub)">
-            <div style="margin-bottom:6px">${r.reason}</div>
-            <div class="tag-row">
-              ${confBadge(r)}
-              ${r.leading_actor && r.leading_actor !== "정보없음" ? `<span class="tag">${r.leading_actor} 주도</span>` : ""}
+            <div style="margin-bottom:6px">${r.reason || ""}</div>
+            <div class="tag-row">${validationBadge(r)}
+              ${dartPeriodTags(r)}
+              <span class="tag">데이터 충족률 ${r.coverage_pct ?? 0}%</span>
+              ${r.origin ? `<span class="tag">${r.origin}</span>` : ""}
+              ${["기관","외국인"].includes(r.leading_actor) ? `<span class="tag">${r.leading_actor} 주도</span>` : ""}
               ${r.volume_evaluation ? `<span class="tag">거래량 ${r.volume_evaluation}</span>` : ""}
             </div>
           </div>
-        </div>
-      `).join("");
+        </div>`).join("");
     }
-
     html += `<div class="card">
-      <p class="card-title">오늘의 발굴결과 TOP5 <span>${batchBadge(discovery.timestamp)}</span></p>
-      ${reliabilityHtml}
+      <p class="card-title">ETF 매수기회 분석 TOP5 <span>${batchBadge(discovery.timestamp)}</span></p>
+      ${marketRiskHtml}
+      <div class="tag-row" style="margin-bottom:8px">${countHtml}</div>
       ${sortNote}
       ${topHtml}
-      <button class="expand-btn" id="toggleAllBtn">기본 30개 종목 전체보기 (탭하면 근거 펼쳐짐) ▾</button>
+      <div style="font-size:10px;color:var(--text-sub);margin-top:8px">
+        기본 30개는 거래대금과 기초노출 분산으로 구성한 감시대상이며, 매수추천 30개라는 뜻이 아닙니다.
+      </div>
+      <button class="expand-btn" id="toggleAllBtn">감시대상 전체보기 (탭하면 근거 펼쳐짐) ▾</button>
       <div id="allResultsBox" style="display:none;margin-top:6px">${allHtml}</div>
     </div>`;
   }
@@ -722,11 +742,11 @@ async function loadDashboard() {
     html += `<div class="card">
       <p class="card-title">시장 위험도 (참고) <span>${batchBadge(risk.timestamp)}</span></p>
       <div class="risk-score">
-        <span class="num">${risk.composite_score}</span>
+        <span class="num">${risk.composite_score ?? "-"}</span>
         <span class="badge ${risk.level}">${risk.level}</span>
       </div>
       <div style="font-size:13px;font-weight:600;margin-top:6px;color:var(--text)">${riskGuidance(risk.level)}</div>
-      <div style="font-size:11px;color:var(--text-sub);margin-top:2px">4개 거시지표 종합 (0=안정 ~ 100=위험). 미국 지표 3종은 전일 기준, 코스피는 당일 기준으로 시차가 있습니다.</div>
+      <div style="font-size:11px;color:var(--text-sub);margin-top:2px">4개 거시지표 중 확보된 지표만 가중 재산출합니다. 데이터 충족률 ${risk.coverage_pct ?? 0}% · 누락 지표는 저위험으로 간주하지 않습니다. 미국 지표 3종은 전일 기준, 코스피는 당일 기준으로 시차가 있습니다.</div>
       <div class="component-row">
         <span class="component-label">VIX 변동성지수 ${asOf(c.vix, "미국 전일 기준")}</span>
         <span class="component-value"><span class="dot ${vix.cls}"></span>${c.vix?.raw ?? "-"} · ${vix.text}</span>

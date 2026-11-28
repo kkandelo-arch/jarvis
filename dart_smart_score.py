@@ -1,8 +1,10 @@
 """
-DC 자비스 - DART 스마트발굴 (v1.4 - 개별 종목 증가율 극단치 클리핑 추가)
-반기(가장 최신) -> 1분기 -> 작년 3분기 -> 작년 연간 순으로 시도해 가장 최근 실적을 우선 사용
-전기 금액이 0에 가까워 증가율(%)이 비정상적으로 폭발하는 걸 막기 위해
-개별 종목 단위에서 -100%~+300% 범위로 먼저 클리핑한 뒤 가중평균
+DC 자비스 - DART 스마트발굴 v1.6
+기업별 DART 공시검색(list.json)으로 최신 유효 정기보고서를 탐색한다.
+정기보고서의 사업연도·보고서 종류·접수일을 확인한 뒤 재무 API를 조회한다.
+분기·반기 손익은 당기 3개월(thstrm_amount)과 전년 동기(frmtrm_q_amount)를 비교한다.
+실제 접수번호·접수일·보고서명·연결/별도 구분을 구성종목별로 보존한다.
+개별 종목 증가율은 -100%~+300% 범위로 클리핑한 뒤 가중평균한다.
 """
 import json
 import os
@@ -14,18 +16,13 @@ from pykrx import stock
 
 DART_API_KEY = os.environ["DART_API_KEY"]
 DART_FINANCIAL_URL = "https://opendart.fss.or.kr/api/fnlttSinglAcntAll.json"
+DART_DISCLOSURE_URL = "https://opendart.fss.or.kr/api/list.json"
 
 TOP_N_HOLDINGS = 5
 REQUEST_DELAY_SEC = 0.3
 
-CUR_YEAR = datetime.now().year
-REPORT_ATTEMPTS = [
-    (CUR_YEAR, "11012"),       # 올해 반기보고서 (가장 최신, 8월 중순 마감)
-    (CUR_YEAR, "11013"),       # 올해 1분기보고서
-    (CUR_YEAR - 1, "11014"),   # 작년 3분기보고서
-    (CUR_YEAR - 1, "11011"),   # 작년 사업보고서(연간)
-]
 FS_DIV_ATTEMPTS = ["CFS", "OFS"]
+CORP_MAP_TIMESTAMP = None
 
 
 def load_universe():
@@ -41,8 +38,10 @@ def load_universe():
 
 
 def load_corp_map():
+    global CORP_MAP_TIMESTAMP
     with open("data/dart_corp_map.json", "r", encoding="utf-8") as f:
         data = json.load(f)
+    CORP_MAP_TIMESTAMP = data.get("timestamp")
     return data.get("mapping", {})
 
 
@@ -52,6 +51,7 @@ def find_holdings_date(ticker):
         try:
             df = stock.get_etf_portfolio_deposit_file(ticker, candidate)
             if not df.empty:
+                df.attrs["holdings_date"] = candidate
                 return df
         except Exception:
             continue
@@ -61,18 +61,24 @@ def find_holdings_date(ticker):
 def get_top_holdings(etf_ticker):
     df = find_holdings_date(etf_ticker)
     if df is None or df.empty:
-        return []
+        return [], {"holding_count": 0, "top_n_weight_pct": 0.0, "holdings_date": None}
 
     df = df.copy()
     df["금액"] = df["금액"].astype(float)
     total = df["금액"].sum()
     if total <= 0:
-        return []
+        return [], {"holding_count": 0, "top_n_weight_pct": 0.0, "holdings_date": None}
 
     df["계산비중"] = df["금액"] / total
-    df = df.sort_values("계산비중", ascending=False).head(TOP_N_HOLDINGS)
-
-    return [(idx, round(row["계산비중"], 4)) for idx, row in df.iterrows()]
+    df = df.sort_values("계산비중", ascending=False)
+    all_count = len(df)
+    selected = df.head(TOP_N_HOLDINGS)
+    meta = {
+        "holding_count": all_count,
+        "top_n_weight_pct": round(float(selected["계산비중"].sum()) * 100, 2),
+        "holdings_date": df.attrs.get("holdings_date"),
+    }
+    return [(idx, round(row["계산비중"], 6)) for idx, row in selected.iterrows()], meta
 
 
 def parse_amount(raw):
@@ -84,8 +90,121 @@ def parse_amount(raw):
         return None
 
 
+def _report_period(report_name):
+    """DART 공시명에서 정기보고서 종류와 대상 사업연도를 추출한다."""
+    import re
+
+    name = (report_name or "").strip()
+    match = re.search(r"\((20\d{2})[./-](0[369]|12)\)", name)
+    if not match:
+        match = re.search(r"(20\d{2})\s*년?\s*(3분기|반기|1분기|사업)", name)
+        if not match:
+            return None
+        year = int(match.group(1))
+        label = match.group(2)
+        code = {
+            "3분기": "11014", "반기": "11012",
+            "1분기": "11013", "사업": "11011",
+        }[label]
+        period_month = {"11014": 9, "11012": 6, "11013": 3, "11011": 12}[code]
+    else:
+        year = int(match.group(1))
+        month = int(match.group(2))
+        if "사업보고서" in name and month == 12:
+            code = "11011"
+        elif "반기보고서" in name and month == 6:
+            code = "11012"
+        elif "분기보고서" in name and month == 3:
+            code = "11013"
+        elif "분기보고서" in name and month == 9:
+            code = "11014"
+        else:
+            return None
+        period_month = month
+
+    report_label = {
+        "11011": "사업보고서", "11012": "반기보고서",
+        "11013": "1분기보고서", "11014": "3분기보고서",
+    }[code]
+    period_label = {
+        "11011": "연간", "11012": "4~6월",
+        "11013": "1~3월", "11014": "7~9월",
+    }[code]
+    return {
+        "year": year,
+        "report_code": code,
+        "report_name": report_label,
+        "period_label": period_label,
+        "period_key": year * 100 + period_month,
+    }
+
+
+def get_latest_periodic_reports(corp_code):
+    """
+    공시검색 API에서 회사별 최신 정기보고서를 찾는다.
+    last_reprt_at=Y로 DART가 제공하는 최종보고서 기준으로 조회한다.
+    """
+    today = datetime.now()
+    params = {
+        "crtfc_key": DART_API_KEY,
+        "corp_code": corp_code,
+        "bgn_de": (today - timedelta(days=800)).strftime("%Y%m%d"),
+        "end_de": today.strftime("%Y%m%d"),
+        "last_reprt_at": "Y",
+        "pblntf_ty": "A",
+        "sort": "date",
+        "sort_mth": "desc",
+        "page_no": "1",
+        "page_count": "100",
+    }
+    try:
+        response = requests.get(DART_DISCLOSURE_URL, params=params, timeout=20)
+        data = response.json()
+    except Exception as exc:
+        print(f"[경고] {corp_code} DART 공시목록 조회 실패: {exc}")
+        return []
+
+    if data.get("status") != "000":
+        if data.get("status") != "013":
+            print(f"[경고] {corp_code} DART 공시목록 오류: {data.get('status')} {data.get('message')}")
+        return []
+
+    candidates = []
+    for item in data.get("list", []):
+        report_name = item.get("report_nm", "")
+        period = _report_period(report_name)
+        if not period:
+            continue
+        receipt_no = item.get("rcept_no") or ""
+        receipt_date = item.get("rcept_dt") or (receipt_no[:8] if len(receipt_no) >= 8 else "")
+        if not receipt_date:
+            continue
+        candidates.append({
+            **period,
+            "filing_date": receipt_date,
+            "receipt_no": receipt_no or None,
+            "disclosure_name": report_name,
+        })
+
+    # 대상기간이 가장 최신인 보고서를 우선하고, 동일 기간이면 최근 접수본을 우선한다.
+    candidates.sort(
+        key=lambda item: (item["period_key"], item["filing_date"]),
+        reverse=True,
+    )
+    return candidates
+
+
 def get_net_income_growth(corp_code, corp_name, debug_shown):
-    for year, reprt_code in REPORT_ATTEMPTS:
+    reports = get_latest_periodic_reports(corp_code)
+    if not reports:
+        return None, None
+
+    for report in reports:
+        year = report["year"]
+        reprt_code = report["report_code"]
+        report_name = report["report_name"]
+        period_label = report["period_label"]
+
         for fs_div in FS_DIV_ATTEMPTS:
             try:
                 params = {
@@ -99,38 +218,68 @@ def get_net_income_growth(corp_code, corp_name, debug_shown):
                 data = resp.json()
 
                 if not debug_shown[0]:
-                    print(f"[디버그] DART 응답 예시(연도{year}, 보고서{reprt_code}, {fs_div}): status={data.get('status')}")
+                    print(
+                        f"[디버그] DART 재무응답 예시(연도{year}, 보고서{reprt_code}, {fs_div}): "
+                        f"status={data.get('status')}"
+                    )
                     debug_shown[0] = True
 
                 if data.get("status") != "000":
                     continue
 
-                rows = [r for r in data.get("list", []) if r.get("account_nm") == "당기순이익"]
+                rows = [
+                    row for row in data.get("list", [])
+                    if row.get("sj_div") in ("IS", "CIS")
+                    and row.get("account_nm") == "당기순이익"
+                ]
                 if not rows:
-                    rows = [r for r in data.get("list", []) if "당기순이익" in (r.get("account_nm") or "")]
+                    rows = [
+                        row for row in data.get("list", [])
+                        if row.get("sj_div") in ("IS", "CIS")
+                        and "당기순이익" in (row.get("account_nm") or "")
+                    ]
                 if not rows:
                     continue
 
-                row = rows[0]
+                row = next((item for item in rows if item.get("sj_div") == "CIS"), rows[0])
                 this_term = parse_amount(row.get("thstrm_amount"))
-                prev_term = parse_amount(row.get("frmtrm_amount"))
+                if reprt_code == "11011":
+                    prev_raw = row.get("frmtrm_amount")
+                    comparison_basis = "전년 연간"
+                else:
+                    prev_raw = row.get("frmtrm_q_amount")
+                    comparison_basis = "전년 동기 3개월"
+                    if prev_raw in (None, "", "-"):
+                        continue
 
+                prev_term = parse_amount(prev_raw)
                 if this_term is None or prev_term is None or prev_term == 0:
                     continue
 
                 growth_pct = (this_term - prev_term) / abs(prev_term) * 100
-                # 전기 금액이 0에 가까우면 %가 수천~수만%로 폭발하는 착시가 생기므로,
-                # 개별 종목 단위에서 먼저 상한선을 씌워 가중평균 왜곡을 방지
                 growth_pct = max(-100, min(300, growth_pct))
-                period_label = f"{year}년 보고서{reprt_code} {fs_div} ({row.get('thstrm_nm')} vs {row.get('frmtrm_nm')})"
-                return round(growth_pct, 2), period_label
+                metadata = {
+                    "source": f"{year}년 {report_name} {fs_div} ({period_label})",
+                    "report_year": year,
+                    "report_code": reprt_code,
+                    "report_name": report_name,
+                    "disclosure_name": report.get("disclosure_name"),
+                    "period_label": period_label,
+                    "filing_date": report.get("filing_date"),
+                    "receipt_no": report.get("receipt_no"),
+                    "fs_div": fs_div,
+                    "comparison_basis": comparison_basis,
+                }
+                return round(growth_pct, 2), metadata
 
-            except Exception as e:
-                print(f"[경고] {corp_code} DART 조회 실패({year}/{reprt_code}/{fs_div}): {e}")
+            except Exception as exc:
+                print(
+                    f"[경고] {corp_code} 재무조회 실패"
+                    f"({year}/{reprt_code}/{fs_div}): {exc}"
+                )
                 continue
 
     return None, None
-
 
 def score_growth(growth_pct):
     if growth_pct is None:
@@ -149,19 +298,21 @@ def main():
 
     for etf_ticker, etf_name in universe:
         try:
-            holdings = get_top_holdings(etf_ticker)
+            holdings, holdings_meta = get_top_holdings(etf_ticker)
             if not holdings:
                 print(f"[경고] {etf_name}({etf_ticker}) 구성종목 조회 실패, 스킵")
                 continue
 
             holding_scores = []
+            mapped_weight = 0.0
             for stock_code, weight in holdings:
                 corp_info = corp_map.get(stock_code)
                 if not corp_info:
                     print(f"[정보] {etf_name} 구성종목 {stock_code} DART 매핑 없음(상장사 아닐 수 있음), 스킵")
                     continue
+                mapped_weight += weight
 
-                growth_pct, source = get_net_income_growth(
+                growth_pct, source_meta = get_net_income_growth(
                     corp_info["corp_code"], corp_info["corp_name"], debug_shown
                 )
                 time.sleep(REQUEST_DELAY_SEC)
@@ -176,10 +327,10 @@ def main():
                         "corp_name": corp_info["corp_name"],
                         "weight": weight,
                         "net_income_growth_pct": growth_pct,
-                        "source": source,
+                        **source_meta,
                     }
                 )
-                print(f"[디버그] {corp_info['corp_name']} 사용된 기준: {source}, 증가율 {growth_pct}%")
+                print(f"[디버그] {corp_info['corp_name']} 사용된 기준: {source_meta['source']} · 접수일 {source_meta['filing_date']}, 증가율 {growth_pct}%")
 
             if not holding_scores:
                 print(f"[경고] {etf_name}({etf_ticker}) 유효한 재무데이터 없음, 스킵")
@@ -198,10 +349,25 @@ def main():
                     "smart_score": smart_score,
                     "weighted_avg_growth_pct": round(weighted_growth, 2),
                     "scored_holdings_count": len(holding_scores),
+                    "holdings_total_count": holdings_meta["holding_count"],
+                    "top_n_holdings_count": len(holdings),
+                    "top_n_weight_coverage_pct": holdings_meta['top_n_weight_pct'],
+                    "mapped_weight_coverage_pct": round(mapped_weight * 100, 2),
+                    "scored_weight_coverage_pct": round(sum(h["weight"] for h in holding_scores) * 100, 2),
+                    "analysis_scope": f"상위 {TOP_N_HOLDINGS}개 구성종목 부분분석",
+                    "holdings_date": holdings_meta["holdings_date"],
+                    "financial_data_as_of": max(
+                        (h["filing_date"] for h in holding_scores if h.get("filing_date")),
+                        default=None,
+                    ),
+                    "report_periods": sorted({
+                        f"{h['report_year']} {h['report_name']} ({h['period_label']})"
+                        for h in holding_scores
+                    }),
                     "holdings": holding_scores,
                 }
             )
-            print(f"[디버그] {etf_name}({etf_ticker}) 스마트점수 {smart_score} (가중평균 증가율 {round(weighted_growth,2)}%)")
+            print(f"[디버그] {etf_name}({etf_ticker}) 부분분석 점수 {smart_score} · 상위{TOP_N_HOLDINGS} 비중 {holdings_meta['top_n_weight_pct']}% · 분석완료 비중 {round(sum(h['weight'] for h in holding_scores)*100,2)}%")
 
         except Exception as e:
             print(f"[경고] {etf_name}({etf_ticker}) 처리 중 오류, 스킵: {e}")
@@ -209,6 +375,7 @@ def main():
 
     output = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
+        "corp_map_timestamp": CORP_MAP_TIMESTAMP,
         "scored_count": len(results),
         "results": results,
     }
