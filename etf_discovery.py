@@ -54,6 +54,7 @@ def load_market_risk():
         "score": score if isinstance(score, (int, float)) else None,
         "level": data.get("level", "데이터부족"),
         "timestamp": data.get("timestamp"),
+        "coverage_pct": data.get("coverage_pct"),
     }
 
 
@@ -122,12 +123,12 @@ def evaluate_volume(ohlcv, momentum_pct):
     volumes = ohlcv["거래량"].dropna()
     if len(volumes) < 20:
         return None, None, "데이터부족"
-    base = float(volumes.tail(20).mean())
+    base = float(volumes.iloc[-20:-5].mean())
     if base <= 0:
         return None, None, "데이터부족"
     ratio = float(volumes.tail(5).mean()) / base
-    # 거래량은 방향성이 아닌 참여도 확인용 보조지표
-    direction = 1 if momentum_pct is None or momentum_pct >= 0 else -1
+    # 거래량 급증은 가격 방향에 따라 매수·매도 압력으로 구분한다.
+    direction = 1 if momentum_pct is not None and momentum_pct > 0 else -1 if momentum_pct is not None and momentum_pct < 0 else 0
     score = round(max(0, min(100, 50 + (ratio - 1) * 25 * direction)))
     label = "급증" if ratio >= 1.5 else "증가" if ratio >= 1.15 else "보통" if ratio >= 0.8 else "감소"
     return round(ratio, 2), score, label
