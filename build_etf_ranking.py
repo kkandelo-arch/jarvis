@@ -10,8 +10,8 @@ from pykrx import stock
 
 EXCLUDE_KEYWORDS = [
     "레버리지", "인버스", "곱버스",
-    "국고채", "회사채", "단기채", "머니마켓", "금리",
-    "(H)",
+    "국고채", "회사채", "단기채", "종합채권", "채권혼합", "채권",
+    "머니마켓", "금리", "(H)", "커버드콜",
 ]
 
 TODAY = datetime.now()
@@ -67,7 +67,8 @@ def classify_exposure(name):
     """동일 지수·테마의 운용사별 중복을 줄이기 위한 기초노출 분류."""
     n = name.upper().replace(" ", "")
     if "코스닥150" in n: return "국내지수", "KOSDAQ150"
-    if "200" in n and any(x in n for x in ["KODEX", "TIGER", "RISE", "PLUS", "ACE"]): return "국내지수", "KOSPI200"
+    if "200" in n and any(x in n for x in ["KODEX", "TIGER", "RISE", "PLUS", "ACE", "KIWOOM", "SOL", "HANARO", "ARIRANG"]): return "국내지수", "KOSPI200"
+    if "코스피" in n: return "국내지수", "KOSPI_COMPOSITE"
     if "S&P500" in n or "S&P" in n: return "미국대표지수", "SP500"
     if "나스닥100" in n: return "미국대표지수", "NASDAQ100"
     if "필라델피아반도체" in n: return "반도체", "PHLX_SEMI"
@@ -82,7 +83,13 @@ def classify_exposure(name):
     if "방산" in n or "우주" in n: return "방산우주", "DEFENSE_SPACE"
     if "금현물" in n or "골드" in n: return "금", "GOLD"
     if "리츠" in n: return "리츠", "REIT"
-    if "배당" in n or "커버드콜" in n: return "배당인컴", "DIVIDEND_INCOME"
+    if "화장품" in n: return "뷰티", "BEAUTY"
+    if "조선" in n: return "조선", "SHIPBUILDING"
+    if "증권" in n: return "금융", "SECURITIES"
+    if "KPOP" in n or "K-POP" in n: return "엔터테인먼트", "KPOP"
+    if "광통신" in n: return "통신인프라", "OPTICAL_NETWORK"
+    if "미국테크TOP10" in n: return "미국빅테크", "US_MEGA_TECH"
+    if "배당" in n: return "배당", "DIVIDEND"
     return "기타", "NAME:" + n
 
 
