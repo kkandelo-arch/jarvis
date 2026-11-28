@@ -67,7 +67,7 @@ def classify_exposure(name):
     """동일 지수·테마의 운용사별 중복을 줄이기 위한 기초노출 분류."""
     n = name.upper().replace(" ", "")
     if "코스닥150" in n: return "국내지수", "KOSDAQ150"
-    if "200" in n and any(x in n for x in ["KODEX", "TIGER", "RISE", "PLUS", "ACE", "KIWOOM", "SOL", "HANARO", "ARIRANG"]): return "국내지수", "KOSPI200"
+    if "200" in n and any(x in n for x in ["KODEX", "TIGER", "RISE", "PLUS", "ACE", "KIWOOM", "SOL", "HANARO", "ARIRANG", "1Q"]): return "국내지수", "KOSPI200"
     if "코스피" in n: return "국내지수", "KOSPI_COMPOSITE"
     if "S&P500" in n or "S&P" in n: return "미국대표지수", "SP500"
     if "나스닥100" in n: return "미국대표지수", "NASDAQ100"
@@ -82,6 +82,7 @@ def classify_exposure(name):
     if "바이오" in n or "헬스케어" in n: return "바이오헬스", "BIO_HEALTH"
     if "방산" in n or "우주" in n: return "방산우주", "DEFENSE_SPACE"
     if "금현물" in n or "골드" in n: return "금", "GOLD"
+    if "삼성그룹" in n: return "국내그룹주", "SAMSUNG_GROUP"
     if "리츠" in n: return "리츠", "REIT"
     if "화장품" in n: return "뷰티", "BEAUTY"
     if "조선" in n: return "조선", "SHIPBUILDING"
