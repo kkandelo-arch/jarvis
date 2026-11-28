@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pykrx import stock
 from send_push import send_notification
 
-EXCLUDE_KEYWORDS = ["레버리지", "인버스", "곱버스", "국고채", "회사채", "단기채", "종합채권", "채권혼합", "채권", "머니마켓", "금리", "(H)", "커버드콜"]
+EXCLUDE_KEYWORDS = ["레버리지", "인버스", "곱버스", "국고채", "국채", "미국채", "회사채", "단기채", "종합채권", "채권혼합", "채권", "머니마켓", "금리", "(H)", "커버드콜"]
 BASE_WEIGHTS = {"momentum_20d": 0.30, "trend_60d": 0.25, "supply_flow": 0.35, "volume": 0.10}
 MIN_COVERAGE_FOR_DECISION = 0.65
 TODAY = datetime.now()
