@@ -293,7 +293,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-09-15-01"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-11-28-02"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -461,16 +461,22 @@ async function pollUntilFresh(requestedAt) {
 
 async function loadDashboard() {
  try {
-  const [risk, discovery, portfolio, alerts, health, backtest] = await Promise.all([
+  const [risk, discovery, portfolio, alerts, health, backtest, holdingsConfig, watchlistConfig, top30Config] = await Promise.all([
     fetchJson("risk_score.json"),
     fetchJson("etf_discovery.json"),
     fetchJson("portfolio_snapshot.json"),
     fetchJson("risk_alerts.json"),
     fetchJson("system_health.json"),
     fetchJson("backtest_result.json"),
+    fetchJson("holdings.json"),
+    fetchJson("custom_universe.json"),
+    fetchJson("etf_top30.json"),
   ]);
 
-  const holdingsTickers = (portfolio?.items || []).map(it => it.ticker);
+  // 보유종목 원본을 기준으로 표시하고, 평가 스냅샷은 가격/손익 보조자료로만 사용
+  const holdingSource = Array.isArray(holdingsConfig) ? holdingsConfig : [];
+  const snapshotByTicker = new Map((portfolio?.items || []).map(it => [it.ticker, it]));
+  const holdingsTickers = holdingSource.map(it => it.ticker).filter(Boolean);
   const liveData = await fetchLiveQuotes(holdingsTickers);
 
   let html = "";
@@ -489,60 +495,56 @@ async function loadDashboard() {
     <div id="triggerStatus" style="font-size:11px;color:var(--text-sub);margin-top:4px"></div>
   </div>`;
 
-  // ① 보유종목 손익 — 최우선, 실시간 현재가 반영
-  if (portfolio && portfolio.holdings_count > 0) {
-    let totalCost = 0;
-    let totalEval = 0;
-    let allLive = true;
-
-    const rows = portfolio.items.map(it => {
-      const lq = liveData?.quotes?.[it.ticker];
-      const hasLive = lq && lq.price !== undefined && lq.price !== null;
-      if (!hasLive) allLive = false;
-
-      const currentPrice = hasLive ? lq.price : it.current_price;
-      const cost = it.quantity * it.avg_price;
-      const evalAmount = Math.round(it.quantity * currentPrice);
-      const pnlAmount = evalAmount - cost;
-      const pnlPct = cost > 0 ? Math.round((pnlAmount / cost) * 10000) / 100 : 0;
-
-      totalCost += cost;
-      totalEval += evalAmount;
-
-      return { ...it, currentPrice, evalAmount, pnlAmount, pnlPct, hasLive };
+  // ① 보유종목 — holdings.json 원본을 기준으로 항상 표시
+  if (holdingSource.length > 0) {
+    const rows = holdingSource.map(h => {
+      const snap = snapshotByTicker.get(h.ticker) || {};
+      const lq = liveData?.quotes?.[h.ticker];
+      const livePrice = lq && lq.price !== undefined && lq.price !== null ? Number(lq.price) : null;
+      const batchPrice = snap.current_price !== undefined && snap.current_price !== null ? Number(snap.current_price) : null;
+      const currentPrice = livePrice ?? batchPrice;
+      const cost = Number(h.quantity || 0) * Number(h.avg_price || 0);
+      const evalAmount = currentPrice !== null ? Math.round(Number(h.quantity || 0) * currentPrice) : null;
+      const pnlAmount = evalAmount !== null ? evalAmount - cost : null;
+      const pnlPct = cost > 0 && pnlAmount !== null ? Math.round((pnlAmount / cost) * 10000) / 100 : null;
+      return { ...h, currentPrice, cost, evalAmount, pnlAmount, pnlPct, hasLive: livePrice !== null };
     });
-
-    const totalPnlAmount = totalEval - totalCost;
-    const totalPnlPct = totalCost > 0 ? Math.round((totalPnlAmount / totalCost) * 10000) / 100 : 0;
-
-    let itemsHtml = rows.map(it => `
+    const pricedRows = rows.filter(it => it.evalAmount !== null);
+    const totalCost = pricedRows.reduce((s,it)=>s+it.cost,0);
+    const totalEval = pricedRows.reduce((s,it)=>s+it.evalAmount,0);
+    const totalPnl = totalEval-totalCost;
+    const totalPct = totalCost>0 ? Math.round(totalPnl/totalCost*10000)/100 : null;
+    const itemsHtml = rows.map(it => `
       <div class="item-row">
         <div>
           <div class="item-name">${it.name}</div>
-          <div class="item-reason">${it.quantity}주 · 평단 ${fmtNum(it.avg_price)}원 → 현재 ${fmtNum(it.currentPrice)}원${it.hasLive ? "" : " (배치값)"}</div>
+          <div class="item-reason">${it.ticker} · ${it.quantity}주 · 평단 ${fmtNum(it.avg_price)}원</div>
+          <div class="item-reason">${it.currentPrice !== null ? `현재 ${fmtNum(it.currentPrice)}원${it.hasLive ? " (실시간)" : " (최근 저장값)"}` : "현재가 조회 대기 · 보유정보는 정상 등록됨"}</div>
         </div>
         <div style="text-align:right">
-          <div class="${pnlClass(it.pnlPct)}">${pnlSign(it.pnlPct)}</div>
-          <div class="item-reason">${it.pnlAmount >= 0 ? "+" : ""}${fmtNum(it.pnlAmount)}원 · 평가 ${fmtNum(it.evalAmount)}원</div>
+          ${it.pnlPct !== null ? `<div class="${pnlClass(it.pnlPct)}">${pnlSign(it.pnlPct)}</div><div class="item-reason">${it.pnlAmount >= 0 ? "+" : ""}${fmtNum(it.pnlAmount)}원</div>` : ""}
+          ${it.evalAmount !== null ? `<div class="item-reason">평가 ${fmtNum(it.evalAmount)}원</div>` : ""}
         </div>
       </div>
     `).join("");
-
     html += `<div class="card">
-      <p class="card-title">보유종목 손익 <span>${liveData ? liveBadge(liveData.fetched_at) : "🕐 실시간 조회 실패, 배치값 표시"}</span></p>
-      <div class="risk-score">
-        <span class="num ${pnlClass(totalPnlPct)}">${pnlSign(totalPnlPct)}</span>
-        <span style="color:var(--text-sub);font-size:13px">${totalPnlAmount >= 0 ? "+" : ""}${fmtNum(Math.round(totalPnlAmount))}원</span>
-      </div>
-      <div style="font-size:12px;color:var(--text-sub);margin-top:2px">평가금액 ${fmtNum(totalEval)}원 · 매입금액 ${fmtNum(totalCost)}원</div>
+      <p class="card-title">보유종목 (${rows.length}개) <span>${liveData ? liveBadge(liveData.fetched_at) : "🕐 현재가 확인 중"}</span></p>
+      ${pricedRows.length ? `<div class="risk-score"><span class="num ${totalPct !== null ? pnlClass(totalPct) : ""}">${totalPct !== null ? pnlSign(totalPct) : "-"}</span><span style="color:var(--text-sub);font-size:13px">${totalPct !== null ? (totalPnl>=0?"+":"")+fmtNum(Math.round(totalPnl))+"원" : "평가 미확정"}</span></div><div style="font-size:12px;color:var(--text-sub);margin-top:2px">확인된 ${pricedRows.length}/${rows.length}개 종목 기준 평가금액 ${fmtNum(totalEval)}원</div>` : ""}
       ${itemsHtml}
     </div>`;
   } else {
-    html += `<div class="card">
-      <p class="card-title">보유종목 손익</p>
-      <div class="empty">보유종목이 없습니다 (data/holdings.json에 입력)</div>
-    </div>`;
+    html += `<div class="card"><p class="card-title">보유종목</p><div class="empty">등록된 보유종목이 없습니다</div></div>`;
   }
+
+  // 사용자가 직접 등록한 감시종목은 가격변동 발생 여부와 관계없이 목록 표시
+  const customWatch = Array.isArray(watchlistConfig) ? watchlistConfig : [];
+  const defaultWatch = Array.isArray(top30Config?.top30) ? top30Config.top30 : [];
+  const watchRows = [...customWatch, ...defaultWatch.filter(x => !customWatch.some(w => w.ticker === x.ticker))];
+  html += `<div class="card">
+    <p class="card-title">감시종목 (${watchRows.length}개)</p>
+    <div class="item-reason" style="margin-bottom:8px">사용자 등록 ${customWatch.length}개 · 기본 거래대금 상위 ${defaultWatch.length}개</div>
+    ${watchRows.length ? watchRows.map(w => `<div class="item-row"><div><div class="item-name">${w.name}</div><div class="item-reason">${w.ticker}${customWatch.some(c=>c.ticker===w.ticker) ? " · 직접 등록" : " · 기본 감시"}</div></div></div>`).join("") : '<div class="empty">등록된 감시종목이 없습니다</div>'}
+  </div>`;
 
   // ② 리밸런싱 검토 (보유종목 최우선 정렬)
   if (alerts && alerts.alerts) {
