@@ -10,7 +10,7 @@ from pykrx import stock
 
 EXCLUDE_KEYWORDS = [
     "레버리지", "인버스", "곱버스",
-    "국고채", "회사채", "단기채", "종합채권", "채권혼합", "채권",
+    "국고채", "국채", "미국채", "회사채", "단기채", "종합채권", "채권혼합", "채권",
     "머니마켓", "금리", "(H)", "커버드콜",
 ]
 
@@ -78,6 +78,7 @@ def classify_exposure(name):
     if "휴머노이드" in n or "로봇" in n: return "로봇", "ROBOTICS"
     if "전력" in n or "전력설비" in n: return "전력인프라", "POWER"
     if "2차전지" in n or "배터리" in n: return "2차전지", "BATTERY"
+    if "광통신" in n: return "통신인프라", "OPTICAL_NETWORK"
     if "AI" in n: return "AI", "AI_GENERAL"
     if "바이오" in n or "헬스케어" in n: return "바이오헬스", "BIO_HEALTH"
     if "방산" in n or "우주" in n: return "방산우주", "DEFENSE_SPACE"
@@ -88,7 +89,6 @@ def classify_exposure(name):
     if "조선" in n: return "조선", "SHIPBUILDING"
     if "증권" in n: return "금융", "SECURITIES"
     if "KPOP" in n or "K-POP" in n: return "엔터테인먼트", "KPOP"
-    if "광통신" in n: return "통신인프라", "OPTICAL_NETWORK"
     if "미국테크TOP10" in n or "미국빅테크" in n: return "미국빅테크", "US_MEGA_TECH"
     if "엔비디아" in n: return "AI반도체", "NVIDIA_VALUE_CHAIN"
     if "태양광" in n or "ESS" in n: return "에너지전환", "SOLAR_ESS"
