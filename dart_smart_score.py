@@ -1,8 +1,9 @@
 """
-DC 자비스 - DART 스마트발굴 (v1.4 - 개별 종목 증가율 극단치 클리핑 추가)
-반기(가장 최신) -> 1분기 -> 작년 3분기 -> 작년 연간 순으로 시도해 가장 최근 실적을 우선 사용
-전기 금액이 0에 가까워 증가율(%)이 비정상적으로 폭발하는 걸 막기 위해
-개별 종목 단위에서 -100%~+300% 범위로 먼저 클리핑한 뒤 가중평균
+DC 자비스 - DART 스마트발굴 v1.5
+당해 연도 3분기 -> 반기 -> 1분기 -> 전년도 연간 순으로 최신 공시를 우선 사용한다.
+분기·반기 손익은 당기 3개월(thstrm_amount)과 전년 동기(frmtrm_q_amount)를 비교한다.
+실제 접수일과 보고서 코드, 연결/별도 구분을 구성종목별로 보존한다.
+개별 종목 증가율은 -100%~+300% 범위로 클리핑한 뒤 가중평균한다.
 """
 import json
 import os
@@ -20,10 +21,10 @@ REQUEST_DELAY_SEC = 0.3
 
 CUR_YEAR = datetime.now().year
 REPORT_ATTEMPTS = [
-    (CUR_YEAR, "11012"),       # 올해 반기보고서 (가장 최신, 8월 중순 마감)
-    (CUR_YEAR, "11013"),       # 올해 1분기보고서
-    (CUR_YEAR - 1, "11014"),   # 작년 3분기보고서
-    (CUR_YEAR - 1, "11011"),   # 작년 사업보고서(연간)
+    (CUR_YEAR, "11014", "3분기보고서", "7~9월"),
+    (CUR_YEAR, "11012", "반기보고서", "4~6월"),
+    (CUR_YEAR, "11013", "1분기보고서", "1~3월"),
+    (CUR_YEAR - 1, "11011", "사업보고서", "연간"),
 ]
 FS_DIV_ATTEMPTS = ["CFS", "OFS"]
 
@@ -85,7 +86,7 @@ def parse_amount(raw):
 
 
 def get_net_income_growth(corp_code, corp_name, debug_shown):
-    for year, reprt_code in REPORT_ATTEMPTS:
+    for year, reprt_code, report_name, period_label in REPORT_ATTEMPTS:
         for fs_div in FS_DIV_ATTEMPTS:
             try:
                 params = {
@@ -105,32 +106,60 @@ def get_net_income_growth(corp_code, corp_name, debug_shown):
                 if data.get("status") != "000":
                     continue
 
-                rows = [r for r in data.get("list", []) if r.get("account_nm") == "당기순이익"]
+                rows = [
+                    r for r in data.get("list", [])
+                    if r.get("sj_div") in ("IS", "CIS")
+                    and r.get("account_nm") == "당기순이익"
+                ]
                 if not rows:
-                    rows = [r for r in data.get("list", []) if "당기순이익" in (r.get("account_nm") or "")]
+                    rows = [
+                        r for r in data.get("list", [])
+                        if r.get("sj_div") in ("IS", "CIS")
+                        and "당기순이익" in (r.get("account_nm") or "")
+                    ]
                 if not rows:
                     continue
 
-                row = rows[0]
+                # 연결 손익계산서의 당기순이익 행을 우선 선택한다.
+                row = next((r for r in rows if r.get("sj_div") == "CIS"), rows[0])
                 this_term = parse_amount(row.get("thstrm_amount"))
-                prev_term = parse_amount(row.get("frmtrm_amount"))
+                if reprt_code == "11011":
+                    prev_raw = row.get("frmtrm_amount")
+                    comparison_basis = "전년 연간"
+                else:
+                    # 분기·반기 손익계산서의 전년 동기 3개월 금액을 우선 사용한다.
+                    prev_raw = row.get("frmtrm_q_amount")
+                    comparison_basis = "전년 동기 3개월"
+                    if prev_raw in (None, "", "-"):
+                        prev_raw = row.get("frmtrm_amount")
 
+                prev_term = parse_amount(prev_raw)
                 if this_term is None or prev_term is None or prev_term == 0:
                     continue
 
                 growth_pct = (this_term - prev_term) / abs(prev_term) * 100
-                # 전기 금액이 0에 가까우면 %가 수천~수만%로 폭발하는 착시가 생기므로,
-                # 개별 종목 단위에서 먼저 상한선을 씌워 가중평균 왜곡을 방지
                 growth_pct = max(-100, min(300, growth_pct))
-                period_label = f"{year}년 보고서{reprt_code} {fs_div} ({row.get('thstrm_nm')} vs {row.get('frmtrm_nm')})"
-                return round(growth_pct, 2), period_label
+                receipt_no = row.get("rcept_no") or ""
+                filing_date = receipt_no[:8] if len(receipt_no) >= 8 else None
+                source = f"{year}년 {report_name} {fs_div} ({period_label})"
+                metadata = {
+                    "source": source,
+                    "report_year": year,
+                    "report_code": reprt_code,
+                    "report_name": report_name,
+                    "period_label": period_label,
+                    "filing_date": filing_date,
+                    "receipt_no": receipt_no or None,
+                    "fs_div": fs_div,
+                    "comparison_basis": comparison_basis,
+                }
+                return round(growth_pct, 2), metadata
 
             except Exception as e:
                 print(f"[경고] {corp_code} DART 조회 실패({year}/{reprt_code}/{fs_div}): {e}")
                 continue
 
     return None, None
-
 
 def score_growth(growth_pct):
     if growth_pct is None:
@@ -161,7 +190,7 @@ def main():
                     print(f"[정보] {etf_name} 구성종목 {stock_code} DART 매핑 없음(상장사 아닐 수 있음), 스킵")
                     continue
 
-                growth_pct, source = get_net_income_growth(
+                growth_pct, source_meta = get_net_income_growth(
                     corp_info["corp_code"], corp_info["corp_name"], debug_shown
                 )
                 time.sleep(REQUEST_DELAY_SEC)
@@ -176,10 +205,10 @@ def main():
                         "corp_name": corp_info["corp_name"],
                         "weight": weight,
                         "net_income_growth_pct": growth_pct,
-                        "source": source,
+                        **source_meta,
                     }
                 )
-                print(f"[디버그] {corp_info['corp_name']} 사용된 기준: {source}, 증가율 {growth_pct}%")
+                print(f"[디버그] {corp_info['corp_name']} 사용된 기준: {source_meta['source']} · 접수일 {source_meta['filing_date']}, 증가율 {growth_pct}%")
 
             if not holding_scores:
                 print(f"[경고] {etf_name}({etf_ticker}) 유효한 재무데이터 없음, 스킵")
@@ -198,6 +227,14 @@ def main():
                     "smart_score": smart_score,
                     "weighted_avg_growth_pct": round(weighted_growth, 2),
                     "scored_holdings_count": len(holding_scores),
+                    "financial_data_as_of": max(
+                        (h["filing_date"] for h in holding_scores if h.get("filing_date")),
+                        default=None,
+                    ),
+                    "report_periods": sorted({
+                        f"{h['report_year']} {h['report_name']} ({h['period_label']})"
+                        for h in holding_scores
+                    }),
                     "holdings": holding_scores,
                 }
             )
