@@ -17,6 +17,8 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt
+      - name: 수정된 Python 파일 문법 검사
+        run: python -m py_compile dart_smart_score.py etf_discovery.py
       - name: DART 스마트발굴 실행
         env:
           KRX_ID: ${{ secrets.KRX_ID }}
