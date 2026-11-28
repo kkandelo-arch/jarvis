@@ -29,6 +29,7 @@ jobs:
           KRX_PW: ${{ secrets.KRX_PW }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+          DISABLE_PUSH_NOTIFICATIONS: "1"
         run: python etf_discovery.py
       - name: 결과 커밋
         run: |
