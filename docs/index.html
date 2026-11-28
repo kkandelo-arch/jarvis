@@ -62,7 +62,7 @@
   .badge.관심종목, .badge.관심 { background: #e0e7ff; color: #4338ca; }
   .badge.관망 { background: #f1f5f9; color: #64748b; }
   .badge.제외권장, .badge.기회부족 { background: #f1f5f9; color: #64748b; }
-  .badge.판단보류 { background: #ffedd5; color: #c2410c; }
+  .badge.판단보류, .badge.데이터부족 { background: #ffedd5; color: #c2410c; }
   .badge.긴급 { background: #fee2e2; color: #991b1b; }
   .badge.경고lv { background: #ffedd5; color: #c2410c; }
   .badge.정보 { background: #f1f5f9; color: #64748b; }
@@ -647,6 +647,7 @@ async function loadDashboard() {
           <div class="item-reason" style="color:var(--text-sub);font-size:11px">${scoreText(r)}</div>
           <div class="item-reason">${r.reason || ""}</div>
           <div class="tag-row">${validationBadge(r)}
+            ${r.origin ? `<span class="tag">${r.origin}</span>` : ""}
             ${r.leading_actor && r.leading_actor !== "정보없음" ? `<span class="tag">${r.leading_actor} 주도</span>` : ""}
             ${r.volume_evaluation ? `<span class="tag">거래량 ${r.volume_evaluation}</span>` : ""}
           </div>
@@ -668,6 +669,7 @@ async function loadDashboard() {
             <div style="margin-bottom:6px">${r.reason || ""}</div>
             <div class="tag-row">${validationBadge(r)}
               <span class="tag">데이터 충족률 ${r.coverage_pct ?? 0}%</span>
+              ${r.origin ? `<span class="tag">${r.origin}</span>` : ""}
               ${r.leading_actor && r.leading_actor !== "정보없음" ? `<span class="tag">${r.leading_actor} 주도</span>` : ""}
               ${r.volume_evaluation ? `<span class="tag">거래량 ${r.volume_evaluation}</span>` : ""}
             </div>
