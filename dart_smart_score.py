@@ -1,10 +1,10 @@
 """
-DC 자비스 - DART 스마트발굴 v1.6
+DC 자비스 - DART 스마트발굴 v1.7
 기업별 DART 공시검색(list.json)으로 최신 유효 정기보고서를 탐색한다.
 정기보고서의 사업연도·보고서 종류·접수일을 확인한 뒤 재무 API를 조회한다.
 분기·반기 손익은 당기 3개월(thstrm_amount)과 전년 동기(frmtrm_q_amount)를 비교한다.
 실제 접수번호·접수일·보고서명·연결/별도 구분을 구성종목별로 보존한다.
-개별 종목 증가율은 -100%~+300% 범위로 클리핑한 뒤 가중평균한다.
+흑자 기준 성장률만 점수화하고 적자·흑자 전환은 별도 상태로 보존한다.
 """
 import json
 import os
@@ -22,6 +22,7 @@ TOP_N_HOLDINGS = 5
 REQUEST_DELAY_SEC = 0.3
 HOLDINGS_RETRY_DELAYS = (1.0, 2.0)
 MIN_COMPARABLE_WEIGHT_COVERAGE_PCT = 50.0
+MAX_REPORT_AGE_DAYS = 450
 
 FS_DIV_ATTEMPTS = ["CFS", "OFS"]
 CORP_MAP_TIMESTAMP = None
@@ -215,6 +216,18 @@ def get_net_income_growth(corp_code, corp_name, debug_shown):
         return None, None
 
     for report in reports:
+        filing_date = report.get("filing_date")
+        try:
+            filing_age_days = (datetime.now() - datetime.strptime(filing_date, "%Y%m%d")).days
+        except (TypeError, ValueError):
+            continue
+        if filing_age_days > MAX_REPORT_AGE_DAYS:
+            print(
+                f"[정보] {corp_name} 최신 유효 후보가 {filing_age_days}일 전 공시로 "
+                f"기준 초과({MAX_REPORT_AGE_DAYS}일), 오래된 실적 사용 중단"
+            )
+            break
+
         year = report["year"]
         reprt_code = report["report_code"]
         report_name = report["report_name"]
@@ -305,6 +318,7 @@ def get_net_income_growth(corp_code, corp_name, debug_shown):
                     "disclosure_name": report.get("disclosure_name"),
                     "period_label": period_label,
                     "filing_date": report.get("filing_date"),
+                    "filing_age_days": filing_age_days,
                     "receipt_no": report.get("receipt_no"),
                     "fs_div": fs_div,
                     "comparison_basis": comparison_basis,
@@ -463,6 +477,13 @@ def main():
                     "financial_data_as_of": max(
                         (h["filing_date"] for h in holding_scores if h.get("filing_date")),
                         default=None,
+                    ),
+                    "oldest_financial_data_as_of": min(
+                        (h["filing_date"] for h in holding_scores if h.get("filing_date")),
+                        default=None,
+                    ),
+                    "stale_financial_holding_count": sum(
+                        1 for h in holding_scores if h.get("filing_age_days", 0) > MAX_REPORT_AGE_DAYS
                     ),
                     "report_periods": sorted({
                         f"{h['report_year']} {h['report_name']} ({h['period_label']})"
