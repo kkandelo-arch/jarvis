@@ -118,10 +118,10 @@ def evaluate_volume(ohlcv):
         return None, None, "데이터부족"
     volumes = ohlcv["거래량"].dropna()
     if len(volumes) < 20:
-        return None, None
+        return None, None, "데이터부족"
     base = float(volumes.tail(20).mean())
     if base <= 0:
-        return None, None
+        return None, None, "데이터부족"
     ratio = float(volumes.tail(5).mean()) / base
     # 거래량은 방향성이 아닌 참여도 확인용 보조지표
     score = round(max(0, min(100, 50 + (ratio - 1) * 50)))
