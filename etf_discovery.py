@@ -91,6 +91,13 @@ def load_smart_scores():
             "smart_score": item.get("smart_score"),
             "financial_data_as_of": item.get("financial_data_as_of"),
             "report_periods": item.get("report_periods", []),
+            "analysis_scope": item.get("analysis_scope"),
+            "holdings_total_count": item.get("holdings_total_count"),
+            "top_n_holdings_count": item.get("top_n_holdings_count"),
+            "top_n_weight_coverage_pct": item.get("top_n_weight_coverage_pct"),
+            "mapped_weight_coverage_pct": item.get("mapped_weight_coverage_pct"),
+            "scored_weight_coverage_pct": item.get("scored_weight_coverage_pct"),
+            "holdings_date": item.get("holdings_date"),
         }
     return result
 
@@ -221,6 +228,13 @@ def main():
                 "dart_smart_score_reference": smart_map.get(ticker, {}).get("smart_score"),
                 "dart_financial_data_as_of": smart_map.get(ticker, {}).get("financial_data_as_of"),
                 "dart_financial_report_periods": smart_map.get(ticker, {}).get("report_periods", []),
+                "dart_analysis_scope": smart_map.get(ticker, {}).get("analysis_scope"),
+                "dart_holdings_total_count": smart_map.get(ticker, {}).get("holdings_total_count"),
+                "dart_top_n_holdings_count": smart_map.get(ticker, {}).get("top_n_holdings_count"),
+                "dart_top_n_weight_coverage_pct": smart_map.get(ticker, {}).get("top_n_weight_coverage_pct"),
+                "dart_mapped_weight_coverage_pct": smart_map.get(ticker, {}).get("mapped_weight_coverage_pct"),
+                "dart_scored_weight_coverage_pct": smart_map.get(ticker, {}).get("scored_weight_coverage_pct"),
+                "dart_holdings_date": smart_map.get(ticker, {}).get("holdings_date"),
                 "dart_score_used": False,
             }
 
