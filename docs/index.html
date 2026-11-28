@@ -648,7 +648,7 @@ async function loadDashboard() {
           <div class="item-reason">${r.reason || ""}</div>
           <div class="tag-row">${validationBadge(r)}
             ${r.origin ? `<span class="tag">${r.origin}</span>` : ""}
-            ${r.leading_actor && r.leading_actor !== "정보없음" ? `<span class="tag">${r.leading_actor} 주도</span>` : ""}
+            ${["기관","외국인"].includes(r.leading_actor) ? `<span class="tag">${r.leading_actor} 주도</span>` : ""}
             ${r.volume_evaluation ? `<span class="tag">거래량 ${r.volume_evaluation}</span>` : ""}
           </div>
         </div>
@@ -670,7 +670,7 @@ async function loadDashboard() {
             <div class="tag-row">${validationBadge(r)}
               <span class="tag">데이터 충족률 ${r.coverage_pct ?? 0}%</span>
               ${r.origin ? `<span class="tag">${r.origin}</span>` : ""}
-              ${r.leading_actor && r.leading_actor !== "정보없음" ? `<span class="tag">${r.leading_actor} 주도</span>` : ""}
+              ${["기관","외국인"].includes(r.leading_actor) ? `<span class="tag">${r.leading_actor} 주도</span>` : ""}
               ${r.volume_evaluation ? `<span class="tag">거래량 ${r.volume_evaluation}</span>` : ""}
             </div>
           </div>
