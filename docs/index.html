@@ -643,14 +643,21 @@ async function loadDashboard() {
     const dartPeriodTags = (r) => {
       const c = r.components || {};
       const periods = c.dart_financial_report_periods || [];
-      if (!periods.length) return '<span class="tag">DART 실적자료 미확보</span>';
+      const status = c.dart_analysis_status || "DART 결과 미확보";
+      const reason = c.dart_analysis_reason ? ` · ${c.dart_analysis_reason}` : "";
+      const score = c.dart_smart_score_reference != null
+        ? ` · DART 참고점수 ${c.dart_smart_score_reference}${c.dart_score_capped ? " (상한/하한 적용)" : ""}`
+        : " · 점수 산출 보류";
       const date = c.dart_financial_data_as_of ? ` · 최근 접수 ${c.dart_financial_data_as_of}` : "";
       const scope = c.dart_analysis_scope ? ` · ${c.dart_analysis_scope}` : "";
-      const coverage = c.dart_scored_weight_coverage_pct != null
-        ? ` · ETF 전체 대비 실적분석 비중 ${c.dart_scored_weight_coverage_pct}%` : "";
       const topCoverage = c.dart_top_n_weight_coverage_pct != null
-        ? ` · 상위 구성종목 비중 ${c.dart_top_n_weight_coverage_pct}%` : "";
-      return `<span class="tag">실적기준 ${periods.join(" / ")}${date}${scope}${topCoverage}${coverage}</span>`;
+        ? ` · 상위 5개 편입비중 ${c.dart_top_n_weight_coverage_pct}%` : "";
+      const financialCoverage = c.dart_financial_data_weight_coverage_pct != null
+        ? ` · 재무자료 확보비중 ${c.dart_financial_data_weight_coverage_pct}%` : "";
+      const comparableCoverage = c.dart_growth_comparable_weight_coverage_pct != null
+        ? ` · 성장률 비교가능 비중 ${c.dart_growth_comparable_weight_coverage_pct}%` : "";
+      const periodText = periods.length ? ` · 실적기준 ${periods.join(" / ")}` : "";
+      return `<span class="tag">DART ${status}${score}${periodText}${date}${scope}${topCoverage}${financialCoverage}${comparableCoverage}${reason}</span>`;
     };
     let topHtml = discovery.top5.map(r => `
       <div class="item-row">
