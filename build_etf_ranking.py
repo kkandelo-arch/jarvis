@@ -75,9 +75,9 @@ def classify_exposure(name):
         if "AI" in n and ("TOP2" in n or "소부장" in n): return "AI반도체", "AI_SEMI_" + ("TOP2" if "TOP2" in n else "EQUIP")
         return "반도체", "SEMI_" + ("TOP10" if "TOP10" in n else "BROAD")
     if "휴머노이드" in n or "로봇" in n: return "로봇", "ROBOTICS"
-    if "AI" in n: return "AI", "AI_GENERAL"
-    if "2차전지" in n or "배터리" in n: return "2차전지", "BATTERY"
     if "전력" in n or "전력설비" in n: return "전력인프라", "POWER"
+    if "2차전지" in n or "배터리" in n: return "2차전지", "BATTERY"
+    if "AI" in n: return "AI", "AI_GENERAL"
     if "바이오" in n or "헬스케어" in n: return "바이오헬스", "BIO_HEALTH"
     if "방산" in n or "우주" in n: return "방산우주", "DEFENSE_SPACE"
     if "금현물" in n or "골드" in n: return "금", "GOLD"
