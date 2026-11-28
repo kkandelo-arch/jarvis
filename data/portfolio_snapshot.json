@@ -1,9 +1,24 @@
 {
-  "timestamp": "2026-11-28T05:31:04.240309+00:00",
-  "holdings_count": 0,
-  "total_cost": 0,
-  "total_eval_amount": 0,
-  "total_pnl_amount": 0,
-  "total_pnl_pct": 0,
-  "items": []
+  "timestamp": "2026-11-28T11:29:07.856284+00:00",
+  "holdings_count": 1,
+  "priced_holdings_count": 1,
+  "valuation_complete": true,
+  "total_cost": 120280,
+  "total_eval_amount": 54750,
+  "total_pnl_amount": -65530,
+  "total_pnl_pct": -54.48,
+  "items": [
+    {
+      "ticker": "0183J0",
+      "name": "TIGER 미국우주테크",
+      "quantity": 10,
+      "avg_price": 12028,
+      "current_price": 5475.0,
+      "purchase_date": "2026-07-15",
+      "eval_amount": 54750,
+      "pnl_amount": -65530,
+      "pnl_pct": -54.48,
+      "valuation_available": true
+    }
+  ]
 }
