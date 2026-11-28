@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pykrx import stock
 from send_push import send_notification
 
-EXCLUDE_KEYWORDS = ["레버리지", "인버스", "곱버스", "국고채", "회사채", "단기채", "머니마켓", "금리", "(H)"]
+EXCLUDE_KEYWORDS = ["레버리지", "인버스", "곱버스", "국고채", "회사채", "단기채", "종합채권", "채권혼합", "채권", "머니마켓", "금리", "(H)", "커버드콜"]
 BASE_WEIGHTS = {"momentum_20d": 0.30, "trend_60d": 0.25, "supply_flow": 0.35, "volume": 0.10}
 MIN_COVERAGE_FOR_DECISION = 0.65
 TODAY = datetime.now()
@@ -113,7 +113,7 @@ def score_supply_flow(ticker, ohlcv):
         return None, None, "조회실패"
 
 
-def evaluate_volume(ohlcv):
+def evaluate_volume(ohlcv, momentum_pct):
     if "거래량" not in ohlcv.columns or len(ohlcv) < 20:
         return None, None, "데이터부족"
     volumes = ohlcv["거래량"].dropna()
@@ -124,7 +124,8 @@ def evaluate_volume(ohlcv):
         return None, None, "데이터부족"
     ratio = float(volumes.tail(5).mean()) / base
     # 거래량은 방향성이 아닌 참여도 확인용 보조지표
-    score = round(max(0, min(100, 50 + (ratio - 1) * 50)))
+    direction = 1 if momentum_pct is None or momentum_pct >= 0 else -1
+    score = round(max(0, min(100, 50 + (ratio - 1) * 25 * direction)))
     label = "급증" if ratio >= 1.5 else "증가" if ratio >= 1.15 else "보통" if ratio >= 0.8 else "감소"
     return round(ratio, 2), score, label
 
@@ -189,7 +190,7 @@ def main():
             mom_score = score_return(mom)
             trend_score = score_return(trend)
             flow_raw, flow_score, leader = score_supply_flow(ticker, ohlcv)
-            vol_ratio, vol_score, vol_label = evaluate_volume(ohlcv)
+            vol_ratio, vol_score, vol_label = evaluate_volume(ohlcv, mom)
 
             components = {
                 "momentum_20d_pct": round(mom, 2) if mom is not None else None,
