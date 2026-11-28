@@ -626,7 +626,7 @@ async function loadDashboard() {
         <span class="component-value">${riskScore}점 <span class="badge ${riskText}">${riskText}</span></span>
       </div>
       <div style="font-size:11px;color:var(--text-sub);margin:4px 0 10px">
-        시장 위험도는 ETF 매수기회 점수에 합산하거나 감점하지 않습니다. 시장 위험과 개별 ETF 기회는 별개로 판단합니다.
+        시장 위험도는 ETF 매수기회 점수에 합산하거나 감점하지 않습니다. 시장 위험과 개별 ETF 기회는 별개로 판단합니다. 위험지표 충족률 ${mr.coverage_pct ?? risk?.coverage_pct ?? 0}%.
       </div>`;
     const countHtml = ["매수기회","관심","관망","판단보류","기회부족"].map(k =>
       `<span class="tag">${k} ${counts[k] ?? 0}</span>`).join(" ");
@@ -637,7 +637,7 @@ async function loadDashboard() {
     const validationBadge = (r) => {
       const v = r.backtest_validation || {};
       const detail = v.sample_count ? `${v.label} · ${v.sample_count}건` : (v.label || "검증전");
-      return `<span class="badge 신뢰-검증전">백테스트 ${detail}</span>`;
+      return `<span class="badge 신뢰-검증전">백테스트 ${detail} · 참고용</span>`;
     };
     const scoreText = (r) => r.opportunity_score == null ? "점수 산출 불가" : `기회점수 ${r.opportunity_score} · 데이터 충족률 ${r.coverage_pct ?? 0}%`;
     let topHtml = discovery.top5.map(r => `
