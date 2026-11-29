@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-29T06:39:58.235656+00:00",
+  "timestamp": "2026-11-29T16:50:25.528318+00:00",
   "composite_score": 61,
   "level": "경고",
   "components": {
@@ -52,8 +52,8 @@
     },
     "usdkrw": {
       "label": "원달러환율",
-      "value": 1333.9,
-      "change_pct": -0.72
+      "value": 1333.0,
+      "change_pct": -0.78
     }
   }
 }
