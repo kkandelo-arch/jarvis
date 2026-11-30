@@ -141,7 +141,10 @@ def main():
                 skipped_fresh += 1
                 continue
         prior_attempt = attempts_state.get(ticker)
-        if prior_attempt and _within_retry_cooldown(prior_attempt, now_utc):
+        # Held ETFs are always retried: a failed/missing holdings snapshot must
+        # never be hidden for 12 hours behind the retry cooldown.
+        if (item["priority"] != "보유" and prior_attempt
+                and _within_retry_cooldown(prior_attempt, now_utc)):
             skipped_recent_failure += 1
             continue
         selected.append(item)
@@ -277,7 +280,22 @@ def main():
         items = [[str(code), round(float(row["정규화비중"]), 10)]
                  for code, row in frame.iterrows()
                  if row.get("정규화비중") is not None and float(row["정규화비중"]) > 0]
+        # Keep a parallel CU-quantity history even when valid weights exist.
+        # This is CU basket evidence, not actual fund holdings or investor flows.
+        from cu_basket_tracker import append_quantity_snapshot
+        quantity_items = [
+            {"code": str(code), "name": names.get(str(code)),
+             "quantity": quantity}
+            for code, quantity in quantities.items()
+        ]
+        previous_entry = holdings.get(ticker, {})
+        quantity_history, quantity_change = append_quantity_snapshot(
+            previous_entry.get("quantity_history", []),
+            frame.attrs.get("as_of"), quantity_items, max_snapshots=90,
+        ) if quantity_items else (previous_entry.get("quantity_history", []), None)
         holdings[ticker] = {
+            "quantity_history": quantity_history,
+            "quantity_change": quantity_change,
             "checked_at": datetime.now(timezone.utc).isoformat(),
             "source": frame.attrs.get("source", "KRX PDF (authenticated pykrxauth)"),
             "source_type": "KRX_PDF",
