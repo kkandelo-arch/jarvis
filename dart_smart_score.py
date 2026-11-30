@@ -17,7 +17,6 @@ DART_API_KEY = os.environ["DART_API_KEY"]
 BASE_URL = "https://opendart.fss.or.kr/api"
 FINANCIAL_URL = f"{BASE_URL}/fnlttSinglAcntAll.json"
 DISCLOSURE_URL = f"{BASE_URL}/list.json"
-TOP_N_HOLDINGS = 5
 REQUEST_DELAY_SEC = 0.25
 FINANCIAL_CACHE = {}
 FILING_CACHE = {}
@@ -82,8 +81,10 @@ def get_top_holdings(ticker):
     if total <= 0:
         return []
     frame["weight"] = frame["금액"] / total
-    frame = frame.sort_values("weight", ascending=False).head(TOP_N_HOLDINGS)
-    return [(str(code), round(float(row["weight"]), 6)) for code, row in frame.iterrows()]
+    # 상위 N개로 자르지 않는다. ETF 전체 포트폴리오를 분모로 한 원래 편입비중을 보존한다.
+    # 분석 가능한 종목만 나중에 점수화하고, 미분석 편입비중은 coverage로 명시한다.
+    frame = frame.sort_values("weight", ascending=False)
+    return [(str(code), round(float(row["weight"]), 8)) for code, row in frame.iterrows()]
 
 def amount(value):
     try:
@@ -344,7 +345,7 @@ def main():
                 results.append({"ticker": ticker, "name": name, "smart_score": None,
                     "financial_quality_score": None, "coverage_pct": 0,
                     "freshness_coverage_pct": 0, "scored_holdings_count": 0,
-                    "top_holdings_count": 0, "dart_applicable": None,
+                    "holdings_count": 0, "dart_applicable": None,
                     "dart_applicable_weight_pct": None, "holdings": [],
                     "status": "구성종목 데이터 미확보: DART 점수 미반영"})
                 continue
@@ -359,7 +360,7 @@ def main():
                 results.append({"ticker": ticker, "name": name, "smart_score": None,
                     "financial_quality_score": None, "coverage_pct": 0,
                     "freshness_coverage_pct": 0, "scored_holdings_count": 0,
-                    "top_holdings_count": len(holdings), "dart_applicable": False,
+                    "holdings_count": len(holdings), "dart_applicable": False,
                     "dart_applicable_weight_pct": 0, "holdings": [],
                     "status": "상장종목 식별 실패: 공식 티커 매핑 필요"})
                 continue
@@ -405,12 +406,12 @@ def main():
             results.append({"ticker": ticker, "name": name, "smart_score": None,
                 "financial_quality_score": None, "coverage_pct": 0,
                 "freshness_coverage_pct": 0, "scored_holdings_count": 0,
-                "top_holdings_count": len(holdings) if "holdings" in locals() else 0,
+                "holdings_count": len(holdings) if "holdings" in locals() else 0,
                 "dart_applicable": None, "dart_applicable_weight_pct": None,
                 "holdings": [], "status": f"수집 오류: {type(exc).__name__}"})
 
     output = {"timestamp": datetime.now(timezone.utc).isoformat(),
-              "engine_version": "2.2", "scoring_model": "financial_quality_v2_multi_market",
+              "engine_version": "2.3", "scoring_model": "financial_quality_v3_all_holdings_multi_market",
               "freshness_rule_days": 180, "scored_count": len(results), "results": results}
     os.makedirs("data", exist_ok=True)
     temp = "data/dart_smart_scores.json.tmp"
