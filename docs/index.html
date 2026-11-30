@@ -677,8 +677,10 @@ async function loadDashboard() {
         ${metric("데이터 충족률", r.coverage_pct, "%")}
         ${metric("20일 가격 모멘텀", pct(c.momentum_20d_pct))}
         ${metric("60일 추세", pct(c.trend_60d_pct))}
-        ${metric("기관·외국인 수급 / 거래대금", pct(c.supply_flow_ratio_pct))}
-        ${metric("거래량 배율 (최근 5일 / 직전 15일)", c.volume_ratio_5d_20d, "배")}
+        ${metric("기관 순매수", c.institution_net_buy_value == null ? null : fmtNum(c.institution_net_buy_value), "원")}
+        ${metric("외국인 순매수", c.foreign_net_buy_value == null ? null : fmtNum(c.foreign_net_buy_value), "원")}
+        ${metric("기관·외국인 합산 순매수 / 거래대금", pct(c.supply_flow_ratio_pct))}
+        ${metric("거래량 배율 (최근 5일 / 직전 20일)", c.volume_ratio_5d_20d, "배")}
         ${metric("20일 모멘텀 점수", c.momentum_20d_score, "점")}
         ${metric("60일 추세 점수", c.trend_60d_score, "점")}
         ${metric("수급 점수", c.supply_flow_score, "점")}
