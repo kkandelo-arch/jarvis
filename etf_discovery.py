@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pykrx import stock
 from send_push import send_notification
 
-EXCLUDE_KEYWORDS = ["레버리지", "인버스", "곱버스", "국고채", "국채", "미국채", "회사채", "단기채", "종합채권", "채권혼합", "채권", "머니마켓", "금리", "(H)", "커버드콜"]
+EXCLUDE_KEYWORDS = ["레버리지", "인버스", "곱버스", "국고채", "국채", "미국채", "회사채", "단기채", "종합채권", "채권형", "머니마켓", "금리", "(H)", "커버드콜"]
 BASE_WEIGHTS = {"momentum_20d": 0.30, "trend_60d": 0.25, "supply_flow": 0.35, "volume": 0.10}
 MIN_COVERAGE_FOR_DECISION = 0.65
 TODAY = datetime.now()
@@ -141,15 +141,17 @@ def score_supply_flow(ticker, ohlcv):
 
 
 def evaluate_volume(ohlcv, momentum_pct):
-    if "거래량" not in ohlcv.columns or len(ohlcv) < 20:
+    # 최근 5거래일과 그 직전 20거래일을 겹치지 않게 비교한다.
+    if "거래량" not in ohlcv.columns:
         return None, None, "데이터부족"
     volumes = ohlcv["거래량"].dropna()
-    if len(volumes) < 20:
+    if len(volumes) < 25:
         return None, None, "데이터부족"
-    base = float(volumes.iloc[-20:-5].mean())
+    base = float(volumes.iloc[-25:-5].mean())
+    recent = float(volumes.iloc[-5:].mean())
     if base <= 0:
         return None, None, "데이터부족"
-    ratio = float(volumes.tail(5).mean()) / base
+    ratio = recent / base
     # 거래량 급증은 가격 방향에 따라 매수·매도 압력으로 구분한다.
     direction = 1 if momentum_pct is not None and momentum_pct > 0 else -1 if momentum_pct is not None and momentum_pct < 0 else 0
     score = round(max(0, min(100, 50 + (ratio - 1) * 25 * direction)))
