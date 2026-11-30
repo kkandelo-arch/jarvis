@@ -7,6 +7,8 @@ on:
     paths:
       - "etf_discovery.py"
       - "data/holdings.json"
+      - "data/etf_master_list.json"
+      - ".github/workflows/etf_discovery.yml"
   schedule:
     - cron: "0 7 * * 1-5"   # 평일 UTC 07:00 = 한국시간 16:00 (장마감 직후)
   workflow_dispatch: {}
