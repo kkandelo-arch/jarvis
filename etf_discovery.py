@@ -120,11 +120,11 @@ def score_supply_flow(ticker, ohlcv):
     try:
         df = stock.get_etf_trading_volume_and_value(FROM_20D, TO, ticker, "거래대금", "순매수")
         if df is None or df.empty:
-            return None, None, "데이터없음"
+            return None, None, "데이터없음", None, None
         inst_col = next((c for c in ["기관합계", "기관"] if c in df.columns), None)
         foreign_col = next((c for c in ["외국인합계", "외국인"] if c in df.columns), None)
         if not inst_col and not foreign_col:
-            return None, None, "컬럼확인필요"
+            return None, None, "컬럼확인필요", None, None
         inst = float(df[inst_col].fillna(0).sum()) if inst_col else None
         foreign = float(df[foreign_col].fillna(0).sum()) if foreign_col else None
         traded = float(ohlcv["거래대금"].dropna().tail(20).sum()) if "거래대금" in ohlcv.columns else 0.0
