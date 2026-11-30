@@ -11,11 +11,11 @@
 - 알림: Web Push (VAPID 키 기반, pywebpush)
 - 채팅엔진: Cloudflare Workers(백엔드 프록시) + Groq API(LLM, 모델: `openai/gpt-oss-120b`)
 
-## 핵심 데이터 모듈 현황 (전부 정상 작동 확인됨)
+## 핵심 데이터 모듈 구성 (실제 실행 성공 여부는 GitHub Actions 실행 기록과 데이터 기준일로 별도 확인)
 | 모듈 | 파일 | 워크플로 | 설명 |
 |---|---|---|---|
 | 위험도 스코어링 | risk_score.py | risk_score.yml | VIX/하이일드스프레드/장단기금리차/코스피낙폭 4개 거시지표 종합 0~100점 |
-| ETF 전체목록 | build_etf_master_list.py | build_etf_master_list.yml | KRX 전체 상장 ETF 티커+이름 (월1회) |
+| ETF 전체목록 | build_etf_master_list.py | build_etf_master_list.yml | KRX 전체 상장 ETF 티커+이름 (주기적 갱신) |
 | ETF 랭킹(자동선정) | build_etf_ranking.py | build_etf_ranking.yml | 거래대금 상위 30개 자동 선정 (레버리지/인버스/순수채권형/금리연동/환헤지 제외, 매일) |
 | ETF 검색 | search_etf.py | search_etf.yml | 종목명/티커 키워드 검색 (수동 입력 실행) |
 | DART 기업매핑 | build_dart_corp_map.py | build_dart_corp_map.yml | 종목코드→DART고유번호 매핑 (월1회) |
@@ -27,7 +27,7 @@
 | **시스템 자가검증** | system_health.py | system_health.yml | KRX 거래일을 `get_previous_business_days`(30일 범위 조회)로 판정해 연휴 길이와 무관하게 안전. 오래되면 자동 재실행, force_all 옵션으로 강제 전체갱신 가능 |
 | 알림 발송 공용모듈 | send_push.py | (다른 워크플로에서 import) | VAPID 기반 Web Push 발송, 구독 없거나 실패해도 다른 작업 안 죽게 안전 처리 |
 
-## PWA + 알림 + 채팅 (완료)
+## PWA + 알림 + 채팅 구성 (운영·실기기 검증은 별도 확인)
 - **`docs/index.html`**: 대시보드(위험도/보유손익/발굴TOP5/리스크경보) + 🔔 알림구독 + 💬 채팅창이 통합된 단일 페이지. `manifest.json` + 아이콘으로 S24 홈화면에 앱처럼 설치됨(PWA).
 - **`docs/sw.js`**: 서비스워커, Push 이벤트 수신 후 시스템 알림 표시.
 - **`docs/manifest.json`**: PWA 설치 메타데이터.
