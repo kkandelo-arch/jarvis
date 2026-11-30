@@ -1,0 +1,84 @@
+name: Jarvis feature branch validation
+
+on:
+  push:
+    branches:
+      - feature/dart-data-quality
+  pull_request:
+    branches:
+      - feature/separate-risk-opportunity
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  static-and-regression-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install project dependencies
+        run: pip install -r requirements.txt
+      - name: Compile all Python modules
+        run: python -m compileall -q .
+      - name: Run ETF and risk regression tests
+        run: python -m unittest discover -s tests -v
+      - name: Validate all JSON data files
+        run: |
+          python - <<'PY'
+          import glob
+          import json
+          paths = sorted(glob.glob("data/*.json"))
+          if not paths:
+              raise SystemExit("No data JSON files found")
+          for path in paths:
+              with open(path, encoding="utf-8") as handle:
+                  json.load(handle)
+          print(f"Validated {len(paths)} JSON files")
+          PY
+      - name: Validate dashboard and service worker JavaScript
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class ScriptExtractor(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.in_script = False
+                  self.parts = []
+                  self.scripts = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      self.in_script = True
+                      self.parts = []
+
+              def handle_data(self, data):
+                  if self.in_script:
+                      self.parts.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.in_script:
+                      self.scripts.append("".join(self.parts))
+                      self.in_script = False
+
+          parser = ScriptExtractor()
+          parser.feed(Path("docs/index.html").read_text(encoding="utf-8"))
+          if not parser.scripts:
+              raise SystemExit("No inline JavaScript found in docs/index.html")
+          for index, script in enumerate(parser.scripts, 1):
+              Path(f"/tmp/jarvis-inline-{index}.js").write_text(script, encoding="utf-8")
+          print(f"Extracted {len(parser.scripts)} inline script(s)")
+          PY
+          for file in /tmp/jarvis-inline-*.js; do node --check "$file"; done
+          node --check docs/sw.js
+      - name: Check whitespace errors
+        run: git diff --check HEAD^ HEAD
