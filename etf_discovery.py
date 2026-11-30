@@ -1,6 +1,6 @@
 """
-DC 자비스 - ETF 발굴 엔진 (v2.2 - 판단 라벨 + 근거 요약 추가)
-5지표(모멘텀30%+52주밴드15%+거시10%+수급25%+DART스마트20%) 가중합산 후
+DC 자비스 - ETF 발굴 엔진 (v2.3 - DART 결측 재가중)
+가용 지표(모멘텀/52주밴드/거시/수급/DART 재무품질)를 원가중치 기준으로 재정규화 후
 신뢰도 반영 조정점수를 산출하고, 매수후보/관심종목/관망/제외권장 라벨과
 근거 한 줄 요약을 함께 표시
 결과는 data/etf_discovery.json 에 저장됨
@@ -148,7 +148,7 @@ def load_smart_scores():
         print(f"[디버그] 품질 기준 통과 DART 스마트점수 {len(smart_map)}개 ETF 로드")
         return smart_map
     except Exception as e:
-        print(f"[경고] dart_smart_scores.json 로드 실패, 전종목 중립값(50) 처리: {e}")
+        print(f"[경고] dart_smart_scores.json 로드 실패, DART 미반영 후 가용 지표 재가중: {e}")
         return {}
 
 
