@@ -17,8 +17,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: priority-etf-holdings-refresh
-  cancel-in-progress: true
+  group: krx-pdf-single-session
+  cancel-in-progress: false
 
 jobs:
   refresh:

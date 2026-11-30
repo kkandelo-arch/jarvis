@@ -8,6 +8,10 @@ on:
       - ".github/workflows/test_etf_holdings.yml"
   workflow_dispatch: {}
 
+concurrency:
+  group: krx-pdf-single-session
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
