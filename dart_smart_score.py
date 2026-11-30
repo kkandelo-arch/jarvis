@@ -17,6 +17,7 @@ from issuer_etf_holdings import get_issuer_holdings
 DART_API_KEY = os.environ["DART_API_KEY"]
 BASE_URL = "https://opendart.fss.or.kr/api"
 FINANCIAL_URL = f"{BASE_URL}/fnlttSinglAcntAll.json"
+MULTI_FINANCIAL_URL = f"{BASE_URL}/fnlttMultiAcnt.json"
 DISCLOSURE_URL = f"{BASE_URL}/list.json"
 REQUEST_DELAY_SEC = 0.15
 REQUEST_TIMEOUT_SEC = 12
@@ -25,6 +26,8 @@ CACHE_SCHEMA_VERSION = 1
 CACHE_RECHECK_DAYS = 7
 FINANCIAL_CACHE = {}
 PERSISTENT_COMPANY_CACHE = {}
+BULK_API_BATCH_COUNT = 0
+BULK_API_COMPANY_COUNT = 0
 CUR_YEAR = datetime.now().year
 FS_DIV_ATTEMPTS = ["CFS", "OFS"]
 
@@ -397,6 +400,105 @@ def score_company(rows, corp_code, year, report_code, period_label, fs_div, fili
         "value_basis": "연간" if report_code == "11011" else ("1분기 누적" if report_code == "11013" else "당기 누적"),
     }
 
+def preload_bulk_company_quality(holdings_by_etf, corp_map):
+    """최대 100개 국내기업을 묶어 주요계정을 조회하고 기업 캐시를 선충전한다."""
+    global BULK_API_BATCH_COUNT, BULK_API_COMPANY_COUNT
+    stock_to_corp, corp_info = {}, {}
+    for stock_code, info in (corp_map or {}).items():
+        corp_code = str((info or {}).get("corp_code") or "").strip()
+        if corp_code:
+            normalized_stock = str(stock_code).strip().zfill(6)
+            stock_to_corp[normalized_stock] = corp_code
+            corp_info[corp_code] = (normalized_stock, (info or {}).get("corp_name") or normalized_stock)
+    required = set()
+    for holdings in holdings_by_etf.values():
+        for stock_code, _weight in holdings:
+            corp_code = stock_to_corp.get(str(stock_code).strip().zfill(6))
+            if corp_code:
+                required.add(corp_code)
+    pending_all = []
+    for corp_code in sorted(required):
+        cached = PERSISTENT_COMPANY_CACHE.get(corp_code)
+        age = cache_age_days(cached) if cached else None
+        if not cached or age is None or age >= CACHE_RECHECK_DAYS:
+            pending_all.append(corp_code)
+        else:
+            FINANCIAL_CACHE[corp_code] = cached.get("result")
+    if not pending_all:
+        print(f"[DART 벌크] 신규/갱신 대상 없음, 캐시 {len(required)}개 재사용")
+        return
+    periods = [
+        (CUR_YEAR, "11014", "3분기 누적"),
+        (CUR_YEAR, "11012", "반기 누적"),
+        (CUR_YEAR, "11013", "1분기 누적"),
+        (CUR_YEAR - 1, "11011", "연간"),
+    ]
+    for offset in range(0, len(pending_all), 100):
+        batch = pending_all[offset:offset + 100]
+        remaining = set(batch)
+        for year, report_code, period_label in periods:
+            if not remaining:
+                break
+            params = {"crtfc_key": DART_API_KEY, "corp_code": ",".join(sorted(remaining)),
+                      "bsns_year": str(year), "reprt_code": report_code}
+            try:
+                response = requests.get(MULTI_FINANCIAL_URL, params=params, timeout=REQUEST_TIMEOUT_SEC)
+                payload = response.json()
+                BULK_API_BATCH_COUNT += 1
+                if payload.get("status") != "000":
+                    print(f"[DART 벌크] {year}/{report_code} 조회 불가: {payload.get('status')} {payload.get('message', '')}")
+                    if payload.get("status") not in ("013",):
+                        break
+                    continue
+                grouped = {}
+                for row in payload.get("list", []):
+                    stock_code = str(row.get("stock_code") or "").strip().zfill(6)
+                    corp_code = stock_to_corp.get(stock_code)
+                    if corp_code in remaining:
+                        fs_div = str(row.get("fs_div") or "OFS")
+                        grouped.setdefault((corp_code, fs_div), []).append(row)
+                for corp_code in list(remaining):
+                    stock_code, corp_name = corp_info[corp_code]
+                    rows = grouped.get((corp_code, "CFS")) or grouped.get((corp_code, "OFS"))
+                    if not rows:
+                        continue
+                    fs_div = "CFS" if grouped.get((corp_code, "CFS")) else "OFS"
+                    receipt = str(rows[0].get("rcept_no") or "")
+                    filing_date = receipt[:8] if len(receipt) >= 8 and receipt[:8].isdigit() else None
+                    result = score_company(rows, corp_code, year, report_code, period_label, fs_div, filing_date)
+                    result["source"] = "OpenDART 다중회사 주요계정"
+                    result["source_depth"] = "주요계정(BS/IS)"
+                    result["data_quality_flags"] = list(result.get("data_quality_flags", [])) + ["cashflow_not_available_in_multi_company_api"]
+                    PERSISTENT_COMPANY_CACHE[corp_code] = {
+                        "checked_at": datetime.now(timezone.utc).isoformat(), "result": result}
+                    FINANCIAL_CACHE[corp_code] = result
+                    remaining.remove(corp_code)
+                    BULK_API_COMPANY_COUNT += 1
+                save_company_cache()
+            except Exception as exc:
+                print(f"[경고] DART 다중회사 조회 실패 {year}/{report_code}: {exc}")
+                break
+        print(f"[DART 벌크] {len(batch) - len(remaining)}/{len(batch)}개 기업 주요계정 확보")
+    for corp_code in sorted(set(pending_all) - set(FINANCIAL_CACHE)):
+        stock_code, corp_name = corp_info[corp_code]
+        get_company_quality(corp_code, corp_name)
+    save_company_cache()
+
+
+def get_cached_sec_company_quality(ticker):
+    key = "SEC:" + str(ticker).strip().upper()
+    cached = PERSISTENT_COMPANY_CACHE.get(key)
+    age = cache_age_days(cached) if cached else None
+    if cached and age is not None and age < CACHE_RECHECK_DAYS:
+        return cached.get("result")
+    result = get_sec_company_quality(ticker)
+    if result:
+        PERSISTENT_COMPANY_CACHE[key] = {
+            "checked_at": datetime.now(timezone.utc).isoformat(), "result": result}
+        save_company_cache()
+    return result
+
+
 def get_company_quality(corp_code, corp_name):
     corp_code = str(corp_code)
     if corp_code in FINANCIAL_CACHE:
@@ -440,10 +542,17 @@ def main():
     universe = load_universe()
     corp_map = load_corp_map()
     results = []
-    for ticker, name in universe:
-        holdings = []
+    holdings_by_ticker = {}
+    for ticker, _name in universe:
         try:
-            holdings = get_top_holdings(ticker)
+            holdings_by_ticker[ticker] = get_top_holdings(ticker)
+        except Exception as exc:
+            print(f"[경고] {ticker} 구성종목 조회 실패: {exc}")
+            holdings_by_ticker[ticker] = []
+    preload_bulk_company_quality(holdings_by_ticker, corp_map)
+    for ticker, name in universe:
+        holdings = holdings_by_ticker.get(ticker, [])
+        try:
             if not holdings:
                 results.append({"ticker": ticker, "name": name, "smart_score": None,
                     "financial_quality_score": None, "coverage_pct": 0,
@@ -474,7 +583,7 @@ def main():
                     quality = get_company_quality(info["corp_code"], info["corp_name"])
                     company_name, source_market = info["corp_name"], "KR"
                 else:
-                    quality = get_sec_company_quality(code)
+                    quality = get_cached_sec_company_quality(code)
                     company_name, source_market = code, "US/SEC"
                 if quality and quality["financial_quality_score"] is not None:
                     scored.append({"stock_code": code, "corp_name": company_name,
@@ -519,6 +628,8 @@ def main():
               "candidate_rule": "매수후보 전체 및 adjusted_score 60점 이상 관심종목",
               "collection_method": "기업별 영구 캐시 + 7일 주기 최신 정기공시 확인 + 변경 기업만 재수집",
               "company_cache_count": len(PERSISTENT_COMPANY_CACHE),
+              "dart_bulk_api_batches": BULK_API_BATCH_COUNT,
+              "dart_bulk_companies": BULK_API_COMPANY_COUNT,
               "freshness_rule_days": 180, "scored_count": len(results), "results": results}
     os.makedirs("data", exist_ok=True)
     temp = "data/dart_smart_scores.json.tmp"
