@@ -128,7 +128,7 @@ def save_etf_holdings_cache():
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(temp, HOLDINGS_CACHE_PATH)
 
-def get_top_holdings(ticker):
+def get_top_holdings(ticker, allow_fetch=True):
     ticker = str(ticker)
     cached = ETF_HOLDINGS_CACHE.get(ticker)
     age = cache_age_days(cached) if cached else None
@@ -144,6 +144,9 @@ def get_top_holdings(ticker):
             "row_count": cached.get("row_count", len(cached.get("items", []))),
         }
         return [(str(code), float(weight)) for code, weight in cached.get("items", [])]
+    if not allow_fetch:
+        ETF_HOLDINGS_META[ticker] = {"source": "캐시 미확보 — 우선순위 수집 대기", "as_of": None}
+        return []
     frame = find_holdings_date(ticker)
     if frame is None or frame.empty:
         ETF_HOLDINGS_META[ticker] = {"source": "조회 실패", "as_of": None}
@@ -681,7 +684,7 @@ def main():
     holdings_by_ticker = {}
     for ticker, _name in universe:
         try:
-            holdings_by_ticker[ticker] = get_top_holdings(ticker)
+            holdings_by_ticker[ticker] = get_top_holdings(ticker, allow_fetch=False)
         except Exception as exc:
             print(f"[경고] {ticker} 구성종목 조회 실패: {exc}")
             holdings_by_ticker[ticker] = []
