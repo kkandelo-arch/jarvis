@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-30T23:06:58.098511+00:00",
+  "timestamp": "2026-11-30T23:07:52.796949+00:00",
   "engine_version": "3.0",
   "scoring_model": "financial_quality_v3_all_holdings_multi_market",
   "analysis_scope": "보유 ETF + 거래대금 상위 30개 + 1차 발굴 매수후보/고득점 관심종목",
@@ -30,6 +30,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -6341,6 +6343,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -9677,6 +9681,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -15947,6 +15953,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -15968,6 +15976,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -15989,6 +15999,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -16010,6 +16022,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -16030,6 +16044,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": 1.0000000100000002,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -16297,6 +16313,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": 1.00000001,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -16843,6 +16861,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": 1.0000000100000002,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -17149,6 +17169,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -20485,6 +20507,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": 1.0000000100000002,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -20992,6 +21016,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -21298,6 +21324,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -27567,6 +27595,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": 1.0000000599999996,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "dart_applicable_weight_pct": 85.7,
       "report_periods": [
@@ -33752,6 +33782,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": 1.0000000200000005,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "dart_applicable_weight_pct": 90.5,
       "report_periods": [
@@ -36837,6 +36869,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -36857,6 +36891,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": 1.0,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "dart_applicable_weight_pct": 52.0,
       "report_periods": [
@@ -36922,6 +36958,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": 1.00000006,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "dart_applicable_weight_pct": 78.5,
       "report_periods": [
@@ -39502,6 +39540,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -40097,6 +40137,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -40602,6 +40644,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": 0.9999999900000002,
       "holdings_weight_coverage_pct": 99.99999900000002,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -41093,6 +41137,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -41318,6 +41364,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": 1.00000002,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -41868,6 +41916,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": 1.00000002,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -42186,6 +42236,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": 1.0,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -42945,6 +42997,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": 1.0,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "dart_applicable_weight_pct": 50.1,
       "report_periods": [
@@ -43011,6 +43065,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -43046,6 +43102,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -43067,6 +43125,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -43087,6 +43147,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -43313,6 +43375,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -43579,6 +43643,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -43886,6 +43952,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -43906,6 +43974,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 44.8,
       "report_periods": [],
@@ -43931,6 +44001,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -43951,6 +44023,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -44256,6 +44330,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -45078,6 +45154,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -45942,6 +46020,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -45977,6 +46057,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -45998,6 +46080,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -46018,6 +46102,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -46603,6 +46689,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -46637,6 +46725,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -47022,6 +47112,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": 1.0,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -47246,6 +47338,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -48108,6 +48202,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -48864,6 +48960,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -49448,6 +49546,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -49847,6 +49947,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -50034,6 +50136,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -50055,6 +50159,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -50103,6 +50209,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -50849,6 +50957,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -50898,6 +51008,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -50919,6 +51031,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -50940,6 +51054,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -50961,6 +51077,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -50981,6 +51099,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -51420,6 +51540,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -52606,6 +52728,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -52627,6 +52751,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -52647,6 +52773,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -53190,6 +53318,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -53210,6 +53340,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": 1.0000000199999999,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
@@ -53594,6 +53726,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -53629,6 +53763,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -53650,6 +53786,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -53699,6 +53837,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -53720,6 +53860,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -53741,6 +53883,8 @@
       "holdings_weight_source": null,
       "holdings_weight_sum": null,
       "holdings_weight_coverage_pct": null,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
@@ -53761,6 +53905,8 @@
       "holdings_weight_source": "VALU_AMT",
       "holdings_weight_sum": 1,
       "holdings_weight_coverage_pct": 100,
+      "holdings_unweighted_items": [],
+      "holdings_unweighted_count": 0,
       "holdings_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
