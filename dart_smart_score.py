@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 import requests
 from pykrx import stock
+from sec_company_facts import get_sec_company_quality
 
 DART_API_KEY = os.environ["DART_API_KEY"]
 BASE_URL = "https://opendart.fss.or.kr/api"
@@ -338,8 +339,9 @@ def main():
                     "dart_applicable_weight_pct": None, "holdings": [],
                     "status": "구성종목 데이터 미확보: DART 점수 미반영"})
                 continue
-            eligible = [(code, weight, corp_map.get(code)) for code, weight in holdings]
-            eligible = [(code, weight, info) for code, weight, info in eligible if info]
+            # 국내 종목은 DART, 미국 상장 종목은 SEC 공시로 연결한다.
+            eligible = [(code, weight, corp_map.get(code)) for code, weight in holdings
+                        if corp_map.get(code) or str(code).strip().isalpha()]
             total_weight = sum(weight for _, weight, _ in eligible)
             all_top_weight = sum(weight for _, weight in holdings)
             applicable_pct = round(total_weight / all_top_weight * 100, 1) if all_top_weight else 0
@@ -349,15 +351,20 @@ def main():
                     "freshness_coverage_pct": 0, "scored_holdings_count": 0,
                     "top_holdings_count": len(holdings), "dart_applicable": False,
                     "dart_applicable_weight_pct": 0, "holdings": [],
-                    "status": "DART 비적용: 국내 DART 대상 구성종목 없음"})
+                    "status": "상장종목 식별 실패: 공식 티커 매핑 필요"})
                 continue
 
             scored = []
             for code, weight, info in eligible:
-                quality = get_company_quality(info["corp_code"], info["corp_name"])
+                if info:
+                    quality = get_company_quality(info["corp_code"], info["corp_name"])
+                    company_name, source_market = info["corp_name"], "KR"
+                else:
+                    quality = get_sec_company_quality(code)
+                    company_name, source_market = code, "US/SEC"
                 if quality and quality["financial_quality_score"] is not None:
-                    scored.append({"stock_code": code, "corp_name": info["corp_name"],
-                                   "weight": weight, **quality})
+                    scored.append({"stock_code": code, "corp_name": company_name,
+                                   "source_market": source_market, "weight": weight, **quality})
             scored_weight = sum(x["weight"] for x in scored)
             fresh_weight = sum(x["weight"] for x in scored if x.get("fresh_for_scoring"))
             coverage = round(scored_weight / total_weight * 100, 1) if total_weight else 0
@@ -393,7 +400,7 @@ def main():
                 "holdings": [], "status": f"수집 오류: {type(exc).__name__}"})
 
     output = {"timestamp": datetime.now(timezone.utc).isoformat(),
-              "engine_version": "2.1", "scoring_model": "financial_quality_v1",
+              "engine_version": "2.2", "scoring_model": "financial_quality_v2_multi_market",
               "freshness_rule_days": 180, "scored_count": len(results), "results": results}
     os.makedirs("data", exist_ok=True)
     temp = "data/dart_smart_scores.json.tmp"
