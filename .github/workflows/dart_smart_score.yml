@@ -4,12 +4,20 @@ on:
   schedule:
     - cron: "0 8 * * 1-5"   # 평일 한국시간 17:00
   workflow_dispatch: {}
+  push:
+    branches:
+      - feature/dart-data-quality
 
 permissions:
   contents: write
 
+concurrency:
+  group: jarvis-feature-data-refresh
+  cancel-in-progress: false
+
 jobs:
   smart-score:
+    if: github.actor != 'dc-jarvis-bot'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
