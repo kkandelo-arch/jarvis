@@ -22,4 +22,4 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements.txt
       - run: python -m unittest discover -s tests -p 'test_*.py' -v
-      - run: python -m py_compile investment_decisions.py dart_smart_score.py etf_discovery.py krx_openapi.py build_etf_master_list.py tests/test_investment_decisions.py tests/test_dart_smart_score.py tests/test_risk_score.py tests/test_etf_discovery_universe.py tests/test_etf_discovery_metrics.py tests/test_krx_openapi.py
+      - run: python -m py_compile investment_decisions.py dart_smart_score.py etf_discovery.py krx_openapi.py build_etf_master_list.py build_stock_master_list.py tests/test_stock_master_list.py tests/test_investment_decisions.py tests/test_dart_smart_score.py tests/test_risk_score.py tests/test_etf_discovery_universe.py tests/test_etf_discovery_metrics.py tests/test_krx_openapi.py

@@ -1,0 +1,31 @@
+name: DC 자비스 KRX 국내 상장기업 마스터 갱신
+
+on:
+  schedule:
+    - cron: "50 6 * * 1-5"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  build-stock-master:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: KRX 국내 상장기업 기본정보 수집
+        env:
+          KRX_OPEN_API_KEY: ${{ secrets.KRX_OPEN_API_KEY }}
+        run: python build_stock_master_list.py
+      - name: 결과 커밋
+        run: |
+          git config user.name "dc-jarvis-bot"
+          git config user.email "actions@github.com"
+          git add data/krx_stock_master.json
+          git diff --cached --quiet || git commit -m "KRX 국내 상장기업 마스터 자동 갱신"
+          git pull --no-rebase -X ours
+          git push
