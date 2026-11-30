@@ -1,23 +1,24 @@
 """Authenticated KRX ETF PDF adapter shared by every domestic ETF brand."""
-import os
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pandas as pd
-from pykrxauth import login, stock
-
-_KRX_LOGIN_DONE = False
+from pykrx import stock
+from pykrx.website.comm.webio import get_session
 
 
 def _ensure_krx_login():
-    global _KRX_LOGIN_DONE
-    if _KRX_LOGIN_DONE:
-        return
-    if not os.getenv("KRX_ID") or not os.getenv("KRX_PW"):
-        raise RuntimeError("KRX_ID/KRX_PW 인증정보가 없어 KRX PDF를 조회할 수 없습니다.")
-    if not login(os.getenv("KRX_ID"), os.getenv("KRX_PW")):
-        raise RuntimeError("KRX 로그인 실패: 계정 인증 또는 로그인 응답을 확인해야 합니다.")
-    _KRX_LOGIN_DONE = True
+    """Require the maintained upstream pykrx KRX session before querying PDFs."""
+    session = get_session()
+    if session is None:
+        raise RuntimeError(
+            "KRX 인증 세션이 없습니다. GitHub Actions의 KRX_ID/KRX_PW와 로그인 응답을 확인해야 합니다."
+        )
+    if not getattr(session, "is_authenticated", False):
+        raise RuntimeError("KRX 로그인 세션이 인증 완료 상태가 아닙니다.")
+    if hasattr(session, "is_valid") and not session.is_valid(buffer_seconds=0):
+        raise RuntimeError("KRX 로그인 세션이 만료되었습니다.")
+    return session
 
 
 def fetch_krx_etf_holdings(ticker, lookback_days=10, today=None, return_diagnostics=False):
@@ -58,13 +59,14 @@ def fetch_krx_etf_holdings(ticker, lookback_days=10, today=None, return_diagnost
                 name="티커",
             )
             frame.attrs.update({
-                "source": "KRX PDF (authenticated pykrxauth)",
+                "source": "KRX PDF (pykrx upstream authenticated session)",
                 "source_type": "KRX_PDF",
                 "as_of": f"{trade_date[:4]}-{trade_date[4:6]}-{trade_date[6:]}",
                 "full_list": True,
                 "row_count": int(len(frame)),
             })
             diagnostics = {
+                "auth": "authenticated",
                 "attempted_dates": attempted_dates,
                 "empty_dates": empty_dates,
                 "error_count": len(errors),
@@ -77,6 +79,7 @@ def fetch_krx_etf_holdings(ticker, lookback_days=10, today=None, return_diagnost
                 "message": str(exc)[:240],
             })
     diagnostics = {
+        "auth": "authenticated",
         "attempted_dates": attempted_dates,
         "empty_dates": empty_dates,
         "errors": errors[-3:],
