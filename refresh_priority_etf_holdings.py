@@ -209,7 +209,7 @@ def main():
             "source": frame.attrs.get("source", "KRX PDF (authenticated pykrxauth)"),
             "source_type": "KRX_PDF",
             "composition_type": "CU_BASKET",
-            "data_definition": frame.attrs.get("data_definition", "KRX 납부자산구성내역(PDF); CU 기준 바스켓"),
+            "data_definition": frame.attrs.get("data_definition", "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음."),
             "as_of": frame.attrs.get("as_of"),
             "listing_date": frame.attrs.get("listing_date"),
             "full_list": True,
