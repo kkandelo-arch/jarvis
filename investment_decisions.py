@@ -195,6 +195,11 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
             "dart_report_periods": source.get("components", {}).get("dart_report_periods", []),
             "dart_oldest_filing_date": source.get("components", {}).get("dart_oldest_filing_date"),
             "dart_as_of": source.get("components", {}).get("dart_as_of"),
+            "fund_flow_net_eok": source.get("components", {}).get("fund_flow_net_eok", source.get("components", {}).get("supply_net_eok")),
+            "fund_flow_pct_20d": source.get("components", {}).get("fund_flow_pct_20d"),
+            "fund_flow_score": source.get("components", {}).get("fund_flow_score", source.get("components", {}).get("supply_score")),
+            "premium_discount_pct": source.get("components", {}).get("premium_discount_pct"),
+            "nav": source.get("components", {}).get("nav"),
             "opportunity_action": opportunity["action"],
             "opportunity_reason": opportunity["reason"],
             "action": result["action"], "reason": result["reason"],
@@ -214,6 +219,11 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
             "dart_report_periods": item.get("components", {}).get("dart_report_periods", []),
             "dart_oldest_filing_date": item.get("components", {}).get("dart_oldest_filing_date"),
             "dart_as_of": item.get("components", {}).get("dart_as_of"),
+            "fund_flow_net_eok": item.get("components", {}).get("fund_flow_net_eok", item.get("components", {}).get("supply_net_eok")),
+            "fund_flow_pct_20d": item.get("components", {}).get("fund_flow_pct_20d"),
+            "fund_flow_score": item.get("components", {}).get("fund_flow_score", item.get("components", {}).get("supply_score")),
+            "premium_discount_pct": item.get("components", {}).get("premium_discount_pct"),
+            "nav": item.get("components", {}).get("nav"),
             "action": result["action"], "reason": result["reason"],
         })
 
