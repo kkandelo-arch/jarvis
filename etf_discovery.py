@@ -125,19 +125,19 @@ def score_supply_flow(ticker, ohlcv):
         foreign_col = next((c for c in ["외국인합계", "외국인"] if c in df.columns), None)
         if not inst_col and not foreign_col:
             return None, None, "컬럼확인필요"
-        inst = float(df[inst_col].fillna(0).sum()) if inst_col else 0.0
-        foreign = float(df[foreign_col].fillna(0).sum()) if foreign_col else 0.0
+        inst = float(df[inst_col].fillna(0).sum()) if inst_col else None
+        foreign = float(df[foreign_col].fillna(0).sum()) if foreign_col else None
         traded = float(ohlcv["거래대금"].dropna().tail(20).sum()) if "거래대금" in ohlcv.columns else 0.0
         if traded <= 0:
-            return None, None, "거래대금분모없음"
-        net = inst + foreign
+            return None, None, "거래대금분모없음", inst, foreign
+        net = (inst or 0.0) + (foreign or 0.0)
         ratio_pct = net / traded * 100
         score = round(max(0, min(100, 50 + ratio_pct * 12.5)))
-        leader = "기관" if abs(inst) >= abs(foreign) else "외국인"
-        return round(ratio_pct, 3), score, leader
+        leader = "기관" if abs(inst or 0.0) >= abs(foreign or 0.0) else "외국인"
+        return round(ratio_pct, 3), score, leader, round(inst, 0) if inst is not None else None, round(foreign, 0) if foreign is not None else None
     except Exception as exc:
         print(f"[경고] {ticker} 수급 조회 실패: {exc}")
-        return None, None, "조회실패"
+        return None, None, "조회실패", None, None
 
 
 def evaluate_volume(ohlcv, momentum_pct):
@@ -218,7 +218,7 @@ def main():
             trend = (float(closes.iloc[-1]) / float(closes.iloc[-60]) - 1) * 100 if len(closes) >= 60 else None
             mom_score = score_return(mom)
             trend_score = score_return(trend)
-            flow_raw, flow_score, leader = score_supply_flow(ticker, ohlcv)
+            flow_raw, flow_score, leader, institution_net, foreign_net = score_supply_flow(ticker, ohlcv)
             vol_ratio, vol_score, vol_label = evaluate_volume(ohlcv, mom)
 
             components = {
@@ -228,6 +228,8 @@ def main():
                 "trend_60d_score": trend_score,
                 "supply_flow_ratio_pct": flow_raw,
                 "supply_flow_score": flow_score,
+                "institution_net_buy_value": institution_net,
+                "foreign_net_buy_value": foreign_net,
                 "volume_ratio_5d_20d": vol_ratio,
                 "volume_score": vol_score,
                 "volume_evaluation": vol_label,
