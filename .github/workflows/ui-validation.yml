@@ -3,9 +3,14 @@ name: Jarvis production UI validation
 on:
   push:
     branches:
+      - main
       - deploy/holdings-detail-ui
       - feat/risk-data-transparency-ui
       - feat/investment-action-engine
+    paths:
+      - "docs/index.html"
+      - "docs/sw.js"
+      - ".github/workflows/ui-validation.yml"
   pull_request:
     branches:
       - main
@@ -69,4 +74,7 @@ jobs:
           grep -q '오늘의 투자 판단' docs/index.html
           grep -q '나의 목표 비중 설정' docs/index.html
           grep -q 'saveTargetWeightsBtn' docs/index.html
+          grep -q '투자 운용 프로필' docs/index.html
+          grep -q 'saveInvestorProfileBtn' docs/index.html
+          grep -q 'profileMaxPosition' docs/index.html
           grep -q '포트폴리오 비중 및 리밸런싱 점검' docs/index.html
