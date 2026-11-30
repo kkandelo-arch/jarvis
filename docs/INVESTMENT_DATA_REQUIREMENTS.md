@@ -31,7 +31,7 @@
 
 - KRX Data Marketplace의 ETF 메뉴에는 전종목 시세/등락률, 개별종목 시세 추이, 전종목 기본정보, 개별종목 종합정보, 투자자별 거래실적(전체/개별), PDF가 확인된다.
 - ETF 세부안내에는 ETF 상세검색, 액티브ETF 실적/편입자산현황, 추적오차율 추이, 괴리율 추이, 장마감 괴리율 추이, 합성ETF 거래상대방 위험, 합성ETF 기초지수 및 담보 관리, 분기별 LP평가가 확인된다.
-- KRX OPEN API 서비스 목록에는 ETF 일별매매정보가 별도 API로 등록되어 있으며, 2010-01-04 이후 데이터 제공으로 안내된다. 해당 API 상세 페이지는 이용신청과 인증키 사용 절차를 안내한다. 다만 현재 확인한 공개 페이지의 출력 필드 목록은 동적 영역으로 읽히지 않아, 실제 응답 스키마와 제공 항목은 인증 후 샘플/개발명세서로 추가 검증해야 한다.
+- KRX OPEN API 서비스 목록에는 ETF 일별매매정보(etf_bydd_trd)가 등록되어 있으며, 2010-01-04 이후 데이터 제공으로 안내된다. 공식 상세 페이지는 API 인증키 신청 및 서비스별 활용신청·관리자 승인을 요구한다. 확인 가능한 개발명세 필드는 기준일, 종목코드/명, 종가·대비·등락률, NAV, 시가·고가·저가, 거래량·거래대금, 시가총액, 순자산총액, 상장좌수, 기초지수명·종가·등락률이다. 요청 기준일 하나로 전체 ETF가 반환되는 일별 API이므로, 전체 ETF 시세·NAV 이력은 날짜별 일괄 수집으로 설계한다.
 - KRX 주식 메뉴에는 전종목 시세·기본정보, 개별종목 시세 추이, 투자자별 거래실적(전체/개별), 외국인 보유량, 공매도 관련 정보가 별도 항목으로 확인된다.
 - KIND에는 ETF 전용 공시 검색과 상장법인 상세정보(종합정보, 상장종목현황, 주식발행내역, 기업지배구조, 자사주 취득/처분, IR, 배당정보, 회사재무비교 등)가 확인된다. 회사별 재무통계 화면에서는 유동/고정자산, 자산총계, 유동/고정부채, 부채총계, 자본금·잉여금·이익잉여금·자본총계, 매출액(수익), 영업이익, 법인세차감전계속사업이익, 당기순이익과 부채비율, 총자산증가율, 매출액증가율, 순이익증가율, 영업이익증가율, 총자본순이익율, 자기자본비율을 선택해 조회/엑셀로 내려받을 수 있다. 다만 결산구분별 실제 제공기간·분기값 여부·자동수집 허용 방식은 추가 검증 대상이다. 상세 공시 검색은 수시공시·시장조치·공정공시·정기공시·지분공시 등 유형별 검색을 제공한다.
 - KIND 실제 ETF 괴리율 초과 공시 사례에서 기준일, ETF명, 시장가격, iNAV, 괴리율, 발생원인, 익일 조치/참고사항이 문서화되어 있음을 확인했다. 따라서 괴리율은 수치만 저장하지 말고 해당 ETF 공시와 연결해야 한다.
@@ -40,6 +40,8 @@
 - KRX ETF 메뉴: https://data.krx.co.kr/
 - KRX OPEN API 서비스 목록: https://openapi.krx.co.kr/contents/OPP/INFO/service/OPPINFO004.cmd
 - KRX ETF 일별매매정보 상세: https://openapi.krx.co.kr/contents/OPP/USES/service/OPPUSES003_S2.cmd?BO_ID=nrEpCLaZpoLCTzPUMxuF
+- KRX 홈페이지 이용약관(자동화 수단 무단수집 금지): https://data.krx.co.kr/contents/MDC/INFO/informationController/MDCINFO003.cmd
+- ETF 일별매매정보 API ID: etf_bydd_trd, 경로: /svc/apis/etp/etf_bydd_trd, 요청값: basDd(YYYYMMDD), 인증헤더: AUTH_KEY
 - KIND 공시 검색: https://kind.krx.co.kr/disclosure/details.do?method=searchDetailsMain
 - KIND 회사별 재무통계: https://kind.krx.co.kr/compfinance/financialinfo.do?method=loadInitPage&searchgubun=corporation
 - KIND ETF 공시 검색: https://kind.krx.co.kr/disclosure/disclosurebystocktype.do?method=searchDisclosureByStockTypeEtf
@@ -126,3 +128,6 @@
 - 2026-11-30: 전체 편입종목 테스트 첫 실행에서 테스트 mock이 실제 함수 반환형(DataFrame) 대신 `(기준일, DataFrame)` 튜플을 반환해 실패했다. 테스트 fixture를 실제 반환형에 맞게 수정했다. 수정 커밋 5b67e40, 재실행 결과 확인 대기. 코드 자체 오류로 확인된 것은 아니다.
 
 - 2026-11-30: KIND 회사별 재무통계 화면에서 기업 재무제표 주요 계정과 성장·수익성·안정성 비율 항목을 직접 확인했다. 국내기업 재무정보의 우선 조사 대상은 KRX/KIND로 유지하며, 결산구분별 기간 범위와 자동수집 가능 여부를 확인하기 전까지 DART를 대체/우선 소스로 단정하지 않는다.
+
+- 2026-11-30: KRX Open API ETF 일별매매정보 개발 필드와 요청 구조를 추가 확인했다. 전종목 ETF 데이터에 NAV·순자산총액·상장좌수까지 포함되므로, 20일 설정/환매 순유입 추정은 `AUM_t - AUM_(t-1) × NAV_t / NAV_(t-1)` 방식으로 계산할 수 있다. 이는 투자자 유형별 순매매가 아닌 ETF 전체 설정/환매 추정치로 별도 구분한다.
+- 2026-11-30: KRX Data Marketplace 약관의 자동화 수단 무단 수집 금지 조항을 확인했다. 기존 pykrx 기반 웹 화면 자동수집 경로는 공식 API 승인 여부와 별도로 점검하고, 새 수집 모듈은 KRX Open API로 전환한다.
