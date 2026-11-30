@@ -228,7 +228,7 @@ def fetch_krx_etf_holdings(
                 "구성종목명", "계약수", "금액", "시가총액", "비중",
             ) if column in frame.columns
         ]
-        sample = frame[sample_columns].head(20)
+        sample = frame[sample_columns].head(500)
         raw_samples = sample.astype(object).where(pd.notna(sample), None).to_dict(orient="records")
         diagnostics = {
             "ticker": code, "etf_isin": str(isin), "trade_date": str(trade_date),
