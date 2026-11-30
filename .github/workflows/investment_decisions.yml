@@ -1,6 +1,12 @@
 name: DC 자비스 투자 행동 의견 생성
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "investment_decisions.py"
+      - ".github/workflows/investment_decisions.yml"
   schedule:
     - cron: "30 8 * * 1-5" # 평일 KST 17:30, 장마감 이후 자료 반영
   workflow_dispatch: {}
