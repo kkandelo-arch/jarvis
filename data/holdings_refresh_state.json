@@ -94,7 +94,107 @@
       "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
       "status": "PDF없음",
       "retry_after_hours": 72
+    },
+    "460660": {
+      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
+      "status": "조회오류",
+      "retry_after_hours": 24
+    },
+    "485810": {
+      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
+      "status": "인증/조회오류",
+      "retry_after_hours": 24
+    },
+    "493420": {
+      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
+      "status": "인증/조회오류",
+      "retry_after_hours": 24
+    },
+    "0015K0": {
+      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
+      "status": "인증/조회오류",
+      "retry_after_hours": 24
+    },
+    "0214M0": {
+      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
+      "status": "인증/조회오류",
+      "retry_after_hours": 24
+    },
+    "309230": {
+      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
+      "status": "인증/조회오류",
+      "retry_after_hours": 24
+    },
+    "439860": {
+      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
+      "status": "인증/조회오류",
+      "retry_after_hours": 24
+    },
+    "0115C0": {
+      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
+      "status": "인증/조회오류",
+      "retry_after_hours": 24
+    },
+    "0120J0": {
+      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
+      "status": "인증/조회오류",
+      "retry_after_hours": 24
+    },
+    "0131A0": {
+      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
+      "status": "인증/조회오류",
+      "retry_after_hours": 24
+    },
+    "185680": {
+      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
+      "status": "인증/조회오류",
+      "retry_after_hours": 24
+    },
+    "445290": {
+      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
+      "status": "인증/조회오류",
+      "retry_after_hours": 24
+    },
+    "458730": {
+      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
+      "status": "인증/조회오류",
+      "retry_after_hours": 24
+    },
+    "483030": {
+      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
+      "status": "인증/조회오류",
+      "retry_after_hours": 24
+    },
+    "488500": {
+      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
+      "status": "인증/조회오류",
+      "retry_after_hours": 24
+    },
+    "192090": {
+      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
+      "status": "인증/조회오류",
+      "retry_after_hours": 24
+    },
+    "360150": {
+      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
+      "status": "인증/조회오류",
+      "retry_after_hours": 24
+    },
+    "0162M0": {
+      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
+      "status": "인증/조회오류",
+      "retry_after_hours": 24
+    },
+    "228790": {
+      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
+      "status": "인증/조회오류",
+      "retry_after_hours": 24
+    },
+    "373790": {
+      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
+      "status": "인증/조회오류",
+      "retry_after_hours": 24
     }
   },
-  "updated_at": "2026-11-30T22:22:57.063206+00:00"
+  "updated_at": "2026-11-30T22:45:58.121883+00:00"
 }

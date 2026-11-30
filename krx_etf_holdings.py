@@ -1,5 +1,6 @@
 """Authenticated KRX ETF PDF adapter using official ETF listing date and trading dates."""
 from datetime import datetime
+import json
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -110,6 +111,27 @@ def fetch_krx_etf_holdings(ticker, lookback_days=None, today=None, return_diagno
     listing_date, trading_dates = _listing_and_trading_dates(code, str(isin), end_date)
     attempted_dates, empty_dates, errors = [], [], []
     pdf_api = PDF()
+    # Capture malformed KRX responses and stop futile historical scans.
+    def _read_pdf_with_diagnostics(**params):
+        params.update(bld=pdf_api.bld)
+        session = get_session()
+        if session is None:
+            raise RuntimeError("KRX 인증 세션이 없습니다.")
+        headers = session.get_headers()
+        headers.update(pdf_api.headers)
+        response = session.session.post(pdf_api.url, headers=headers, data=params, timeout=15)
+        try:
+            return response.json()
+        except (json.JSONDecodeError, ValueError) as exc:
+            body = (response.text or "").replace("\\r", " ").replace("\\n", " ")[:500]
+            raise RuntimeError(
+                "KRX JSON 응답 오류: "
+                f"HTTP {response.status_code}, "
+                f"content-type={response.headers.get('Content-Type', '')}, "
+                f"body={body}"
+            ) from exc
+
+    pdf_api.read = _read_pdf_with_diagnostics
     for trade_date in trading_dates:
         attempted_dates.append(trade_date)
         try:
@@ -173,7 +195,9 @@ def fetch_krx_etf_holdings(ticker, lookback_days=None, today=None, return_diagno
             }
             return (frame, diagnostics) if return_diagnostics else frame
         except Exception as exc:
-            errors.append({"date": trade_date, "type": type(exc).__name__, "message": str(exc)[:240]})
+            errors.append({"date": trade_date, "type": type(exc).__name__, "message": str(exc)[:500]})
+            if "KRX JSON 응답 오류" in str(exc):
+                break
     diagnostics = {
         "auth": "authenticated",
         "ticker_mapping": "matched",
