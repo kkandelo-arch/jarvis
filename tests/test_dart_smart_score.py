@@ -4,7 +4,7 @@ from unittest.mock import patch
 import pandas as pd
 
 os.environ.setdefault("DART_API_KEY", "test")
-from dart_smart_score import find_account, score_company, get_top_holdings, select_fundamental_candidates, load_universe, discover_latest_filing, preload_bulk_company_quality
+from dart_smart_score import find_account, score_company, get_top_holdings, select_fundamental_candidates, load_universe, discover_latest_filing, preload_bulk_company_quality, get_company_quality
 
 
 class DartUniverseSelectionTests(unittest.TestCase):
@@ -179,6 +179,36 @@ class DartBulkApiTests(unittest.TestCase):
                 engine.PERSISTENT_COMPANY_CACHE, engine.FINANCIAL_CACHE = old_cache, old_financial
                 engine.CACHE_PATH = old_path
                 engine.BULK_API_BATCH_COUNT, engine.BULK_API_COMPANY_COUNT = old_batches, old_companies
+
+
+class DartDeepUpgradeTests(unittest.TestCase):
+    def test_full_statement_upgrade_reuses_bulk_period_without_extra_disclosure_lookup(self):
+        import tempfile
+        import dart_smart_score as engine
+        bulk_result = {
+            "source_depth": "주요계정(BS/IS)", "source_period": "2026 3분기 누적",
+            "source_report_code": "11014", "filing_date": "20261114",
+            "financial_quality_score": 75,
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            old_cache, old_financial, old_path = engine.PERSISTENT_COMPANY_CACHE, engine.FINANCIAL_CACHE, engine.CACHE_PATH
+            try:
+                engine.PERSISTENT_COMPANY_CACHE = {
+                    "00126380": {"checked_at": "2026-11-30T00:00:00+00:00", "result": bulk_result}
+                }
+                engine.FINANCIAL_CACHE = {"00126380": bulk_result}
+                engine.CACHE_PATH = os.path.join(tmp, "cache.json")
+                with patch("dart_smart_score.discover_latest_filing") as discover, \\
+                     patch("dart_smart_score.get_statement", return_value=([{"account_nm": "매출액"}], "CFS")) as statement, \\
+                     patch("dart_smart_score.score_company", return_value={"financial_quality_score": 82}) as scorer:
+                    result = get_company_quality("00126380", "삼성전자", force_full=True)
+                discover.assert_not_called()
+                statement.assert_called_once_with("00126380", "삼성전자", 2026, "11014")
+                self.assertEqual(result["source_depth"], "전체 재무제표(BS/IS/CF)")
+                self.assertEqual(result["financial_quality_score"], 82)
+            finally:
+                engine.PERSISTENT_COMPANY_CACHE, engine.FINANCIAL_CACHE = old_cache, old_financial
+                engine.CACHE_PATH = old_path
 
 if __name__ == "__main__":
     unittest.main()
