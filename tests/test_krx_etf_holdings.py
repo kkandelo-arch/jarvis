@@ -71,6 +71,27 @@ class KRXETFHoldingsAdapterTests(unittest.TestCase):
         self.assertEqual(result, {"069500": "20261130", "102110": "20261129"})
         self.assertEqual(api.call_count, 2)
 
+    def test_rejects_stale_open_api_payload_date(self):
+        stale = pd.DataFrame({"기준일": ["20261129"], "name": ["ETF A"]}, index=["069500"])
+        correct = pd.DataFrame({"기준일": ["20261129"], "name": ["ETF A"]}, index=["069500"])
+        with patch("krx_etf_holdings.fetch_etf_daily_trade", side_effect=[stale, correct]) as api:
+            result = latest_etf_trading_dates(["069500"], today=datetime(2026, 11, 30), max_calendar_days=3)
+        self.assertEqual(result, {"069500": "20261129"})
+        self.assertEqual(api.call_count, 2)
+
+    def test_does_not_repeat_date_lookup_when_batch_resolution_was_empty(self):
+        with (
+            self._patch_auth(),
+            patch("krx_etf_holdings.get_etx_isin", return_value="KR7069500007"),
+            patch("krx_etf_holdings.latest_etf_trading_dates", side_effect=AssertionError("duplicate lookup")),
+            patch("krx_etf_holdings.PDF") as pdf,
+        ):
+            frame, diagnostics = fetch_krx_etf_holdings(
+                "069500", trade_date=None, resolve_trade_date=False, return_diagnostics=True
+            )
+        self.assertIsNone(frame)
+        self.assertEqual(diagnostics["status"], "최근 거래일 확인 실패")
+        pdf.return_value.fetch.assert_not_called()
     def test_returns_no_date_after_bounded_calendar_scan(self):
         with patch("krx_etf_holdings.fetch_etf_daily_trade", return_value=pd.DataFrame()) as api:
             result = latest_etf_trading_dates(
