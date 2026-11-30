@@ -347,7 +347,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-12-01-02"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-12-01-03"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -515,7 +515,7 @@ async function pollUntilFresh(requestedAt) {
 
 async function loadDashboard() {
  try {
-  const [risk, discovery, portfolio, alerts, health, backtest, holdingsConfig, watchlistConfig, top30Config, rankingConfig, investmentActions] = await Promise.all([
+  const [risk, discovery, portfolio, alerts, health, backtest, holdingsConfig, watchlistConfig, top30Config, rankingConfig, investmentActions, holdingsRefresh] = await Promise.all([
     fetchJson("risk_score.json"),
     fetchJson("etf_discovery.json"),
     fetchJson("portfolio_snapshot.json"),
@@ -527,6 +527,7 @@ async function loadDashboard() {
     fetchJson("etf_top30.json"),
     fetchJson("etf_ranking.json"),
     fetchJson("investment_actions.json"),
+    fetchJson("priority_holdings_refresh.json"),
   ]);
 
   // 보유종목 원본을 기준으로 표시하고, 평가 스냅샷은 가격/손익 보조자료로만 사용
@@ -544,6 +545,30 @@ async function loadDashboard() {
       ${stale ? '⚠️ 배치 데이터 일부 오래됨' : '✅ 배치 데이터 최신'} (발굴·경보·리밸런싱) · 최종 ${timeAgo(health.timestamp)}
     </div>`;
   }
+  // KRX CU 바스켓 구성수량 추적: 실제 펀드 보유량·비중·투자자 자금흐름과 구분
+  if (holdingsRefresh && Array.isArray(holdingsRefresh.results)) {
+    const tracked = holdingsRefresh.results;
+    const statusText = `${holdingsRefresh.success ?? 0}건 원본 조회 성공 · ${holdingsRefresh.weighted_success ?? 0}건 비중 확보 · ${holdingsRefresh.weight_unavailable ?? 0}건 비중 미제공 · ${holdingsRefresh.failed ?? 0}건 조회 실패`;
+    const rows = tracked.map(item => {
+      const q = item.quantity_change || {};
+      const count = Number(item.unweighted_row_count || 0);
+      const hasCompare = Boolean(q.compared_to);
+      const changeText = hasCompare ? `직전 ${q.compared_to} 대비 ${q.change_count || 0}건 변화` : "비교할 이전 거래일 데이터 수집 대기";
+      return `<div class="item-row">
+        <div><div class="item-name">${item.name || item.ticker}</div>
+        <div class="item-reason">${item.ticker} · 기준일 ${q.as_of || item.diagnostics?.trade_date || "-"} · 원본 ${item.unweighted_row_count ?? "-"}행</div>
+        <div class="item-reason">${changeText}</div></div>
+        <span class="badge ${item.status === "성공" ? "안정" : "주의"}">${item.status || "상태 미확인"}</span>
+      </div>`;
+    }).join("");
+    html += `<div class="card">
+      <p class="card-title">KRX CU 바스켓 구성수량 추적 <span>${holdingsRefresh.timestamp ? timeAgo(holdingsRefresh.timestamp) : ""}</span></p>
+      <div class="item-reason" style="margin-bottom:8px">${statusText}</div>
+      ${rows || '<div class="empty">추적 대상 데이터가 없습니다</div>'}
+      <div class="item-reason" style="margin-top:8px;line-height:1.5">CU당 구성수량 기준입니다. 실제 ETF 전체 보유량·구성비중·투자자 자금 유입/유출을 뜻하지 않습니다. 구성비중이 없는 경우 투자판단 가중치로 사용하지 않습니다.</div>
+    </div>`;
+  }
+
   html += `<div style="text-align:center;margin-bottom:12px">
     <button id="triggerBtn" style="font-size:11px;padding:6px 14px;border:1px solid var(--border);border-radius:999px;background:white;color:var(--blue);cursor:pointer">
       🔄 배치 데이터 전체 갱신 요청 (1~2분 소요)
