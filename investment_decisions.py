@@ -5,7 +5,7 @@
 """
 import json
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 OPPORTUNITY_WEIGHTS = {
     "momentum": 0.30,
@@ -14,6 +14,9 @@ OPPORTUNITY_WEIGHTS = {
     "dart": 0.20,
 }
 MIN_COVERAGE_PCT = 65
+DART_MAX_AGE_DAYS = 14
+DART_MIN_HOLDING_COVERAGE_PCT = 60
+DART_MIN_SCORED_HOLDINGS = 2
 CONCENTRATION_REVIEW_PCT = 50
 
 
@@ -33,7 +36,7 @@ def calculate_opportunity(item):
         "momentum": _number(c.get("momentum_score")),
         "band_52w": _number(c.get("band_score")),
         "supply": _number(c.get("supply_score")) if c.get("supply_net_eok") is not None else None,
-        "dart": _number(c.get("smart_score")) if c.get("smart_score_available") else None,
+        "dart": _number(c.get("smart_score")) if c.get("smart_score_available") and _number(c.get("dart_coverage_pct")) is not None and _number(c.get("dart_coverage_pct")) >= DART_MIN_HOLDING_COVERAGE_PCT and int(c.get("dart_scored_holdings_count") or 0) >= DART_MIN_SCORED_HOLDINGS else None,
     }
     available = {k: v for k, v in metrics.items() if v is not None}
     weight = sum(OPPORTUNITY_WEIGHTS[k] for k in available)
@@ -119,8 +122,41 @@ def classify_action(item, is_holding, market_risk_score):
     return {**holding, "opportunity_action": opportunity["action"],
             "opportunity_reason": opportunity["reason"]}
 
-def build_investment_actions(discovery, portfolio, holdings, risk, now=None):
+def apply_dart_scores(discovery, dart_data, now=None):
+    """DART 점수를 구성종목 커버리지와 자료 신선도 검증 후 ETF에 결합."""
     results = discovery.get("all_results") or discovery.get("top5") or []
+    stamp = (dart_data or {}).get("timestamp")
+    fresh = False
+    try:
+        parsed = datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        reference = now or datetime.now(timezone.utc)
+        if reference.tzinfo is None:
+            reference = reference.replace(tzinfo=timezone.utc)
+        fresh = timedelta(0) <= reference - parsed <= timedelta(days=DART_MAX_AGE_DAYS)
+    except (TypeError, ValueError):
+        fresh = False
+    score_map = {str(x.get("ticker")): x for x in (dart_data or {}).get("results", []) if x.get("ticker")}
+    for item in results:
+        entry = score_map.get(str(item.get("ticker")))
+        c = item.setdefault("components", {})
+        valid = bool(fresh and entry and _number(entry.get("coverage_pct")) is not None
+            and float(entry.get("coverage_pct")) >= DART_MIN_HOLDING_COVERAGE_PCT
+            and int(entry.get("scored_holdings_count") or 0) >= DART_MIN_SCORED_HOLDINGS
+            and _number(entry.get("smart_score")) is not None)
+        c["smart_score_available"] = valid
+        c["dart_coverage_pct"] = _number(entry.get("coverage_pct")) if entry else None
+        c["dart_scored_holdings_count"] = int(entry.get("scored_holdings_count") or 0) if entry else 0
+        c["smart_score"] = _number(entry.get("smart_score")) if valid else None
+        c["dart_as_of"] = stamp if valid else None
+    return results, {"timestamp": stamp, "fresh": fresh,
+        "matched_etf_count": sum(1 for x in results if x.get("components", {}).get("smart_score_available"))}
+
+
+def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dart_data=None):
+    results = discovery.get("all_results") or discovery.get("top5") or []
+    results, dart_status = apply_dart_scores(discovery, dart_data or {}, now=now)
     by_ticker = {str(x.get("ticker")): x for x in results if x.get("ticker")}
     held = {str(x.get("ticker")): x for x in (holdings or []) if x.get("ticker")}
     risk_score = _number((risk or {}).get("composite_score"))
@@ -199,6 +235,10 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None):
         "engine_version": "1.1",
         "market_risk_score": risk_score,
         "market_risk_is_separate_from_opportunity": True,
+        "dart_is_included_when_reliable": True,
+        "dart_min_coverage_pct": DART_MIN_HOLDING_COVERAGE_PCT,
+        "dart_min_scored_holdings": DART_MIN_SCORED_HOLDINGS,
+        "dart_max_age_days": DART_MAX_AGE_DAYS,
         "holding_status_does_not_change_opportunity_score": True,
         "portfolio_weight_never_changes_asset_action": True,
         "holding_trim_sell_requires_asset_thesis_deterioration": True,
@@ -217,11 +257,13 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None):
             "judgement_pending_count": sum(x["action"] == "판단보류" for x in actions),
         },
         "portfolio": concentration,
+        "dart_status": dart_status,
         "actions": actions,
         "source_timestamps": {
             "discovery": discovery.get("timestamp"),
             "portfolio": (portfolio or {}).get("timestamp"),
             "risk": (risk or {}).get("timestamp"),
+            "dart": dart_status.get("timestamp"),
         },
         "disclaimer": "의견은 공개 데이터 기반의 규칙형 검토 신호이며 자동 주문·개인화 투자자문이 아닙니다. 목표 비중과 거래 수량은 투자자 제약조건 입력 전 산출하지 않습니다.",
     }
@@ -239,9 +281,10 @@ def main():
     portfolio = load("data/portfolio_snapshot.json", {})
     holdings = load("data/holdings.json", [])
     risk = load("data/risk_score.json", {})
+    dart_data = load("data/dart_smart_scores.json", {})
     if not discovery:
         raise SystemExit("ETF 발굴 자료가 없어 투자 의견 생성을 중단합니다.")
-    result = build_investment_actions(discovery, portfolio, holdings, risk)
+    result = build_investment_actions(discovery, portfolio, holdings, risk, dart_data=dart_data)
     os.makedirs("data", exist_ok=True)
     tmp = "data/investment_actions.json.tmp"
     with open(tmp, "w", encoding="utf-8") as f:
