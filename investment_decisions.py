@@ -145,14 +145,22 @@ def apply_dart_scores(discovery, dart_data, now=None):
             and float(entry.get("dart_applicable_weight_pct") or 0) >= 30
             and _number(entry.get("coverage_pct")) is not None
             and float(entry.get("coverage_pct")) >= DART_MIN_HOLDING_COVERAGE_PCT
+            and float(entry.get("freshness_coverage_pct") or 0) >= DART_MIN_HOLDING_COVERAGE_PCT
+            and int(entry.get("fresh_scored_holdings_count") or 0) >= DART_MIN_SCORED_HOLDINGS
             and int(entry.get("scored_holdings_count") or 0) >= DART_MIN_SCORED_HOLDINGS
             and _number(entry.get("smart_score")) is not None)
         c["smart_score_available"] = valid
         c["dart_coverage_pct"] = _number(entry.get("coverage_pct")) if entry else None
         c["dart_scored_holdings_count"] = int(entry.get("scored_holdings_count") or 0) if entry else 0
+        c["dart_freshness_coverage_pct"] = _number(entry.get("freshness_coverage_pct")) if entry else None
+        c["dart_fresh_scored_holdings_count"] = int(entry.get("fresh_scored_holdings_count") or 0) if entry else 0
         c["smart_score"] = _number(entry.get("smart_score")) if valid else None
+        c["dart_financial_quality_score"] = _number(entry.get("financial_quality_score")) if entry else None
+        c["dart_report_periods"] = entry.get("report_periods", []) if entry else []
+        c["dart_oldest_filing_date"] = entry.get("oldest_filing_date") if entry else None
         c["dart_as_of"] = stamp if valid else None
     return results, {"timestamp": stamp, "fresh": fresh,
+        "scoring_model": (dart_data or {}).get("scoring_model"),
         "matched_etf_count": sum(1 for x in results if x.get("components", {}).get("smart_score_available"))}
 
 
