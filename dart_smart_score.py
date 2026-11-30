@@ -89,7 +89,12 @@ def report_title_matches(report_name, code):
                "11013": "분기보고서", "11011": "사업보고서"}.get(code, "")
     if keyword not in title:
         return False
-    if code == "11013" and "03" not in title and "1분기" not in title:
+    # DART 보고서명에는 회계기간 말 월이 포함된다. 3Q와 1Q를 혼동하지 않는다.
+    if code == "11014" and not (".09" in title or "09)" in title or "3분기" in title):
+        return False
+    if code == "11013" and not (".03" in title or "03)" in title or "1분기" in title):
+        return False
+    if code == "11012" and not (".06" in title or "06)" in title or "반기" in title):
         return False
     return True
 
@@ -220,7 +225,7 @@ def score_company(rows, corp_code, year, report_code, period_label, fs_div, fili
     usable = {k: v for k, v in dimensions.items() if v is not None}
     total_weight = sum(dimension_weights[k] for k in usable)
     financial_score = (round(sum(usable[k] * dimension_weights[k] for k in usable) / total_weight)
-                       if usable and total_weight else None)
+                       if len(usable) >= 2 and total_weight else None)
 
     age_days = None
     if filing_date:
