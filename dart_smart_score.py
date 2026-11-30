@@ -138,6 +138,12 @@ def get_net_income_growth(corp_code, corp_name, debug_shown):
                 prev_term = parse_amount(row.get("frmtrm_amount"))
 
                 if this_term is None or prev_term is None or prev_term == 0:
+                    if reprt_code == "11014":
+                        print(
+                            f"[DART 3분기 금액 미사용] {corp_name}: "
+                            f"계정={row.get('account_nm')}, 당기={row.get('thstrm_amount')}, "
+                            f"전기={row.get('frmtrm_amount')}"
+                        )
                     continue
 
                 growth_pct = (this_term - prev_term) / abs(prev_term) * 100
