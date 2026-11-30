@@ -7,9 +7,12 @@ DC 자비스 - ETF 발굴 엔진 (v2.3 - DART 결측 재가중)
 """
 import json
 import os
+import time
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
 from pykrx import stock
+import pandas as pd
 
 from send_push import send_notification
 
@@ -96,6 +99,76 @@ def load_universe():
     return universe
 
 
+
+def load_flow_priority_tickers():
+    """수급 개별조회는 상위 유동성 ETF와 실제 보유/사용자 지정 ETF에 집중한다."""
+    tickers = set()
+    for path, key in [
+        ("data/etf_top30.json", "top30"),
+        ("data/holdings.json", None),
+        ("data/custom_universe.json", None),
+    ]:
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                payload = json.load(f)
+            items = payload.get(key, []) if key else payload
+            for item in items if isinstance(items, list) else []:
+                ticker = str(item.get("ticker") or "").strip()
+                if ticker:
+                    tickers.add(ticker)
+        except FileNotFoundError:
+            continue
+        except Exception as exc:
+            print(f"[경고] 수급 우선조회 목록 {path} 로드 실패: {exc}")
+    return tickers
+
+
+def load_etf_market_history(tickers, lookback_days=380):
+    """KRX ETF 전종목 일별 OHLCV/NAV를 날짜별 일괄조회해 ETF별 시계열로 구성한다."""
+    wanted = {str(t) for t in tickers}
+    rows_by_ticker = defaultdict(list)
+    successful_days = 0
+    failed_days = 0
+    for offset in range(lookback_days - 1, -1, -1):
+        day = TODAY - timedelta(days=offset)
+        if day.weekday() >= 5:
+            continue
+        date_key = day.strftime("%Y%m%d")
+        try:
+            daily = stock.get_etf_ohlcv_by_ticker(date_key)
+            if daily is None or daily.empty:
+                continue
+            daily = daily.copy()
+            daily.index = daily.index.astype(str)
+            selected = daily.loc[daily.index.intersection(wanted)]
+            for ticker, row in selected.iterrows():
+                rows_by_ticker[str(ticker)].append((pd.Timestamp(day), row.to_dict()))
+            successful_days += 1
+        except Exception as exc:
+            failed_days += 1
+            print(f"[경고] ETF 전종목 시세 {date_key} 조회 실패: {exc}")
+        time.sleep(0.05)
+
+    if successful_days < 150:
+        raise SystemExit(
+            f"[중단] ETF 전종목 시세 수집일 {successful_days}일로 부족합니다. "
+            "기존 발굴 결과를 보존합니다."
+        )
+
+    frames = {}
+    for ticker, records in rows_by_ticker.items():
+        records.sort(key=lambda x: x[0])
+        frames[ticker] = pd.DataFrame(
+            [row for _, row in records],
+            index=[date for date, _ in records],
+        )
+    print(
+        f"[정보] ETF 전종목 일괄 시세 수집 완료: {successful_days}거래일, "
+        f"오류 {failed_days}일, 대상 ETF 시계열 {len(frames)}개"
+    )
+    return frames
+
+
 def load_macro_risk_level():
     try:
         with open("data/risk_score.json", "r", encoding="utf-8") as f:
@@ -163,16 +236,17 @@ def load_smart_scores():
 
 def score_momentum(ohlcv):
     closes = ohlcv["종가"].dropna()
-    if len(closes) < 20:
+    if len(closes) < 21:
         return None, 0
-    ret_20d = (closes.iloc[-1] / closes.iloc[-20] - 1) * 100
+    ret_20d = (closes.iloc[-1] / closes.iloc[-21] - 1) * 100
     score = max(0, min(100, (ret_20d + 10) * 5))
     return round(ret_20d, 2), round(score)
 
 
 def score_52w_band(ohlcv):
-    closes = ohlcv["종가"].dropna()
-    if closes.empty:
+    closes = ohlcv["종가"].dropna().tail(252)
+    # 52주 이력이 충분하지 않으면 상장이후 구간을 52주 지표로 오인하지 않는다.
+    if len(closes) < 200:
         return None, 0
     high52, low52 = closes.max(), closes.min()
     last = closes.iloc[-1]
