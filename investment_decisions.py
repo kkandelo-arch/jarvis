@@ -35,7 +35,8 @@ def calculate_opportunity(item):
     metrics = {
         "momentum": _number(c.get("momentum_score")) if _number(c.get("momentum_20d_pct")) is not None else None,
         "band_52w": _number(c.get("band_score")) if _number(c.get("band_position_pct")) is not None else None,
-        "supply": _number(c.get("supply_score")) if c.get("supply_net_eok") is not None else None,
+        "supply": _number(c.get("fund_flow_score") if c.get("fund_flow_score") is not None else c.get("supply_score"))
+            if (c.get("fund_flow_net_eok") is not None or c.get("supply_net_eok") is not None) else None,
         "dart": _number(c.get("smart_score")) if c.get("smart_score_available") and _number(c.get("dart_coverage_pct")) is not None and _number(c.get("dart_coverage_pct")) >= DART_MIN_HOLDING_COVERAGE_PCT and int(c.get("dart_scored_holdings_count") or 0) >= DART_MIN_SCORED_HOLDINGS else None,
     }
     available = {k: v for k, v in metrics.items() if v is not None}
@@ -63,7 +64,7 @@ def classify_opportunity_action(item, market_risk_score):
     c = item.get("components") or {}
     score = calc["score"]
     mom = _number(c.get("momentum_20d_pct"))
-    supply = _number(c.get("supply_net_eok"))
+    supply = _number(c.get("fund_flow_net_eok") if c.get("fund_flow_net_eok") is not None else c.get("supply_net_eok"))
     risk = _number(market_risk_score)
 
     if risk is not None and risk >= 80:
@@ -75,10 +76,10 @@ def classify_opportunity_action(item, market_risk_score):
             reason = "종목 기회 신호는 양호하지만 시장 위험이 높아 분할 접근을 검토합니다."
         else:
             action = "매수 검토"
-            reason = "기회점수와 가격 추세·수급이 함께 양호합니다."
+            reason = "기회점수와 가격 추세·ETF 순설정 흐름이 함께 양호합니다."
     elif score >= 60:
         action = "매수 대기"
-        reason = "관심을 유지하되 추세·수급의 추가 확인이 필요합니다."
+        reason = "관심을 유지하되 추세·ETF 설정/환매 흐름의 추가 확인이 필요합니다."
     elif score >= 45:
         action = "관망"
         reason = "현재 기회 신호가 충분히 강하지 않습니다."
@@ -105,10 +106,10 @@ def classify_holding_action(item, opportunity):
                 "reason": "종목 기회점수·가격 추세·자금흐름이 동시에 악화됐습니다. 투자 논리 훼손 여부를 우선 점검합니다."}
     if score < 45 and mom is not None and mom < -5 and supply is not None and supply < 0:
         return {**opportunity, "action": "비중 축소 검토",
-                "reason": "종목 기회점수와 가격 추세·자금흐름이 함께 약화됐습니다. 악화 지속성과 회복 가능성을 확인합니다."}
+                "reason": "종목 기회점수와 가격 추세·ETF 순환매 흐름이 함께 약화됐습니다. 악화 지속성과 회복 가능성을 확인합니다."}
     if score >= 75 and (mom is None or mom >= 0) and (supply is None or supply > 0):
         return {**opportunity, "action": "비중 확대 검토",
-                "reason": "종목 자체의 기회 신호가 강하고 추세·수급도 양호합니다. 추가 매수는 별도 위험한도 확인 후 검토합니다."}
+                "reason": "종목 자체의 기회 신호가 강하고 추세·ETF 순설정 흐름도 양호합니다. 추가 매수는 별도 위험한도 확인 후 검토합니다."}
     return {**opportunity, "action": "보유 유지",
             "reason": "현재 종목 자체의 투자 논리가 훼손됐다는 복합 신호가 확인되지 않았습니다. 보유 비중만으로 축소하지 않습니다."}
 
