@@ -190,6 +190,9 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
             "dart_score": source.get("components", {}).get("smart_score") if source.get("components", {}).get("smart_score_available") else None,
             "dart_coverage_pct": source.get("components", {}).get("dart_coverage_pct"),
             "dart_scored_holdings_count": source.get("components", {}).get("dart_scored_holdings_count"),
+            "dart_freshness_coverage_pct": source.get("components", {}).get("dart_freshness_coverage_pct"),
+            "dart_report_periods": source.get("components", {}).get("dart_report_periods", []),
+            "dart_oldest_filing_date": source.get("components", {}).get("dart_oldest_filing_date"),
             "dart_as_of": source.get("components", {}).get("dart_as_of"),
             "opportunity_action": opportunity["action"],
             "opportunity_reason": opportunity["reason"],
@@ -206,6 +209,9 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
             "dart_score": item.get("components", {}).get("smart_score") if item.get("components", {}).get("smart_score_available") else None,
             "dart_coverage_pct": item.get("components", {}).get("dart_coverage_pct"),
             "dart_scored_holdings_count": item.get("components", {}).get("dart_scored_holdings_count"),
+            "dart_freshness_coverage_pct": item.get("components", {}).get("dart_freshness_coverage_pct"),
+            "dart_report_periods": item.get("components", {}).get("dart_report_periods", []),
+            "dart_oldest_filing_date": item.get("components", {}).get("dart_oldest_filing_date"),
             "dart_as_of": item.get("components", {}).get("dart_as_of"),
             "action": result["action"], "reason": result["reason"],
         })
@@ -250,7 +256,7 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
     holding_actions = [x for x in actions if x["holding"]]
     return {
         "timestamp": (now or datetime.now(timezone.utc)).isoformat(),
-        "engine_version": "1.2",
+        "engine_version": "1.3",
         "market_risk_score": risk_score,
         "market_risk_is_separate_from_opportunity": True,
         "dart_is_included_when_reliable": True,
