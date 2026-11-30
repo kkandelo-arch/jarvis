@@ -161,7 +161,14 @@ export async function handleHoldingsRoute(request, env) {
 
   const origin = request.headers.get("Origin") || "";
   if (origin && origin !== ALLOWED_ORIGIN) return jsonResponse({ error: "허용되지 않은 요청 출처입니다." }, 403);
-  if (request.method === "OPTIONS") return jsonResponse({}, 204);
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: {
+      "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+      "Vary": "Origin",
+    }});
+  }
   if (!["GET", "POST"].includes(request.method)) {
     return jsonResponse({ error: "지원하지 않는 요청 방식입니다." }, 405);
   }
