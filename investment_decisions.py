@@ -5,7 +5,9 @@
 """
 import json
 import os
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
+
+PIPELINE_VERSION = "2026-11-30-workflow-run-chained", timedelta
 
 OPPORTUNITY_WEIGHTS = {
     "momentum": 0.30,
