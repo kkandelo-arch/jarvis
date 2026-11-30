@@ -80,6 +80,25 @@ class KRXETFHoldingsAdapterTests(unittest.TestCase):
                          ("20261127", "KR7069500007"))
         self.assertEqual(result.attrs["as_of"], "2026-11-27")
 
+    def test_prioritizes_month_end_trading_sessions_after_recent_dates(self):
+        dates = [
+            "20261130", "20261127", "20261126", "20261125", "20261124",
+            "20261123", "20261030", "20261029", "20261028", "20261027",
+            "20261026", "20261023",
+        ]
+        with self._patch_auth(), self._patch_dates(tuple(dates)), \\
+             patch("krx_etf_holdings.get_etx_isin", return_value="KR7069500007"), \\
+             patch("krx_etf_holdings.PDF") as pdf:
+            pdf.return_value.fetch.return_value = pd.DataFrame()
+            _, diagnostics = fetch_krx_etf_holdings(
+                "069500", today=datetime(2026, 11, 30, tzinfo=ZoneInfo("Asia/Seoul")),
+                return_diagnostics=True,
+            )
+        checked = diagnostics["attempted_dates"]
+        self.assertEqual(checked[:5], dates[:5])
+        self.assertIn("20261030", checked[5:])
+        self.assertLess(checked.index("20261030"), checked.index("20261029"))
+
     def test_returns_diagnostics_after_searching_to_listing_date(self):
         with self._patch_auth(), self._patch_dates(("20261130", "20261127", "20260115")), \
              patch("krx_etf_holdings.get_etx_isin", return_value="KR7069500007"), \
