@@ -16,6 +16,21 @@ class InvestmentDecisionTests(unittest.TestCase):
             }
         }
 
+
+    def test_missing_52_week_history_is_not_scored_as_zero(self):
+        item = {
+            "components": {
+                "momentum_score": 70, "momentum_20d_pct": 2.5,
+                "band_score": 0, "band_position_pct": None,
+                "supply_score": None, "supply_net_eok": None,
+                "smart_score_available": False,
+            }
+        }
+        result = calculate_opportunity(item)
+        self.assertEqual(result["coverage_pct"], 33)
+        self.assertEqual(result["score"], 70)
+        self.assertIn("band_52w", result["missing"])
+
     def test_market_risk_and_backtest_are_not_in_opportunity_score(self):
         result = calculate_opportunity(self.item())
         self.assertEqual(result["coverage_pct"], 78)

@@ -1,5 +1,5 @@
 """
-DC 자비스 - ETF 발굴 엔진 (v2.3 - DART 결측 재가중)
+DC 자비스 - ETF 발굴 엔진 (v2.4 - 전체 유니버스 일괄시세/커버리지 판정)
 가용 지표(모멘텀/52주밴드/거시/수급/DART 재무품질)를 원가중치 기준으로 재정규화 후
 신뢰도 반영 조정점수를 산출하고, 매수후보/관심종목/관망/제외권장 라벨과
 근거 한 줄 요약을 함께 표시
@@ -147,7 +147,7 @@ def load_etf_market_history(tickers, lookback_days=380):
         except Exception as exc:
             failed_days += 1
             print(f"[경고] ETF 전종목 시세 {date_key} 조회 실패: {exc}")
-        time.sleep(0.05)
+        time.sleep(0.25)
 
     if successful_days < 150:
         raise SystemExit(
@@ -286,7 +286,7 @@ def score_supply(ticker):
                 foreign_net = df[col].sum()
                 break
         if inst_net == 0 and foreign_net == 0:
-            print(f"[경고] {ticker} 수급 컬럼 매칭 실패, 0점 처리. 컬럼: {list(df.columns)}")
+            print(f"[경고] {ticker} 수급 데이터가 중립/미확인 상태라 점수 미반영. 컬럼: {list(df.columns)}")
             return None, 0, "정보없음"
 
         net_total = inst_net + foreign_net
@@ -295,7 +295,7 @@ def score_supply(ticker):
         leading = "기관" if abs(inst_net) >= abs(foreign_net) else "외국인"
         return round(eok, 1), round(score), leading
     except Exception as e:
-        print(f"[경고] {ticker} 수급 데이터 조회 실패, 0점 처리: {e}")
+        print(f"[경고] {ticker} 수급 데이터 조회 실패, 점수 미반영: {e}")
         return None, 0, "정보없음"
 
 
