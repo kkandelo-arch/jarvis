@@ -35,6 +35,7 @@ class KRXETFHoldingsAdapterTests(unittest.TestCase):
         isin.assert_called_once_with("069500")
         pdf.return_value.fetch.assert_called_once_with("20261130", "KR7069500007")
         self.assertEqual(result["금액"].tolist(), [600000, 400000])
+        self.assertEqual(list(result.index), ["005930", "000660"])
         self.assertEqual(result.attrs["source_type"], "KRX_PDF")
         self.assertEqual(result.attrs["etf_isin"], "KR7069500007")
 
