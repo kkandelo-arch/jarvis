@@ -101,6 +101,10 @@
   .allocation-track span{display:block;height:100%;background:#2563eb;border-radius:999px}
   .decision-note{font-size:10px;color:var(--text-sub);line-height:1.5;margin-top:9px}
   .decision-disclaimer{font-size:9px;color:#dbeafe;line-height:1.5;margin-top:12px}
+  .investor-profile{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
+  .profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+  .profile-grid label{font-size:10px;color:var(--text-sub);display:flex;flex-direction:column;gap:5px}
+  .profile-grid select,.profile-grid input{width:100%;min-width:0;padding:9px 7px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text);font:inherit;font-size:11px}
   .target-editor{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
   .target-weight-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--border);font-size:11px}
   .target-weight-row span{font-weight:650;min-width:0}
@@ -343,7 +347,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-11-30-11"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-11-30-12"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -602,6 +606,17 @@ async function loadDashboard() {
           <div class="decision-status">${pf.rebalance_status || "비중 분석 자료 없음"}</div>
           ${concentrationRows || '<div class="decision-empty">평가 가능한 보유종목이 없습니다.</div>'}
           <div class="decision-note">${pf.target_weight_note || "목표 비중 자료 없음"}</div>
+          <div class="investor-profile">
+            <div class="decision-section-title"><span>투자 운용 프로필</span><small>판정·배분 시 참고할 제약조건</small></div>
+            <div class="profile-grid">
+              <label>투자기간<select id="profileHorizon"><option value="short">6개월 이내</option><option value="medium">6개월~2년</option><option value="long">2년 이상</option></select></label>
+              <label>손실 감내도<select id="profileRisk"><option value="low">낮음 · 원금 변동 최소화</option><option value="moderate">보통 · 제한적 손실 허용</option><option value="high">높음 · 큰 변동 감내</option></select></label>
+              <label>최대 단일종목 비중(%)<input id="profileMaxPosition" type="number" min="5" max="100" step="1" inputmode="numeric" /></label>
+              <label>현금 확보 목표(%)<input id="profileCashReserve" type="number" min="0" max="100" step="1" inputmode="numeric" /></label>
+            </div>
+            <button type="button" class="target-save-btn" id="saveInvestorProfileBtn">운용 프로필 저장</button>
+            <div id="investorProfileStatus" class="decision-note">저장한 운용 프로필은 이 기기에 보관됩니다. 프로필은 자동 주문이나 수익 보장을 의미하지 않습니다.</div>
+          </div>
           <div class="target-editor">
             <div class="decision-section-title"><span>나의 목표 비중 설정</span><small>보유 ETF 기준 합계 100%</small></div>
             ${pf.valuation_complete ? (targetInputs || '<div class="decision-empty">목표 비중을 설정할 보유종목이 없습니다.</div>') : '<div class="decision-empty">보유종목 평가자료가 완전하지 않아 목표 비중과 조정 금액을 계산하지 않습니다.</div>'}
@@ -969,6 +984,34 @@ async function loadDashboard() {
     ranking: rankingConfig || {},
     alerts: Array.isArray(alerts?.alerts) ? alerts.alerts : []
   };
+
+  const profileKey = "jarvisInvestorProfile";
+  const profileDefaults = {horizon:"medium",risk:"moderate",maxPosition:30,cashReserve:10};
+  let investorProfile = {...profileDefaults};
+  try { investorProfile = {...profileDefaults, ...JSON.parse(localStorage.getItem(profileKey) || "{}")}; } catch (_) {}
+  const profileHorizon = document.getElementById("profileHorizon");
+  const profileRisk = document.getElementById("profileRisk");
+  const profileMaxPosition = document.getElementById("profileMaxPosition");
+  const profileCashReserve = document.getElementById("profileCashReserve");
+  const profileStatus = document.getElementById("investorProfileStatus");
+  if (profileHorizon) profileHorizon.value = investorProfile.horizon;
+  if (profileRisk) profileRisk.value = investorProfile.risk;
+  if (profileMaxPosition) profileMaxPosition.value = investorProfile.maxPosition;
+  if (profileCashReserve) profileCashReserve.value = investorProfile.cashReserve;
+  const saveProfileBtn = document.getElementById("saveInvestorProfileBtn");
+  if (saveProfileBtn) saveProfileBtn.addEventListener("click", () => {
+    const maxPosition = Number(profileMaxPosition?.value);
+    const cashReserve = Number(profileCashReserve?.value);
+    if (!Number.isFinite(maxPosition) || maxPosition < 5 || maxPosition > 100 || !Number.isFinite(cashReserve) || cashReserve < 0 || cashReserve > 100) {
+      if (profileStatus) profileStatus.textContent = "최대 단일종목 비중은 5~100%, 현금 확보 목표는 0~100%로 입력하세요.";
+      return;
+    }
+    investorProfile = {horizon:profileHorizon.value,risk:profileRisk.value,maxPosition,cashReserve};
+    localStorage.setItem(profileKey, JSON.stringify(investorProfile));
+    if (profileStatus) profileStatus.textContent = "운용 프로필을 이 기기에 저장했습니다. 현재 점수·매수/매도 판정은 아직 이 설정으로 자동 변경되지 않습니다.";
+    if (targetPreview) calculateTargetPreview();
+    showToast("투자 운용 프로필 저장 완료");
+  });
 
   const targetSaveBtn = document.getElementById("saveTargetWeightsBtn");
   const targetInputs = [...document.querySelectorAll("[data-target-ticker]")];
