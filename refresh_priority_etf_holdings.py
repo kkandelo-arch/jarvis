@@ -337,8 +337,12 @@ def main():
         "skipped_fresh": skipped_fresh,
         "skipped_recent_failure": skipped_recent_failure,
         "attempted": len(results),
-        "success": sum(x["status"] == "성공" for x in results),
-        "failed": sum(x["status"] != "성공" for x in results),
+        # "success" means the KRX PDF was retrieved and parsed, even when
+        # KRX omits valuation/weight fields for overseas or mixed ETFs.
+        "success": sum(x["status"] in ("성공", "가중치 미제공") for x in results),
+        "weighted_success": sum(x["status"] == "성공" for x in results),
+        "weight_unavailable": sum(x["status"] == "가중치 미제공" for x in results),
+        "failed": sum(x["status"] not in ("성공", "가중치 미제공") for x in results),
         "remaining_uncached_or_stale": max(0, len(queue) - skipped_fresh - skipped_recent_failure - len(results)),
         "results": results,
     }
