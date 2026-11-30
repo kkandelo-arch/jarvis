@@ -116,9 +116,12 @@ def load_universe():
 
 
 def price_change_level(pct):
-    abs_pct = abs(pct)
+    # 상승폭은 위험등급이 아니다. 하락폭에 대해서만 위험등급을 부여한다.
+    if pct >= 0:
+        return None
+    decline_pct = abs(pct)
     for threshold, label in PRICE_CHANGE_LEVELS:
-        if abs_pct >= threshold:
+        if decline_pct >= threshold:
             return label
     return None
 
@@ -147,28 +150,51 @@ def main():
             is_holding = origin == "보유종목"
 
             level = price_change_level(change_pct)
-            if level or is_holding:
-                direction = "급등" if change_pct > 0 else ("급락" if change_pct < 0 else "보합")
+            if change_pct >= 3:
+                # 상승 모멘텀은 별도 관찰 신호이며 위험경보나 매수추천으로 취급하지 않는다.
+                alerts.append(
+                    {
+                        "ticker": ticker,
+                        "name": name,
+                        "origin": origin,
+                        "type": "상승모멘텀",
+                        "level": "정보",
+                        "change_pct": change_pct,
+                        "message": f"{name} 1일 상승 {change_pct}% · 상승 관찰 신호이며 매수기회 판정은 별도 확인",
+                    }
+                )
+            elif change_pct < 0 and (level or is_holding):
                 display_level = level or "정상"
                 alerts.append(
                     {
                         "ticker": ticker,
                         "name": name,
                         "origin": origin,
-                        "type": "가격변동",
+                        "type": "가격하락위험",
                         "level": display_level,
                         "change_pct": change_pct,
-                        "message": f"{name} 1일 {direction} {abs(change_pct)}%",
+                        "message": f"{name} 1일 하락 {abs(change_pct)}%",
                     }
                 )
-                print(f"[디버그] {name}({ticker}) 가격변동 기록: {display_level} ({change_pct}%)")
+            elif is_holding:
+                alerts.append(
+                    {
+                        "ticker": ticker,
+                        "name": name,
+                        "origin": origin,
+                        "type": "보유가격현황",
+                        "level": "정상",
+                        "change_pct": change_pct,
+                        "message": f"{name} 1일 변동 {change_pct:+.2f}%",
+                    }
+                )
 
             window = closes.tail(250)
             high52, low52 = window.max(), window.min()
             if high52 != low52:
                 position = (last - low52) / (high52 - low52) * 100
                 if position >= 95:
-                    action = "비중 축소 검토" if is_holding else "신규매수 시 유의(과열구간)"
+                    action = "보유비중·변동성 점검" if is_holding else "추격매수 유의"
                     alerts.append(
                         {
                             "ticker": ticker,
@@ -177,20 +203,19 @@ def main():
                             "type": "리밸런싱검토",
                             "level": "주의",
                             "band_position_pct": round(position, 1),
-                            "message": f"{name} 52주 밴드 상단 근접({round(position,1)}%) - {action}",
+                            "message": f"{name} 52주 밴드 상단 근접({round(position,1)}%) - {action} (자동 매도·매수 신호 아님)",
                         }
                     )
                 elif position <= 5:
-                    action = "저가매수 검토" if is_holding else "관망 후보(저평가구간)"
                     alerts.append(
                         {
                             "ticker": ticker,
                             "name": name,
                             "origin": origin,
-                            "type": "리밸런싱검토",
-                            "level": "주의",
+                            "type": "가격위치참고",
+                            "level": "정보",
                             "band_position_pct": round(position, 1),
-                            "message": f"{name} 52주 밴드 하단 근접({round(position,1)}%) - {action}",
+                            "message": f"{name} 52주 밴드 하단 근접({round(position,1)}%) · 가격위치 참고이며 저평가·매수 신호는 아님",
                         }
                     )
 
@@ -215,16 +240,16 @@ def main():
     notify_state = load_notify_state()
     sent_count = 0
 
-    # 1) 가격변동: 보유종목은 "주의"부터, 그 외는 "경고"부터 발송 (알림 피로 방지)
+    # 1) 가격하락 위험만 푸시 발송. 상승 모멘텀은 위험경보로 발송하지 않는다.
     urgent_price = [
         a for a in alerts
-        if a["type"] == "가격변동" and (
+        if a["type"] == "가격하락위험" and (
             (a["origin"] == "보유종목" and a["level"] in ("긴급", "경고", "주의"))
             or (a["origin"] != "보유종목" and a["level"] in ("긴급", "경고"))
         )
     ]
     for a in urgent_price:
-        key = f"{a['ticker']}_가격변동"
+        key = f"{a['ticker']}_가격하락위험"
         if not should_notify(notify_state, key, a["level"]):
             continue
         icon = "🚨" if a["level"] == "긴급" else "⚠️"
