@@ -1,6 +1,11 @@
 name: DC 자비스 ETF 전체목록 갱신
 
 on:
+  push:
+    paths:
+      - "etf_brand.py"
+      - "build_etf_master_list.py"
+      - ".github/workflows/build_etf_master_list.yml"
   schedule:
     - cron: "45 6 * * 1-5"
   workflow_dispatch: {}
