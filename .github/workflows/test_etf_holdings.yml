@@ -22,6 +22,9 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements.txt
       - name: 10개 운용사 브랜드의 KRX PDF 표본 조회
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
         run: python test_etf_holdings.py
       - name: 결과 커밋
         run: |
