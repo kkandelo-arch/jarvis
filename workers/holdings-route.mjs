@@ -121,9 +121,9 @@ async function readHoldings(env) {
   const owner = env.GITHUB_OWNER || DEFAULT_OWNER;
   const repo = env.GITHUB_REPO || DEFAULT_REPO;
   const branch = env.GITHUB_BRANCH || DEFAULT_BRANCH;
-  const url = \`https://api.github.com/repos/\${owner}/\${repo}/contents/\${HOLDINGS_PATH}?ref=\${encodeURIComponent(branch)}\`;
+  const url = `https://api.github.com/repos/${owner}/${repo}/contents/${HOLDINGS_PATH}?ref=${encodeURIComponent(branch)}`;
   const response = await githubRequest(url, env.GITHUB_TOKEN);
-  if (!response.ok) throw new Error(\`GitHub에서 보유종목을 읽지 못했습니다 (HTTP \${response.status}).\`);
+  if (!response.ok) throw new Error(`GitHub에서 보유종목을 읽지 못했습니다 (HTTP ${response.status}).`);
   const file = await response.json();
   if (!file.content || file.encoding !== "base64") throw new Error("GitHub 보유종목 파일 형식이 올바르지 않습니다.");
   let holdings;
@@ -134,7 +134,7 @@ async function readHoldings(env) {
 }
 
 async function writeHoldings(env, state, holdings, message) {
-  const url = \`https://api.github.com/repos/\${state.owner}/\${state.repo}/contents/\${HOLDINGS_PATH}\`;
+  const url = `https://api.github.com/repos/${state.owner}/${state.repo}/contents/${HOLDINGS_PATH}`;
   const response = await githubRequest(url, env.GITHUB_TOKEN, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
@@ -147,7 +147,7 @@ async function writeHoldings(env, state, holdings, message) {
   });
   if (!response.ok) {
     const detail = await response.text();
-    const error = new Error(\`GitHub 저장 실패 (HTTP \${response.status}).\`);
+    const error = new Error(`GitHub 저장 실패 (HTTP ${response.status}).`);
     error.status = response.status;
     error.detail = detail.slice(0, 500);
     throw error;
@@ -200,7 +200,7 @@ export async function handleHoldingsRoute(request, env) {
       catch (error) { return jsonResponse({ error: error.message }, 400); }
 
       try {
-        await writeHoldings(env, state, next, \`보유종목 \${payload.type}: \${payload.ticker}\`);
+        await writeHoldings(env, state, next, `보유종목 ${payload.type}: ${payload.ticker}`);
         return jsonResponse({ ok: true, ticker: payload.ticker, holdings: next }, 200);
       } catch (error) {
         if ((error.status === 409 || error.status === 422) && attempt < 2) continue;
