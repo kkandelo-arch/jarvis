@@ -78,8 +78,6 @@ def fetch_krx_etf_holdings(ticker, lookback_days=10, today=None, return_diagnost
                 empty_dates.append(trade_date)
                 continue
             if "티커" in frame.columns:
-                frame = frame.set_index("티커")
-            if "티커" in frame.columns:
                 frame["티커"] = frame["티커"].astype(str).str.strip().map(
                     lambda x: x[3:9] if len(x) > 6 else x
                 )
