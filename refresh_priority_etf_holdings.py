@@ -21,6 +21,14 @@ MAX_PER_RUN = 20
 DELAY_SECONDS = 1.0
 
 
+def _save_json_atomic(path, payload, compact=False):
+    tmp = path.with_suffix('.json.tmp')
+    if compact:
+        encoded = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))
+    else:
+        encoded = json.dumps(payload, ensure_ascii=False, indent=2)
+    tmp.write_text(encoded, encoding='utf-8')
+    tmp.replace(path)
 def _load(path, default):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -160,6 +168,10 @@ def main():
                 "status": status,
                 "retry_after_hours": _retry_after_hours(status, item["priority"]),
             }
+            checkpoint()
+            if any(token in message for token in ('인증 세션', '로그인 세션', '세션이 만료', '접근 거부', '이용제한')):
+                print(f'[중단] KRX 공통 오류로 나머지 ETF 조회 중단: {message[:200]}')
+                break
             time.sleep(DELAY_SECONDS)
             continue
         if frame is None or frame.empty:
@@ -175,17 +187,23 @@ def main():
                 "status": status,
                 "retry_after_hours": _retry_after_hours(status, item["priority"]),
             }
+            checkpoint()
+            if diagnostics.get('status') == 'KRX PDF 조회 오류':
+                print('[중단] KRX PDF 응답/세션 오류로 나머지 ETF 조회 중단')
+                break
             time.sleep(DELAY_SECONDS)
             continue
 
-        amount_total = float(frame["금액"].sum())
+        amount_total
+ = float(frame["금액"].sum())
         if amount_total <= 0:
             results.append({**item, "status": "금액오류"})
             attempts_state[ticker] = {
-                "last_attempt_at": now_utc.isoformat(),
-                "status": "금액오류",
-                "retry_after_hours": _retry_after_hours("금액오류", item["priority"]),
+                'last_attempt_at': now_utc.isoformat(),
+                'status': '금액오류',
+                'retry_after_hours': _retry_after_hours('금액오류', item['priority']),
             }
+            checkpoint()
             continue
 
         name_col = next((c for c in frame.columns
@@ -226,16 +244,10 @@ def main():
             "row_count": len(items), "weight_sum": round(sum(x[1] for x in items), 6),
         })
         attempts_state.pop(ticker, None)
+        checkpoint()
         time.sleep(DELAY_SECONDS)
 
-    cache["updated_at"] = datetime.now(timezone.utc).isoformat()
-    state["updated_at"] = datetime.now(timezone.utc).isoformat()
-    state_tmp = STATE_PATH.with_suffix(".json.tmp")
-    state_tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
-    state_tmp.replace(STATE_PATH)
-    tmp = CACHE_PATH.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    tmp.replace(CACHE_PATH)
+    checkpoint()
 
     report = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
