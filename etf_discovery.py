@@ -1,6 +1,6 @@
 """
-DC 자비스 - ETF 발굴 엔진 (v2.2 - 판단 라벨 + 근거 요약 추가)
-5지표(모멘텀30%+52주밴드15%+거시10%+수급25%+DART스마트20%) 가중합산 후
+DC 자비스 - ETF 발굴 엔진 (v2.3 - DART 결측 재가중)
+가용 지표(모멘텀/52주밴드/거시/수급/DART 재무품질)를 원가중치 기준으로 재정규화 후
 신뢰도 반영 조정점수를 산출하고, 매수후보/관심종목/관망/제외권장 라벨과
 근거 한 줄 요약을 함께 표시
 결과는 data/etf_discovery.json 에 저장됨
@@ -140,13 +140,15 @@ def load_smart_scores():
             return {}
         for item in data.get("results", []):
             if (item.get("smart_score") is not None
+                    and item.get("dart_applicable") is True
+                    and float(item.get("dart_applicable_weight_pct") or 0) >= 30
                     and float(item.get("coverage_pct") or 0) >= 60
                     and int(item.get("scored_holdings_count") or 0) >= 2):
                 smart_map[item["ticker"]] = item["smart_score"]
         print(f"[디버그] 품질 기준 통과 DART 스마트점수 {len(smart_map)}개 ETF 로드")
         return smart_map
     except Exception as e:
-        print(f"[경고] dart_smart_scores.json 로드 실패, 전종목 중립값(50) 처리: {e}")
+        print(f"[경고] dart_smart_scores.json 로드 실패, DART 미반영 후 가용 지표 재가중: {e}")
         return {}
 
 
@@ -250,9 +252,9 @@ def build_reason(mom_raw, band_raw, supply_raw, smart_score, smart_available, co
 
     if smart_available:
         if smart_score >= 70:
-            phrases.append(f"재무건전성 양호({smart_score}점)")
+            phrases.append(f"재무품질 양호({smart_score}점)")
         elif smart_score <= 30:
-            phrases.append(f"재무 부진({smart_score}점)")
+            phrases.append(f"재무품질 약세({smart_score}점)")
 
     if supply_raw is not None:
         if supply_raw >= 50:
@@ -315,16 +317,19 @@ def main():
 
             smart_score = smart_score_map.get(ticker)
             smart_available = smart_score is not None
-            if smart_score is None:
-                smart_score = 50
 
-            total_score = round(
-                mom_score * 0.30
-                + band_score * 0.15
-                + macro_score * 0.10
-                + supply_score * 0.25
-                + smart_score * 0.20
-            )
+            # DART 미확보는 50점(중립)으로 대체하지 않는다. 실제 확보된 지표만 재가중한다.
+            base_metrics = {
+                "momentum": (mom_score, 0.30, mom_raw is not None),
+                "band_52w": (band_score, 0.15, band_raw is not None),
+                "macro": (macro_score, 0.10, macro_score is not None),
+                "supply": (supply_score, 0.25, supply_raw is not None),
+                "dart_financial_quality": (smart_score, 0.20, smart_available),
+            }
+            available_metrics = {k: v for k, v in base_metrics.items() if v[2] and v[0] is not None}
+            available_weight = sum(v[1] for v in available_metrics.values())
+            total_score = (round(sum(v[0] * v[1] for v in available_metrics.values()) / available_weight)
+                           if available_weight else 0)
 
             confidence = confidence_map.get(
                 ticker,
@@ -363,6 +368,7 @@ def main():
                         "supply_score": supply_score,
                         "smart_score": smart_score,
                         "smart_score_available": smart_available,
+                        "dart_scoring_model": "financial_quality_v1" if smart_available else None,
                     },
                 }
             )
@@ -382,13 +388,11 @@ def main():
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "macro_composite_score": macro_composite,
         "scanned_count": len(results),
-        "ranking_basis": "adjusted_score (5지표 가중합산 x 백테스트 신뢰도), 기본목록은 거래대금 상위 자동선정",
+        "ranking_basis": "가용 지표 원가중치 재정규화 후 백테스트 신뢰도 반영; 미확보 DART는 중립점수로 대체하지 않음",
         "weights": {
-            "momentum": 0.30,
-            "band_52w": 0.15,
-            "macro": 0.10,
-            "supply": 0.25,
-            "dart_smart": 0.20,
+            "base": {"momentum": 0.30, "band_52w": 0.15, "macro": 0.10,
+                     "supply": 0.25, "dart_financial_quality": 0.20},
+            "missing_metric_policy": "가용 지표만 원가중치 재정규화",
         },
         "note": "판단(decision)은 매수후보/관심종목/관망/제외권장 4단계. 신뢰도 낮음이면 한 단계 강등.",
         "top5": top5,

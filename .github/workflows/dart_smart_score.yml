@@ -6,12 +6,17 @@ on:
       - main
     paths:
       - "dart_smart_score.py"
+      - "investment_decisions.py"
       - "data/holdings.json"
       - "build_dart_corp_map.py"
       - ".github/workflows/dart_smart_score.yml"
   schedule:
     - cron: "0 8 * * 1-5"   # 평일 한국시간 17:00
   workflow_dispatch: {}
+
+concurrency:
+  group: investment-data-pipeline-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
