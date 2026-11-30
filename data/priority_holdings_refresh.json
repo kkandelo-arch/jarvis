@@ -1,14 +1,15 @@
 {
-  "timestamp": "2026-11-30T22:19:07.404658+00:00",
+  "timestamp": "2026-11-30T22:22:57.067491+00:00",
   "source": "KRX PDF (upstream pykrx authenticated session)",
   "selection": "portfolio_then_buy_review_then_buy_wait",
   "max_per_run": 20,
   "queue_count": 107,
-  "skipped_fresh": 27,
+  "skipped_fresh": 29,
+  "skipped_recent_failure": 0,
   "attempted": 20,
-  "success": 2,
-  "failed": 18,
-  "remaining_uncached_or_stale": 60,
+  "success": 1,
+  "failed": 19,
+  "remaining_uncached_or_stale": 58,
   "results": [
     {
       "ticker": "0183J0",
@@ -28,7 +29,10 @@
           "20261128",
           "20261127",
           "20261126",
-          "20261125"
+          "20261125",
+          "20261124",
+          "20261123",
+          "20261122"
         ],
         "empty_dates": [
           "20261201",
@@ -37,7 +41,10 @@
           "20261128",
           "20261127",
           "20261126",
-          "20261125"
+          "20261125",
+          "20261124",
+          "20261123",
+          "20261122"
         ],
         "errors": [],
         "error_count": 0
@@ -61,7 +68,10 @@
           "20261128",
           "20261127",
           "20261126",
-          "20261125"
+          "20261125",
+          "20261124",
+          "20261123",
+          "20261122"
         ],
         "empty_dates": [
           "20261201",
@@ -70,7 +80,10 @@
           "20261128",
           "20261127",
           "20261126",
-          "20261125"
+          "20261125",
+          "20261124",
+          "20261123",
+          "20261122"
         ],
         "errors": [],
         "error_count": 0
@@ -452,28 +465,6 @@
       }
     },
     {
-      "ticker": "415340",
-      "name": "KODEX 차이나과창판STAR50(합성)",
-      "brand": "KODEX",
-      "priority": "매수 대기",
-      "score": 68,
-      "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 3,
-      "weight_sum": 1.0
-    },
-    {
-      "ticker": "498050",
-      "name": "HANARO 바이오코리아액티브",
-      "brand": "HANARO",
-      "priority": "매수 대기",
-      "score": 68,
-      "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 28,
-      "weight_sum": 1.0
-    },
-    {
       "ticker": "415760",
       "name": "SOL 차이나육성산업액티브(합성)",
       "brand": "SOL",
@@ -497,6 +488,42 @@
         "errors": [],
         "error_count": 0
       }
+    },
+    {
+      "ticker": "416090",
+      "name": "ACE 중국과창판STAR50",
+      "brand": "ACE",
+      "priority": "매수 대기",
+      "score": 67,
+      "status": "PDF없음",
+      "diagnostics": {
+        "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": "KR7416090009",
+        "attempted_dates": [
+          "20261201",
+          "20261130",
+          "20261129"
+        ],
+        "empty_dates": [
+          "20261201",
+          "20261130",
+          "20261129"
+        ],
+        "errors": [],
+        "error_count": 0
+      }
+    },
+    {
+      "ticker": "447660",
+      "name": "PLUS 애플채권혼합",
+      "brand": "PLUS",
+      "priority": "매수 대기",
+      "score": 67,
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 8,
+      "weight_sum": 1.0
     }
   ]
 }

@@ -1,0 +1,100 @@
+{
+  "attempts": {
+    "0183J0": {
+      "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
+      "status": "PDF없음",
+      "retry_after_hours": 12
+    },
+    "0218J0": {
+      "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
+      "status": "PDF없음",
+      "retry_after_hours": 12
+    },
+    "453630": {
+      "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
+      "status": "PDF없음",
+      "retry_after_hours": 72
+    },
+    "429000": {
+      "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
+      "status": "PDF없음",
+      "retry_after_hours": 72
+    },
+    "476070": {
+      "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
+      "status": "PDF없음",
+      "retry_after_hours": 72
+    },
+    "487910": {
+      "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
+      "status": "PDF없음",
+      "retry_after_hours": 72
+    },
+    "487920": {
+      "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
+      "status": "PDF없음",
+      "retry_after_hours": 72
+    },
+    "0000H0": {
+      "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
+      "status": "PDF없음",
+      "retry_after_hours": 72
+    },
+    "498610": {
+      "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
+      "status": "PDF없음",
+      "retry_after_hours": 72
+    },
+    "453870": {
+      "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
+      "status": "PDF없음",
+      "retry_after_hours": 72
+    },
+    "479730": {
+      "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
+      "status": "PDF없음",
+      "retry_after_hours": 72
+    },
+    "0002C0": {
+      "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
+      "status": "PDF없음",
+      "retry_after_hours": 72
+    },
+    "453640": {
+      "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
+      "status": "PDF없음",
+      "retry_after_hours": 72
+    },
+    "453810": {
+      "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
+      "status": "PDF없음",
+      "retry_after_hours": 72
+    },
+    "458750": {
+      "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
+      "status": "PDF없음",
+      "retry_after_hours": 72
+    },
+    "465670": {
+      "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
+      "status": "PDF없음",
+      "retry_after_hours": 72
+    },
+    "475350": {
+      "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
+      "status": "PDF없음",
+      "retry_after_hours": 72
+    },
+    "415760": {
+      "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
+      "status": "PDF없음",
+      "retry_after_hours": 72
+    },
+    "416090": {
+      "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
+      "status": "PDF없음",
+      "retry_after_hours": 72
+    }
+  },
+  "updated_at": "2026-11-30T22:22:57.063206+00:00"
+}
