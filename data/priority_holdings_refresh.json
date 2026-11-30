@@ -1,14 +1,14 @@
 {
-  "timestamp": "2026-11-30T22:06:53.058229+00:00",
+  "timestamp": "2026-11-30T22:12:40.248984+00:00",
   "source": "KRX PDF (upstream pykrx authenticated session)",
   "selection": "portfolio_then_buy_review_then_buy_wait",
   "max_per_run": 20,
   "queue_count": 107,
-  "skipped_fresh": 24,
+  "skipped_fresh": 27,
   "attempted": 20,
-  "success": 3,
-  "failed": 17,
-  "remaining_uncached_or_stale": 63,
+  "success": 0,
+  "failed": 20,
+  "remaining_uncached_or_stale": 60,
   "results": [
     {
       "ticker": "0183J0",
@@ -16,9 +16,11 @@
       "brand": "TIGER",
       "priority": "보유",
       "score": null,
-      "status": "PDF없음",
+      "status": "조회오류",
       "diagnostics": {
         "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": "KR70183J0002",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -31,20 +33,25 @@
           "20261123",
           "20261122"
         ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
+        "empty_dates": [],
+        "errors": [
+          {
+            "date": "20261124",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261123",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261122",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          }
         ],
-        "errors": [],
-        "error_count": 0
+        "error_count": 10
       }
     },
     {
@@ -53,9 +60,11 @@
       "brand": "RISE",
       "priority": "보유",
       "score": null,
-      "status": "PDF없음",
+      "status": "조회오류",
       "diagnostics": {
         "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": "KR70218J0001",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -68,20 +77,25 @@
           "20261123",
           "20261122"
         ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
+        "empty_dates": [],
+        "errors": [
+          {
+            "date": "20261124",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261123",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261122",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          }
         ],
-        "errors": [],
-        "error_count": 0
+        "error_count": 10
       }
     },
     {
@@ -90,9 +104,11 @@
       "brand": "KODEX",
       "priority": "매수 검토",
       "score": 85,
-      "status": "PDF없음",
+      "status": "조회오류",
       "diagnostics": {
         "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": "KR7453630006",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -105,20 +121,25 @@
           "20261123",
           "20261122"
         ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
+        "empty_dates": [],
+        "errors": [
+          {
+            "date": "20261124",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261123",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261122",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          }
         ],
-        "errors": [],
-        "error_count": 0
+        "error_count": 10
       }
     },
     {
@@ -127,9 +148,11 @@
       "brand": "TIGER",
       "priority": "매수 검토",
       "score": 81,
-      "status": "PDF없음",
+      "status": "조회오류",
       "diagnostics": {
         "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": "KR7429000003",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -142,20 +165,25 @@
           "20261123",
           "20261122"
         ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
+        "empty_dates": [],
+        "errors": [
+          {
+            "date": "20261124",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261123",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261122",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          }
         ],
-        "errors": [],
-        "error_count": 0
+        "error_count": 10
       }
     },
     {
@@ -164,9 +192,11 @@
       "brand": "KODEX",
       "priority": "매수 검토",
       "score": 77,
-      "status": "PDF없음",
+      "status": "조회오류",
       "diagnostics": {
         "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": "KR7476070008",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -179,20 +209,25 @@
           "20261123",
           "20261122"
         ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
+        "empty_dates": [],
+        "errors": [
+          {
+            "date": "20261124",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261123",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261122",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          }
         ],
-        "errors": [],
-        "error_count": 0
+        "error_count": 10
       }
     },
     {
@@ -201,9 +236,11 @@
       "brand": "ACE",
       "priority": "매수 대기",
       "score": 78,
-      "status": "PDF없음",
+      "status": "조회오류",
       "diagnostics": {
         "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": "KR7487910002",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -216,20 +253,25 @@
           "20261123",
           "20261122"
         ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
+        "empty_dates": [],
+        "errors": [
+          {
+            "date": "20261124",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261123",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261122",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          }
         ],
-        "errors": [],
-        "error_count": 0
+        "error_count": 10
       }
     },
     {
@@ -238,9 +280,11 @@
       "brand": "ACE",
       "priority": "매수 대기",
       "score": 78,
-      "status": "PDF없음",
+      "status": "조회오류",
       "diagnostics": {
         "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": "KR7487920001",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -253,20 +297,25 @@
           "20261123",
           "20261122"
         ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
+        "empty_dates": [],
+        "errors": [
+          {
+            "date": "20261124",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261123",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261122",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          }
         ],
-        "errors": [],
-        "error_count": 0
+        "error_count": 10
       }
     },
     {
@@ -275,9 +324,11 @@
       "brand": "KODEX",
       "priority": "매수 대기",
       "score": 77,
-      "status": "PDF없음",
+      "status": "조회오류",
       "diagnostics": {
         "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": "KR70000H0005",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -290,20 +341,25 @@
           "20261123",
           "20261122"
         ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
+        "empty_dates": [],
+        "errors": [
+          {
+            "date": "20261124",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261123",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261122",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          }
         ],
-        "errors": [],
-        "error_count": 0
+        "error_count": 10
       }
     },
     {
@@ -312,9 +368,11 @@
       "brand": "RISE",
       "priority": "매수 대기",
       "score": 72,
-      "status": "PDF없음",
+      "status": "조회오류",
       "diagnostics": {
         "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": "KR7498610005",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -327,20 +385,25 @@
           "20261123",
           "20261122"
         ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
+        "empty_dates": [],
+        "errors": [
+          {
+            "date": "20261124",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261123",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261122",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          }
         ],
-        "errors": [],
-        "error_count": 0
+        "error_count": 10
       }
     },
     {
@@ -349,9 +412,11 @@
       "brand": "TIGER",
       "priority": "매수 대기",
       "score": 71,
-      "status": "PDF없음",
+      "status": "조회오류",
       "diagnostics": {
         "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": "KR7453870008",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -364,20 +429,25 @@
           "20261123",
           "20261122"
         ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
+        "empty_dates": [],
+        "errors": [
+          {
+            "date": "20261124",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261123",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261122",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          }
         ],
-        "errors": [],
-        "error_count": 0
+        "error_count": 10
       }
     },
     {
@@ -386,9 +456,11 @@
       "brand": "TIGER",
       "priority": "매수 대기",
       "score": 70,
-      "status": "PDF없음",
+      "status": "조회오류",
       "diagnostics": {
         "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": "KR7479730004",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -401,20 +473,25 @@
           "20261123",
           "20261122"
         ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
+        "empty_dates": [],
+        "errors": [
+          {
+            "date": "20261124",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261123",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261122",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          }
         ],
-        "errors": [],
-        "error_count": 0
+        "error_count": 10
       }
     },
     {
@@ -423,9 +500,11 @@
       "brand": "에셋플러스",
       "priority": "매수 대기",
       "score": 69,
-      "status": "PDF없음",
+      "status": "조회오류",
       "diagnostics": {
         "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": "KR70002C0008",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -438,20 +517,25 @@
           "20261123",
           "20261122"
         ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
+        "empty_dates": [],
+        "errors": [
+          {
+            "date": "20261124",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261123",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261122",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          }
         ],
-        "errors": [],
-        "error_count": 0
+        "error_count": 10
       }
     },
     {
@@ -460,9 +544,11 @@
       "brand": "KODEX",
       "priority": "매수 대기",
       "score": 69,
-      "status": "PDF없음",
+      "status": "조회오류",
       "diagnostics": {
         "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": "KR7453640005",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -475,20 +561,25 @@
           "20261123",
           "20261122"
         ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
+        "empty_dates": [],
+        "errors": [
+          {
+            "date": "20261124",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261123",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261122",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          }
         ],
-        "errors": [],
-        "error_count": 0
+        "error_count": 10
       }
     },
     {
@@ -497,9 +588,11 @@
       "brand": "KODEX",
       "priority": "매수 대기",
       "score": 69,
-      "status": "PDF없음",
+      "status": "조회오류",
       "diagnostics": {
         "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": "KR7453810004",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -512,20 +605,25 @@
           "20261123",
           "20261122"
         ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
+        "empty_dates": [],
+        "errors": [
+          {
+            "date": "20261124",
+            "type": "ValueError",
+            "message": "KRX PDF 금액 컬럼 없음: ['COMPST_ISU_CD', 'COMPST_ISU_CD2', 'MKT_ID', 'SECUGRP_ID', 'COMPST_ISU_NM', 'COMPST_ISU_CU1_SHRS', 'VALU_AMT', 'COMPST_AMT', 'COMPST_RTO']"
+          },
+          {
+            "date": "20261123",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          },
+          {
+            "date": "20261122",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          }
         ],
-        "errors": [],
-        "error_count": 0
+        "error_count": 10
       }
     },
     {
@@ -534,9 +632,11 @@
       "brand": "TIGER",
       "priority": "매수 대기",
       "score": 69,
-      "status": "PDF없음",
+      "status": "조회오류",
       "diagnostics": {
         "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": "KR7458750007",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -549,43 +649,26 @@
           "20261123",
           "20261122"
         ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
+        "empty_dates": [],
+        "errors": [
+          {
+            "date": "20261124",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          },
+          {
+            "date": "20261123",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          },
+          {
+            "date": "20261122",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          }
         ],
-        "errors": [],
-        "error_count": 0
+        "error_count": 10
       }
-    },
-    {
-      "ticker": "181480",
-      "name": "ACE 미국부동산리츠(합성 H)",
-      "brand": "ACE",
-      "priority": "매수 대기",
-      "score": 68,
-      "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 3,
-      "weight_sum": 1.0
-    },
-    {
-      "ticker": "307510",
-      "name": "TIGER 의료기기",
-      "brand": "TIGER",
-      "priority": "매수 대기",
-      "score": 68,
-      "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 50,
-      "weight_sum": 1.0
     },
     {
       "ticker": "465670",
@@ -593,9 +676,11 @@
       "brand": "TIGER",
       "priority": "매수 대기",
       "score": 68,
-      "status": "PDF없음",
+      "status": "조회오류",
       "diagnostics": {
         "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": "KR7465670008",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -608,20 +693,25 @@
           "20261123",
           "20261122"
         ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
+        "empty_dates": [],
+        "errors": [
+          {
+            "date": "20261124",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          },
+          {
+            "date": "20261123",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          },
+          {
+            "date": "20261122",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          }
         ],
-        "errors": [],
-        "error_count": 0
+        "error_count": 10
       }
     },
     {
@@ -630,9 +720,11 @@
       "brand": "RISE",
       "priority": "매수 대기",
       "score": 68,
-      "status": "PDF없음",
+      "status": "조회오류",
       "diagnostics": {
         "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": "KR7475350005",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -645,7 +737,39 @@
           "20261123",
           "20261122"
         ],
-        "empty_dates": [
+        "empty_dates": [],
+        "errors": [
+          {
+            "date": "20261124",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          },
+          {
+            "date": "20261123",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          },
+          {
+            "date": "20261122",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          }
+        ],
+        "error_count": 10
+      }
+    },
+    {
+      "ticker": "415340",
+      "name": "KODEX 차이나과창판STAR50(합성)",
+      "brand": "KODEX",
+      "priority": "매수 대기",
+      "score": 68,
+      "status": "조회오류",
+      "diagnostics": {
+        "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": "KR7415340009",
+        "attempted_dates": [
           "20261201",
           "20261130",
           "20261129",
@@ -657,20 +781,114 @@
           "20261123",
           "20261122"
         ],
-        "errors": [],
-        "error_count": 0
+        "empty_dates": [],
+        "errors": [
+          {
+            "date": "20261124",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          },
+          {
+            "date": "20261123",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          },
+          {
+            "date": "20261122",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          }
+        ],
+        "error_count": 10
       }
     },
     {
-      "ticker": "0001P0",
-      "name": "마이티 바이오시밀러&CDMO액티브",
-      "brand": "마이티",
+      "ticker": "498050",
+      "name": "HANARO 바이오코리아액티브",
+      "brand": "HANARO",
       "priority": "매수 대기",
       "score": 68,
-      "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 24,
-      "weight_sum": 1.0
+      "status": "조회오류",
+      "diagnostics": {
+        "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": "KR7498050004",
+        "attempted_dates": [
+          "20261201",
+          "20261130",
+          "20261129",
+          "20261128",
+          "20261127",
+          "20261126",
+          "20261125",
+          "20261124",
+          "20261123",
+          "20261122"
+        ],
+        "empty_dates": [],
+        "errors": [
+          {
+            "date": "20261124",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          },
+          {
+            "date": "20261123",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          },
+          {
+            "date": "20261122",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          }
+        ],
+        "error_count": 10
+      }
+    },
+    {
+      "ticker": "415760",
+      "name": "SOL 차이나육성산업액티브(합성)",
+      "brand": "SOL",
+      "priority": "매수 대기",
+      "score": 67,
+      "status": "조회오류",
+      "diagnostics": {
+        "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": "KR7415760008",
+        "attempted_dates": [
+          "20261201",
+          "20261130",
+          "20261129",
+          "20261128",
+          "20261127",
+          "20261126",
+          "20261125",
+          "20261124",
+          "20261123",
+          "20261122"
+        ],
+        "empty_dates": [],
+        "errors": [
+          {
+            "date": "20261124",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          },
+          {
+            "date": "20261123",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          },
+          {
+            "date": "20261122",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          }
+        ],
+        "error_count": 10
+      }
     }
   ]
 }
