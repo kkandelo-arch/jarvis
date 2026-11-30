@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-30T11:21:45.203814+00:00",
+  "timestamp": "2026-11-30T12:40:41.032029+00:00",
   "engine_version": "1.1",
   "market_risk_score": 55.0,
   "market_risk_is_separate_from_opportunity": true,
@@ -60,9 +60,9 @@
     "valued_weight_total_pct": 100.0
   },
   "dart_status": {
-    "timestamp": "2026-11-27T17:54:16.766423+00:00",
+    "timestamp": "2026-11-30T12:40:40.889828+00:00",
     "fresh": true,
-    "matched_etf_count": 0
+    "matched_etf_count": 20
   },
   "actions": [
     {
@@ -91,8 +91,8 @@
       "ticker": "487240",
       "name": "KODEX AI전력핵심설비",
       "holding": false,
-      "score": 51,
-      "coverage_pct": 78,
+      "score": 54,
+      "coverage_pct": 100,
       "action": "관망",
       "reason": "현재 기회 신호가 충분히 강하지 않습니다."
     },
@@ -100,8 +100,8 @@
       "ticker": "102970",
       "name": "KODEX 증권",
       "holding": false,
-      "score": 68,
-      "coverage_pct": 78,
+      "score": 67,
+      "coverage_pct": 100,
       "action": "매수 대기",
       "reason": "관심을 유지하되 추세·수급의 추가 확인이 필요합니다."
     },
@@ -109,8 +109,8 @@
       "ticker": "229200",
       "name": "KODEX 코스닥150",
       "holding": false,
-      "score": 45,
-      "coverage_pct": 78,
+      "score": 55,
+      "coverage_pct": 100,
       "action": "관망",
       "reason": "현재 기회 신호가 충분히 강하지 않습니다."
     },
@@ -118,10 +118,10 @@
       "ticker": "232080",
       "name": "TIGER 코스닥150",
       "holding": false,
-      "score": 44,
-      "coverage_pct": 78,
-      "action": "신규 투자 제외",
-      "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
+      "score": 55,
+      "coverage_pct": 100,
+      "action": "관망",
+      "reason": "현재 기회 신호가 충분히 강하지 않습니다."
     },
     {
       "ticker": "0162Z0",
@@ -136,8 +136,8 @@
       "ticker": "0148J0",
       "name": "TIGER 코리아휴머노이드로봇산업",
       "holding": false,
-      "score": 55,
-      "coverage_pct": 78,
+      "score": 56,
+      "coverage_pct": 100,
       "action": "관망",
       "reason": "현재 기회 신호가 충분히 강하지 않습니다."
     },
@@ -145,8 +145,8 @@
       "ticker": "471990",
       "name": "KODEX AI반도체핵심장비",
       "holding": false,
-      "score": 34,
-      "coverage_pct": 78,
+      "score": 36,
+      "coverage_pct": 100,
       "action": "신규 투자 제외",
       "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
     },
@@ -154,17 +154,17 @@
       "ticker": "395270",
       "name": "HANARO Fn K-반도체",
       "holding": false,
-      "score": 44,
-      "coverage_pct": 78,
-      "action": "신규 투자 제외",
-      "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
+      "score": 52,
+      "coverage_pct": 100,
+      "action": "관망",
+      "reason": "현재 기회 신호가 충분히 강하지 않습니다."
     },
     {
       "ticker": "091160",
       "name": "KODEX 반도체",
       "holding": false,
-      "score": 23,
-      "coverage_pct": 78,
+      "score": 29,
+      "coverage_pct": 100,
       "action": "신규 투자 제외",
       "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
     },
@@ -217,8 +217,8 @@
       "ticker": "455850",
       "name": "SOL AI반도체소부장",
       "holding": false,
-      "score": 17,
-      "coverage_pct": 78,
+      "score": 19,
+      "coverage_pct": 100,
       "action": "신규 투자 제외",
       "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
     },
@@ -235,8 +235,8 @@
       "ticker": "069500",
       "name": "KODEX 200",
       "holding": false,
-      "score": 15,
-      "coverage_pct": 78,
+      "score": 28,
+      "coverage_pct": 100,
       "action": "신규 투자 제외",
       "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
     },
@@ -244,8 +244,8 @@
       "ticker": "102110",
       "name": "TIGER 200",
       "holding": false,
-      "score": 15,
-      "coverage_pct": 78,
+      "score": 28,
+      "coverage_pct": 100,
       "action": "신규 투자 제외",
       "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
     },
@@ -253,8 +253,8 @@
       "ticker": "148020",
       "name": "RISE 200",
       "holding": false,
-      "score": 14,
-      "coverage_pct": 78,
+      "score": 28,
+      "coverage_pct": 100,
       "action": "신규 투자 제외",
       "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
     },
@@ -262,8 +262,8 @@
       "ticker": "396500",
       "name": "TIGER 반도체TOP10",
       "holding": false,
-      "score": 10,
-      "coverage_pct": 78,
+      "score": 27,
+      "coverage_pct": 100,
       "action": "신규 투자 제외",
       "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
     },
@@ -271,8 +271,8 @@
       "ticker": "395160",
       "name": "KODEX AI반도체TOP2플러스",
       "holding": false,
-      "score": 11,
-      "coverage_pct": 78,
+      "score": 26,
+      "coverage_pct": 100,
       "action": "신규 투자 제외",
       "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
     },
@@ -289,8 +289,8 @@
       "ticker": "305720",
       "name": "KODEX 2차전지산업",
       "holding": false,
-      "score": 27,
-      "coverage_pct": 78,
+      "score": 21,
+      "coverage_pct": 100,
       "action": "신규 투자 제외",
       "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
     },
@@ -298,8 +298,8 @@
       "ticker": "498400",
       "name": "KODEX 200타겟위클리커버드콜",
       "holding": false,
-      "score": 6,
-      "coverage_pct": 78,
+      "score": 22,
+      "coverage_pct": 100,
       "action": "신규 투자 제외",
       "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
     },
@@ -325,8 +325,8 @@
       "ticker": "0182R0",
       "name": "1Q K반도체TOP2+",
       "holding": false,
-      "score": 13,
-      "coverage_pct": 78,
+      "score": 28,
+      "coverage_pct": 100,
       "action": "신규 투자 제외",
       "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
     },
@@ -334,8 +334,8 @@
       "ticker": "472150",
       "name": "TIGER 배당커버드콜액티브",
       "holding": false,
-      "score": 5,
-      "coverage_pct": 78,
+      "score": 21,
+      "coverage_pct": 100,
       "action": "신규 투자 제외",
       "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
     },
@@ -343,8 +343,8 @@
       "ticker": "0167A0",
       "name": "SOL AI반도체TOP2플러스",
       "holding": false,
-      "score": 8,
-      "coverage_pct": 78,
+      "score": 25,
+      "coverage_pct": 100,
       "action": "신규 투자 제외",
       "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
     },
@@ -352,8 +352,8 @@
       "ticker": "0219E0",
       "name": "KODEX 200커버드콜액티브",
       "holding": false,
-      "score": 5,
-      "coverage_pct": 78,
+      "score": 20,
+      "coverage_pct": 100,
       "action": "신규 투자 제외",
       "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
     }
@@ -362,7 +362,7 @@
     "discovery": "2026-11-30T10:16:36.308948+00:00",
     "portfolio": "2026-11-30T09:16:25.640040+00:00",
     "risk": "2026-11-30T09:22:58.426764+00:00",
-    "dart": "2026-11-27T17:54:16.766423+00:00"
+    "dart": "2026-11-30T12:40:40.889828+00:00"
   },
   "disclaimer": "의견은 공개 데이터 기반의 규칙형 검토 신호이며 자동 주문·개인화 투자자문이 아닙니다. 목표 비중과 거래 수량은 투자자 제약조건 입력 전 산출하지 않습니다."
 }
