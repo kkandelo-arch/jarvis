@@ -35,6 +35,8 @@ def main():
             "ticker": ticker, "name": name, "brand": brand, "status": "성공",
             "as_of": frame.attrs["as_of"], "row_count": len(frame),
             "weight_sum": round(sum(weights), 6),
+            "weight_source": frame.attrs.get("weight_source"),
+            "weight_coverage_pct": frame.attrs.get("weight_coverage_pct"),
         })
         time.sleep(1.0)
     report = {
