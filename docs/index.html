@@ -664,42 +664,67 @@ async function loadDashboard() {
       const periodText = periods.length ? ` · 실적기준 ${periods.join(" / ")}` : "";
       return `<span class="tag">DART ${status}${score}${growth}${periodText}${date}${scope}${topCoverage}${financialCoverage}${comparableCoverage}${reason}</span>`;
     };
+    const metric = (label, value, suffix = "") => `
+      <div class="component-row"><span class="component-label">${label}</span><span class="component-value">${value == null ? "자료없음" : value + suffix}</span></div>`;
+    const etfDetailHtml = (r) => {
+      const c = r.components || {};
+      const risk = r.market_risk || {};
+      const bt = r.backtest_validation || {};
+      const pct = (v) => v == null ? null : (v > 0 ? "+" : "") + v + "%";
+      return `<div class="etf-detail" style="display:none;padding:10px 8px 14px;background:#f8fafc;border-top:1px solid var(--border)">
+        <div style="font-weight:700;margin-bottom:6px">종목별 분석 근거</div>
+        ${metric("판정 / 기회점수", r.decision, r.opportunity_score == null ? "" : " · " + r.opportunity_score + "점")}
+        ${metric("데이터 충족률", r.coverage_pct, "%")}
+        ${metric("20일 가격 모멘텀", pct(c.momentum_20d_pct))}
+        ${metric("60일 추세", pct(c.trend_60d_pct))}
+        ${metric("기관·외국인 수급 / 거래대금", pct(c.supply_flow_ratio_pct))}
+        ${metric("거래량 배율 (최근 5일 / 직전 15일)", c.volume_ratio_5d_20d, "배")}
+        ${metric("20일 모멘텀 점수", c.momentum_20d_score, "점")}
+        ${metric("60일 추세 점수", c.trend_60d_score, "점")}
+        ${metric("수급 점수", c.supply_flow_score, "점")}
+        ${metric("거래량 점수", c.volume_score, "점")}
+        ${metric("시장 위험도 (별도 지표)", risk.level, risk.score == null ? "" : " · " + risk.score + "점")}
+        ${metric("DART 분석 상태", c.dart_analysis_status)}
+        ${metric("DART 실적 기준", (c.dart_financial_report_periods || []).join(" / ") || null)}
+        ${metric("DART 비교가능 편입비중", c.dart_growth_comparable_weight_coverage_pct, "%")}
+        ${metric("DART 재무자료 확보비중", c.dart_financial_data_weight_coverage_pct, "%")}
+        ${metric("DART 가중 순이익 성장률", pct(c.dart_weighted_avg_growth_pct))}
+        ${metric("DART 자료 기준일", c.dart_financial_data_as_of)}
+        ${metric("백테스트 검증", bt.label, bt.sample_count == null ? "" : " · " + bt.sample_count + "건")}
+        <div style="font-size:12px;color:var(--text-sub);margin-top:8px;line-height:1.5"><strong>판정 사유</strong><br>${r.reason || "제공된 사유 없음"}<br><br><strong>DART 참고 사유</strong><br>${c.dart_analysis_reason || "DART 분석 자료 없음"}</div>
+        <div style="font-size:10px;color:var(--text-sub);margin-top:8px">기회점수와 DART 재무분석은 별도 지표입니다. 데이터가 없는 항목은 추정하지 않습니다.</div>
+      </div>`;
+    };
     let topHtml = discovery.top5.map(r => `
-      <div class="item-row">
-        <div>
-          <div class="item-name">${r.name}</div>
-          <div class="item-reason" style="color:var(--text-sub);font-size:11px">${scoreText(r)}</div>
-          <div class="item-reason">${r.reason || ""}</div>
-          <div class="tag-row">${validationBadge(r)}
-            ${dartPeriodTags(r)}
-            ${r.origin ? `<span class="tag">${r.origin}</span>` : ""}
-            ${["기관","외국인"].includes(r.leading_actor) ? `<span class="tag">${r.leading_actor} 주도</span>` : ""}
-            ${r.volume_evaluation ? `<span class="tag">거래량 ${r.volume_evaluation}</span>` : ""}
-          </div>
-        </div>
-        <span class="badge ${r.decision}">${r.decision}</span>
-      </div>`).join("");
-    let allHtml = "";
-    if (discovery.all_results && discovery.all_results.length > 0) {
-      allHtml = discovery.all_results.map((r, i) => `
-        <div class="all-item">
-          <div class="compact-row" data-idx="${i}" style="cursor:pointer">
-            <span>${r.name} <span style="color:var(--text-sub)">▾</span></span>
-            <span style="display:flex;gap:6px;align-items:center">
-              ${r.opportunity_score == null ? "점수없음" : r.opportunity_score + "점"}
-              <span class="badge ${r.decision}" style="font-size:10px;padding:2px 8px">${r.decision}</span>
-            </span>
-          </div>
-          <div class="all-detail" data-detail="${i}" style="display:none;padding:8px 4px 12px;font-size:12px;color:var(--text-sub)">
-            <div style="margin-bottom:6px">${r.reason || ""}</div>
+      <div class="etf-item">
+        <div class="item-row etf-detail-toggle" data-ticker="${r.ticker || ""}" style="cursor:pointer">
+          <div>
+            <div class="item-name">${r.name} <span style="font-size:10px;color:var(--blue)">상세보기 ▾</span></div>
+            <div class="item-reason" style="color:var(--text-sub);font-size:11px">${scoreText(r)}</div>
+            <div class="item-reason">${r.reason || ""}</div>
             <div class="tag-row">${validationBadge(r)}
               ${dartPeriodTags(r)}
-              <span class="tag">데이터 충족률 ${r.coverage_pct ?? 0}%</span>
               ${r.origin ? `<span class="tag">${r.origin}</span>` : ""}
               ${["기관","외국인"].includes(r.leading_actor) ? `<span class="tag">${r.leading_actor} 주도</span>` : ""}
               ${r.volume_evaluation ? `<span class="tag">거래량 ${r.volume_evaluation}</span>` : ""}
             </div>
           </div>
+          <span class="badge ${r.decision}">${r.decision}</span>
+        </div>
+        ${etfDetailHtml(r)}
+      </div>`).join("");
+    let allHtml = "";
+    if (discovery.all_results && discovery.all_results.length > 0) {
+      allHtml = discovery.all_results.map(r => `
+        <div class="all-item etf-item">
+          <div class="compact-row etf-detail-toggle" data-ticker="${r.ticker || ""}" style="cursor:pointer">
+            <span>${r.name} <span style="color:var(--blue)">상세보기 ▾</span></span>
+            <span style="display:flex;gap:6px;align-items:center">
+              ${r.opportunity_score == null ? "점수없음" : r.opportunity_score + "점"}
+              <span class="badge ${r.decision}" style="font-size:10px;padding:2px 8px">${r.decision}</span>
+            </span>
+          </div>
+          ${etfDetailHtml(r)}
         </div>`).join("");
     }
     html += `<div class="card">
@@ -792,18 +817,19 @@ async function loadDashboard() {
     });
   }
 
-  const allResultsBox = document.getElementById("allResultsBox");
-  if (allResultsBox) {
-    allResultsBox.addEventListener("click", (e) => {
-      const row = e.target.closest(".compact-row");
+  const etfDetailRoot = document.getElementById("main");
+  if (etfDetailRoot) {
+    etfDetailRoot.addEventListener("click", (e) => {
+      const row = e.target.closest(".etf-detail-toggle");
       if (!row) return;
-      const idx = row.dataset.idx;
-      const detail = allResultsBox.querySelector(`[data-detail="${idx}"]`);
-      if (!detail) return;
+      const detail = row.nextElementSibling;
+      if (!detail || !detail.classList.contains("etf-detail")) return;
       const open = detail.style.display !== "none";
       detail.style.display = open ? "none" : "block";
-      const arrow = row.querySelector("span span");
-      if (arrow) arrow.textContent = open ? "▾" : "▴";
+      const label = row.querySelector(".item-name span");
+      if (label) label.textContent = open ? "상세보기 ▾" : "상세접기 ▴";
+      const compactLabel = row.querySelector("span span");
+      if (compactLabel && !label) compactLabel.textContent = open ? "상세보기 ▾" : "상세접기 ▴";
     });
   }
 
