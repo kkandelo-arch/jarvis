@@ -61,6 +61,28 @@ class DartAccountExtractionTests(unittest.TestCase):
         self.assertAlmostEqual(holdings[0][1], 0.4, places=6)
         self.assertAlmostEqual(holdings[-1][1], 0.01, places=6)
 
+    def test_get_top_holdings_preserves_partial_official_ratio_coverage(self):
+        import dart_smart_score as engine
+        frame = pd.DataFrame(
+            {"정규화비중": [0.4, 0.3], "금액": [None, None], "구성종목명": ["A", "B"]},
+            index=["000001", "000002"],
+        )
+        frame.attrs.update({
+            "source": "KRX PDF", "source_type": "KRX_PDF",
+            "composition_type": "CU_BASKET", "weight_source": "COMPST_RTO",
+            "weight_sum": 0.7, "weight_coverage_pct": 70.0,
+            "as_of": "2026-11-30", "full_list": True, "row_count": 2,
+        })
+        old_cache, old_names, old_meta = engine.ETF_HOLDINGS_CACHE, engine.ETF_HOLDING_NAMES, engine.ETF_HOLDINGS_META
+        try:
+            engine.ETF_HOLDINGS_CACHE, engine.ETF_HOLDING_NAMES, engine.ETF_HOLDINGS_META = {}, {}, {}
+            with patch("dart_smart_score.find_holdings_date", return_value=frame):
+                holdings = get_top_holdings("654321")
+            self.assertAlmostEqual(sum(weight for _, weight in holdings), 0.7, places=6)
+            self.assertEqual(engine.ETF_HOLDINGS_META["654321"]["weight_source"], "COMPST_RTO")
+            self.assertEqual(engine.ETF_HOLDINGS_META["654321"]["weight_coverage_pct"], 70.0)
+        finally:
+            engine.ETF_HOLDINGS_CACHE, engine.ETF_HOLDING_NAMES, engine.ETF_HOLDINGS_META = old_cache, old_names, old_meta
     def test_q3_uses_ytd_values_not_single_quarter_values(self):
         rows = [
             {"account_nm":"매출액","account_id":"ifrs-full_Revenue","thstrm_amount":"300","thstrm_add_amount":"900","frmtrm_amount":"250","frmtrm_add_amount":"750","ord":"1"},
