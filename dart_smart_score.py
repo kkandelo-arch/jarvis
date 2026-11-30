@@ -392,7 +392,7 @@ def main():
                 "coverage_pct": coverage, "freshness_coverage_pct": freshness_coverage,
                 "scored_holdings_count": len(scored), "fresh_scored_holdings_count":
                     len([x for x in scored if x.get("fresh_for_scoring")]),
-                "top_holdings_count": len(holdings), "dart_applicable": applicable_pct >= 30,
+                "holdings_count": len(holdings), "dart_applicable": applicable_pct >= 30,
                 "dart_applicable_weight_pct": applicable_pct,
                 "report_periods": sorted({x["source_period"] for x in scored}),
                 "oldest_filing_date": min((x["filing_date"] for x in scored if x.get("filing_date")), default=None),
