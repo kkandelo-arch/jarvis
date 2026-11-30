@@ -170,7 +170,7 @@ def score_company(rows, corp_code, year, report_code, period_label, fs_div, fili
     revenue = find_account(rows, ["매출액", "영업수익", "수익(매출액)"])
     operating = find_account(rows, ["영업이익"])
     net_income = find_account(rows, ["당기순이익", "분기순이익"])
-    cashflow = find_account(rows, ["영업활동현금흐름"])
+    cashflow = find_account(rows, ["영업활동현금흐름", "영업활동으로인한현금흐름", "영업활동으로부터의현금흐름"])
     assets = find_account(rows, ["자산총계"])
     liabilities = find_account(rows, ["부채총계"])
     equity = find_account(rows, ["자본총계"])
@@ -277,6 +277,7 @@ def main():
     corp_map = load_corp_map()
     results = []
     for ticker, name in universe:
+        holdings = []
         try:
             holdings = get_top_holdings(ticker)
             if not holdings:
