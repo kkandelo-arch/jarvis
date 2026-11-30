@@ -15,8 +15,8 @@ on:
   workflow_dispatch: {}
 
 concurrency:
-  group: dart-smart-score-${{ github.ref }}
-  cancel-in-progress: true
+  group: investment-data-pipeline-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write

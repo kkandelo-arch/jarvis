@@ -212,6 +212,19 @@
       "reason": "현재 기회 신호가 충분히 강하지 않습니다."
     },
     {
+      "ticker": "395270",
+      "name": "HANARO Fn K-반도체",
+      "holding": false,
+      "score": 44,
+      "coverage_pct": 78,
+      "dart_score": null,
+      "dart_coverage_pct": 100.0,
+      "dart_scored_holdings_count": 5,
+      "dart_as_of": null,
+      "action": "신규 투자 제외",
+      "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
+    },
+    {
       "ticker": "471990",
       "name": "KODEX AI반도체핵심장비",
       "holding": false,
@@ -230,8 +243,8 @@
       "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
     },
     {
-      "ticker": "395270",
-      "name": "HANARO Fn K-반도체",
+      "ticker": "0177N0",
+      "name": "KODEX 삼성전자SK하이닉스채권혼합50",
       "holding": false,
       "score": 52,
       "coverage_pct": 100,
@@ -266,8 +279,8 @@
       "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
     },
     {
-      "ticker": "0177N0",
-      "name": "KODEX 삼성전자SK하이닉스채권혼합50",
+      "ticker": "069500",
+      "name": "KODEX 200",
       "holding": false,
       "score": 48,
       "coverage_pct": 100,
@@ -310,6 +323,27 @@
       "dart_scored_holdings_count": 0,
       "dart_freshness_coverage_pct": 0.0,
       "dart_report_periods": [],
+      "dart_oldest_filing_date": null,
+      "dart_as_of": null,
+      "action": "신규 투자 제외",
+      "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
+    },
+    {
+      "ticker": "498400",
+      "name": "KODEX 200타겟위클리커버드콜",
+      "holding": false,
+      "score": 6,
+      "coverage_pct": 78,
+      "dart_score": null,
+      "dart_coverage_pct": 100.0,
+      "dart_scored_holdings_count": 4,
+      "dart_freshness_coverage_pct": null,
+      "dart_report_periods": [
+        "2025년 보고서11011 CFS (제 5 기 vs 제 4 기)",
+        "2025년 보고서11011 CFS (제 53 기 vs 제 52 기)",
+        "2025년 보고서11011 CFS (제 57 기 vs 제 56 기)",
+        "2025년 보고서11011 CFS (제 78 기 vs 제 77 기)"
+      ],
       "dart_oldest_filing_date": null,
       "dart_as_of": null,
       "action": "신규 투자 제외",
@@ -577,6 +611,22 @@
       "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
     },
     {
+      "ticker": "390390",
+      "name": "KODEX 미국반도체",
+      "holding": false,
+      "score": 17,
+      "coverage_pct": 78,
+      "dart_score": null,
+      "dart_coverage_pct": null,
+      "dart_scored_holdings_count": 0,
+      "dart_freshness_coverage_pct": null,
+      "dart_report_periods": [],
+      "dart_oldest_filing_date": null,
+      "dart_as_of": null,
+      "action": "신규 투자 제외",
+      "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
+    },
+    {
       "ticker": "472150",
       "name": "TIGER 배당커버드콜액티브",
       "holding": false,
@@ -630,10 +680,79 @@
       "dart_as_of": "2026-11-30T11:59:33.043148+00:00",
       "action": "신규 투자 제외",
       "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
+    },
+    {
+      "ticker": "381180",
+      "name": "TIGER 미국필라델피아반도체나스닥",
+      "holding": false,
+      "score": 10,
+      "coverage_pct": 78,
+      "dart_score": null,
+      "dart_coverage_pct": null,
+      "dart_scored_holdings_count": 0,
+      "dart_freshness_coverage_pct": null,
+      "dart_report_periods": [],
+      "dart_oldest_filing_date": null,
+      "dart_as_of": null,
+      "action": "신규 투자 제외",
+      "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
+    },
+    {
+      "ticker": "426030",
+      "name": "TIME 미국나스닥100액티브",
+      "holding": false,
+      "score": 7,
+      "coverage_pct": 78,
+      "dart_score": null,
+      "dart_coverage_pct": 0.0,
+      "dart_scored_holdings_count": 0,
+      "dart_freshness_coverage_pct": null,
+      "dart_report_periods": [],
+      "dart_oldest_filing_date": null,
+      "dart_as_of": null,
+      "action": "신규 투자 제외",
+      "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
+    },
+    {
+      "ticker": "305720",
+      "name": "KODEX 2차전지산업",
+      "holding": false,
+      "score": 27,
+      "coverage_pct": 78,
+      "dart_score": null,
+      "dart_coverage_pct": 78.2,
+      "dart_scored_holdings_count": 4,
+      "dart_freshness_coverage_pct": null,
+      "dart_report_periods": [
+        "2025년 보고서11011 CFS (제 25 기 vs 제 24 기)",
+        "2025년 보고서11011 CFS (제 28 기 vs 제 27 기)",
+        "2025년 보고서11011 CFS (제 58 기 vs 제 57 기)",
+        "2025년 보고서11011 CFS (제 6 기 vs 제 5 기)"
+      ],
+      "dart_oldest_filing_date": null,
+      "dart_as_of": null,
+      "action": "신규 투자 제외",
+      "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
+    },
+    {
+      "ticker": "411060",
+      "name": "ACE KRX금현물",
+      "holding": false,
+      "score": 8,
+      "coverage_pct": 78,
+      "dart_score": null,
+      "dart_coverage_pct": 0.0,
+      "dart_scored_holdings_count": 0,
+      "dart_freshness_coverage_pct": null,
+      "dart_report_periods": [],
+      "dart_oldest_filing_date": null,
+      "dart_as_of": null,
+      "action": "신규 투자 제외",
+      "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
     }
   ],
   "source_timestamps": {
-    "discovery": "2026-11-30T11:29:15.018432+00:00",
+    "discovery": "2026-11-30T11:56:38.393849+00:00",
     "portfolio": "2026-11-30T09:16:25.640040+00:00",
     "risk": "2026-11-30T09:22:58.426764+00:00",
     "dart": "2026-11-30T11:59:33.043148+00:00"
