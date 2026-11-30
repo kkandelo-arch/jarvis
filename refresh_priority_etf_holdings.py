@@ -240,6 +240,7 @@ def main():
                 **item,
                 "status": status,
                 "unweighted_row_count": len(unweighted_items),
+                "quantity_change": quantity_change,
                 "diagnostics": diagnostics,
             })
             attempts_state[ticker] = {
