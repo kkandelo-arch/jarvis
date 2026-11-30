@@ -818,6 +818,13 @@ async function loadDashboard() {
   }
 
   document.getElementById("main").innerHTML = html || `<div class="empty">데이터를 불러올 수 없습니다.</div>`;
+  window.__dashboardDetailIndex = {
+    discovery: discovery || {},
+    holdings: Array.isArray(holdingsConfig) ? holdingsConfig : [],
+    watchlist: Array.isArray(watchlistConfig) ? watchlistConfig : [],
+    top30: Array.isArray(top30Config?.top30) ? top30Config.top30 : [],
+    alerts: Array.isArray(alerts?.alerts) ? alerts.alerts : []
+  };
 
   const toggleBtn = document.getElementById("toggleAllBtn");
   if (toggleBtn) {
@@ -887,6 +894,103 @@ document.getElementById("refreshBtn").addEventListener("click", async () => {
 });
 
 loadDashboard();
+
+// 모든 보유/감시 종목 행에서 동일한 상세 패널을 엽니다.
+function openStockDetail(ticker, name) {
+  const index = window.__dashboardDetailIndex || {};
+  const discovery = index.discovery || {};
+  const records = [...(discovery.top5 || []), ...(discovery.all_results || [])];
+  const analysis = records.find((item) => String(item.ticker) === String(ticker));
+  const holding = (index.holdings || []).find((item) => String(item.ticker) === String(ticker));
+  const alert = (index.alerts || []).find((item) => String(item.ticker) === String(ticker));
+  const overlay = document.getElementById("stockDetailOverlay");
+  const content = document.getElementById("stockDetailContent");
+  document.getElementById("stockDetailTitle").textContent = name || analysis?.name || holding?.name || ticker;
+  document.getElementById("stockDetailTicker").textContent = ticker;
+  content.replaceChildren();
+
+  const addLine = (label, value) => {
+    if (value === undefined || value === null || value === "") return;
+    const row = document.createElement("div");
+    row.className = "component-row";
+    const left = document.createElement("span");
+    left.className = "component-label";
+    left.textContent = label;
+    const right = document.createElement("span");
+    right.className = "component-value";
+    right.textContent = String(value);
+    row.append(left, right);
+    content.appendChild(row);
+  };
+  if (holding) {
+    addLine("보유 수량", `${holding.quantity ?? "-"}주`);
+    addLine("평균 매수가", holding.avg_price == null ? null : `${fmtNum(Number(holding.avg_price))}원`);
+  }
+  if (analysis) {
+    addLine("기회 판정", analysis.decision);
+    addLine("기회 점수", analysis.opportunity_score == null ? "산출 불가" : `${analysis.opportunity_score}점`);
+    addLine("데이터 충족률", analysis.coverage_pct == null ? null : `${analysis.coverage_pct}%`);
+    addLine("분석 기준일", analysis.as_of || analysis.timestamp || discovery.timestamp);
+    addLine("분석 요약", analysis.reason);
+    const components = analysis.components || {};
+    addLine("20일 모멘텀", components.momentum_20d_pct == null ? null : `${components.momentum_20d_pct}%`);
+    addLine("60일 추세", components.trend_60d_pct == null ? null : `${components.trend_60d_pct}%`);
+    addLine("기관 순매수", components.institution_net_buy_value == null ? null : `${fmtNum(Number(components.institution_net_buy_value))}원`);
+    addLine("외국인 순매수", components.foreign_net_buy_value == null ? null : `${fmtNum(Number(components.foreign_net_buy_value))}원`);
+    addLine("DART 분석 상태", components.dart_analysis_status);
+    addLine("DART 자료 기준일", components.dart_financial_data_as_of);
+    addLine("판정 사유", analysis.reason);
+  }
+  if (alert) addLine("최근 경보", alert.message || alert.level);
+  if (!holding && !analysis && !alert) {
+    const note = document.createElement("p");
+    note.className = "item-reason";
+    note.textContent = "현재 저장된 상세 분석 자료는 없습니다. 종목 기본 정보와 상세 데이터가 확보되면 이 화면에 표시됩니다.";
+    content.appendChild(note);
+  }
+  overlay.style.display = "flex";
+  overlay.setAttribute("aria-hidden", "false");
+}
+const mainRoot = document.getElementById("main");
+mainRoot.addEventListener("click", (event) => {
+  const row = event.target.closest(".stock-open-row");
+  if (row) openStockDetail(row.dataset.ticker, row.dataset.name);
+});
+mainRoot.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  const row = event.target.closest(".stock-open-row");
+  if (!row) return;
+  event.preventDefault();
+  openStockDetail(row.dataset.ticker, row.dataset.name);
+});
+const detailOverlay = document.getElementById("stockDetailOverlay");
+document.getElementById("closeStockDetailBtn").addEventListener("click", () => {
+  detailOverlay.style.display = "none";
+  detailOverlay.setAttribute("aria-hidden", "true");
+});
+detailOverlay.addEventListener("click", (event) => {
+  if (event.target === detailOverlay) {
+    detailOverlay.style.display = "none";
+    detailOverlay.setAttribute("aria-hidden", "true");
+  }
+});
+
+// 대시보드 상단에서 바로 신규 보유종목 등록창을 엽니다.
+document.getElementById("quickAddHoldingBtn").addEventListener("click", async () => {
+  const button = document.getElementById("quickAddHoldingBtn");
+  button.disabled = true;
+  try {
+    manageOverlay.classList.add("open");
+    await ensureMasterList();
+    await renderManagePanel();
+    document.getElementById("add-form")?.classList.add("open");
+    document.getElementById("add-search")?.focus();
+  } catch (error) {
+    showToast("보유종목 등록 화면을 열지 못했습니다: " + (error.message || error), true);
+  } finally {
+    button.disabled = false;
+  }
+});
 
 // ===== 알림 구독 로직 (기존 로직 그대로, 오버레이 안으로 이동) =====
 function urlBase64ToUint8Array(base64String) {
