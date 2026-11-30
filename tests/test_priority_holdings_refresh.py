@@ -1,6 +1,6 @@
 import unittest
 
-from refresh_priority_etf_holdings import build_priority_queue, _cache_ttl, _optional_float
+from refresh_priority_etf_holdings import build_priority_queue, _cache_ttl, _optional_float, _retry_after_hours, _within_retry_cooldown
 
 
 class PriorityHoldingsQueueTests(unittest.TestCase):
@@ -36,6 +36,21 @@ class PriorityHoldingsQueueTests(unittest.TestCase):
         self.assertIsNone(_optional_float(""))
         self.assertEqual(_optional_float("1,234.5"), 1234.5)
         self.assertEqual(_optional_float("-12.5"), -12.5)
+
+    def test_failed_pdf_cooldown_prevents_queue_starvation(self):
+        from datetime import datetime, timezone, timedelta
+
+        now = datetime(2026, 12, 1, tzinfo=timezone.utc)
+        entry = {"last_attempt_at": (now - timedelta(hours=24)).isoformat(),
+                 "retry_after_hours": 72}
+        self.assertTrue(_within_retry_cooldown(entry, now))
+        self.assertFalse(_within_retry_cooldown(
+            {"last_attempt_at": (now - timedelta(hours=73)).isoformat(),
+             "retry_after_hours": 72}, now
+        ))
+        self.assertEqual(_retry_after_hours("PDF없음", "보유"), 12)
+        self.assertEqual(_retry_after_hours("PDF없음", "매수 대기"), 72)
+        self.assertEqual(_retry_after_hours("조회오류", "매수 검토"), 24)
 
 
 if __name__ == "__main__":
