@@ -2,7 +2,7 @@ name: DC 자비스 ETF 전체목록 갱신
 
 on:
   schedule:
-    - cron: "0 7 * * 1-5"
+    - cron: "45 6 * * 1-5"
   workflow_dispatch: {}
 
 permissions:
