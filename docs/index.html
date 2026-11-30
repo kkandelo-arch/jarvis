@@ -1117,7 +1117,7 @@ async function fetchHoldingsFromWorker() {
 async function loadHoldings() {
   try { return await fetchHoldingsFromWorker(); }
   catch (workerError) {
-    const fallback = await loadHoldings();
+    const fallback = await fetchJson("holdings.json");
     if (Array.isArray(fallback)) return fallback;
     throw workerError;
   }
