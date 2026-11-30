@@ -17,6 +17,6 @@ self.addEventListener("push", function (event) {
 
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || "https://github.com/kkandelo-arch/jarvis";
+  const url = (event.notification.data && event.notification.data.url) || "https://kkandelo-arch.github.io/jarvis/";
   event.waitUntil(clients.openWindow(url));
 });
