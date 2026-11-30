@@ -11,8 +11,8 @@ import time
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
-from pykrx import stock
 import pandas as pd
+from krx_openapi import fetch_etf_daily_trade
 
 from send_push import send_notification
 
@@ -100,29 +100,6 @@ def load_universe():
 
 
 
-def load_flow_priority_tickers():
-    """수급 개별조회는 상위 유동성 ETF와 실제 보유/사용자 지정 ETF에 집중한다."""
-    tickers = set()
-    for path, key in [
-        ("data/etf_top30.json", "top30"),
-        ("data/holdings.json", None),
-        ("data/custom_universe.json", None),
-    ]:
-        try:
-            with open(path, "r", encoding="utf-8") as f:
-                payload = json.load(f)
-            items = payload.get(key, []) if key else payload
-            for item in items if isinstance(items, list) else []:
-                ticker = str(item.get("ticker") or "").strip()
-                if ticker:
-                    tickers.add(ticker)
-        except FileNotFoundError:
-            continue
-        except Exception as exc:
-            print(f"[경고] 수급 우선조회 목록 {path} 로드 실패: {exc}")
-    return tickers
-
-
 def load_etf_market_history(tickers, lookback_days=380):
     """KRX ETF 전종목 일별 OHLCV/NAV를 날짜별 일괄조회해 ETF별 시계열로 구성한다."""
     wanted = {str(t) for t in tickers}
@@ -135,7 +112,7 @@ def load_etf_market_history(tickers, lookback_days=380):
             continue
         date_key = day.strftime("%Y%m%d")
         try:
-            daily = stock.get_etf_ohlcv_by_ticker(date_key)
+            daily = fetch_etf_daily_trade(date_key)
             if daily is None or daily.empty:
                 continue
             daily = daily.copy()
@@ -147,7 +124,7 @@ def load_etf_market_history(tickers, lookback_days=380):
         except Exception as exc:
             failed_days += 1
             print(f"[경고] ETF 전종목 시세 {date_key} 조회 실패: {exc}")
-        time.sleep(0.25)
+        time.sleep(0.20)
 
     if successful_days < 150:
         raise SystemExit(
@@ -273,30 +250,42 @@ def evaluate_volume(ohlcv):
     return "부족"
 
 
-def score_supply(ticker):
-    try:
-        df = stock.get_etf_trading_volume_and_value(FROM_20D, TO, ticker, "거래대금", "순매수")
-        inst_net, foreign_net = 0, 0
-        for col in ["기관합계", "기관"]:
-            if col in df.columns:
-                inst_net = df[col].sum()
-                break
-        for col in ["외국인합계", "외국인"]:
-            if col in df.columns:
-                foreign_net = df[col].sum()
-                break
-        if inst_net == 0 and foreign_net == 0:
-            print(f"[경고] {ticker} 수급 데이터가 중립/미확인 상태라 점수 미반영. 컬럼: {list(df.columns)}")
-            return None, 0, "정보없음"
+def calculate_fund_flow(ohlcv, window=20):
+    """NAV 수익률을 제거한 AUM 변화로 ETF 설정/환매 순유입을 추정한다.
 
-        net_total = inst_net + foreign_net
-        eok = net_total / 1e8
-        score = max(0, min(100, 50 + eok / 2))
-        leading = "기관" if abs(inst_net) >= abs(foreign_net) else "외국인"
-        return round(eok, 1), round(score), leading
-    except Exception as e:
-        print(f"[경고] {ticker} 수급 데이터 조회 실패, 점수 미반영: {e}")
-        return None, 0, "정보없음"
+    net_flow_t = AUM_t - AUM_(t-1) * NAV_t / NAV_(t-1)
+    투자자 유형별 순매매가 아니라 ETF 전체의 추정 순설정/순환매다.
+    """
+    if ohlcv is None or ohlcv.empty or not {"NAV", "순자산총액"}.issubset(ohlcv.columns):
+        return None, None
+    nav = pd.to_numeric(ohlcv["NAV"], errors="coerce")
+    aum = pd.to_numeric(ohlcv["순자산총액"], errors="coerce")
+    daily_flow = aum - aum.shift(1) * nav.div(nav.shift(1))
+    flows = daily_flow.dropna().tail(window)
+    base_aum = aum.dropna().tail(window).mean()
+    if len(flows) < window or not base_aum or pd.isna(base_aum):
+        return None, None
+    net_flow = float(flows.sum())
+    flow_pct = net_flow / float(base_aum) * 100
+    return round(net_flow / 1e8, 2), round(flow_pct, 4)
+
+
+def rank_fund_flows(flow_pct_map):
+    """전체 투자대상 ETF 내 20일 순설정률의 상대 순위를 점수화한다."""
+    if not flow_pct_map:
+        return {}
+    series = pd.Series(flow_pct_map, dtype=float)
+    percentile = series.rank(pct=True, method="average") * 100
+    scores = {}
+    for ticker, value in series.items():
+        raw_score = round(float(percentile.loc[ticker]))
+        if value > 0:
+            scores[ticker] = max(51, raw_score)
+        elif value < 0:
+            scores[ticker] = min(49, raw_score)
+        else:
+            scores[ticker] = 50
+    return scores
 
 
 def to_stars(adjusted_score):
@@ -381,8 +370,16 @@ def main():
         raise SystemExit("[중단] ETF 발굴 대상이 없습니다. 기존 발굴 결과는 보존합니다.")
     print(f"[디버그] 총 스캔 대상 {len(universe)}개")
 
-    flow_priority = load_flow_priority_tickers()
     market_history = load_etf_market_history([ticker for ticker, _, _ in universe])
+    flow_pct_map = {}
+    flow_amount_map = {}
+    for ticker, history in market_history.items():
+        amount, flow_pct = calculate_fund_flow(history)
+        if flow_pct is not None:
+            flow_amount_map[ticker] = amount
+            flow_pct_map[ticker] = flow_pct
+    flow_score_map = rank_fund_flows(flow_pct_map)
+    print(f"[정보] AUM/NAV 설정·환매 추정 산출 ETF {len(flow_score_map)}개")
     results = []
     for ticker, name, origin in universe:
         if any(kw in name for kw in EXCLUDE_KEYWORDS):
@@ -397,10 +394,13 @@ def main():
 
             mom_raw, mom_score = score_momentum(ohlcv)
             band_raw, band_score = score_52w_band(ohlcv)
-            if ticker in flow_priority:
-                supply_raw, supply_score, leading_actor = score_supply(ticker)
-            else:
-                supply_raw, supply_score, leading_actor = None, 0, "2차 분석 대기"
+            supply_raw = flow_amount_map.get(ticker)
+            supply_score = flow_score_map.get(ticker)
+            flow_pct_20d = flow_pct_map.get(ticker)
+            leading_actor = (
+                "ETF 순유입" if flow_pct_20d is not None and flow_pct_20d > 0
+                else ("ETF 순유출" if flow_pct_20d is not None and flow_pct_20d < 0 else "중립/자료부족")
+            )
             volume_label = evaluate_volume(ohlcv)
             latest = ohlcv.iloc[-1]
             nav = float(latest["NAV"]) if "NAV" in latest and pd.notna(latest["NAV"]) else None
@@ -418,7 +418,7 @@ def main():
                 "momentum": (mom_score, 0.30, mom_raw is not None),
                 "band_52w": (band_score, 0.15, band_raw is not None),
                 "macro": (macro_score, 0.10, macro_score is not None),
-                "supply": (supply_score, 0.25, supply_raw is not None),
+                "supply": (supply_score, 0.25, supply_raw is not None and supply_score is not None),
                 "dart_financial_quality": (smart_score, 0.20, smart_available),
             }
             available_metrics = {k: v for k, v in base_metrics.items() if v[2] and v[0] is not None}
@@ -468,7 +468,10 @@ def main():
                         "macro_score": macro_score,
                         "supply_net_eok": supply_raw,
                         "supply_score": supply_score,
-                        "supply_data_collected": ticker in flow_priority,
+                        "supply_data_collected": supply_raw is not None,
+                        "fund_flow_method": "AUM/NAV adjusted net creation-redemption estimate",
+                        "fund_flow_pct_20d": flow_pct_20d,
+                        "fund_flow_score": supply_score,
                         "nav": nav,
                         "premium_discount_pct": premium_discount_pct,
                         "smart_score": smart_score,
@@ -495,9 +498,10 @@ def main():
         "scanned_count": len(results),
         "eligible_count": sum(1 for item in results if item.get("coverage_pct", 0) >= 65),
         "minimum_decision_coverage_pct": 65,
-        "flow_collection_scope": "거래대금 상위 30개 + 보유 ETF + 사용자 추가 ETF; 그 외는 1차 스크리닝 후 2차 수급분석 대상",
-        "market_data_source": "KRX ETF 전종목 일별 시세(NAV 포함), 일자별 일괄조회",
-        "ranking_basis": "가용 지표 원가중치 재정규화 후 백테스트 신뢰도 반영; 미확보 DART는 중립점수로 대체하지 않음",
+        "flow_collection_scope": "전체 ETF 일별 순자산총액과 NAV로 설정/환매 추정; 투자자 유형별 순매매와는 별도 지표",
+        "fund_flow_method": "20일 순설정 추정액 = Σ[AUM_t - AUM_(t-1) × NAV_t / NAV_(t-1)]; 점수는 전체 ETF 순설정률 백분위",
+        "market_data_source": "KRX Open API etf_bydd_trd (ETF 전종목 일별매매정보)",
+        "ranking_basis": "가용 지표 원가중치 재정규화; AUM/NAV 순설정 추정은 전체 ETF 상대 백분위; 미확보 재무품질은 중립점수로 대체하지 않음",
         "weights": {
             "base": {"momentum": 0.30, "band_52w": 0.15, "macro": 0.10,
                      "supply": 0.25, "dart_financial_quality": 0.20},
