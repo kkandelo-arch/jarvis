@@ -198,11 +198,11 @@ def load_etf_market_history(tickers, lookback_days=380):
             [row for _, row in records],
             index=[date for date, _ in records],
         )
+    cache_files = sum(1 for _, date_key in dates if os.path.isfile(_market_day_cache_path(date_key)))
     print(
         f"[정보] ETF 전종목 일괄 시세 완료: {successful_days}거래일, "
         f"오류 {failed_days}일, 병렬 {MARKET_HISTORY_WORKERS}개, "
-        f"캐시 {len(dates) - failed_days - sum(1 for _, date_key in dates if os.path.isfile(_market_day_cache_path(date_key)))}일"
-        f", 대상 ETF 시계열 {len(frames)}개"
+        f"캐시파일 {cache_files}일, 대상 ETF 시계열 {len(frames)}개"
     )
     return frames
 
