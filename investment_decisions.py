@@ -169,6 +169,8 @@ def apply_dart_scores(discovery, dart_data, now=None):
         c["dart_holdings_composition_type"] = entry.get("holdings_composition_type") if entry else None
         c["dart_holdings_weight_source"] = entry.get("holdings_weight_source") if entry else None
         c["dart_holdings_weight_coverage_pct"] = entry.get("holdings_weight_coverage_pct") if entry else None
+        c["dart_holdings_unweighted_count"] = entry.get("holdings_unweighted_count", 0) if entry else 0
+        c["dart_holdings_unweighted_items"] = entry.get("holdings_unweighted_items", []) if entry else []
         c["dart_holdings_definition"] = entry.get("holdings_definition") if entry else None
         c["dart_as_of"] = stamp if valid else None
     return results, {"timestamp": stamp, "fresh": fresh,
@@ -208,6 +210,8 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
             "dart_holdings_composition_type": source.get("components", {}).get("dart_holdings_composition_type"),
             "dart_holdings_weight_source": source.get("components", {}).get("dart_holdings_weight_source"),
             "dart_holdings_weight_coverage_pct": source.get("components", {}).get("dart_holdings_weight_coverage_pct"),
+            "dart_holdings_unweighted_count": source.get("components", {}).get("dart_holdings_unweighted_count", 0),
+            "dart_holdings_unweighted_items": source.get("components", {}).get("dart_holdings_unweighted_items", []),
             "dart_holdings_definition": source.get("components", {}).get("dart_holdings_definition"),
             "dart_as_of": source.get("components", {}).get("dart_as_of"),
             "fund_flow_net_eok": source.get("components", {}).get("fund_flow_net_eok", source.get("components", {}).get("supply_net_eok")),
@@ -236,6 +240,8 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
             "dart_holdings_composition_type": item.get("components", {}).get("dart_holdings_composition_type"),
             "dart_holdings_weight_source": item.get("components", {}).get("dart_holdings_weight_source"),
             "dart_holdings_weight_coverage_pct": item.get("components", {}).get("dart_holdings_weight_coverage_pct"),
+            "dart_holdings_unweighted_count": item.get("components", {}).get("dart_holdings_unweighted_count", 0),
+            "dart_holdings_unweighted_items": item.get("components", {}).get("dart_holdings_unweighted_items", []),
             "dart_holdings_definition": item.get("components", {}).get("dart_holdings_definition"),
             "dart_as_of": item.get("components", {}).get("dart_as_of"),
             "fund_flow_net_eok": item.get("components", {}).get("fund_flow_net_eok", item.get("components", {}).get("supply_net_eok")),
