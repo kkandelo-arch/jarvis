@@ -341,7 +341,8 @@ def main():
                 continue
             # 국내 종목은 DART, 미국 상장 종목은 SEC 공시로 연결한다.
             eligible = [(code, weight, corp_map.get(code)) for code, weight in holdings
-                        if corp_map.get(code) or str(code).strip().isalpha()]
+                        if corp_map.get(code) or str(code).strip().isalpha()
+                        or (str(code).strip().upper().startswith("US") and len(str(code).strip()) == 12)]
             total_weight = sum(weight for _, weight, _ in eligible)
             all_top_weight = sum(weight for _, weight in holdings)
             applicable_pct = round(total_weight / all_top_weight * 100, 1) if all_top_weight else 0
