@@ -77,7 +77,8 @@ def load_universe():
             universe.append((ticker, name, "보유종목"))
             existing_tickers.add(ticker)
             added += 1
-        print(f"[디버그] 보유종목 분석대상 {added}개 추가 완료")
+        held_tickers = [ticker for ticker, _, origin in universe if origin == "보유종목"]
+        print(f"[디버그] 보유종목 분석대상 {added}개 추가 완료: {held_tickers}")
     except FileNotFoundError:
         print("[정보] holdings.json 없음, 보유종목 추가 생략")
     except Exception as e:
