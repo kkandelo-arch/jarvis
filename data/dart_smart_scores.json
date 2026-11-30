@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-30T20:57:26.962721+00:00",
+  "timestamp": "2026-11-30T21:38:39.602038+00:00",
   "engine_version": "3.0",
   "scoring_model": "financial_quality_v3_all_holdings_multi_market",
   "analysis_scope": "보유 ETF + 거래대금 상위 30개 + 1차 발굴 매수후보/고득점 관심종목",
@@ -15926,8 +15926,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -15942,8 +15942,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -15958,8 +15958,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -15974,8 +15974,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -36751,8 +36751,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -42870,8 +42870,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -42900,8 +42900,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -42916,8 +42916,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -43715,8 +43715,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -43750,8 +43750,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -45741,8 +45741,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -45771,8 +45771,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -45787,8 +45787,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -46382,8 +46382,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -49773,8 +49773,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -49789,8 +49789,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -50573,8 +50573,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -50617,8 +50617,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -50633,8 +50633,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -50649,8 +50649,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -50665,8 +50665,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -52295,8 +52295,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -52311,8 +52311,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -52864,8 +52864,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -53258,8 +53258,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -53288,8 +53288,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -53304,8 +53304,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -53348,8 +53348,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -53364,8 +53364,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -53380,8 +53380,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "금액 합계 0",
-      "holdings_as_of": "20261130",
+      "holdings_source": "조회 실패",
+      "holdings_as_of": null,
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
