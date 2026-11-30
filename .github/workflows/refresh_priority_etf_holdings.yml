@@ -39,7 +39,7 @@ jobs:
         run: |
           git config user.name "dc-jarvis-bot"
           git config user.email "actions@github.com"
-          git add data/etf_holdings_cache.json data/priority_holdings_refresh.json
+          git add data/etf_holdings_cache.json data/priority_holdings_refresh.json data/holdings_refresh_state.json
           git diff --cached --quiet && exit 0
           git commit -m "Refresh priority ETF KRX holdings"
           git pull --no-rebase -X ours origin main
