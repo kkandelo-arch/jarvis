@@ -233,6 +233,7 @@ def score_company(rows, corp_code, year, report_code, period_label, fs_div, fili
         invalid_metrics.append("current_ratio_out_of_range")
         current_ratio = None
     if cfo_to_ni is not None and not -10 <= cfo_to_ni <= 10:
+        # CFO/NI는 이익이 매우 작거나 음수일 때 급등할 수 있어 단독으로 점수 전체를 무효화하지 않는다.
         invalid_metrics.append("cashflow_to_net_income_out_of_range")
         cfo_to_ni = None
 
@@ -270,7 +271,7 @@ def score_company(rows, corp_code, year, report_code, period_label, fs_div, fili
     # 재무제표의 핵심 손익 계정이 확인되지 않거나 비율 검증 오류가 있으면 점수 보류.
     core_accounts_valid = bool(revenue[0] and operating[0] and revenue[1] > 0)
     financial_score = (round(sum(usable[k] * dimension_weights[k] for k in usable) / total_weight)
-                       if core_accounts_valid and not invalid_metrics and len(usable) >= 2 and total_weight else None)
+                       if core_accounts_valid and not any(flag in invalid_metrics for flag in ("operating_margin_out_of_range", "net_margin_out_of_range")) and len(usable) >= 2 and total_weight else None)
 
     age_days = None
     if filing_date:
@@ -300,6 +301,9 @@ def score_company(rows, corp_code, year, report_code, period_label, fs_div, fili
         "filing_date": filing_date, "data_age_days": age_days,
         "freshness_status": "신선" if fresh else ("공시일 확인 필요" if age_days is None else "오래된 자료"),
         "fresh_for_scoring": fresh,
+        "data_quality_status": "검증 필요" if invalid_metrics or not core_accounts_valid else "검증 통과",
+        "data_quality_flags": invalid_metrics + ([] if core_accounts_valid else ["core_income_statement_missing"]),
+        "value_basis": "연간" if report_code == "11011" else ("1분기 누적" if report_code == "11013" else "당기 누적"),
     }
 
 def get_company_quality(corp_code, corp_name):
@@ -311,9 +315,10 @@ def get_company_quality(corp_code, corp_name):
         if not rows:
             continue
         result = score_company(rows, corp_code, year, code, period, fs_div, filing_date)
-        if result["financial_quality_score"] is not None:
-            FINANCIAL_CACHE[corp_code] = result
-            return result
+        # 최신 공시가 확인됐으나 계정·비율 검증에 실패한 경우 과거 연간자료로
+        # 조용히 대체하지 않는다. 최신 자료를 검증 보류로 남겨야 한다.
+        FINANCIAL_CACHE[corp_code] = result if result["financial_quality_score"] is not None else None
+        return FINANCIAL_CACHE[corp_code]
     FINANCIAL_CACHE[corp_code] = None
     return None
 
