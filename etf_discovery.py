@@ -235,7 +235,7 @@ def main():
                 "volume_evaluation": vol_label,
                 "band_position_pct": round((float(closes.iloc[-1]) - float(closes.tail(250).min())) /
                     (float(closes.tail(250).max()) - float(closes.tail(250).min())) * 100, 1)
-                    if len(closes) >= 20 and float(closes.tail(250).max()) != float(closes.tail(250).min()) else None,
+                    if len(closes) >= 250 and float(closes.tail(250).max()) != float(closes.tail(250).min()) else None,
                 "dart_smart_score_reference": smart_map.get(ticker, {}).get("smart_score"),
                 "dart_weighted_avg_growth_pct": smart_map.get(ticker, {}).get("weighted_avg_growth_pct"),
                 "dart_oldest_financial_data_as_of": smart_map.get(ticker, {}).get("oldest_financial_data_as_of"),
