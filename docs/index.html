@@ -1117,7 +1117,7 @@ async function fetchHoldingsFromWorker() {
 async function loadHoldings() {
   try { return await fetchHoldingsFromWorker(); }
   catch (workerError) {
-    const fallback = await fetchJson("holdings.json");
+    const fallback = await loadHoldings();
     if (Array.isArray(fallback)) return fallback;
     throw workerError;
   }
@@ -1165,7 +1165,7 @@ async function renderManagePanel() {
   manageBody.innerHTML = `<div class="loading">불러오는 중...</div>`;
   selectedStock = { add: null, watchAdd: null };
   const [holdings, watchlist] = await Promise.all([
-    fetchJson("holdings.json"),
+    loadHoldings(),
     fetchJson("custom_universe.json"),
   ]);
 
@@ -1333,7 +1333,7 @@ manageBody.addEventListener("click", async (e) => {
     const qty = Number(document.getElementById(`sell-qty-${ticker}`).value);
     if (!qty) { statusEl.textContent = "매도 수량을 입력해주세요."; return; }
     statusEl.textContent = "처리 중...";
-    const holdings = await fetchJson("holdings.json");
+    const holdings = await loadHoldings();
     const h = holdings?.find((x) => x.ticker === ticker);
     const type = h && qty >= h.quantity ? "sell_all" : "sell_partial";
     const res = await postAction("/holdings", { type, ticker, quantity: qty });
@@ -1351,7 +1351,7 @@ manageBody.addEventListener("click", async (e) => {
     if (!stock) { statusEl.textContent = "종목을 검색해서 선택해주세요."; return; }
     if (!Number.isSafeInteger(qty) || qty <= 0) { statusEl.textContent = "수량은 1 이상의 정수로 입력해주세요."; return; }
     if (!Number.isFinite(price) || price <= 0) { statusEl.textContent = "매수 단가는 0보다 큰 숫자로 입력해주세요."; return; }
-    const currentHoldings = await fetchJson("holdings.json");
+    const currentHoldings = await loadHoldings();
     if (!Array.isArray(currentHoldings)) {
       statusEl.textContent = "보유종목 목록을 확인하지 못했습니다. 중복 등록 방지를 위해 잠시 후 다시 시도해주세요.";
       return;
