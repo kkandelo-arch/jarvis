@@ -548,7 +548,20 @@ def get_company_quality(corp_code, corp_name, force_full=False):
             FINANCIAL_CACHE[corp_code] = cached_result
             return cached_result
 
-    latest = discover_latest_filing(corp_code, corp_name)
+    latest = None
+    if force_full and cached_result and cached_depth == "주요계정(BS/IS)":
+        try:
+            period_parts = str(cached_result.get("source_period") or "").split(" ", 1)
+            latest = {
+                "year": int(period_parts[0]),
+                "report_code": cached_result.get("source_report_code"),
+                "period_label": period_parts[1],
+                "filing_date": cached_result.get("filing_date"),
+            }
+        except (ValueError, IndexError, TypeError):
+            latest = None
+    if latest is None:
+        latest = discover_latest_filing(corp_code, corp_name)
     if latest is None:
         return cached_result if force_full else None
 
@@ -605,6 +618,7 @@ def preload_deep_company_quality(holdings_by_etf, corp_map):
     """보유 ETF와 1차 발굴 후보 ETF의 국내 편입기업은 전체 재무제표로 심층 보강한다."""
     deep_tickers = load_deep_analysis_tickers()
     deep_codes = set()
+    corp_by_code = {str(v.get("corp_code")): v for v in corp_map.values() if v.get("corp_code")}
     for ticker in deep_tickers:
         for stock_code, _weight in holdings_by_etf.get(ticker, []):
             info = corp_map.get(str(stock_code).strip().zfill(6))
@@ -612,7 +626,7 @@ def preload_deep_company_quality(holdings_by_etf, corp_map):
                 deep_codes.add(str(info["corp_code"]))
     print(f"[DART 심층] 보유/1차 후보 ETF {len(deep_tickers)}개, 국내기업 {len(deep_codes)}개")
     for corp_code in sorted(deep_codes):
-        info = next((v for v in corp_map.values() if str(v.get("corp_code")) == corp_code), None)
+        info = corp_by_code.get(corp_code)
         if info:
             get_company_quality(corp_code, info.get("corp_name") or corp_code, force_full=True)
 
