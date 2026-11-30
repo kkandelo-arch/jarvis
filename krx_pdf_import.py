@@ -11,7 +11,7 @@ ALIASES = {
  "value": ("금액","평가금액","구성금액","compst_amt","valu_amt","value","amount"),
  "weight": ("비중","구성비중","보유비중","compst_rto","weight"),
 }
-def norm(v): return re.sub(r"[\\s_()%]", "", str(v or "")).lower()
+def norm(v): return re.sub(r"[\s_()%]", "", str(v or "")).lower()
 def find_col(cols, aliases):
  m={norm(c):c for c in cols}
  return next((m[norm(a)] for a in aliases if norm(a) in m),None)
@@ -55,8 +55,8 @@ def normalize_pdf(frame):
  return rows
 def import_pdf_file(input_path,ticker,name,as_of,cache_path):
  src=Path(input_path); raw=src.read_bytes(); rows=normalize_pdf(read_export(src))
- if not re.fullmatch(r"\\d{6}",str(ticker).strip()): raise ValueError("ETF 단축코드는 숫자 6자리여야 합니다.")
- if not re.fullmatch(r"\\d{8}",str(as_of).strip()): raise ValueError("기준일은 YYYYMMDD 형식이어야 합니다.")
+ if not re.fullmatch(r"\d{6}",str(ticker).strip()): raise ValueError("ETF 단축코드는 숫자 6자리여야 합니다.")
+ if not re.fullmatch(r"\d{8}",str(as_of).strip()): raise ValueError("기준일은 YYYYMMDD 형식이어야 합니다.")
  p=Path(cache_path); p.parent.mkdir(parents=True,exist_ok=True)
  payload=json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"holdings":{}}
  h=payload.setdefault("holdings",{})
