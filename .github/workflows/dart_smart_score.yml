@@ -12,6 +12,7 @@ on:
       - "build_dart_corp_map.py"
       - "sec_company_facts.py"
       - "krx_etf_holdings.py"
+      - "requirements.txt"
       - "data/priority_holdings_refresh.json"
       - ".github/workflows/dart_smart_score.yml"
   schedule:
