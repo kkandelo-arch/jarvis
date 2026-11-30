@@ -64,6 +64,25 @@ def load_universe():
     except Exception as e:
         print(f"[경고] custom_universe.json 로드 실패(없어도 정상 동작): {e}")
 
+    # 보유종목은 기본 감시목록과 별개로 항상 분석 유니버스에 포함한다.
+    try:
+        with open("data/holdings.json", "r", encoding="utf-8") as f:
+            holdings = json.load(f)
+        added = 0
+        for item in holdings if isinstance(holdings, list) else []:
+            ticker = str(item.get("ticker") or "").strip()
+            name = item.get("name") or ticker
+            if not ticker or ticker in existing_tickers:
+                continue
+            universe.append((ticker, name, "보유종목"))
+            existing_tickers.add(ticker)
+            added += 1
+        print(f"[디버그] 보유종목 분석대상 {added}개 추가 완료")
+    except FileNotFoundError:
+        print("[정보] holdings.json 없음, 보유종목 추가 생략")
+    except Exception as e:
+        print(f"[경고] holdings.json 로드 실패, 보유종목 추가 생략: {e}")
+
     return universe
 
 
