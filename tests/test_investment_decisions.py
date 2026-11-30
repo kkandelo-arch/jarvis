@@ -11,7 +11,7 @@ class InvestmentDecisionTests(unittest.TestCase):
             "components": {
                 "momentum_score": momentum_score, "band_score": band_score,
                 "supply_score": 90 if supply > 0 else 10, "supply_net_eok": supply,
-                "momentum_20d_pct": momentum, "smart_score_available": dart,
+                "momentum_20d_pct": momentum, "band_position_pct": 50, "smart_score_available": dart,
                 "smart_score": dart_score,
             }
         }
