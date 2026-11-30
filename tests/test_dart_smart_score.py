@@ -242,5 +242,19 @@ class KRXHoldingsSourceTests(unittest.TestCase):
                 self.assertEqual(entry["as_of"], "2026-11-30")
         finally:
             engine.ETF_HOLDINGS_CACHE, engine.ETF_HOLDING_NAMES, engine.ETF_HOLDINGS_META, engine.HOLDINGS_CACHE_PATH = old
+
+class HoldingsFetchBudgetTests(unittest.TestCase):
+    def test_full_universe_dart_run_does_not_fetch_uncached_etfs(self):
+        import dart_smart_score as engine
+        old = (engine.ETF_HOLDINGS_CACHE, engine.ETF_HOLDING_NAMES, engine.ETF_HOLDINGS_META)
+        try:
+            engine.ETF_HOLDINGS_CACHE, engine.ETF_HOLDING_NAMES, engine.ETF_HOLDINGS_META = {}, {}, {}
+            with patch('dart_smart_score.find_holdings_date') as fetch:
+                self.assertEqual(engine.get_top_holdings('999999', allow_fetch=False), [])
+                fetch.assert_not_called()
+            self.assertIn('우선순위 수집 대기', engine.ETF_HOLDINGS_META['999999']['source'])
+        finally:
+            engine.ETF_HOLDINGS_CACHE, engine.ETF_HOLDING_NAMES, engine.ETF_HOLDINGS_META = old
+
 if __name__ == "__main__":
     unittest.main()
