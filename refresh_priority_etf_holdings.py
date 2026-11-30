@@ -205,6 +205,7 @@ def main():
             "source": frame.attrs.get("source", "KRX PDF (authenticated pykrxauth)"),
             "source_type": "KRX_PDF",
             "as_of": frame.attrs.get("as_of"),
+            "listing_date": frame.attrs.get("listing_date"),
             "full_list": True,
             "row_count": len(items),
             "items": items,
