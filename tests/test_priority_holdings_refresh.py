@@ -1,6 +1,6 @@
 import unittest
 
-from refresh_priority_etf_holdings import build_priority_queue, _cache_ttl
+from refresh_priority_etf_holdings import build_priority_queue, _cache_ttl, _optional_float
 
 
 class PriorityHoldingsQueueTests(unittest.TestCase):
@@ -30,6 +30,12 @@ class PriorityHoldingsQueueTests(unittest.TestCase):
         self.assertEqual(_cache_ttl("보유"), 1)
         self.assertEqual(_cache_ttl("매수 검토"), 3)
         self.assertEqual(_cache_ttl("매수 대기"), 7)
+
+    def test_optional_float_handles_dash_and_formatted_numbers(self):
+        self.assertIsNone(_optional_float("-"))
+        self.assertIsNone(_optional_float(""))
+        self.assertEqual(_optional_float("1,234.5"), 1234.5)
+        self.assertEqual(_optional_float("-12.5"), -12.5)
 
 
 if __name__ == "__main__":
