@@ -1,7 +1,7 @@
 """
-DC 자비스 - 위험도 스코어링 스크립트 (v1.3 - 주요 지수/환율 조회 + 지표별 기준시점 명시 추가)
-FRED(거시지표) + yfinance(VIX/환율/코스피/코스닥/S&P500/나스닥/다우)를 조합해 0~100점 위험도 산출
-결과는 data/risk_score.json 에 저장됨
+DC 자비스 - 위험도 스코어링 v1.4
+개별 지표 수집 실패를 격리하고, 실제 확보된 지표의 가중치만 재정규화합니다.
+데이터가 부족하면 임의의 0점으로 대체하지 않고 상태/커버리지를 명시합니다.
 """
 import json
 import os
@@ -10,91 +10,104 @@ from datetime import datetime, timezone
 import requests
 import yfinance as yf
 
-FRED_API_KEY = os.environ["FRED_API_KEY"]
+FRED_API_KEY = os.environ.get("FRED_API_KEY")
 FRED_BASE = "https://api.stlouisfed.org/fred/series/observations"
+
+WEIGHTS = {
+    "vix": 0.30,
+    "high_yield_spread": 0.30,
+    "yield_curve_10y2y": 0.20,
+    "kospi_drawdown_pct": 0.20,
+}
+MIN_COVERAGE = 0.50
 
 
 def get_fred_latest(series_id):
+    if not FRED_API_KEY:
+        raise RuntimeError("FRED_API_KEY 환경변수가 설정되지 않았습니다.")
     params = {
         "series_id": series_id,
         "api_key": FRED_API_KEY,
         "file_type": "json",
         "sort_order": "desc",
-        "limit": 1,
+        "limit": 10,
     }
-    r = requests.get(FRED_BASE, params=params, timeout=15)
-    r.raise_for_status()
-    obs = r.json()["observations"][0]
-    return float(obs["value"]) if obs["value"] != "." else None
+    response = requests.get(FRED_BASE, params=params, timeout=20)
+    try:
+        response.raise_for_status()
+    except requests.HTTPError as exc:
+        # 인증정보가 포함될 수 있는 URL/query 및 응답 원문은 로그에 남기지 않습니다.
+        raise RuntimeError(f"FRED {series_id} HTTP {response.status_code}") from exc
+    observations = response.json().get("observations", [])
+    for obs in observations:
+        value = obs.get("value")
+        if value not in (None, "", "."):
+            return {"value": float(value), "date": obs.get("date")}
+    raise ValueError(f"FRED {series_id}: 유효한 관측값이 없습니다.")
+
+
+def get_yahoo_latest(ticker):
+    history = yf.Ticker(ticker).history(period="1mo")
+    closes = history["Close"].dropna()
+    if closes.empty:
+        raise ValueError(f"{ticker}: 유효한 종가가 없습니다.")
+    return {"value": float(closes.iloc[-1]), "date": str(closes.index[-1].date())}
 
 
 def score_vix(vix):
-    if vix is None:
-        return 0, 0
     if vix < 15:
-        return vix, 10
+        return 10
     if vix < 25:
-        return vix, 35
+        return 35
     if vix < 35:
-        return vix, 70
-    return vix, 100
+        return 70
+    return 100
 
 
 def score_hy_spread(spread):
-    if spread is None:
-        return 0, 0
     if spread < 3.5:
-        return spread, 10
+        return 10
     if spread < 5:
-        return spread, 40
+        return 40
     if spread < 7:
-        return spread, 70
-    return spread, 100
+        return 70
+    return 100
 
 
 def score_yield_curve(spread_10y2y):
-    if spread_10y2y is None:
-        return 0, 0
     if spread_10y2y < 0:
-        return spread_10y2y, 80
+        return 80
     if spread_10y2y < 0.5:
-        return spread_10y2y, 40
-    return spread_10y2y, 10
+        return 40
+    return 10
 
 
 def score_kospi_drawdown():
-    kospi = yf.Ticker("^KS11").history(period="2mo")
-    closes = kospi["Close"].dropna()
-
+    history = yf.Ticker("^KS11").history(period="2mo")
+    closes = history["Close"].dropna()
     if len(closes) < 5:
-        print("[경고] 코스피 데이터 부족, 낙폭 계산 스킵")
-        return 0, 0
-
+        raise ValueError("코스피 유효 종가가 5개 미만입니다.")
     window = closes.tail(20)
     median = window.median()
-
-    # 중앙값 대비 ±20% 벗어나는 값은 데이터 오류(이상치)로 간주해 제외
     cleaned = window[(window >= median * 0.8) & (window <= median * 1.2)]
-
-    print(f"[디버그] 20일 종가: {window.round(2).tolist()}")
-    if len(cleaned) < len(window):
-        removed = window[~window.index.isin(cleaned.index)]
-        print(f"[경고] 이상치로 제외됨: {removed.round(2).tolist()}")
-
     if cleaned.empty:
-        return 0, 0
-
+        raise ValueError("코스피 이상치 제거 후 유효 데이터가 없습니다.")
     high20 = cleaned.max()
-    last = closes.iloc[-1]  # 가장 최근 종가는 이상치 필터와 무관하게 그대로 사용
-    drawdown = (last / high20 - 1) * 100
-
+    last = float(closes.iloc[-1])
+    drawdown = (last / float(high20) - 1) * 100
     if drawdown > -2:
-        return drawdown, 10
-    if drawdown > -5:
-        return drawdown, 40
-    if drawdown > -10:
-        return drawdown, 70
-    return drawdown, 100
+        score = 10
+    elif drawdown > -5:
+        score = 40
+    elif drawdown > -10:
+        score = 70
+    else:
+        score = 100
+    return {
+        "value": round(drawdown, 2),
+        "score": score,
+        "date": str(closes.index[-1].date()),
+    }
 
 
 MARKET_INDEX_TICKERS = {
@@ -109,27 +122,23 @@ MARKET_INDEX_TICKERS = {
 
 def get_daily_change(ticker_symbol):
     try:
-        hist = yf.Ticker(ticker_symbol).history(period="1mo")
-        closes = hist["Close"].dropna()
+        history = yf.Ticker(ticker_symbol).history(period="1mo")
+        closes = history["Close"].dropna()
         if len(closes) < 2:
-            return None
-
-        # 이상치 방지: 최근 10거래일 중앙값 대비 ±25% 벗어나는 값은 데이터 오류로 간주해 제외
+            raise ValueError("종가 데이터 2개 미만")
         recent = closes.tail(10)
         median = recent.median()
         cleaned = recent[(recent >= median * 0.75) & (recent <= median * 1.25)]
         if len(cleaned) < 2:
             cleaned = recent
-
-        last = float(cleaned.iloc[-1])
-        prev = float(cleaned.iloc[-2])
-        last_date = str(cleaned.index[-1].date())
-        prev_date = str(cleaned.index[-2].date())
-        change_pct = round((last / prev - 1) * 100, 2)
-        print(f"[디버그] {ticker_symbol}: {prev_date}({prev}) -> {last_date}({last}) = {change_pct}%")
-        return {"value": round(last, 2), "change_pct": change_pct}
-    except Exception as e:
-        print(f"[경고] {ticker_symbol} 조회 실패: {e}")
+        last, prev = float(cleaned.iloc[-1]), float(cleaned.iloc[-2])
+        return {
+            "value": round(last, 2),
+            "change_pct": round((last / prev - 1) * 100, 2),
+            "as_of": str(cleaned.index[-1].date()),
+        }
+    except Exception as exc:
+        print(f"[경고] {ticker_symbol} 지수 조회 실패: {type(exc).__name__}: {exc}")
         return None
 
 
@@ -137,52 +146,114 @@ def get_market_indices():
     indices = {}
     for key, (symbol, label) in MARKET_INDEX_TICKERS.items():
         result = get_daily_change(symbol)
-        indices[key] = {"label": label, **result} if result else {"label": label, "value": None, "change_pct": None}
-        print(f"[디버그] {label}: {indices[key]}")
+        indices[key] = {"label": label, **result} if result else {
+            "label": label, "value": None, "change_pct": None, "as_of": None
+        }
     return indices
 
 
-def main():
-    vix_val = get_fred_latest("VIXCLS")
-    hy_val = get_fred_latest("BAMLH0A0HYM2")
-    curve_val = get_fred_latest("T10Y2Y")
+def collect_component(name, collector, scorer, as_of_label):
+    try:
+        sample = collector()
+        raw = sample["value"]
+        score = scorer(raw)
+        return {
+            "raw": round(raw, 2),
+            "score": score,
+            "as_of": sample.get("date") or as_of_label,
+            "status": "정상",
+            "error": None,
+        }
+    except Exception as exc:
+        message = f"{type(exc).__name__}: {exc}"
+        print(f"[경고] {name} 수집 실패: {message}")
+        return {
+            "raw": None,
+            "score": None,
+            "as_of": None,
+            "status": "수집실패",
+            "error": message[:180],
+        }
 
-    vix_raw, vix_score = score_vix(vix_val)
-    hy_raw, hy_score = score_hy_spread(hy_val)
-    curve_raw, curve_score = score_yield_curve(curve_val)
-    dd_raw, dd_score = score_kospi_drawdown()
-    market_indices = get_market_indices()
 
-    composite = round(
-        vix_score * 0.30 + hy_score * 0.30 + curve_score * 0.20 + dd_score * 0.20
+def build_risk_result(components, market_indices=None, now=None):
+    available_weight = sum(
+        WEIGHTS[key] for key, item in components.items()
+        if item.get("score") is not None and item.get("raw") is not None
     )
-
-    if composite < 30:
-        level = "안정"
-    elif composite < 55:
-        level = "주의"
-    elif composite < 80:
-        level = "경고"
-    else:
-        level = "위험"
-
-    result = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+    coverage_pct = round(available_weight * 100)
+    if available_weight < MIN_COVERAGE:
+        raise ValueError(
+            f"위험도 산출 보류: 지표 가용 가중치 {coverage_pct}% "
+            f"(최소 {round(MIN_COVERAGE * 100)}% 필요)"
+        )
+    weighted = sum(
+        item["score"] * WEIGHTS[key]
+        for key, item in components.items()
+        if item.get("score") is not None and item.get("raw") is not None
+    )
+    composite = round(weighted / available_weight)
+    level = "안정" if composite < 30 else "주의" if composite < 55 else "경고" if composite < 80 else "위험"
+    return {
+        "timestamp": (now or datetime.now(timezone.utc)).isoformat(),
         "composite_score": composite,
         "level": level,
-        "components": {
-            "vix": {"raw": round(vix_raw, 2), "score": vix_score, "as_of": "미국 전일 기준(FRED)"},
-            "high_yield_spread": {"raw": round(hy_raw, 2), "score": hy_score, "as_of": "미국 전일 기준(FRED)"},
-            "yield_curve_10y2y": {"raw": round(curve_raw, 2), "score": curve_score, "as_of": "미국 전일 기준(FRED)"},
-            "kospi_drawdown_pct": {"raw": round(dd_raw, 2), "score": dd_score, "as_of": "한국 당일 기준"},
+        "coverage_pct": coverage_pct,
+        "available_weight": round(available_weight, 2),
+        "weights_used": {
+            key: round(WEIGHTS[key] / available_weight, 4)
+            for key, item in components.items()
+            if item.get("score") is not None and item.get("raw") is not None
         },
-        "market_indices": market_indices,
+        "components": components,
+        "market_indices": market_indices or {},
+        "data_quality": {
+            "status": "정상" if coverage_pct == 100 else "부분수집",
+            "available_count": sum(1 for item in components.values() if item.get("score") is not None),
+            "total_count": len(WEIGHTS),
+            "missing": [key for key, item in components.items() if item.get("score") is None],
+            "rule": "가용 지표의 원래 가중치 합으로 재정규화; 가용 가중치 50% 미만이면 산출 보류",
+        },
     }
 
-    os.makedirs("data", exist_ok=True)
-    with open("data/risk_score.json", "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
 
+def main():
+    components = {}
+    # VIX는 FRED를 우선 사용하고, FRED 접근 실패 시 Yahoo Finance 값을 대체 소스로 사용합니다.
+    vix = collect_component("VIX", lambda: get_fred_latest("VIXCLS"), score_vix, "FRED")
+    if vix["score"] is None:
+        vix = collect_component("VIX(Yahoo 대체)", lambda: get_yahoo_latest("^VIX"), score_vix, "Yahoo Finance")
+        if vix["score"] is not None:
+            vix["source"] = "Yahoo Finance (FRED 대체)"
+    components["vix"] = vix
+    components["high_yield_spread"] = collect_component(
+        "하이일드 스프레드", lambda: get_fred_latest("BAMLH0A0HYM2"), score_hy_spread, "FRED"
+    )
+    components["yield_curve_10y2y"] = collect_component(
+        "10년-2년 금리차", lambda: get_fred_latest("T10Y2Y"), score_yield_curve, "FRED"
+    )
+    try:
+        dd = score_kospi_drawdown()
+        components["kospi_drawdown_pct"] = {
+            "raw": dd["value"], "score": dd["score"], "as_of": dd["date"],
+            "status": "정상", "error": None,
+        }
+    except Exception as exc:
+        print(f"[경고] 코스피 낙폭 수집 실패: {type(exc).__name__}: {exc}")
+        components["kospi_drawdown_pct"] = {
+            "raw": None, "score": None, "as_of": None, "status": "수집실패",
+            "error": f"{type(exc).__name__}: {exc}"[:180],
+        }
+
+    market_indices = get_market_indices()
+    result = build_risk_result(components, market_indices)
+
+    os.makedirs("data", exist_ok=True)
+    path = "data/risk_score.json"
+    temp_path = path + ".tmp"
+    with open(temp_path, "w", encoding="utf-8") as file:
+        json.dump(result, file, ensure_ascii=False, indent=2)
+    os.replace(temp_path, path)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
