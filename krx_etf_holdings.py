@@ -45,7 +45,10 @@ def latest_etf_trading_dates(tickers, today=None, max_calendar_days=14):
     found = {}
     base = today or datetime.now(ZoneInfo("Asia/Seoul"))
     for offset in range(max_calendar_days):
-        day = (base - timedelta(days=offset)).strftime("%Y%m%d")
+        candidate = base - timedelta(days=offset)
+        if candidate.weekday() >= 5:
+            continue
+        day = candidate.strftime("%Y%m%d")
         frame = fetch_etf_daily_trade(day)
         if frame is None or frame.empty:
             continue
