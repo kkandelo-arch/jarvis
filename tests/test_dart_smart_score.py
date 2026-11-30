@@ -12,7 +12,7 @@ class DartAccountExtractionTests(unittest.TestCase):
             {"금액": [400, 250, 150, 100, 50, 25, 15, 10]},
             index=["000001", "000002", "000003", "000004", "000005", "000006", "000007", "000008"],
         )
-        with patch("dart_smart_score.find_holdings_date", return_value=("2026-11-30", frame)):
+        with patch("dart_smart_score.find_holdings_date", return_value=frame):
             holdings = get_top_holdings("123456")
         self.assertEqual(len(holdings), 8)
         self.assertAlmostEqual(sum(weight for _, weight in holdings), 1.0, places=6)
