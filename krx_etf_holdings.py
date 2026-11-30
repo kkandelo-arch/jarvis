@@ -59,7 +59,7 @@ def _listing_and_trading_dates(ticker, isin, end_date):
         dates = sorted(set(dates), reverse=True)
         if not dates:
             dates = [start_date]
-    # Query the newest trading sessions first, then concentrate historical
+    # Rebalance-aware retrieval: query newest sessions first, then concentrate historical
     # checks around each calendar month-end (the common index/ETF rebalance
     # window). If those dates have no PDF, retain the full listing-to-current
     # fallback so irregular/month-internal changes are not silently missed.
