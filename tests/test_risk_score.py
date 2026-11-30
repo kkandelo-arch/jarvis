@@ -35,13 +35,16 @@ class RiskScorePartialDataTests(unittest.TestCase):
         components = {
             "vix": component(None, None),
             "high_yield_spread": component(4.0, 40),
-            "yield_curve_10y2y": component(None, None),
+            "yield_curve_10y2y": component(0.2, 40),
             "kospi_drawdown_pct": component(None, None),
         }
         result = build_risk_result(components)
-        self.assertEqual(result["coverage_pct"], 30)
+        self.assertEqual(result["coverage_pct"], 50)
         self.assertEqual(result["composite_score"], 40)
-        self.assertEqual(result["weights_used"], {"high_yield_spread": 1.0})
+        self.assertEqual(result["weights_used"], {
+            "high_yield_spread": 0.6,
+            "yield_curve_10y2y": 0.4,
+        })
 
     def test_below_minimum_coverage_aborts_instead_of_publishing_score(self):
         components = {
