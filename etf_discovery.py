@@ -246,7 +246,7 @@ def score_momentum(ohlcv):
 def score_52w_band(ohlcv):
     closes = ohlcv["종가"].dropna().tail(252)
     # 52주 이력이 충분하지 않으면 상장이후 구간을 52주 지표로 오인하지 않는다.
-    if len(closes) < 200:
+    if len(closes) < 252:
         return None, 0
     high52, low52 = closes.max(), closes.min()
     last = closes.iloc[-1]
@@ -381,6 +381,8 @@ def main():
         raise SystemExit("[중단] ETF 발굴 대상이 없습니다. 기존 발굴 결과는 보존합니다.")
     print(f"[디버그] 총 스캔 대상 {len(universe)}개")
 
+    flow_priority = load_flow_priority_tickers()
+    market_history = load_etf_market_history([ticker for ticker, _, _ in universe])
     results = []
     for ticker, name, origin in universe:
         if any(kw in name for kw in EXCLUDE_KEYWORDS):
@@ -388,15 +390,25 @@ def main():
             continue
 
         try:
-            ohlcv = stock.get_etf_ohlcv_by_date(FROM_1Y, TO, ticker)
-            if ohlcv.empty:
+            ohlcv = market_history.get(ticker)
+            if ohlcv is None or ohlcv.empty:
                 print(f"[경고] {name}({ticker}) 시세 데이터 없음, 스킵")
                 continue
 
             mom_raw, mom_score = score_momentum(ohlcv)
             band_raw, band_score = score_52w_band(ohlcv)
-            supply_raw, supply_score, leading_actor = score_supply(ticker)
+            if ticker in flow_priority:
+                supply_raw, supply_score, leading_actor = score_supply(ticker)
+            else:
+                supply_raw, supply_score, leading_actor = None, 0, "2차 분석 대기"
             volume_label = evaluate_volume(ohlcv)
+            latest = ohlcv.iloc[-1]
+            nav = float(latest["NAV"]) if "NAV" in latest and pd.notna(latest["NAV"]) else None
+            last_price = float(latest["종가"]) if "종가" in latest and pd.notna(latest["종가"]) else None
+            premium_discount_pct = (
+                round((last_price / nav - 1) * 100, 3)
+                if nav and last_price is not None else None
+            )
 
             smart_score = smart_score_map.get(ticker)
             smart_available = smart_score is not None
@@ -413,6 +425,7 @@ def main():
             available_weight = sum(v[1] for v in available_metrics.values())
             total_score = (round(sum(v[0] * v[1] for v in available_metrics.values()) / available_weight)
                            if available_weight else 0)
+            coverage_pct = round(available_weight * 100)
 
             confidence = confidence_map.get(
                 ticker,
@@ -422,10 +435,15 @@ def main():
             adjusted_score = round(total_score * multiplier)
             stars = to_stars(adjusted_score)
 
-            decision = get_decision(adjusted_score, confidence["label"])
+            decision = (
+                get_decision(adjusted_score, confidence["label"])
+                if coverage_pct >= 65 else "판단보류"
+            )
             reason = build_reason(
                 mom_raw, band_raw, supply_raw, smart_score, smart_available, confidence["label"]
             )
+            if coverage_pct < 65:
+                reason += f", 판단 데이터 커버리지 부족({coverage_pct}%)"
 
             results.append(
                 {
@@ -435,6 +453,7 @@ def main():
                     "decision": decision,
                     "reason": reason,
                     "adjusted_score": adjusted_score,
+                    "coverage_pct": coverage_pct,
                     "stars": stars,
                     "total_score": total_score,
                     "confidence_multiplier": multiplier,
@@ -449,6 +468,9 @@ def main():
                         "macro_score": macro_score,
                         "supply_net_eok": supply_raw,
                         "supply_score": supply_score,
+                        "supply_data_collected": ticker in flow_priority,
+                        "nav": nav,
+                        "premium_discount_pct": premium_discount_pct,
                         "smart_score": smart_score,
                         "smart_score_available": smart_available,
                         "dart_scoring_model": "financial_quality_v1" if smart_available else None,
@@ -464,13 +486,17 @@ def main():
     if not results:
         raise SystemExit("[중단] ETF 발굴 결과가 0개입니다. 기존 발굴 파일은 보존합니다.")
 
-    results.sort(key=lambda x: x["adjusted_score"], reverse=True)
+    results.sort(key=lambda x: (x.get("coverage_pct", 0) >= 65, x["adjusted_score"]), reverse=True)
     top5 = results[:5]
 
     output = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "macro_composite_score": macro_composite,
         "scanned_count": len(results),
+        "eligible_count": sum(1 for item in results if item.get("coverage_pct", 0) >= 65),
+        "minimum_decision_coverage_pct": 65,
+        "flow_collection_scope": "거래대금 상위 30개 + 보유 ETF + 사용자 추가 ETF; 그 외는 1차 스크리닝 후 2차 수급분석 대상",
+        "market_data_source": "KRX ETF 전종목 일별 시세(NAV 포함), 일자별 일괄조회",
         "ranking_basis": "가용 지표 원가중치 재정규화 후 백테스트 신뢰도 반영; 미확보 DART는 중립점수로 대체하지 않음",
         "weights": {
             "base": {"momentum": 0.30, "band_52w": 0.15, "macro": 0.10,
