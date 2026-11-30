@@ -31,9 +31,6 @@ def _optional_float(value):
 
 
 def main():
-    cache_path = Path("data/etf_holdings_cache.json")
-    payload = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {"holdings": {}}
-    holdings = payload.setdefault("holdings", {})
     results = []
     trade_dates = latest_etf_trading_dates([x[0] for x in SAMPLES])
     for ticker, name, brand in SAMPLES:
@@ -43,41 +40,12 @@ def main():
         if frame is None or frame.empty:
             results.append({"ticker": ticker, "name": name, "brand": brand, "status": "조회실패", "diagnostics": diagnostics})
             continue
-        amount_total = float(frame["금액"].sum())
-        name_col = next((c for c in frame.columns if "종목명" in str(c).replace(" ", "")), None)
-        names = {
-            str(code): str(row[name_col]).strip()
-            for code, row in frame.iterrows()
-            if name_col and str(row[name_col]).strip().lower() != "nan"
-        }
-        items = [[str(code), round(float(row["금액"]) / amount_total, 10)]
-                 for code, row in frame.iterrows()]
-        quantities_col = next((c for c in frame.columns if "수량" in str(c).replace(" ", "") or "계약수" in str(c).replace(" ", "")), None)
-        quantities = {}
-        if quantities_col:
-            for code, row in frame.iterrows():
-                quantity = _optional_float(row[quantities_col])
-                if quantity is not None:
-                    quantities[str(code)] = quantity
-        values = {str(code): float(row["금액"]) for code, row in frame.iterrows()}
-        holdings[ticker] = {
-            "checked_at": datetime.now(timezone.utc).isoformat(),
-            "source": frame.attrs["source"], "source_type": frame.attrs["source_type"],
-            "composition_type": "CU_BASKET", "data_definition": frame.attrs.get("data_definition"),
-            "as_of": frame.attrs["as_of"], "full_list": True, "row_count": len(frame),
-            "items": items, "names": names, "quantities": quantities, "values": values,
-            "brand": brand, "etf_name": name,
-        }
         results.append({
             "ticker": ticker, "name": name, "brand": brand, "status": "성공",
             "as_of": frame.attrs["as_of"], "row_count": len(frame),
             "weight_sum": round(sum(x[1] for x in items), 6),
         })
         time.sleep(0.4)
-    payload["updated_at"] = datetime.now(timezone.utc).isoformat()
-    tmp = cache_path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    tmp.replace(cache_path)
     report = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "source": "KRX Data Marketplace PDF (authenticated)", "scope": "10개 운용사 브랜드 표본",
