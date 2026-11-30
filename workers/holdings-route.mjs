@@ -180,6 +180,14 @@ export async function handleHoldingsRoute(request, env) {
       return jsonResponse({ holdings: state.holdings }, 200);
     }
 
+    if (!env.HOLDINGS_ACCESS_KEY) {
+      return jsonResponse({ error: "보유종목 등록 보호키 설정이 필요합니다." }, 503);
+    }
+    const suppliedKey = request.headers.get("Authorization") || "";
+    if (suppliedKey !== "Bearer " + env.HOLDINGS_ACCESS_KEY) {
+      return jsonResponse({ error: "보유종목 등록 보호키가 올바르지 않습니다." }, 401);
+    }
+
     let payload;
     try { payload = await request.json(); }
     catch { return jsonResponse({ error: "요청 본문이 올바른 JSON이 아닙니다." }, 400); }
