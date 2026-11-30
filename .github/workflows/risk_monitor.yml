@@ -4,13 +4,27 @@ on:
   schedule:
     - cron: "0,15,30,45 0-6 * * 1-5"   # 평일 KST 09:00~06:45(UTC), 15분 간격 (장중 전체 커버)
   workflow_dispatch: {}
+  push:
+    branches:
+      - feature/dart-data-quality
+    paths:
+      - risk_monitor.py
+      - data/holdings.json
+      - data/etf_top30.json
+      - data/custom_universe.json
 
 permissions:
   contents: write
 
+concurrency:
+  group: jarvis-feature-data-refresh
+  cancel-in-progress: false
+
 jobs:
   monitor:
+    if: github.actor != 'dc-jarvis-bot'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,6 +37,7 @@ jobs:
           KRX_PW: ${{ secrets.KRX_PW }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+          DISABLE_PUSH_NOTIFICATIONS: ${{ github.event_name == 'push' && '1' || '0' }}
         run: python risk_monitor.py
       - name: 결과 커밋
         run: |
