@@ -1043,15 +1043,30 @@ document.getElementById("closeManageBtn").addEventListener("click", () => {
 });
 
 async function postAction(path, body) {
+  const headers = { "Content-Type": "application/json" };
+  if (path === "/holdings") {
+    let accessKey = localStorage.getItem("dc_jarvis_holdings_key");
+    if (!accessKey) {
+      accessKey = prompt("보유종목 등록 보호키를 입력해주세요.");
+      if (!accessKey || !accessKey.trim()) throw new Error("보호키 입력이 취소됐습니다.");
+      accessKey = accessKey.trim();
+      localStorage.setItem("dc_jarvis_holdings_key", accessKey);
+    }
+    headers.Authorization = "Bearer " + accessKey;
+  }
   const res = await fetchWithTimeout(WORKER_BASE + path, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify(body),
   }, 20000);
   const raw = await res.text();
   let data;
   try { data = raw ? JSON.parse(raw) : {}; }
   catch { throw new Error("서버 응답을 해석할 수 없습니다."); }
+  if (res.status === 401 && path === "/holdings") {
+    localStorage.removeItem("dc_jarvis_holdings_key");
+    throw new Error("보호키가 올바르지 않습니다. 다음 등록 시 다시 입력해주세요.");
+  }
   if (!res.ok) throw new Error(data.error || `서버 오류 (HTTP ${res.status})`);
   if (data.error) throw new Error(data.error);
   return data;
