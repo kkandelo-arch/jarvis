@@ -8,8 +8,8 @@ self.addEventListener("push", function (event) {
 
   const options = {
     body: data.body || "",
-    icon: data.icon || "https://raw.githubusercontent.com/kkandelo-arch/jarvis/main/docs/icon.png",
-    data: { url: data.url || "https://github.com/kkandelo-arch/jarvis" }
+    icon: data.icon || "https://raw.githubusercontent.com/kkandelo-arch/jarvis/main/docs/icon-192.png",
+    data: { url: data.url || "https://kkandelo-arch.github.io/jarvis/" }
   };
 
   event.waitUntil(self.registration.showNotification(data.title || "DC 자비스", options));
