@@ -6,6 +6,7 @@ At most 20 ETF PDFs are queried per run; recent complete cache entries are reuse
 import json
 import time
 from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 from krx_etf_holdings import fetch_krx_etf_holdings
@@ -81,7 +82,7 @@ def main():
     master = _load(MASTER_PATH, {})
     cache = _load(CACHE_PATH, {"holdings": {}})
     holdings = cache.setdefault("holdings", {})
-    today = date.today()
+    today = datetime.now(ZoneInfo("Asia/Seoul")).date()
     queue = build_priority_queue(actions, master)
 
     selected = []
@@ -99,9 +100,24 @@ def main():
     results = []
     for item in selected:
         ticker = item["ticker"]
-        frame = fetch_krx_etf_holdings(ticker, lookback_days=10)
+        try:
+            frame, diagnostics = fetch_krx_etf_holdings(
+                ticker, lookback_days=10, return_diagnostics=True
+            )
+        except Exception as exc:
+            results.append({
+                **item, "status": "인증/조회오류",
+                "reason": f"{type(exc).__name__}: {str(exc)[:240]}",
+            })
+            time.sleep(DELAY_SECONDS)
+            continue
         if frame is None or frame.empty:
-            results.append({**item, "status": "조회실패"})
+            has_errors = bool(diagnostics.get("error_count"))
+            results.append({
+                **item,
+                "status": "조회오류" if has_errors else "PDF없음",
+                "diagnostics": diagnostics,
+            })
             time.sleep(DELAY_SECONDS)
             continue
 
@@ -124,7 +140,7 @@ def main():
                  for code, row in frame.iterrows()]
         holdings[ticker] = {
             "checked_at": datetime.now(timezone.utc).isoformat(),
-            "source": frame.attrs.get("source", "KRX PDF"),
+            "source": frame.attrs.get("source", "KRX PDF (authenticated pykrxauth)"),
             "source_type": "KRX_PDF",
             "as_of": frame.attrs.get("as_of"),
             "full_list": True,
