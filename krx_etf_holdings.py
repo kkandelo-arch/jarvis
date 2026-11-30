@@ -202,10 +202,10 @@ def fetch_krx_etf_holdings(
     amount_total = float(frame.loc[amount_valid, "금액"].sum())
     ratio_total = float(frame.loc[ratio_valid, "비중"].sum())
 
-    # Prefer the source field covering more component rows. If evaluation
-    # amounts are absent/partial but official constituent ratios exist, keep
-    # those ratios without inflating a partial basket to 100%.
-    if ratio_total > 0 and ratio_count > amount_count:
+    # Prefer KRX's explicit constituent ratio over a locally derived
+    # valuation-amount ratio. Never renormalize a partial official ratio set
+    # to 100%; its missing share is missing coverage, not zero risk.
+    if ratio_total > 0:
         frame["정규화비중"] = frame["비중"] / 100.0 if ratio_total > 1.5 else frame["비중"]
         weight_source = "COMPST_RTO"
         weight_sum = float(frame["정규화비중"].sum())
