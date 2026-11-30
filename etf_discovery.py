@@ -214,8 +214,8 @@ def main():
                 continue
 
             closes = ohlcv["종가"].dropna()
-            mom = (float(closes.iloc[-1]) / float(closes.iloc[-20]) - 1) * 100 if len(closes) >= 20 else None
-            trend = (float(closes.iloc[-1]) / float(closes.iloc[-60]) - 1) * 100 if len(closes) >= 60 else None
+            mom = (float(closes.iloc[-1]) / float(closes.iloc[-21]) - 1) * 100 if len(closes) >= 21 else None
+            trend = (float(closes.iloc[-1]) / float(closes.iloc[-61]) - 1) * 100 if len(closes) >= 61 else None
             mom_score = score_return(mom)
             trend_score = score_return(trend)
             flow_raw, flow_score, leader, institution_net, foreign_net = score_supply_flow(ticker, ohlcv)
