@@ -130,30 +130,32 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None):
         _number(x.get("eval_amount")) or 0
         for x in snapshot_items if x.get("valuation_available") and x.get("eval_amount") is not None
     )
+    valuation_complete = bool((portfolio or {}).get("valuation_complete")) and len(snapshot_items) == len(held) and total_value > 0
     valued = []
     for x in snapshot_items:
         value = _number(x.get("eval_amount"))
-        if value is None or value < 0 or total_value <= 0:
+        if value is None or value < 0:
             continue
+        weight_pct = round(value / total_value * 100, 2) if valuation_complete else None
         valued.append({
             "ticker": str(x.get("ticker")),
             "name": x.get("name", x.get("ticker")),
             "eval_amount": round(value),
-            "current_weight_pct": round(value / total_value * 100, 2),
-            "status": "집중도 검토" if value / total_value * 100 >= CONCENTRATION_REVIEW_PCT else "정상 범위",
+            "current_weight_pct": weight_pct,
+            "status": ("집중도 검토" if weight_pct is not None and weight_pct >= CONCENTRATION_REVIEW_PCT else "정상 범위") if weight_pct is not None else "평가 미완료",
         })
 
-    valued_total_pct = sum(x["current_weight_pct"] for x in valued)
-    valuation_complete = bool((portfolio or {}).get("valuation_complete")) and len(valued) == len(held)
+    valued_total_pct = sum(x["current_weight_pct"] for x in valued if x["current_weight_pct"] is not None)
+
     concentration = {
         "valuation_complete": valuation_complete,
         "total_eval_amount": round(total_value) if valuation_complete else None,
         "items": valued,
-        "largest_position_pct": max((x["current_weight_pct"] for x in valued), default=None),
+        "largest_position_pct": max((x["current_weight_pct"] for x in valued if x["current_weight_pct"] is not None), default=None),
         "target_weights": None,
         "target_weight_status": "미설정",
         "target_weight_note": "투자기간·손실감내도·현금비중·종목별 한도를 확인하지 않고 목표 비중을 임의로 만들지 않습니다.",
-        "rebalance_status": "비중 점검 필요" if any(x["status"] == "집중도 검토" for x in valued) else "현재 자료 기준 집중도 경보 없음",
+        "rebalance_status": ("평가 자료 부족으로 비중 판정 보류" if not valuation_complete else "비중 점검 필요" if any(x["status"] == "집중도 검토" for x in valued) else "현재 자료 기준 집중도 경보 없음"),
         "valued_weight_total_pct": round(valued_total_pct, 2),
     }
 
