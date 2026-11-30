@@ -102,7 +102,7 @@ def main():
         ticker = item["ticker"]
         try:
             frame, diagnostics = fetch_krx_etf_holdings(
-                ticker, lookback_days=10, return_diagnostics=True
+                ticker, lookback_days=7, return_diagnostics=True
             )
         except Exception as exc:
             message = str(exc)
