@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-11-29T16:50:25.528318+00:00",
-  "composite_score": 61,
+  "timestamp": "2026-11-30T06:51:05.870637+00:00",
+  "composite_score": 55,
   "level": "경고",
   "components": {
     "vix": {
@@ -19,21 +19,21 @@
       "as_of": "미국 전일 기준(FRED)"
     },
     "kospi_drawdown_pct": {
-      "raw": -16.1,
-      "score": 100,
+      "raw": -9.23,
+      "score": 70,
       "as_of": "한국 당일 기준"
     }
   },
   "market_indices": {
     "kospi": {
       "label": "코스피",
-      "value": 4915.68,
-      "change_pct": 4.34
+      "value": 5158.98,
+      "change_pct": 4.95
     },
     "kosdaq": {
       "label": "코스닥",
-      "value": 708.99,
-      "change_pct": 8.13
+      "value": 736.47,
+      "change_pct": 3.88
     },
     "sp500": {
       "label": "S&P500",
@@ -52,8 +52,8 @@
     },
     "usdkrw": {
       "label": "원달러환율",
-      "value": 1333.0,
-      "change_pct": -0.78
+      "value": 1328.55,
+      "change_pct": -1.11
     }
   }
 }
