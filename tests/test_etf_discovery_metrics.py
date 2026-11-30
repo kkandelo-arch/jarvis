@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 import pandas as pd
 
 from etf_discovery import score_momentum, score_52w_band, score_60d_trend, calculate_fund_flow, rank_fund_flows, _load_or_fetch_market_day
@@ -28,7 +29,7 @@ class ETFDiscoveryMetricTests(unittest.TestCase):
                     "success": True,
                     "rows": {"123456": {"종가": 100, "NAV": 99}}
                 }), encoding="utf-8")
-                with unittest.mock.patch("etf_discovery.fetch_etf_daily_trade") as fetch:
+                with patch("etf_discovery.fetch_etf_daily_trade") as fetch:
                     rows, success = _load_or_fetch_market_day("20261127", {"123456"})
                 fetch.assert_not_called()
                 self.assertTrue(success)
