@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-30T22:04:47.109222+00:00",
+  "timestamp": "2026-11-30T22:55:21.429973+00:00",
   "source": "KRX PDF (pykrx)",
   "scope": "10개 운용사 브랜드 표본",
   "tested": 10,
@@ -11,8 +11,8 @@
       "name": "KODEX 200",
       "brand": "KODEX",
       "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 202,
+      "as_of": "2026-11-30",
+      "row_count": 201,
       "weight_sum": 1.0
     },
     {
@@ -20,8 +20,8 @@
       "name": "TIGER 200",
       "brand": "TIGER",
       "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 201,
+      "as_of": "2026-11-30",
+      "row_count": 200,
       "weight_sum": 1.0
     },
     {
@@ -29,8 +29,8 @@
       "name": "RISE 200",
       "brand": "RISE",
       "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 201,
+      "as_of": "2026-11-30",
+      "row_count": 200,
       "weight_sum": 1.0
     },
     {
@@ -38,8 +38,8 @@
       "name": "ACE K휴머노이드로봇산업TOP2+",
       "brand": "ACE",
       "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 16,
+      "as_of": "2026-11-30",
+      "row_count": 15,
       "weight_sum": 1.0
     },
     {
@@ -47,8 +47,8 @@
       "name": "SOL AI반도체소부장",
       "brand": "SOL",
       "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 21,
+      "as_of": "2026-11-30",
+      "row_count": 20,
       "weight_sum": 1.0
     },
     {
@@ -56,8 +56,8 @@
       "name": "PLUS 우주항공",
       "brand": "PLUS",
       "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 16,
+      "as_of": "2026-11-30",
+      "row_count": 15,
       "weight_sum": 1.0
     },
     {
@@ -65,8 +65,8 @@
       "name": "HANARO Fn K-반도체",
       "brand": "HANARO",
       "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 21,
+      "as_of": "2026-11-30",
+      "row_count": 20,
       "weight_sum": 1.0
     },
     {
@@ -74,8 +74,8 @@
       "name": "1Q K반도체TOP2+",
       "brand": "1Q",
       "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 11,
+      "as_of": "2026-11-30",
+      "row_count": 10,
       "weight_sum": 1.0
     },
     {
@@ -83,8 +83,8 @@
       "name": "TIME K컬처액티브",
       "brand": "TIME",
       "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 27,
+      "as_of": "2026-11-30",
+      "row_count": 26,
       "weight_sum": 1.0
     },
     {
@@ -92,8 +92,8 @@
       "name": "KIWOOM 인도Nifty50(합성)",
       "brand": "KIWOOM",
       "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 3,
+      "as_of": "2026-11-30",
+      "row_count": 1,
       "weight_sum": 1.0
     }
   ]
