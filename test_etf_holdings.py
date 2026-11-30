@@ -25,7 +25,7 @@ def main():
     trade_dates = latest_etf_trading_dates([x[0] for x in SAMPLES])
     for ticker, name, brand in SAMPLES:
         frame, diagnostics = fetch_krx_etf_holdings(
-            ticker, trade_date=trade_dates.get(ticker), return_diagnostics=True
+            ticker, trade_date=trade_dates.get(ticker), resolve_trade_date=False, return_diagnostics=True
         )
         if frame is None or frame.empty:
             results.append({"ticker": ticker, "name": name, "brand": brand, "status": "조회실패", "diagnostics": diagnostics})

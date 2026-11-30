@@ -9,7 +9,7 @@ on:
   workflow_dispatch: {}
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   test-holdings:
@@ -27,11 +27,9 @@ jobs:
           KRX_PW: ${{ secrets.KRX_PW }}
           KRX_OPEN_API_KEY: ${{ secrets.KRX_OPEN_API_KEY }}
         run: python test_etf_holdings.py
-      - name: 결과 커밋
-        run: |
-          git config user.name "dc-jarvis-bot"
-          git config user.email "actions@github.com"
-          git add data/test_etf_holdings.json data/etf_holdings_cache.json
-          git diff --cached --quiet || git commit -m "Refresh multi-brand KRX ETF PDF sample"
-          git pull --no-rebase -X ours
-          git push
+      - name: 검증 결과 보관
+        uses: actions/upload-artifact@v4
+        with:
+          name: krx-etf-pdf-smoke-report
+          path: data/test_etf_holdings.json
+          if-no-files-found: error
