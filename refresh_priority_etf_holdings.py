@@ -209,8 +209,20 @@ def main():
                     "market_id": str(row.get("MKT_ID") or "").strip() or None,
                     "security_group_id": str(row.get("SECUGRP_ID") or "").strip() or None,
                 })
+            quantity_change = None
             if unweighted_items:
+                # Preserve daily CU basket quantities as a separate evidence series.
+                # These are not portfolio weights or investor cash flows.
+                from cu_basket_tracker import append_quantity_snapshot
+                previous_entry = holdings.get(ticker, {})
+                history, quantity_change = append_quantity_snapshot(
+                    previous_entry.get("quantity_history", []),
+                    diagnostics.get("trade_date"), unweighted_items,
+                    max_snapshots=90,
+                )
                 holdings[ticker] = {
+                    "quantity_history": history,
+                    "quantity_change": quantity_change,
                     "checked_at": datetime.now(timezone.utc).isoformat(),
                     "source": "KRX PDF (authenticated)",
                     "source_type": "KRX_PDF",
