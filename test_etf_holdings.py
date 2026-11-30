@@ -4,7 +4,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from krx_etf_holdings import fetch_krx_etf_holdings
+from krx_etf_holdings import fetch_krx_etf_holdings, latest_etf_trading_dates
 
 SAMPLES = [
     ("069500", "KODEX 200", "KODEX"),
@@ -20,15 +20,28 @@ SAMPLES = [
 ]
 
 
+def _optional_float(value):
+    cleaned = str(value).strip().replace(",", "")
+    if cleaned.lower() in ("", "-", "nan", "none", "null"):
+        return None
+    try:
+        return float(cleaned)
+    except (TypeError, ValueError):
+        return None
+
+
 def main():
     cache_path = Path("data/etf_holdings_cache.json")
     payload = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {"holdings": {}}
     holdings = payload.setdefault("holdings", {})
     results = []
+    trade_dates = latest_etf_trading_dates([x[0] for x in SAMPLES])
     for ticker, name, brand in SAMPLES:
-        frame = fetch_krx_etf_holdings(ticker, lookback_days=5)
+        frame, diagnostics = fetch_krx_etf_holdings(
+            ticker, trade_date=trade_dates.get(ticker), return_diagnostics=True
+        )
         if frame is None or frame.empty:
-            results.append({"ticker": ticker, "name": name, "brand": brand, "status": "조회실패"})
+            results.append({"ticker": ticker, "name": name, "brand": brand, "status": "조회실패", "diagnostics": diagnostics})
             continue
         amount_total = float(frame["금액"].sum())
         name_col = next((c for c in frame.columns if "종목명" in str(c).replace(" ", "")), None)
@@ -40,13 +53,17 @@ def main():
         items = [[str(code), round(float(row["금액"]) / amount_total, 10)]
                  for code, row in frame.iterrows()]
         quantities_col = next((c for c in frame.columns if "수량" in str(c).replace(" ", "") or "계약수" in str(c).replace(" ", "")), None)
-        quantities = {str(code): float(str(row[quantities_col]).replace(",", "").strip())
-                      for code, row in frame.iterrows()
-                      if quantities_col and str(row[quantities_col]).strip().lower() not in ("nan", "")}
+        quantities = {}
+        if quantities_col:
+            for code, row in frame.iterrows():
+                quantity = _optional_float(row[quantities_col])
+                if quantity is not None:
+                    quantities[str(code)] = quantity
         values = {str(code): float(row["금액"]) for code, row in frame.iterrows()}
         holdings[ticker] = {
             "checked_at": datetime.now(timezone.utc).isoformat(),
             "source": frame.attrs["source"], "source_type": frame.attrs["source_type"],
+            "composition_type": "CU_BASKET", "data_definition": frame.attrs.get("data_definition"),
             "as_of": frame.attrs["as_of"], "full_list": True, "row_count": len(frame),
             "items": items, "names": names, "quantities": quantities, "values": values,
             "brand": brand, "etf_name": name,
@@ -63,7 +80,7 @@ def main():
     tmp.replace(cache_path)
     report = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "source": "KRX PDF (pykrx)", "scope": "10개 운용사 브랜드 표본",
+        "source": "KRX Data Marketplace PDF (authenticated)", "scope": "10개 운용사 브랜드 표본",
         "tested": len(results), "success": sum(x["status"] == "성공" for x in results),
         "failed": sum(x["status"] != "성공" for x in results), "results": results,
     }
