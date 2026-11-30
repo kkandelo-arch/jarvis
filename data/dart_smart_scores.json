@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-30T23:14:10.227100+00:00",
+  "timestamp": "2026-11-30T23:19:52.288124+00:00",
   "engine_version": "3.0",
   "scoring_model": "financial_quality_v3_all_holdings_multi_market",
   "analysis_scope": "보유 ETF + 거래대금 상위 30개 + 1차 발굴 매수후보/고득점 관심종목",
@@ -43096,16 +43096,113 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "캐시 미확보 — 우선순위 수집 대기",
-      "holdings_as_of": null,
-      "holdings_composition_type": null,
+      "holdings_source": "KRX PDF (authenticated)",
+      "holdings_as_of": "20261130",
+      "holdings_composition_type": "CU_BASKET",
       "holdings_weight_source": null,
-      "holdings_weight_sum": null,
-      "holdings_weight_coverage_pct": null,
-      "holdings_unweighted_items": [],
-      "holdings_unweighted_count": 0,
-      "holdings_definition": null,
-      "status": "구성종목 데이터 미확보: DART 점수 미반영"
+      "holdings_weight_sum": 0,
+      "holdings_weight_coverage_pct": 0,
+      "holdings_unweighted_items": [
+        {
+          "code": "US00217D1000",
+          "isin": "US00217D1000",
+          "name": "AST SPACEMOBILE INC",
+          "quantity": 348.81,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "US2787681061",
+          "isin": "US2787681061",
+          "name": "ECHOSTAR CORP-A",
+          "quantity": 229.62,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "US31816X1063",
+          "isin": "US31816X1063",
+          "name": "FIREFLY AEROSPACE INC",
+          "quantity": 380.08,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "US46125A1007",
+          "isin": "US46125A1007",
+          "name": "INTUITIVE MACHINES INC",
+          "quantity": 3089.49,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "CA55293N1096",
+          "isin": "CA55293N1096",
+          "name": "MDA SPACE LTD",
+          "quantity": 296.96,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "US72703X1063",
+          "isin": "US72703X1063",
+          "name": "PLANET LABS PBC",
+          "quantity": 1252.63,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "US75776W1036",
+          "isin": "US75776W1036",
+          "name": "REDWIRE CORP",
+          "quantity": 4214.02,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "US7731211089",
+          "isin": "US7731211089",
+          "name": "ROCKET LAB CORP",
+          "quantity": 631.38,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "US84615Q1031",
+          "isin": "US84615Q1031",
+          "name": "SPACE EXPLORATION TECHN-CL A",
+          "quantity": 365.33,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "US92892B1035",
+          "isin": "US92892B1035",
+          "name": "VOYAGER TECHNOLOGIES INC-A",
+          "quantity": 290.87,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "KRD010010001",
+          "isin": "KRD010010001",
+          "name": "원화현금",
+          "quantity": null,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "CASH00000001",
+          "isin": "CASH00000001",
+          "name": "설정현금액",
+          "quantity": null,
+          "market_id": null,
+          "security_group_id": null
+        }
+      ],
+      "holdings_unweighted_count": 12,
+      "holdings_definition": "KRX 납부자산구성내역(PDF); 해외자산 평가금액·비중 미제공. 수량·식별정보만 보존.",
+      "status": "구성종목은 확인되나 비중 미제공: DART 점수 미반영"
     },
     {
       "ticker": "0218J0",
@@ -43119,16 +43216,113 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
-      "holdings_source": "캐시 미확보 — 우선순위 수집 대기",
-      "holdings_as_of": null,
-      "holdings_composition_type": null,
+      "holdings_source": "KRX PDF (authenticated)",
+      "holdings_as_of": "20261130",
+      "holdings_composition_type": "CU_BASKET",
       "holdings_weight_source": null,
-      "holdings_weight_sum": null,
-      "holdings_weight_coverage_pct": null,
-      "holdings_unweighted_items": [],
-      "holdings_unweighted_count": 0,
-      "holdings_definition": null,
-      "status": "구성종목 데이터 미확보: DART 점수 미반영"
+      "holdings_weight_sum": 0,
+      "holdings_weight_coverage_pct": 0,
+      "holdings_unweighted_items": [
+        {
+          "code": "US74933W4520",
+          "isin": "US74933W4520",
+          "name": "F/M US TREASURY 3 MONTH BILL",
+          "quantity": 167.56,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "US3814305294",
+          "isin": "US3814305294",
+          "name": "GOLDMAN SACHS ACCESS TREASUR",
+          "quantity": 83.42,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "US46138G8886",
+          "isin": "US46138G8886",
+          "name": "INVESCO SHORT TERM TREASURY",
+          "quantity": 79.36,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "US4642886794",
+          "isin": "US4642886794",
+          "name": "ISHARES 0-1 YEAR TREASURY BO",
+          "quantity": 378.5,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "US46436E7186",
+          "isin": "US46436E7186",
+          "name": "ISHARES 0-3 MONTH TREASURY B",
+          "quantity": 414.74,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "US84615Q1031",
+          "isin": "US84615Q1031",
+          "name": "SPACE EXPLORATION TECHN-CL A",
+          "quantity": 601.1,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "US78468R6633",
+          "isin": "US78468R6633",
+          "name": "SS SPDR BB 1-3M T-BILL ETF",
+          "quantity": 455.6,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "US78468R5239",
+          "isin": "US78468R5239",
+          "name": "SS SPDRB B 3-12M T-BILL ETF",
+          "quantity": 84.07,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "US88160R1014",
+          "isin": "US88160R1014",
+          "name": "TESLA INC",
+          "quantity": 218.51,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "US9220408457",
+          "isin": "US9220408457",
+          "name": "VANGUARD 0-3M T-BILL ETF",
+          "quantity": 110.26,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "KRD010010001",
+          "isin": "KRD010010001",
+          "name": "원화현금",
+          "quantity": null,
+          "market_id": null,
+          "security_group_id": null
+        },
+        {
+          "code": "CASH00000001",
+          "isin": "CASH00000001",
+          "name": "설정현금액",
+          "quantity": null,
+          "market_id": null,
+          "security_group_id": null
+        }
+      ],
+      "holdings_unweighted_count": 12,
+      "holdings_definition": "KRX 납부자산구성내역(PDF); 해외자산 평가금액·비중 미제공. 수량·식별정보만 보존.",
+      "status": "구성종목은 확인되나 비중 미제공: DART 점수 미반영"
     },
     {
       "ticker": "0207G0",
