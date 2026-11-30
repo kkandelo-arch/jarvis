@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "dart_smart_score.py"
+      - "investment_decisions.py"
       - "data/holdings.json"
       - "build_dart_corp_map.py"
       - ".github/workflows/dart_smart_score.yml"
