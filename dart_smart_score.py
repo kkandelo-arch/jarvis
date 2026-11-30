@@ -535,23 +535,25 @@ def get_cached_sec_company_quality(ticker):
     return result
 
 
-def get_company_quality(corp_code, corp_name):
+def get_company_quality(corp_code, corp_name, force_full=False):
     corp_code = str(corp_code)
-    if corp_code in FINANCIAL_CACHE:
-        return FINANCIAL_CACHE[corp_code]
     cached = PERSISTENT_COMPANY_CACHE.get(corp_code)
+    cached_result = cached.get("result") if cached else None
+    cached_depth = (cached_result or {}).get("source_depth", "")
     age = cache_age_days(cached) if cached else None
-    if cached and age is not None and age < CACHE_RECHECK_DAYS:
-        FINANCIAL_CACHE[corp_code] = cached.get("result")
+    if corp_code in FINANCIAL_CACHE and (not force_full or cached_depth == "전체 재무제표(BS/IS/CF)"):
         return FINANCIAL_CACHE[corp_code]
+    if cached and age is not None and age < CACHE_RECHECK_DAYS:
+        if not force_full or cached_depth == "전체 재무제표(BS/IS/CF)":
+            FINANCIAL_CACHE[corp_code] = cached_result
+            return cached_result
 
-    # 7일마다 공시목록만 확인한다. 동일한 최신 공시면 재무제표 API를 다시 호출하지 않는다.
     latest = discover_latest_filing(corp_code, corp_name)
     if latest is None:
-        FINANCIAL_CACHE[corp_code] = None
-        return None
-    cached_result = cached.get("result") if cached else None
+        return cached_result if force_full else None
+
     if (cached_result
+            and cached_depth == "전체 재무제표(BS/IS/CF)"
             and str(cached_result.get("source_period", "")) == f"{latest['year']} {latest['period_label']}"
             and str(cached_result.get("source_report_code", "")) == latest["report_code"]
             and str(cached_result.get("filing_date") or "") == str(latest.get("filing_date") or "")):
@@ -563,15 +565,57 @@ def get_company_quality(corp_code, corp_name):
     rows, fs_div = get_statement(corp_code, corp_name, latest["year"], latest["report_code"])
     time.sleep(REQUEST_DELAY_SEC)
     if not rows:
-        FINANCIAL_CACHE[corp_code] = None
-        return None
+        return cached_result if force_full else None
+
     result = score_company(rows, corp_code, latest["year"], latest["report_code"],
                            latest["period_label"], fs_div, latest["filing_date"])
+    result["source"] = "OpenDART 단일회사 전체 재무제표"
+    result["source_depth"] = "전체 재무제표(BS/IS/CF)"
     PERSISTENT_COMPANY_CACHE[corp_code] = {
         "checked_at": datetime.now(timezone.utc).isoformat(), "result": result}
     FINANCIAL_CACHE[corp_code] = result
     save_company_cache()
     return result
+
+
+def load_deep_analysis_tickers():
+    """보유 ETF와 1차 발굴 매수후보/고득점 관심종목을 심층분석 대상으로 선택한다."""
+    selected = set()
+    try:
+        with open("data/holdings.json", "r", encoding="utf-8") as f:
+            holdings = json.load(f)
+        for item in holdings if isinstance(holdings, list) else []:
+            ticker = str(item.get("ticker") or "").strip()
+            if ticker:
+                selected.add(ticker)
+    except Exception as exc:
+        print(f"[경고] 심층분석 보유 ETF 목록 확인 실패: {exc}")
+    try:
+        with open("data/etf_discovery.json", "r", encoding="utf-8") as f:
+            discovery = json.load(f)
+        selected.update(str(item.get("ticker") or "").strip()
+                        for item in select_fundamental_candidates(discovery)
+                        if item.get("ticker"))
+    except Exception as exc:
+        print(f"[정보] 심층분석 후보 ETF 목록 확인 불가: {exc}")
+    return selected
+
+
+def preload_deep_company_quality(holdings_by_etf, corp_map):
+    """보유 ETF와 1차 발굴 후보 ETF의 국내 편입기업은 전체 재무제표로 심층 보강한다."""
+    deep_tickers = load_deep_analysis_tickers()
+    deep_codes = set()
+    for ticker in deep_tickers:
+        for stock_code, _weight in holdings_by_etf.get(ticker, []):
+            info = corp_map.get(str(stock_code).strip().zfill(6))
+            if info and info.get("corp_code"):
+                deep_codes.add(str(info["corp_code"]))
+    print(f"[DART 심층] 보유/1차 후보 ETF {len(deep_tickers)}개, 국내기업 {len(deep_codes)}개")
+    for corp_code in sorted(deep_codes):
+        info = next((v for v in corp_map.values() if str(v.get("corp_code")) == corp_code), None)
+        if info:
+            get_company_quality(corp_code, info.get("corp_name") or corp_code, force_full=True)
+
 
 def main():
     load_company_cache()
@@ -587,6 +631,7 @@ def main():
             print(f"[경고] {ticker} 구성종목 조회 실패: {exc}")
             holdings_by_ticker[ticker] = []
     preload_bulk_company_quality(holdings_by_ticker, corp_map)
+    preload_deep_company_quality(holdings_by_ticker, corp_map)
     for ticker, name in universe:
         holdings = holdings_by_ticker.get(ticker, [])
         try:
@@ -663,7 +708,8 @@ def main():
               "engine_version": "3.0", "scoring_model": "financial_quality_v3_all_holdings_multi_market",
               "analysis_scope": "보유 ETF + 거래대금 상위 30개 + 1차 발굴 매수후보/고득점 관심종목",
               "candidate_rule": "매수후보 전체 및 adjusted_score 60점 이상 관심종목",
-              "collection_method": "기업별 영구 캐시 + 7일 주기 최신 정기공시 확인 + 변경 기업만 재수집",
+              "collection_method": "100개사 단위 DART 주요계정 벌크수집 + 보유/1차 후보 ETF 편입기업 전체재무제표 심층수집 + 영구 캐시",
+              "analysis_depth_rules": "전체 ETF 편입기업은 주요계정, 보유 ETF 및 1차 발굴 매수후보/고득점 관심 ETF의 편입기업은 전체 재무제표(BS/IS/CF) 심층분석",
               "company_cache_count": len(PERSISTENT_COMPANY_CACHE),
               "dart_bulk_api_batches": BULK_API_BATCH_COUNT,
               "dart_bulk_companies": BULK_API_COMPANY_COUNT,
