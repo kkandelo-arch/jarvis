@@ -1021,7 +1021,13 @@ let selectedStock = { add: null, watchAdd: null };
 async function ensureMasterList() {
   if (!etfMasterList) {
     const data = await fetchJson("etf_master_list.json");
-    etfMasterList = data?.etfs || [];
+    if (!Array.isArray(data?.etfs) || data.etfs.length === 0) {
+      throw new Error("ETF 종목목록을 불러오지 못했습니다. 네트워크와 종목목록 갱신 상태를 확인해주세요.");
+    }
+    etfMasterList = data.etfs.filter((item) =>
+      item && typeof item.ticker === "string" && typeof item.name === "string"
+    );
+    if (etfMasterList.length === 0) throw new Error("검색 가능한 ETF 종목이 없습니다.");
   }
   return etfMasterList;
 }
@@ -1079,10 +1085,16 @@ function showSelectedStock(key, selectedElId, searchElId, resultsElId) {
   resultsEl.innerHTML = "";
 }
 
-document.getElementById("manageBtn").addEventListener("click", () => {
+document.getElementById("manageBtn").addEventListener("click", async () => {
   manageOverlay.classList.add("open");
-  ensureMasterList();
-  renderManagePanel();
+  manageBody.innerHTML = `<div class="loading">종목목록과 보유종목을 불러오는 중...</div>`;
+  try {
+    await ensureMasterList();
+    await renderManagePanel();
+  } catch (err) {
+    manageBody.innerHTML = `<div class="empty">종목목록을 불러오지 못했습니다.<br>${String(err.message || err)}</div>`;
+    showToast("종목 검색 준비 실패: " + (err.message || err), true);
+  }
 });
 document.getElementById("closeManageBtn").addEventListener("click", () => {
   manageOverlay.classList.remove("open");
@@ -1100,6 +1112,19 @@ async function postAction(path, body) {
   catch { throw new Error("서버 응답을 해석할 수 없습니다."); }
   if (!res.ok) throw new Error(data.error || `서버 오류 (HTTP ${res.status})`);
   return data;
+}
+
+async function waitForHolding(ticker, expectedQuantity, timeoutMs = 30000) {
+  const startedAt = Date.now();
+  while (Date.now() - startedAt < timeoutMs) {
+    const holdings = await fetchJson("holdings.json");
+    if (Array.isArray(holdings)) {
+      const saved = holdings.find((item) => item.ticker === ticker);
+      if (saved && Number(saved.quantity) === expectedQuantity) return saved;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+  }
+  return null;
 }
 
 async function afterSaveSuccess(statusEl, prefix) {
@@ -1297,13 +1322,22 @@ manageBody.addEventListener("click", async (e) => {
     const stock = selectedStock.add;
     const qty = Number(document.getElementById("add-qty").value);
     const price = Number(document.getElementById("add-price").value);
+    if (!statusEl) throw new Error("신규 등록 상태 표시 영역을 찾을 수 없습니다.");
     if (!stock) { statusEl.textContent = "종목을 검색해서 선택해주세요."; return; }
-    if (!qty || !price) { statusEl.textContent = "수량과 단가를 입력해주세요."; return; }
+    if (!Number.isSafeInteger(qty) || qty <= 0) { statusEl.textContent = "수량은 1 이상의 정수로 입력해주세요."; return; }
+    if (!Number.isFinite(price) || price <= 0) { statusEl.textContent = "매수 단가는 0보다 큰 숫자로 입력해주세요."; return; }
     statusEl.textContent = "서버에 신규 등록 요청 중...";
     btn.disabled = true;
     const res = await postAction("/holdings", { type: "add", ticker: stock.ticker, name: stock.name, quantity: qty, price });
     if (res.error) { statusEl.textContent = "❌ " + res.error; return; }
+    statusEl.textContent = "서버 응답 수신. 보유종목 저장 여부 확인 중...";
+    const saved = await waitForHolding(stock.ticker, qty);
+    if (!saved) {
+      statusEl.textContent = "⚠️ 서버 응답은 받았지만 holdings.json 반영을 확인하지 못했습니다. 중복 등록을 막기 위해 재시도 전에 새로고침해 확인해주세요.";
+      return;
+    }
     await afterSaveSuccess(statusEl, "✅ 신규등록");
+    showToast("신규 보유종목 저장을 holdings.json에서 확인했습니다.", false);
     return;
   }
 
