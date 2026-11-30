@@ -1271,7 +1271,7 @@ async function loadHoldings() {
   ]);
   const workerRows = workerResult.status === "fulfilled" && Array.isArray(workerResult.value) ? workerResult.value : [];
   const snapshotRows = snapshotResult.status === "fulfilled" && Array.isArray(snapshotResult.value) ? snapshotResult.value : [];
-  if (workerResult.status === "rejected" && snapshotResult.status === "rejected") {
+  if (workerResult.status === "rejected" && !Array.isArray(snapshotResult.value)) {
     throw workerResult.reason || new Error("보유종목 원본을 불러오지 못했습니다.");
   }
   const merged = new Map();
