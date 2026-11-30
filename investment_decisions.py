@@ -141,6 +141,8 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None):
             "ticker": str(x.get("ticker")),
             "name": x.get("name", x.get("ticker")),
             "eval_amount": round(value),
+            "current_price": _number(x.get("current_price")),
+            "quantity": _number(x.get("quantity")),
             "current_weight_pct": weight_pct,
             "status": ("집중도 검토" if weight_pct is not None and weight_pct >= CONCENTRATION_REVIEW_PCT else "정상 범위") if weight_pct is not None else "평가 미완료",
         })
