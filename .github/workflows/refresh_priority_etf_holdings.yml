@@ -8,7 +8,6 @@ on:
       - "krx_etf_holdings.py"
       - "requirements.txt"
       - ".github/workflows/refresh_priority_etf_holdings.yml"
-      - "data/investment_actions.json"
       - "data/holdings.json"
   schedule:
     - cron: "0 0 * * 1-5" # 평일 한국시간 09:00
