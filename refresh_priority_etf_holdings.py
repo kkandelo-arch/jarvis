@@ -5,7 +5,7 @@ At most 20 ETF PDFs are queried per run; recent complete cache entries are reuse
 """
 import json
 import time
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from pathlib import Path
 
@@ -16,6 +16,7 @@ CACHE_PATH = DATA / "etf_holdings_cache.json"
 ACTIONS_PATH = DATA / "investment_actions.json"
 MASTER_PATH = DATA / "etf_master_list.json"
 REPORT_PATH = DATA / "priority_holdings_refresh.json"
+STATE_PATH = DATA / "holdings_refresh_state.json"
 MAX_PER_RUN = 20
 DELAY_SECONDS = 0.5
 
@@ -86,6 +87,25 @@ def _optional_float(value):
     except (TypeError, ValueError):
         return None
 
+def _retry_after_hours(status, priority):
+    """Back off unavailable PDFs so failed ETFs cannot block the whole queue."""
+    if status == "PDF없음":
+        return 12 if priority == "보유" else 72
+    if status == "종목코드매핑오류":
+        return 24
+    return 6 if priority == "보유" else 24
+
+
+def _within_retry_cooldown(entry, now):
+    try:
+        last = datetime.fromisoformat(str(entry.get("last_attempt_at")))
+        if last.tzinfo is None:
+            last = last.replace(tzinfo=timezone.utc)
+        delay = max(0, int(entry.get("retry_after_hours", 0)))
+        return now - last < timedelta(hours=delay)
+    except (TypeError, ValueError):
+        return False
+
 
 def main():
     DATA.mkdir(exist_ok=True)
@@ -93,17 +113,26 @@ def main():
     master = _load(MASTER_PATH, {})
     cache = _load(CACHE_PATH, {"holdings": {}})
     holdings = cache.setdefault("holdings", {})
+    state = _load(STATE_PATH, {"attempts": {}})
+    attempts_state = state.setdefault("attempts", {})
     today = datetime.now(ZoneInfo("Asia/Seoul")).date()
+    now_utc = datetime.now(timezone.utc)
     queue = build_priority_queue(actions, master)
 
     selected = []
     skipped_fresh = 0
+    skipped_recent_failure = 0
     for item in queue:
-        old = holdings.get(item["ticker"])
+        ticker = item["ticker"]
+        old = holdings.get(ticker)
         if old and old.get("source_type") == "KRX_PDF" and old.get("full_list") is True:
             if _age_days(old, today) < _cache_ttl(item["priority"]):
                 skipped_fresh += 1
                 continue
+        prior_attempt = attempts_state.get(ticker)
+        if prior_attempt and _within_retry_cooldown(prior_attempt, now_utc):
+            skipped_recent_failure += 1
+            continue
         selected.append(item)
         if len(selected) >= MAX_PER_RUN:
             break
@@ -122,21 +151,37 @@ def main():
                 **item, "status": status,
                 "reason": f"{type(exc).__name__}: {message[:240]}",
             })
+            attempts_state[ticker] = {
+                "last_attempt_at": now_utc.isoformat(),
+                "status": status,
+                "retry_after_hours": _retry_after_hours(status, item["priority"]),
+            }
             time.sleep(DELAY_SECONDS)
             continue
         if frame is None or frame.empty:
             has_errors = bool(diagnostics.get("error_count"))
+            status = "조회오류" if has_errors else "PDF없음"
             results.append({
                 **item,
-                "status": "조회오류" if has_errors else "PDF없음",
+                "status": status,
                 "diagnostics": diagnostics,
             })
+            attempts_state[ticker] = {
+                "last_attempt_at": now_utc.isoformat(),
+                "status": status,
+                "retry_after_hours": _retry_after_hours(status, item["priority"]),
+            }
             time.sleep(DELAY_SECONDS)
             continue
 
         amount_total = float(frame["금액"].sum())
         if amount_total <= 0:
             results.append({**item, "status": "금액오류"})
+            attempts_state[ticker] = {
+                "last_attempt_at": now_utc.isoformat(),
+                "status": "금액오류",
+                "retry_after_hours": _retry_after_hours("금액오류", item["priority"]),
+            }
             continue
 
         name_col = next((c for c in frame.columns
@@ -173,9 +218,14 @@ def main():
             **item, "status": "성공", "as_of": frame.attrs.get("as_of"),
             "row_count": len(items), "weight_sum": round(sum(x[1] for x in items), 6),
         })
+        attempts_state.pop(ticker, None)
         time.sleep(DELAY_SECONDS)
 
     cache["updated_at"] = datetime.now(timezone.utc).isoformat()
+    state["updated_at"] = datetime.now(timezone.utc).isoformat()
+    state_tmp = STATE_PATH.with_suffix(".json.tmp")
+    state_tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    state_tmp.replace(STATE_PATH)
     tmp = CACHE_PATH.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     tmp.replace(CACHE_PATH)
@@ -187,10 +237,11 @@ def main():
         "max_per_run": MAX_PER_RUN,
         "queue_count": len(queue),
         "skipped_fresh": skipped_fresh,
+        "skipped_recent_failure": skipped_recent_failure,
         "attempted": len(results),
         "success": sum(x["status"] == "성공" for x in results),
         "failed": sum(x["status"] != "성공" for x in results),
-        "remaining_uncached_or_stale": max(0, len(queue) - skipped_fresh - len(results)),
+        "remaining_uncached_or_stale": max(0, len(queue) - skipped_fresh - skipped_recent_failure - len(results)),
         "results": results,
     }
     REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
