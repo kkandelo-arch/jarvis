@@ -37,7 +37,7 @@ def get_issuer_holdings(ticker):
             rows.append({"code": code, "name": str(row[name_col]).strip() if name_col is not None else code,
                          "value": value, "weight": weight / 100})
         if rows:
-            dates = re.findall(r"20\\d{2}[-.]\\d{2}[-.]\\d{2}", html)
+            dates = re.findall(r"20\d{2}[-.]\d{2}[-.]\d{2}", html)
             as_of = dates[-1].replace(".", "-") if dates else None
             frame = pd.DataFrame(rows).set_index("code")
             frame["금액"] = frame["value"]
