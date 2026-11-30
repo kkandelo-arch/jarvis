@@ -217,5 +217,5 @@
     }
   },
   "updated_at": "2026-11-30T22:58:30.339894+00:00",
-  "manual_retry_reason": "Re-evaluate six ETFs after COMPST_RTO weight fallback was added"
+  "manual_retry_reason": "Re-run six previously unweighted PDFs using COMPST_RTO fallback and full-row provenance"
 }
