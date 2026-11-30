@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 import requests
 from pykrx import stock
 from sec_company_facts import get_sec_company_quality
+from issuer_etf_holdings import get_issuer_holdings
 
 DART_API_KEY = os.environ["DART_API_KEY"]
 BASE_URL = "https://opendart.fss.or.kr/api"
@@ -53,6 +54,14 @@ def load_corp_map():
         return json.load(f).get("mapping", {})
 
 def find_holdings_date(ticker):
+    # KRX/pykrx 조회 실패 시 운용사 공식 구성종목 공시 페이지를 우선 사용한다.
+    try:
+        issuer_date, issuer_frame = get_issuer_holdings(ticker)
+        if issuer_frame is not None and not issuer_frame.empty:
+            print(f"[구성종목] {ticker} 운용사 공식 자료 사용: {issuer_date or '기준일 확인 필요'}")
+            return issuer_frame
+    except Exception as exc:
+        print(f"[경고] {ticker} 운용사 공식 구성종목 조회 실패: {exc}")
     for offset in range(10):
         day = (datetime.now() - timedelta(days=offset)).strftime("%Y%m%d")
         try:
