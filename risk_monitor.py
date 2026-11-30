@@ -1,5 +1,5 @@
 """
-DC 자비스 - 강화 모니터링 모듈 (v1.4 - 하락위험/상승모멘텀 분리 + 52주 데이터 검증)
+DC 자비스 - 강화 모니터링 모듈 (v1.5 - 하락위험/상승모멘텀 분리 + 52주 데이터 검증 + 검증모드 푸시 차단)
 holdings.json(보유종목, 최우선) + etf_top30.json(거래대금 상위) + custom_universe.json(임의추가)을
 합쳐서 1일 가격하락 위험과 상승 모멘텀을 분리하고, 250거래일 이상 자료로 52주 가격 위치를 점검
 보유종목은 변동폭과 무관하게 항상 기록하고, 그 외는 3% 이상 상승모멘텀 또는 하락위험을 기록
@@ -237,7 +237,12 @@ def main():
 
     print(json.dumps(output, ensure_ascii=False, indent=2))
 
-        # ===== 알림 발송 (건별 개별 발송 + 중복 발송 방지) =====
+        # 데이터 검증용 push 실행에서는 실제 사용자 푸시를 발송하지 않는다.
+    if os.environ.get("DISABLE_PUSH_NOTIFICATIONS", "").lower() in {"1", "true", "yes"}:
+        print("[알림 건너뜀] 검증 실행이므로 푸시 알림을 발송하지 않습니다.")
+        return
+
+    # ===== 알림 발송 (건별 개별 발송 + 중복 발송 방지) =====
     notify_state = load_notify_state()
     sent_count = 0
 
