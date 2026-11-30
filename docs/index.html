@@ -285,8 +285,8 @@
     <button id="chatSendBtn">➤</button>
   </div>
 </div>
-<div id="stockDetailOverlay" aria-hidden="true" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:450;align-items:flex-end;justify-content:center;padding:12px">
-  <section role="dialog" aria-modal="true" aria-labelledby="stockDetailTitle" style="background:var(--card);color:var(--text);width:100%;max-width:640px;max-height:82vh;overflow:auto;border-radius:16px;padding:18px">
+<div id="stockDetailOverlay" aria-hidden="true" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.62);z-index:10000;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain">
+  <section role="dialog" aria-modal="true" aria-labelledby="stockDetailTitle" style="position:relative;background:white;color:var(--text);width:100%;max-width:640px;max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;border-radius:16px;padding:18px;box-shadow:0 18px 60px rgba(15,23,42,.28);isolation:isolate">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
       <div><h2 id="stockDetailTitle" style="margin:0;font-size:18px">종목 상세</h2><div id="stockDetailTicker" class="item-reason"></div></div>
       <button class="icon-btn" id="closeStockDetailBtn" type="button" aria-label="상세 닫기">✕</button>
@@ -304,7 +304,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-11-30-06"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-11-30-07"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -472,7 +472,7 @@ async function pollUntilFresh(requestedAt) {
 
 async function loadDashboard() {
  try {
-  const [risk, discovery, portfolio, alerts, health, backtest, holdingsConfig, watchlistConfig, top30Config] = await Promise.all([
+  const [risk, discovery, portfolio, alerts, health, backtest, holdingsConfig, watchlistConfig, top30Config, rankingConfig] = await Promise.all([
     fetchJson("risk_score.json"),
     fetchJson("etf_discovery.json"),
     fetchJson("portfolio_snapshot.json"),
@@ -482,6 +482,7 @@ async function loadDashboard() {
     loadHoldings(),
     fetchJson("custom_universe.json"),
     fetchJson("etf_top30.json"),
+    fetchJson("etf_ranking.json"),
   ]);
 
   // 보유종목 원본을 기준으로 표시하고, 평가 스냅샷은 가격/손익 보조자료로만 사용
@@ -824,6 +825,9 @@ async function loadDashboard() {
     holdings: Array.isArray(holdingsConfig) ? holdingsConfig : [],
     watchlist: Array.isArray(watchlistConfig) ? watchlistConfig : [],
     top30: Array.isArray(top30Config?.top30) ? top30Config.top30 : [],
+    top30Timestamp: top30Config?.timestamp || null,
+    top30DataAsOf: top30Config?.data_as_of || null,
+    ranking: rankingConfig || {},
     alerts: Array.isArray(alerts?.alerts) ? alerts.alerts : []
   };
 
@@ -906,6 +910,8 @@ function openStockDetail(ticker, name) {
   const alert = (index.alerts || []).find((item) => String(item.ticker) === String(ticker));
   const overlay = document.getElementById("stockDetailOverlay");
   const content = document.getElementById("stockDetailContent");
+  const top30Item = (index.top30 || []).find((item) => String(item.ticker) === String(ticker));
+  const rankingItem = (index.ranking?.ranking || []).find((item) => String(item.ticker) === String(ticker));
   document.getElementById("stockDetailTitle").textContent = name || analysis?.name || holding?.name || ticker;
   document.getElementById("stockDetailTicker").textContent = ticker;
   content.replaceChildren();
@@ -923,9 +929,20 @@ function openStockDetail(ticker, name) {
     row.append(left, right);
     content.appendChild(row);
   };
+  addLine("종목코드", ticker);
   if (holding) {
     addLine("보유 수량", `${holding.quantity ?? "-"}주`);
     addLine("평균 매수가", holding.avg_price == null ? null : `${fmtNum(Number(holding.avg_price))}원`);
+    addLine("매수일", holding.purchase_date || "기록 없음");
+  }
+  if (top30Item) {
+    addLine("감시목록 구분", "최근 거래대금 상위 30개");
+    addLine("거래대금", top30Item.trading_value == null ? null : `${fmtNum(Math.round(Number(top30Item.trading_value)))}원`);
+    addLine("시가총액", top30Item.market_cap == null ? null : `${fmtNum(Math.round(Number(top30Item.market_cap)))}억원`);
+  }
+  if (rankingItem) {
+    const rank = (index.ranking.ranking || []).findIndex((item) => String(item.ticker) === String(ticker)) + 1;
+    addLine("전체 ETF 거래대금 순위", `${rank}위 / ${index.ranking.total_ranked || "-"}개`);
   }
   if (analysis) {
     addLine("기회 판정", analysis.decision);
@@ -943,17 +960,32 @@ function openStockDetail(ticker, name) {
     addLine("판정 사유", analysis.reason);
   }
   if (alert) addLine("최근 경보", alert.message || alert.level);
-  if (!holding && !analysis && !alert) {
-    const note = document.createElement("p");
-    note.className = "item-reason";
-    note.textContent = "현재 저장된 상세 분석 자료는 없습니다. 종목 기본 정보와 상세 데이터가 확보되면 이 화면에 표시됩니다.";
-    content.appendChild(note);
-  }
+  const analysisAsOf = index.discovery?.timestamp || null;
+  const rankingAsOf = index.ranking?.data_as_of || index.top30DataAsOf || null;
+  addLine("발굴·분석 자료 기준시각", analysisAsOf ? new Date(analysisAsOf).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }) : "자료 기준시각 미제공");
+  addLine("거래대금 자료 기준일", rankingAsOf || "자료 기준일 미제공");
+  const note = document.createElement("p");
+  note.className = "item-reason";
+  note.style.cssText = "margin-top:12px;padding:10px;background:#f8fafc;border-radius:8px;line-height:1.55";
+  note.textContent = analysis
+    ? "근거: ETF 발굴 데이터(etf_discovery.json). 수치가 없는 항목은 미수집 또는 산출 제외이며 0으로 간주하지 않습니다."
+    : (top30Item || rankingItem)
+      ? "근거: ETF 거래대금 순위·감시목록(etf_top30.json / etf_ranking.json). 이 자료는 매수 추천이나 개별 종목 분석 결과가 아닙니다."
+      : "저장된 분석 근거가 없습니다. 확인되지 않은 데이터로 투자 판단을 내리지 않습니다.";
+  content.appendChild(note);
   overlay.style.display = "flex";
   overlay.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  document.getElementById("closeStockDetailBtn").focus();
 }
 const mainRoot = document.getElementById("main");
 mainRoot.addEventListener("click", (event) => {
+  const addButton = event.target.closest("#dashboardAddHoldingBtn");
+  if (addButton) {
+    event.preventDefault();
+    document.getElementById("quickAddHoldingBtn").click();
+    return;
+  }
   const row = event.target.closest(".stock-open-row");
   if (row) openStockDetail(row.dataset.ticker, row.dataset.name);
 });
@@ -965,21 +997,20 @@ mainRoot.addEventListener("keydown", (event) => {
   openStockDetail(row.dataset.ticker, row.dataset.name);
 });
 const detailOverlay = document.getElementById("stockDetailOverlay");
-document.getElementById("closeStockDetailBtn").addEventListener("click", () => {
+function closeStockDetail() {
   detailOverlay.style.display = "none";
   detailOverlay.setAttribute("aria-hidden", "true");
-});
+  document.body.style.overflow = "";
+}
+document.getElementById("closeStockDetailBtn").addEventListener("click", closeStockDetail);
 detailOverlay.addEventListener("click", (event) => {
-  if (event.target === detailOverlay) {
-    detailOverlay.style.display = "none";
-    detailOverlay.setAttribute("aria-hidden", "true");
-  }
+  if (event.target === detailOverlay) closeStockDetail();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && detailOverlay.style.display !== "none") closeStockDetail();
 });
 
-// 대시보드 상단에서 바로 신규 보유종목 등록창을 엽니다.
-document.getElementById("dashboardAddHoldingBtn")?.addEventListener("click", () => {
-  document.getElementById("quickAddHoldingBtn").click();
-});
+// 대시보드 상단과 카드 내부 버튼은 동일한 등록 흐름을 사용합니다.
 document.getElementById("quickAddHoldingBtn").addEventListener("click", async () => {
   const button = document.getElementById("quickAddHoldingBtn");
   button.disabled = true;
@@ -1233,12 +1264,23 @@ async function fetchHoldingsFromWorker() {
 
 // Worker 조회가 가능하면 서버 원본을 우선 사용하고, 조회 장애 때만 공개 JSON으로 화면을 표시합니다.
 async function loadHoldings() {
-  try { return await fetchHoldingsFromWorker(); }
-  catch (workerError) {
-    const fallback = await fetchJson("holdings.json");
-    if (Array.isArray(fallback)) return fallback;
-    throw workerError;
+  // Worker가 오래된 목록을 반환해도 GitHub holdings 스냅샷의 신규 ticker를 누락하지 않도록 병합합니다.
+  const [workerResult, snapshotResult] = await Promise.allSettled([
+    fetchHoldingsFromWorker(),
+    fetchJson("holdings.json")
+  ]);
+  const workerRows = workerResult.status === "fulfilled" && Array.isArray(workerResult.value) ? workerResult.value : [];
+  const snapshotRows = snapshotResult.status === "fulfilled" && Array.isArray(snapshotResult.value) ? snapshotResult.value : [];
+  if (workerResult.status === "rejected" && snapshotResult.status === "rejected") {
+    throw workerResult.reason || new Error("보유종목 원본을 불러오지 못했습니다.");
   }
+  const merged = new Map();
+  for (const item of snapshotRows) if (item?.ticker) merged.set(String(item.ticker), item);
+  for (const item of workerRows) if (item?.ticker) {
+    const key = String(item.ticker);
+    merged.set(key, { ...merged.get(key), ...item });
+  }
+  return [...merged.values()];
 }
 
 async function postAction(path, body) {
@@ -1259,12 +1301,10 @@ async function waitForHolding(ticker, expectedQuantity, timeoutMs = 15000) {
   const startedAt = Date.now();
   while (Date.now() - startedAt < timeoutMs) {
     try {
-      const holdings = await fetchHoldingsFromWorker();
-      const saved = holdings.find((item) => item.ticker === ticker);
+      const holdings = await loadHoldings();
+      const saved = holdings.find((item) => String(item.ticker) === String(ticker));
       if (saved && Number(saved.quantity) === expectedQuantity) return saved;
-    } catch (error) {
-      // Worker의 원본 조회가 일시적으로 실패하면 짧은 간격으로 재시도합니다.
-    }
+    } catch (error) {}
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
   return null;
