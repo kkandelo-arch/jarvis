@@ -317,16 +317,19 @@ def main():
 
             smart_score = smart_score_map.get(ticker)
             smart_available = smart_score is not None
-            if smart_score is None:
-                smart_score = 50
 
-            total_score = round(
-                mom_score * 0.30
-                + band_score * 0.15
-                + macro_score * 0.10
-                + supply_score * 0.25
-                + smart_score * 0.20
-            )
+            # DART 미확보는 50점(중립)으로 대체하지 않는다. 실제 확보된 지표만 재가중한다.
+            base_metrics = {
+                "momentum": (mom_score, 0.30, mom_raw is not None),
+                "band_52w": (band_score, 0.15, band_raw is not None),
+                "macro": (macro_score, 0.10, macro_score is not None),
+                "supply": (supply_score, 0.25, supply_raw is not None),
+                "dart_financial_quality": (smart_score, 0.20, smart_available),
+            }
+            available_metrics = {k: v for k, v in base_metrics.items() if v[2] and v[0] is not None}
+            available_weight = sum(v[1] for v in available_metrics.values())
+            total_score = (round(sum(v[0] * v[1] for v in available_metrics.values()) / available_weight)
+                           if available_weight else 0)
 
             confidence = confidence_map.get(
                 ticker,
@@ -365,6 +368,7 @@ def main():
                         "supply_score": supply_score,
                         "smart_score": smart_score,
                         "smart_score_available": smart_available,
+                        "dart_scoring_model": "financial_quality_v1" if smart_available else None,
                     },
                 }
             )
@@ -384,13 +388,11 @@ def main():
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "macro_composite_score": macro_composite,
         "scanned_count": len(results),
-        "ranking_basis": "adjusted_score (5지표 가중합산 x 백테스트 신뢰도), 기본목록은 거래대금 상위 자동선정",
+        "ranking_basis": "가용 지표 원가중치 재정규화 후 백테스트 신뢰도 반영; 미확보 DART는 중립점수로 대체하지 않음",
         "weights": {
-            "momentum": 0.30,
-            "band_52w": 0.15,
-            "macro": 0.10,
-            "supply": 0.25,
-            "dart_smart": 0.20,
+            "base": {"momentum": 0.30, "band_52w": 0.15, "macro": 0.10,
+                     "supply": 0.25, "dart_financial_quality": 0.20},
+            "missing_metric_policy": "가용 지표만 원가중치 재정규화",
         },
         "note": "판단(decision)은 매수후보/관심종목/관망/제외권장 4단계. 신뢰도 낮음이면 한 단계 강등.",
         "top5": top5,
