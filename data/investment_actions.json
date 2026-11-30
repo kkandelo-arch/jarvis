@@ -113,7 +113,9 @@
       "dart_scored_holdings_count": 4,
       "dart_freshness_coverage_pct": 88.9,
       "dart_report_periods": [
-        "2026 3분기 누적"
+        "2026 1분기",
+        "2026 3분기 누적",
+        "2026 반기 누적"
       ],
       "dart_oldest_filing_date": "20261113",
       "dart_as_of": "2026-11-30T12:29:15.356289+00:00",
@@ -149,7 +151,8 @@
       "dart_scored_holdings_count": 4,
       "dart_freshness_coverage_pct": 84.4,
       "dart_report_periods": [
-        "2026 3분기 누적"
+        "2026 3분기 누적",
+        "2026 반기 누적"
       ],
       "dart_oldest_filing_date": "20261116",
       "dart_as_of": "2026-11-30T12:29:15.356289+00:00",
@@ -167,7 +170,8 @@
       "dart_scored_holdings_count": 4,
       "dart_freshness_coverage_pct": 84.5,
       "dart_report_periods": [
-        "2026 3분기 누적"
+        "2026 3분기 누적",
+        "2026 반기 누적"
       ],
       "dart_oldest_filing_date": "20261116",
       "dart_as_of": "2026-11-30T12:29:15.356289+00:00",
@@ -203,6 +207,7 @@
       "dart_scored_holdings_count": 4,
       "dart_freshness_coverage_pct": 74.1,
       "dart_report_periods": [
+        "2025 전년도 연간",
         "2026 3분기 누적"
       ],
       "dart_oldest_filing_date": "20261113",
@@ -239,6 +244,7 @@
       "dart_scored_holdings_count": 2,
       "dart_freshness_coverage_pct": 38.3,
       "dart_report_periods": [
+        "2026 1분기",
         "2026 3분기 누적"
       ],
       "dart_oldest_filing_date": "20261113",
@@ -275,6 +281,7 @@
       "dart_scored_holdings_count": 3,
       "dart_freshness_coverage_pct": 79.1,
       "dart_report_periods": [
+        "2026 1분기",
         "2026 3분기 누적"
       ],
       "dart_oldest_filing_date": "20261113",
@@ -465,6 +472,7 @@
       "dart_scored_holdings_count": 2,
       "dart_freshness_coverage_pct": 44.9,
       "dart_report_periods": [
+        "2026 1분기",
         "2026 3분기 누적"
       ],
       "dart_oldest_filing_date": "20261113",
@@ -535,6 +543,7 @@
       "dart_scored_holdings_count": 3,
       "dart_freshness_coverage_pct": 76.4,
       "dart_report_periods": [
+        "2026 1분기",
         "2026 3분기 누적"
       ],
       "dart_oldest_filing_date": "20261116",

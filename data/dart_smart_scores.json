@@ -151,7 +151,8 @@
       "dart_applicable": true,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
-        "2026 3분기 누적"
+        "2026 3분기 누적",
+        "2026 반기 누적"
       ],
       "oldest_filing_date": "20261116",
       "status": "정상",
@@ -255,8 +256,8 @@
             "current_ratio_pct": 74.27,
             "operating_cashflow_to_net_income": null
           },
-          "source_period": "2026 3분기 누적",
-          "source_report_code": "11014",
+          "source_period": "2026 반기 누적",
+          "source_report_code": "11012",
           "fs_div": "CFS",
           "filing_date": "20261116",
           "data_age_days": 14,
@@ -511,7 +512,7 @@
         "2026 3분기 누적"
       ],
       "oldest_filing_date": "20261113",
-      "status": "정상",
+      "status": "자료 신뢰도/커버리지 부족",
       "holdings": [
         {
           "stock_code": "005930",
@@ -641,10 +642,11 @@
       "dart_applicable": true,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
+        "2026 1분기",
         "2026 3분기 누적"
       ],
-      "oldest_filing_date": "20261113",
-      "status": "정상",
+      "oldest_filing_date": "20260514",
+      "status": "자료 신뢰도/커버리지 부족",
       "holdings": [
         {
           "stock_code": "005930",
@@ -774,10 +776,11 @@
       "dart_applicable": true,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
+        "2026 1분기",
         "2026 3분기 누적"
       ],
-      "oldest_filing_date": "20261116",
-      "status": "정상",
+      "oldest_filing_date": "20260515",
+      "status": "자료 신뢰도/커버리지 부족",
       "holdings": [
         {
           "stock_code": "005930",
@@ -907,7 +910,8 @@
       "dart_applicable": true,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
-        "2026 3분기 누적"
+        "2026 3분기 누적",
+        "2026 반기 누적"
       ],
       "oldest_filing_date": "20261116",
       "status": "정상",
@@ -1011,8 +1015,8 @@
             "current_ratio_pct": 74.27,
             "operating_cashflow_to_net_income": null
           },
-          "source_period": "2026 3분기 누적",
-          "source_report_code": "11014",
+          "source_period": "2026 반기 누적",
+          "source_report_code": "11012",
           "fs_div": "CFS",
           "filing_date": "20261116",
           "data_age_days": 14,
@@ -1078,7 +1082,7 @@
         "2026 3분기 누적"
       ],
       "oldest_filing_date": "20261113",
-      "status": "정상",
+      "status": "자료 신뢰도/커버리지 부족",
       "holdings": [
         {
           "stock_code": "005930",
@@ -1245,9 +1249,10 @@
       "dart_applicable": true,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
+        "2025 전년도 연간",
         "2026 3분기 누적"
       ],
-      "oldest_filing_date": "20261113",
+      "oldest_filing_date": "20260708",
       "status": "정상",
       "holdings": [
         {
@@ -1275,11 +1280,11 @@
             "current_ratio_pct": 1087.21,
             "operating_cashflow_to_net_income": null
           },
-          "source_period": "2026 3분기 누적",
-          "source_report_code": "11014",
+          "source_period": "2025 전년도 연간",
+          "source_report_code": "11011",
           "fs_div": "CFS",
-          "filing_date": "20261116",
-          "data_age_days": 14,
+          "filing_date": "20260708",
+          "data_age_days": 145,
           "freshness_status": "신선",
           "fresh_for_scoring": true,
           "data_quality_status": "검증 통과",
@@ -1548,7 +1553,7 @@
         "2026 3분기 누적"
       ],
       "oldest_filing_date": "20261116",
-      "status": "정상",
+      "status": "자료 신뢰도/커버리지 부족",
       "holdings": [
         {
           "stock_code": "005930",
@@ -1791,7 +1796,7 @@
         "2026 3분기 누적"
       ],
       "oldest_filing_date": "20261116",
-      "status": "정상",
+      "status": "자료 신뢰도/커버리지 부족",
       "holdings": [
         {
           "stock_code": "000660",
@@ -1887,7 +1892,7 @@
         "2026 3분기 누적"
       ],
       "oldest_filing_date": "20261116",
-      "status": "정상",
+      "status": "자료 신뢰도/커버리지 부족",
       "holdings": [
         {
           "stock_code": "005930",
@@ -1980,6 +1985,7 @@
       "dart_applicable": true,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
+        "2026 1분기",
         "2026 3분기 누적"
       ],
       "oldest_filing_date": "20261113",
@@ -2077,7 +2083,7 @@
         "2026 3분기 누적"
       ],
       "oldest_filing_date": "20261113",
-      "status": "정상",
+      "status": "자료 신뢰도/커버리지 부족",
       "holdings": [
         {
           "stock_code": "005930",
@@ -2244,9 +2250,11 @@
       "dart_applicable": true,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
-        "2026 3분기 누적"
+        "2026 1분기",
+        "2026 3분기 누적",
+        "2026 반기 누적"
       ],
-      "oldest_filing_date": "20261113",
+      "oldest_filing_date": "20260515",
       "status": "정상",
       "holdings": [
         {
@@ -2275,11 +2283,11 @@
             "current_ratio_pct": 95.77,
             "operating_cashflow_to_net_income": null
           },
-          "source_period": "2026 3분기 누적",
-          "source_report_code": "11014",
+          "source_period": "2026 반기 누적",
+          "source_report_code": "11012",
           "fs_div": "CFS",
-          "filing_date": "20261113",
-          "data_age_days": 17,
+          "filing_date": "20260813",
+          "data_age_days": 109,
           "freshness_status": "신선",
           "fresh_for_scoring": true,
           "data_quality_status": "검증 필요",
@@ -2431,7 +2439,7 @@
         "2026 3분기 누적"
       ],
       "oldest_filing_date": "20261113",
-      "status": "정상",
+      "status": "자료 신뢰도/커버리지 부족",
       "holdings": [
         {
           "stock_code": "005930",
@@ -2598,6 +2606,7 @@
       "dart_applicable": true,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
+        "2026 1분기",
         "2026 3분기 누적"
       ],
       "oldest_filing_date": "20261113",
@@ -2922,7 +2931,7 @@
         "2026 3분기 누적"
       ],
       "oldest_filing_date": "20261116",
-      "status": "정상",
+      "status": "자료 신뢰도/커버리지 부족",
       "holdings": [
         {
           "stock_code": "000660",
