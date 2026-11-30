@@ -1,14 +1,14 @@
 {
-  "timestamp": "2026-11-30T21:54:21.165440+00:00",
-  "source": "KRX PDF (pykrx)",
+  "timestamp": "2026-11-30T22:06:53.058229+00:00",
+  "source": "KRX PDF (upstream pykrx authenticated session)",
   "selection": "portfolio_then_buy_review_then_buy_wait",
   "max_per_run": 20,
   "queue_count": 107,
-  "skipped_fresh": 15,
+  "skipped_fresh": 24,
   "attempted": 20,
-  "success": 8,
-  "failed": 12,
-  "remaining_uncached_or_stale": 72,
+  "success": 3,
+  "failed": 17,
+  "remaining_uncached_or_stale": 63,
   "results": [
     {
       "ticker": "0183J0",
@@ -18,6 +18,7 @@
       "score": null,
       "status": "PDF없음",
       "diagnostics": {
+        "auth": "authenticated",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -54,6 +55,7 @@
       "score": null,
       "status": "PDF없음",
       "diagnostics": {
+        "auth": "authenticated",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -90,6 +92,7 @@
       "score": 85,
       "status": "PDF없음",
       "diagnostics": {
+        "auth": "authenticated",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -126,6 +129,7 @@
       "score": 81,
       "status": "PDF없음",
       "diagnostics": {
+        "auth": "authenticated",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -162,6 +166,7 @@
       "score": 77,
       "status": "PDF없음",
       "diagnostics": {
+        "auth": "authenticated",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -198,6 +203,7 @@
       "score": 78,
       "status": "PDF없음",
       "diagnostics": {
+        "auth": "authenticated",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -234,6 +240,7 @@
       "score": 78,
       "status": "PDF없음",
       "diagnostics": {
+        "auth": "authenticated",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -270,6 +277,7 @@
       "score": 77,
       "status": "PDF없음",
       "diagnostics": {
+        "auth": "authenticated",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -299,39 +307,6 @@
       }
     },
     {
-      "ticker": "228810",
-      "name": "TIGER 미디어컨텐츠",
-      "brand": "TIGER",
-      "priority": "매수 대기",
-      "score": 72,
-      "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 12,
-      "weight_sum": 1.0
-    },
-    {
-      "ticker": "336160",
-      "name": "RISE 금융채액티브",
-      "brand": "RISE",
-      "priority": "매수 대기",
-      "score": 72,
-      "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 12,
-      "weight_sum": 1.0
-    },
-    {
-      "ticker": "365000",
-      "name": "TIGER 인터넷TOP10",
-      "brand": "TIGER",
-      "priority": "매수 대기",
-      "score": 72,
-      "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 11,
-      "weight_sum": 1.0
-    },
-    {
       "ticker": "498610",
       "name": "RISE 인도디지털성장",
       "brand": "RISE",
@@ -339,6 +314,7 @@
       "score": 72,
       "status": "PDF없음",
       "diagnostics": {
+        "auth": "authenticated",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -375,6 +351,7 @@
       "score": 71,
       "status": "PDF없음",
       "diagnostics": {
+        "auth": "authenticated",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -404,162 +381,221 @@
       }
     },
     {
-      "ticker": "256440",
-      "name": "ACE MSCI인도네시아(합성)",
+      "ticker": "479730",
+      "name": "TIGER 인도빌리언컨슈머",
+      "brand": "TIGER",
+      "priority": "매수 대기",
+      "score": 70,
+      "status": "PDF없음",
+      "diagnostics": {
+        "auth": "authenticated",
+        "attempted_dates": [
+          "20261201",
+          "20261130",
+          "20261129",
+          "20261128",
+          "20261127",
+          "20261126",
+          "20261125",
+          "20261124",
+          "20261123",
+          "20261122"
+        ],
+        "empty_dates": [
+          "20261201",
+          "20261130",
+          "20261129",
+          "20261128",
+          "20261127",
+          "20261126",
+          "20261125",
+          "20261124",
+          "20261123",
+          "20261122"
+        ],
+        "errors": [],
+        "error_count": 0
+      }
+    },
+    {
+      "ticker": "0002C0",
+      "name": "에셋플러스 인도일등기업포커스20액티브",
+      "brand": "에셋플러스",
+      "priority": "매수 대기",
+      "score": 69,
+      "status": "PDF없음",
+      "diagnostics": {
+        "auth": "authenticated",
+        "attempted_dates": [
+          "20261201",
+          "20261130",
+          "20261129",
+          "20261128",
+          "20261127",
+          "20261126",
+          "20261125",
+          "20261124",
+          "20261123",
+          "20261122"
+        ],
+        "empty_dates": [
+          "20261201",
+          "20261130",
+          "20261129",
+          "20261128",
+          "20261127",
+          "20261126",
+          "20261125",
+          "20261124",
+          "20261123",
+          "20261122"
+        ],
+        "errors": [],
+        "error_count": 0
+      }
+    },
+    {
+      "ticker": "453640",
+      "name": "KODEX 미국S&P500헬스케어",
+      "brand": "KODEX",
+      "priority": "매수 대기",
+      "score": 69,
+      "status": "PDF없음",
+      "diagnostics": {
+        "auth": "authenticated",
+        "attempted_dates": [
+          "20261201",
+          "20261130",
+          "20261129",
+          "20261128",
+          "20261127",
+          "20261126",
+          "20261125",
+          "20261124",
+          "20261123",
+          "20261122"
+        ],
+        "empty_dates": [
+          "20261201",
+          "20261130",
+          "20261129",
+          "20261128",
+          "20261127",
+          "20261126",
+          "20261125",
+          "20261124",
+          "20261123",
+          "20261122"
+        ],
+        "errors": [],
+        "error_count": 0
+      }
+    },
+    {
+      "ticker": "453810",
+      "name": "KODEX 인도Nifty50",
+      "brand": "KODEX",
+      "priority": "매수 대기",
+      "score": 69,
+      "status": "PDF없음",
+      "diagnostics": {
+        "auth": "authenticated",
+        "attempted_dates": [
+          "20261201",
+          "20261130",
+          "20261129",
+          "20261128",
+          "20261127",
+          "20261126",
+          "20261125",
+          "20261124",
+          "20261123",
+          "20261122"
+        ],
+        "empty_dates": [
+          "20261201",
+          "20261130",
+          "20261129",
+          "20261128",
+          "20261127",
+          "20261126",
+          "20261125",
+          "20261124",
+          "20261123",
+          "20261122"
+        ],
+        "errors": [],
+        "error_count": 0
+      }
+    },
+    {
+      "ticker": "458750",
+      "name": "TIGER 미국배당다우존스타겟커버드콜1호",
+      "brand": "TIGER",
+      "priority": "매수 대기",
+      "score": 69,
+      "status": "PDF없음",
+      "diagnostics": {
+        "auth": "authenticated",
+        "attempted_dates": [
+          "20261201",
+          "20261130",
+          "20261129",
+          "20261128",
+          "20261127",
+          "20261126",
+          "20261125",
+          "20261124",
+          "20261123",
+          "20261122"
+        ],
+        "empty_dates": [
+          "20261201",
+          "20261130",
+          "20261129",
+          "20261128",
+          "20261127",
+          "20261126",
+          "20261125",
+          "20261124",
+          "20261123",
+          "20261122"
+        ],
+        "errors": [],
+        "error_count": 0
+      }
+    },
+    {
+      "ticker": "181480",
+      "name": "ACE 미국부동산리츠(합성 H)",
       "brand": "ACE",
       "priority": "매수 대기",
-      "score": 71,
+      "score": 68,
       "status": "성공",
       "as_of": "2026-12-01",
       "row_count": 3,
       "weight_sum": 1.0
     },
     {
-      "ticker": "289670",
-      "name": "PLUS 국채선물10년",
-      "brand": "PLUS",
-      "priority": "매수 대기",
-      "score": 71,
-      "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 3,
-      "weight_sum": 1.0
-    },
-    {
-      "ticker": "469070",
-      "name": "RISE AI&로봇",
-      "brand": "RISE",
-      "priority": "매수 대기",
-      "score": 70,
-      "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 36,
-      "weight_sum": 1.0
-    },
-    {
-      "ticker": "152380",
-      "name": "KODEX 국채선물10년",
-      "brand": "KODEX",
-      "priority": "매수 대기",
-      "score": 70,
-      "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 3,
-      "weight_sum": 1.0
-    },
-    {
-      "ticker": "479730",
-      "name": "TIGER 인도빌리언컨슈머",
+      "ticker": "307510",
+      "name": "TIGER 의료기기",
       "brand": "TIGER",
       "priority": "매수 대기",
-      "score": 70,
-      "status": "PDF없음",
-      "diagnostics": {
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
-        ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
-        ],
-        "errors": [],
-        "error_count": 0
-      }
-    },
-    {
-      "ticker": "0002C0",
-      "name": "에셋플러스 인도일등기업포커스20액티브",
-      "brand": "에셋플러스",
-      "priority": "매수 대기",
-      "score": 69,
-      "status": "PDF없음",
-      "diagnostics": {
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
-        ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
-        ],
-        "errors": [],
-        "error_count": 0
-      }
-    },
-    {
-      "ticker": "0184L0",
-      "name": "PLUS 중기종합채권(A-이상)액티브",
-      "brand": "PLUS",
-      "priority": "매수 대기",
-      "score": 69,
+      "score": 68,
       "status": "성공",
       "as_of": "2026-12-01",
-      "row_count": 21,
+      "row_count": 50,
       "weight_sum": 1.0
     },
     {
-      "ticker": "469070",
-      "name": "RISE AI&로봇",
-      "brand": "RISE",
-      "priority": "매수 대기",
-      "score": 70,
-      "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 36,
-      "weight_sum": 1.0
-    },
-    {
-      "ticker": "152380",
-      "name": "KODEX 국채선물10년",
-      "brand": "KODEX",
-      "priority": "매수 대기",
-      "score": 70,
-      "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 3,
-      "weight_sum": 1.0
-    },
-    {
-      "ticker": "479730",
-      "name": "TIGER 인도빌리언컨슈머",
+      "ticker": "465670",
+      "name": "TIGER 미국캐시카우100",
       "brand": "TIGER",
       "priority": "매수 대기",
-      "score": 70,
+      "score": 68,
       "status": "PDF없음",
       "diagnostics": {
+        "auth": "authenticated",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -589,13 +625,14 @@
       }
     },
     {
-      "ticker": "0002C0",
-      "name": "에셋플러스 인도일등기업포커스20액티브",
-      "brand": "에셋플러스",
+      "ticker": "475350",
+      "name": "RISE 버크셔포트폴리오TOP10",
+      "brand": "RISE",
       "priority": "매수 대기",
-      "score": 69,
+      "score": 68,
       "status": "PDF없음",
       "diagnostics": {
+        "auth": "authenticated",
         "attempted_dates": [
           "20261201",
           "20261130",
@@ -625,40 +662,15 @@
       }
     },
     {
-      "ticker": "0184L0",
-      "name": "PLUS 중기종합채권(A-이상)액티브",
-      "brand": "PLUS",
+      "ticker": "0001P0",
+      "name": "마이티 바이오시밀러&CDMO액티브",
+      "brand": "마이티",
       "priority": "매수 대기",
-      "score": 69,
-      "status": "PDF없음",
-      "diagnostics": {
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
-        ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
-        ],
-        "errors": [],
-        "error_count": 0
-      }
+      "score": 68,
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 24,
+      "weight_sum": 1.0
     }
   ]
 }
