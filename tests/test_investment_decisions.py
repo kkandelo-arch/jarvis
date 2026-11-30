@@ -1,5 +1,5 @@
 import unittest
-from investment_decisions import calculate_opportunity, classify_action, build_investment_actions
+from investment_decisions import calculate_opportunity, classify_action, classify_opportunity_action, classify_holding_action, build_investment_actions
 
 
 class InvestmentDecisionTests(unittest.TestCase):
