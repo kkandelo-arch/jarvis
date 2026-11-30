@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-30T17:11:06.033043+00:00",
+  "timestamp": "2026-11-30T17:18:46.803534+00:00",
   "engine_version": "3.0",
   "scoring_model": "financial_quality_v3_all_holdings_multi_market",
   "analysis_scope": "보유 ETF + 거래대금 상위 30개 + 1차 발굴 매수후보/고득점 관심종목",
@@ -24,6 +24,8 @@
       "fresh_scored_holdings_count": 154,
       "holdings_count": 202,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -6328,6 +6330,8 @@
       "fresh_scored_holdings_count": 83,
       "holdings_count": 151,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -9657,6 +9661,8 @@
       "fresh_scored_holdings_count": 153,
       "holdings_count": 201,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -15920,6 +15926,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -15934,6 +15942,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -15948,6 +15958,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -15962,6 +15974,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -15975,6 +15989,8 @@
       "fresh_scored_holdings_count": 6,
       "holdings_count": 11,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -16235,6 +16251,8 @@
       "fresh_scored_holdings_count": 13,
       "holdings_count": 22,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -16774,6 +16792,8 @@
       "fresh_scored_holdings_count": 7,
       "holdings_count": 11,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -17073,6 +17093,8 @@
       "fresh_scored_holdings_count": 83,
       "holdings_count": 151,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -20402,6 +20424,8 @@
       "fresh_scored_holdings_count": 12,
       "holdings_count": 16,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -20902,6 +20926,8 @@
       "fresh_scored_holdings_count": 7,
       "holdings_count": 16,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -21201,6 +21227,8 @@
       "fresh_scored_holdings_count": 153,
       "holdings_count": 201,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -27463,6 +27491,8 @@
       "fresh_scored_holdings_count": 151,
       "holdings_count": 202,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 85.7,
       "report_periods": [
         "2026 3분기 누적"
@@ -33641,6 +33671,8 @@
       "fresh_scored_holdings_count": 76,
       "holdings_count": 121,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 90.5,
       "report_periods": [
         "2026 3분기 누적"
@@ -36719,6 +36751,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -36732,6 +36766,8 @@
       "fresh_scored_holdings_count": 1,
       "holdings_count": 10,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 52.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -36790,6 +36826,8 @@
       "fresh_scored_holdings_count": 63,
       "holdings_count": 99,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 78.5,
       "report_periods": [
         "2026 3분기 누적"
@@ -39363,6 +39401,8 @@
       "fresh_scored_holdings_count": 14,
       "holdings_count": 21,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -39951,6 +39991,8 @@
       "fresh_scored_holdings_count": 12,
       "holdings_count": 21,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -40449,6 +40491,8 @@
       "fresh_scored_holdings_count": 11,
       "holdings_count": 13,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -40933,6 +40977,8 @@
       "fresh_scored_holdings_count": 5,
       "holdings_count": 11,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -41151,6 +41197,8 @@
       "fresh_scored_holdings_count": 13,
       "holdings_count": 19,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -41694,6 +41742,8 @@
       "fresh_scored_holdings_count": 7,
       "holdings_count": 12,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적",
@@ -42005,6 +42055,8 @@
       "fresh_scored_holdings_count": 18,
       "holdings_count": 26,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -42757,6 +42809,8 @@
       "fresh_scored_holdings_count": 1,
       "holdings_count": 6,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 50.1,
       "report_periods": [
         "2026 3분기 누적"
@@ -42816,6 +42870,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -42844,6 +42900,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -42858,6 +42916,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -42871,6 +42931,8 @@
       "fresh_scored_holdings_count": 5,
       "holdings_count": 11,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -43090,6 +43152,8 @@
       "fresh_scored_holdings_count": 6,
       "holdings_count": 16,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -43349,6 +43413,8 @@
       "fresh_scored_holdings_count": 7,
       "holdings_count": 11,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -43649,6 +43715,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -43662,6 +43730,8 @@
       "fresh_scored_holdings_count": 0,
       "holdings_count": 10,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 45.5,
       "report_periods": [],
       "oldest_filing_date": null,
@@ -43680,6 +43750,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -43693,6 +43765,8 @@
       "fresh_scored_holdings_count": 7,
       "holdings_count": 17,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -43991,6 +44065,8 @@
       "fresh_scored_holdings_count": 20,
       "holdings_count": 51,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -44806,6 +44882,8 @@
       "fresh_scored_holdings_count": 21,
       "holdings_count": 27,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -45663,6 +45741,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -45691,6 +45771,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -45705,6 +45787,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -45718,6 +45802,8 @@
       "fresh_scored_holdings_count": 14,
       "holdings_count": 21,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -46296,6 +46382,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -46323,6 +46411,8 @@
       "fresh_scored_holdings_count": 9,
       "holdings_count": 11,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -46701,6 +46791,8 @@
       "fresh_scored_holdings_count": 5,
       "holdings_count": 18,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -46918,6 +47010,8 @@
       "fresh_scored_holdings_count": 21,
       "holdings_count": 49,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -47773,6 +47867,8 @@
       "fresh_scored_holdings_count": 18,
       "holdings_count": 26,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -48522,6 +48618,8 @@
       "fresh_scored_holdings_count": 14,
       "holdings_count": 30,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -49099,6 +49197,8 @@
       "fresh_scored_holdings_count": 9,
       "holdings_count": 12,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -49491,6 +49591,8 @@
       "fresh_scored_holdings_count": 4,
       "holdings_count": 11,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -49671,6 +49773,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -49685,6 +49789,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -49726,6 +49832,8 @@
       "fresh_scored_holdings_count": 18,
       "holdings_count": 36,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -50465,6 +50573,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -50507,6 +50617,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -50521,6 +50633,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -50535,6 +50649,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -50549,6 +50665,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -50562,6 +50680,8 @@
       "fresh_scored_holdings_count": 10,
       "holdings_count": 16,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -50994,6 +51114,8 @@
       "fresh_scored_holdings_count": 29,
       "holdings_count": 50,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -52173,6 +52295,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -52187,6 +52311,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -52200,6 +52326,8 @@
       "fresh_scored_holdings_count": 13,
       "holdings_count": 24,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -52736,6 +52864,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -52749,6 +52879,8 @@
       "fresh_scored_holdings_count": 9,
       "holdings_count": 23,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
@@ -53126,6 +53258,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -53154,6 +53288,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -53168,6 +53304,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -53210,6 +53348,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -53224,6 +53364,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -53238,6 +53380,8 @@
       "dart_applicable": null,
       "dart_applicable_weight_pct": null,
       "holdings": [],
+      "holdings_source": "금액 합계 0",
+      "holdings_as_of": "20261130",
       "status": "구성종목 데이터 미확보: DART 점수 미반영"
     },
     {
@@ -53251,6 +53395,8 @@
       "fresh_scored_holdings_count": 15,
       "holdings_count": 29,
       "dart_applicable": true,
+      "holdings_source": "기존 캐시(원천 미기록)",
+      "holdings_as_of": null,
       "dart_applicable_weight_pct": 100.0,
       "report_periods": [
         "2026 3분기 누적"
