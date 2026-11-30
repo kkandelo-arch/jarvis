@@ -109,6 +109,9 @@ def load_etf_holdings_cache():
                 "source": entry.get("source"), "source_type": entry.get("source_type"),
                 "composition_type": entry.get("composition_type"),
                 "data_definition": entry.get("data_definition"),
+                "weight_source": entry.get("weight_source"),
+                "weight_sum": entry.get("weight_sum", sum(float(x[1]) for x in entry.get("items", []))),
+                "weight_coverage_pct": entry.get("weight_coverage_pct", min(100, sum(float(x[1]) for x in entry.get("items", [])) * 100)),
                 "as_of": entry.get("as_of"), "full_list": entry.get("full_list"),
                 "row_count": entry.get("row_count", len(entry.get("items", []))),
             }
@@ -142,6 +145,9 @@ def get_top_holdings(ticker, allow_fetch=True):
             "source_type": cached.get("source_type"),
             "composition_type": cached.get("composition_type"),
             "data_definition": cached.get("data_definition"),
+            "weight_source": cached.get("weight_source"),
+            "weight_sum": cached.get("weight_sum", sum(float(x[1]) for x in cached.get("items", []))),
+            "weight_coverage_pct": cached.get("weight_coverage_pct", min(100, sum(float(x[1]) for x in cached.get("items", [])) * 100)),
             "as_of": cached.get("as_of"),
             "full_list": cached.get("full_list"),
             "row_count": cached.get("row_count", len(cached.get("items", []))),
@@ -155,10 +161,21 @@ def get_top_holdings(ticker, allow_fetch=True):
         ETF_HOLDINGS_META[ticker] = {"source": "조회 실패", "as_of": None}
         return []
     frame = frame.copy()
-    frame["금액"] = frame["금액"].astype(float)
-    total = frame["금액"].sum()
-    if total <= 0:
-        ETF_HOLDINGS_META[ticker] = {"source": "금액 합계 0", "as_of": frame.attrs.get("as_of")}
+    if "정규화비중" in frame.columns:
+        frame["weight"] = frame["정규화비중"].map(amount)
+        weight_source = frame.attrs.get("weight_source", "COMPST_RTO")
+    else:
+        frame["금액"] = frame["금액"].map(amount)
+        total = sum(x for x in frame["금액"].tolist() if x is not None and x > 0)
+        if total <= 0:
+            ETF_HOLDINGS_META[ticker] = {"source": "가중치 미제공", "as_of": frame.attrs.get("as_of")}
+            return []
+        frame["weight"] = frame["금액"].map(lambda x: x / total if x is not None and x > 0 else None)
+        weight_source = "VALU_AMT"
+    frame = frame[frame["weight"].map(lambda x: x is not None and x > 0)].copy()
+    total_weight = sum(float(x) for x in frame["weight"].tolist())
+    if total_weight <= 0:
+        ETF_HOLDINGS_META[ticker] = {"source": "가중치 미제공", "as_of": frame.attrs.get("as_of")}
         return []
     name_col = next((c for c in frame.columns if "종목명" in str(c).replace(" ", "") or str(c).lower() == "name"), None)
     names = {}
@@ -168,7 +185,6 @@ def get_top_holdings(ticker, allow_fetch=True):
             for code, row in frame.iterrows()
             if str(row[name_col]).strip() and str(row[name_col]).lower() != "nan"
         }
-    frame["weight"] = frame["금액"] / total
     # 상위 N개로 자르지 않는다. 전체 포트폴리오의 원래 편입비중과 원천/기준일을 함께 보존한다.
     frame = frame.sort_values("weight", ascending=False)
     items = [(str(code), round(float(row["weight"]), 8)) for code, row in frame.iterrows()]
@@ -177,6 +193,9 @@ def get_top_holdings(ticker, allow_fetch=True):
         "source_type": frame.attrs.get("source_type", "KRX_PDF"),
         "composition_type": frame.attrs.get("composition_type", "CU_BASKET"),
         "data_definition": frame.attrs.get("data_definition", "KRX 납부자산구성내역(PDF); CU 기준 바스켓"),
+        "weight_source": weight_source,
+        "weight_sum": round(total_weight, 6),
+        "weight_coverage_pct": min(100, round(total_weight * 100, 2)),
         "as_of": frame.attrs.get("as_of"),
         "full_list": bool(frame.attrs.get("full_list", True)),
         "row_count": int(frame.attrs.get("row_count", len(frame))),
@@ -707,6 +726,9 @@ def main():
                     "holdings_source": ETF_HOLDINGS_META.get(ticker, {}).get("source", "조회 실패"),
                     "holdings_as_of": ETF_HOLDINGS_META.get(ticker, {}).get("as_of"),
                     "holdings_composition_type": ETF_HOLDINGS_META.get(ticker, {}).get("composition_type"),
+                    "holdings_weight_source": ETF_HOLDINGS_META.get(ticker, {}).get("weight_source"),
+                    "holdings_weight_sum": ETF_HOLDINGS_META.get(ticker, {}).get("weight_sum"),
+                    "holdings_weight_coverage_pct": ETF_HOLDINGS_META.get(ticker, {}).get("weight_coverage_pct"),
                     "holdings_definition": ETF_HOLDINGS_META.get(ticker, {}).get("data_definition"),
                     "status": "구성종목 데이터 미확보: DART 점수 미반영"})
                 continue
@@ -716,7 +738,8 @@ def main():
                         or (str(code).strip().upper().startswith("US") and len(str(code).strip()) == 12)]
             total_weight = sum(weight for _, weight, _ in eligible)
             all_top_weight = sum(weight for _, weight in holdings)
-            applicable_pct = round(total_weight / all_top_weight * 100, 1) if all_top_weight else 0
+            applicable_pct = round(min(1.0, total_weight) * 100, 1) if all_top_weight else 0
+            weight_coverage_pct = ETF_HOLDINGS_META.get(ticker, {}).get("weight_coverage_pct", min(100, all_top_weight * 100))
             if not eligible:
                 results.append({"ticker": ticker, "name": name, "smart_score": None,
                     "financial_quality_score": None, "coverage_pct": 0,
@@ -748,7 +771,7 @@ def main():
                                     scored_weight, 1) if scored_weight else None)
             usable = (weighted_score is not None and coverage >= 60 and freshness_coverage >= 60
                       and len([x for x in scored if x.get("fresh_for_scoring")]) >= 2
-                      and applicable_pct >= 30)
+                      and applicable_pct >= 30 and weight_coverage_pct >= 90)
             results.append({
                 "ticker": ticker, "name": name,
                 "smart_score": weighted_score if usable else None,
@@ -760,6 +783,9 @@ def main():
                 "holdings_source": ETF_HOLDINGS_META.get(ticker, {}).get("source"),
                 "holdings_as_of": ETF_HOLDINGS_META.get(ticker, {}).get("as_of"),
                 "holdings_composition_type": ETF_HOLDINGS_META.get(ticker, {}).get("composition_type"),
+                "holdings_weight_source": ETF_HOLDINGS_META.get(ticker, {}).get("weight_source"),
+                "holdings_weight_sum": ETF_HOLDINGS_META.get(ticker, {}).get("weight_sum"),
+                "holdings_weight_coverage_pct": ETF_HOLDINGS_META.get(ticker, {}).get("weight_coverage_pct"),
                 "holdings_definition": ETF_HOLDINGS_META.get(ticker, {}).get("data_definition"),
                 "dart_applicable_weight_pct": applicable_pct,
                 "report_periods": sorted({x["source_period"] for x in scored}),

@@ -99,7 +99,7 @@ def _optional_float(value):
 
 def _retry_after_hours(status, priority):
     """Back off unavailable PDFs so failed ETFs cannot block the whole queue."""
-    if status == "PDF없음":
+    if status in ("PDF없음", "가중치 미제공"):
         return 12 if priority == "보유" else 72
     if status == "종목코드매핑오류":
         return 24
@@ -184,8 +184,15 @@ def main():
             time.sleep(DELAY_SECONDS)
             continue
         if frame is None or frame.empty:
-            has_errors = diagnostics.get("status") not in ("해당일 PDF 데이터 없음", "최근 거래일 확인 실패")
-            status = "조회오류" if has_errors else "PDF없음"
+            diagnostic_status = diagnostics.get("status")
+            has_errors = diagnostic_status not in (
+                "해당일 PDF 데이터 없음", "최근 거래일 확인 실패",
+                "구성비중·평가금액 미제공",
+            )
+            status = (
+                "가중치 미제공" if diagnostic_status == "구성비중·평가금액 미제공"
+                else ("조회오류" if has_errors else "PDF없음")
+            )
             results.append({
                 **item,
                 "status": status,
@@ -203,16 +210,6 @@ def main():
             time.sleep(DELAY_SECONDS)
             continue
 
-        amount_total = float(frame["금액"].sum())
-        if amount_total <= 0:
-            results.append({**item, "status": "금액오류"})
-            attempts_state[ticker] = {
-                'last_attempt_at': now_utc.isoformat(),
-                'status': '금액오류',
-                'retry_after_hours': _retry_after_hours('금액오류', item['priority']),
-            }
-            checkpoint()
-            continue
 
         name_col = next((c for c in frame.columns
                          if "종목명" in str(c).replace(" ", "") or str(c).lower() == "name"), None)
@@ -227,14 +224,22 @@ def main():
                 quantity = _optional_float(row[quantity_col])
                 if quantity is not None:
                     quantities[str(code)] = quantity
-        values = {str(code): float(row["금액"]) for code, row in frame.iterrows()}
-        items = [[str(code), round(float(row["금액"]) / amount_total, 10)]
-                 for code, row in frame.iterrows()]
+        values = {
+            str(code): float(row["금액"])
+            for code, row in frame.iterrows()
+            if row.get("금액") is not None and float(row["금액"]) > 0
+        }
+        items = [[str(code), round(float(row["정규화비중"]), 10)]
+                 for code, row in frame.iterrows()
+                 if row.get("정규화비중") is not None and float(row["정규화비중"]) > 0]
         holdings[ticker] = {
             "checked_at": datetime.now(timezone.utc).isoformat(),
             "source": frame.attrs.get("source", "KRX PDF (authenticated pykrxauth)"),
             "source_type": "KRX_PDF",
             "composition_type": "CU_BASKET",
+            "weight_source": frame.attrs.get("weight_source", "VALU_AMT"),
+            "weight_sum": frame.attrs.get("weight_sum", sum(x[1] for x in items)),
+            "weight_coverage_pct": frame.attrs.get("weight_coverage_pct", min(100, sum(x[1] for x in items) * 100)),
             "data_definition": frame.attrs.get("data_definition", "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음."),
             "as_of": frame.attrs.get("as_of"),
             "listing_date": frame.attrs.get("listing_date"),
@@ -250,6 +255,7 @@ def main():
         results.append({
             **item, "status": "성공", "as_of": frame.attrs.get("as_of"),
             "row_count": len(items), "weight_sum": round(sum(x[1] for x in items), 6),
+            "weight_source": frame.attrs.get("weight_source", "VALU_AMT"),
         })
         attempts_state.pop(ticker, None)
         checkpoint()
