@@ -1,0 +1,26 @@
+name: Risk score regression tests
+
+on:
+  push:
+    branches:
+      - fix/risk-score-partial-data
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  risk-score-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Run risk score regression tests
+        run: python -m unittest tests.test_risk_score -v
+      - name: Check Python syntax
+        run: python -m py_compile risk_score.py tests/test_risk_score.py
