@@ -11,6 +11,10 @@ TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
 FACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
 _TICKER_MAP = None
 _FACT_CACHE = {}
+ISIN_TO_TICKER = {
+    "US84615Q1031": "SPCX",  # Space Exploration Technologies Corp.
+    "US88160R1014": "TSLA",  # Tesla Inc.
+}
 
 FACT_ALIASES = {
     "revenue": ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet"],
@@ -23,6 +27,11 @@ FACT_ALIASES = {
     "current_liabilities": ["LiabilitiesCurrent"],
     "operating_cashflow": ["NetCashProvidedByUsedInOperatingActivities"],
 }
+
+
+def normalize_us_security_identifier(identifier):
+    value = str(identifier or "").strip().upper()
+    return ISIN_TO_TICKER.get(value, value)
 
 
 def ticker_map():
@@ -81,6 +90,7 @@ def get_sec_company_quality(ticker):
     filed field, not the accounting period end.
     """
     ticker = str(ticker or "").strip().upper()
+    ticker = ISIN_TO_TICKER.get(ticker, ticker)
     if not ticker or not ticker.isalpha():
         return None
     try:
