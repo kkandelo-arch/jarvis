@@ -1,0 +1,63 @@
+name: Jarvis production UI validation
+
+on:
+  push:
+    branches:
+      - deploy/holdings-detail-ui
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  dashboard-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Extract inline dashboard JavaScript
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.active = False
+                  self.current = []
+                  self.items = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      self.active = True
+                      self.current = []
+              def handle_data(self, data):
+                  if self.active:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.active:
+                      self.items.append("".join(self.current))
+                      self.active = False
+
+          parser = Scripts()
+          parser.feed(Path("docs/index.html").read_text(encoding="utf-8"))
+          if not parser.items:
+              raise SystemExit("No inline JavaScript found")
+          for i, source in enumerate(parser.items, 1):
+              Path(f"/tmp/dashboard-{i}.js").write_text(source, encoding="utf-8")
+          print(f"Extracted {len(parser.items)} script(s)")
+          PY
+      - name: Check JavaScript syntax
+        run: |
+          for file in /tmp/dashboard-*.js; do node --check "$file"; done
+          node --check docs/sw.js
+      - name: Verify required UI controls and detail handlers
+        run: |
+          grep -q 'id="quickAddHoldingBtn"' docs/index.html
+          grep -q 'id="dashboardAddHoldingBtn"' docs/index.html
+          grep -q 'function openStockDetail' docs/index.html
+          grep -q 'stock-open-row' docs/index.html
