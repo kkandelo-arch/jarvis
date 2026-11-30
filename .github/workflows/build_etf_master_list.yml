@@ -2,7 +2,7 @@ name: DC 자비스 ETF 전체목록 갱신
 
 on:
   schedule:
-    - cron: "0 21 * * 0"
+    - cron: "0 7 * * 1-5"
   workflow_dispatch: {}
 
 permissions:
@@ -19,8 +19,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: 전체 ETF 목록 수집
         env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
+          KRX_OPEN_API_KEY: ${{ secrets.KRX_OPEN_API_KEY }}
         run: python build_etf_master_list.py
       - name: 결과 커밋
         run: |
