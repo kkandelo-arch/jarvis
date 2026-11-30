@@ -4,7 +4,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from krx_etf_holdings import fetch_krx_etf_holdings
+from krx_etf_holdings import fetch_krx_etf_holdings, latest_etf_trading_dates
 
 SAMPLES = [
     ("069500", "KODEX 200", "KODEX"),
@@ -21,49 +21,26 @@ SAMPLES = [
 
 
 def main():
-    cache_path = Path("data/etf_holdings_cache.json")
-    payload = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {"holdings": {}}
-    holdings = payload.setdefault("holdings", {})
     results = []
+    trade_dates = latest_etf_trading_dates([x[0] for x in SAMPLES])
     for ticker, name, brand in SAMPLES:
-        frame = fetch_krx_etf_holdings(ticker, lookback_days=5)
+        frame, diagnostics = fetch_krx_etf_holdings(
+            ticker, trade_date=trade_dates.get(ticker), resolve_trade_date=False, return_diagnostics=True
+        )
         if frame is None or frame.empty:
-            results.append({"ticker": ticker, "name": name, "brand": brand, "status": "조회실패"})
+            results.append({"ticker": ticker, "name": name, "brand": brand, "status": "조회실패", "diagnostics": diagnostics})
             continue
-        amount_total = float(frame["금액"].sum())
-        name_col = next((c for c in frame.columns if "종목명" in str(c).replace(" ", "")), None)
-        names = {
-            str(code): str(row[name_col]).strip()
-            for code, row in frame.iterrows()
-            if name_col and str(row[name_col]).strip().lower() != "nan"
-        }
-        items = [[str(code), round(float(row["금액"]) / amount_total, 10)]
-                 for code, row in frame.iterrows()]
-        quantities_col = next((c for c in frame.columns if "수량" in str(c).replace(" ", "") or "계약수" in str(c).replace(" ", "")), None)
-        quantities = {str(code): float(str(row[quantities_col]).replace(",", "").strip())
-                      for code, row in frame.iterrows()
-                      if quantities_col and str(row[quantities_col]).strip().lower() not in ("nan", "")}
-        values = {str(code): float(row["금액"]) for code, row in frame.iterrows()}
-        holdings[ticker] = {
-            "checked_at": datetime.now(timezone.utc).isoformat(),
-            "source": frame.attrs["source"], "source_type": frame.attrs["source_type"],
-            "as_of": frame.attrs["as_of"], "full_list": True, "row_count": len(frame),
-            "items": items, "names": names, "quantities": quantities, "values": values,
-            "brand": brand, "etf_name": name,
-        }
+        total_amount = float(frame["금액"].sum())
+        weights = [float(value) / total_amount for value in frame["금액"].tolist()]
         results.append({
             "ticker": ticker, "name": name, "brand": brand, "status": "성공",
             "as_of": frame.attrs["as_of"], "row_count": len(frame),
-            "weight_sum": round(sum(x[1] for x in items), 6),
+            "weight_sum": round(sum(weights), 6),
         })
-        time.sleep(0.4)
-    payload["updated_at"] = datetime.now(timezone.utc).isoformat()
-    tmp = cache_path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    tmp.replace(cache_path)
+        time.sleep(1.0)
     report = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "source": "KRX PDF (pykrx)", "scope": "10개 운용사 브랜드 표본",
+        "source": "KRX Data Marketplace PDF (authenticated)", "scope": "10개 운용사 브랜드 표본",
         "tested": len(results), "success": sum(x["status"] == "성공" for x in results),
         "failed": sum(x["status"] != "성공" for x in results), "results": results,
     }

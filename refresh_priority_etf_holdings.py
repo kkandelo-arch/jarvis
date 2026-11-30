@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from pathlib import Path
 
-from krx_etf_holdings import fetch_krx_etf_holdings
+from krx_etf_holdings import fetch_krx_etf_holdings, latest_etf_trading_dates
 
 DATA = Path("data")
 CACHE_PATH = DATA / "etf_holdings_cache.json"
@@ -18,7 +18,17 @@ MASTER_PATH = DATA / "etf_master_list.json"
 REPORT_PATH = DATA / "priority_holdings_refresh.json"
 STATE_PATH = DATA / "holdings_refresh_state.json"
 MAX_PER_RUN = 20
-DELAY_SECONDS = 0.5
+DELAY_SECONDS = 1.0
+
+
+def _save_json_atomic(path, payload, compact=False):
+    tmp = path.with_suffix('.json.tmp')
+    if compact:
+        encoded = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))
+    else:
+        encoded = json.dumps(payload, ensure_ascii=False, indent=2)
+    tmp.write_text(encoded, encoding='utf-8')
+    tmp.replace(path)
 
 
 def _load(path, default):
@@ -137,12 +147,23 @@ def main():
         if len(selected) >= MAX_PER_RUN:
             break
 
+    # Resolve the latest actual trading date once for the whole ETF queue via
+    # the approved all-ETF KRX Open API; never fetch each ETF's full price history.
+    trade_dates = latest_etf_trading_dates([x["ticker"] for x in selected]) if selected else {}
+
     results = []
+    def checkpoint():
+        stamp = datetime.now(timezone.utc).isoformat()
+        cache['updated_at'] = stamp
+        state['updated_at'] = stamp
+        _save_json_atomic(CACHE_PATH, cache, compact=True)
+        _save_json_atomic(STATE_PATH, state)
+
     for item in selected:
         ticker = item["ticker"]
         try:
             frame, diagnostics = fetch_krx_etf_holdings(
-                ticker, lookback_days=10 if item["priority"] == "보유" else 3, return_diagnostics=True
+                ticker, trade_date=trade_dates.get(ticker), resolve_trade_date=False, return_diagnostics=True
             )
         except Exception as exc:
             message = str(exc)
@@ -156,10 +177,14 @@ def main():
                 "status": status,
                 "retry_after_hours": _retry_after_hours(status, item["priority"]),
             }
+            checkpoint()
+            if any(token in message for token in ('인증 세션', '로그인 세션', '세션이 만료', '접근 거부', '이용제한')):
+                print(f'[중단] KRX 공통 오류로 나머지 ETF 조회 중단: {message[:200]}')
+                break
             time.sleep(DELAY_SECONDS)
             continue
         if frame is None or frame.empty:
-            has_errors = bool(diagnostics.get("error_count"))
+            has_errors = diagnostics.get("status") not in ("해당일 PDF 데이터 없음", "최근 거래일 확인 실패")
             status = "조회오류" if has_errors else "PDF없음"
             results.append({
                 **item,
@@ -171,6 +196,10 @@ def main():
                 "status": status,
                 "retry_after_hours": _retry_after_hours(status, item["priority"]),
             }
+            checkpoint()
+            if diagnostics.get('status') == 'KRX PDF 조회 오류':
+                print('[중단] KRX PDF 응답/세션 오류로 나머지 ETF 조회 중단')
+                break
             time.sleep(DELAY_SECONDS)
             continue
 
@@ -178,10 +207,11 @@ def main():
         if amount_total <= 0:
             results.append({**item, "status": "금액오류"})
             attempts_state[ticker] = {
-                "last_attempt_at": now_utc.isoformat(),
-                "status": "금액오류",
-                "retry_after_hours": _retry_after_hours("금액오류", item["priority"]),
+                'last_attempt_at': now_utc.isoformat(),
+                'status': '금액오류',
+                'retry_after_hours': _retry_after_hours('금액오류', item['priority']),
             }
+            checkpoint()
             continue
 
         name_col = next((c for c in frame.columns
@@ -204,6 +234,8 @@ def main():
             "checked_at": datetime.now(timezone.utc).isoformat(),
             "source": frame.attrs.get("source", "KRX PDF (authenticated pykrxauth)"),
             "source_type": "KRX_PDF",
+            "composition_type": "CU_BASKET",
+            "data_definition": frame.attrs.get("data_definition", "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음."),
             "as_of": frame.attrs.get("as_of"),
             "listing_date": frame.attrs.get("listing_date"),
             "full_list": True,
@@ -220,16 +252,10 @@ def main():
             "row_count": len(items), "weight_sum": round(sum(x[1] for x in items), 6),
         })
         attempts_state.pop(ticker, None)
+        checkpoint()
         time.sleep(DELAY_SECONDS)
 
-    cache["updated_at"] = datetime.now(timezone.utc).isoformat()
-    state["updated_at"] = datetime.now(timezone.utc).isoformat()
-    state_tmp = STATE_PATH.with_suffix(".json.tmp")
-    state_tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
-    state_tmp.replace(STATE_PATH)
-    tmp = CACHE_PATH.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    tmp.replace(CACHE_PATH)
+    checkpoint()
 
     report = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
