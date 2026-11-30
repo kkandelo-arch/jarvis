@@ -294,7 +294,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-11-28-02"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-11-30-01"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -1094,7 +1094,12 @@ async function postAction(path, body) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   }, 15000);
-  return await res.json();
+  const raw = await res.text();
+  let data;
+  try { data = raw ? JSON.parse(raw) : {}; }
+  catch { throw new Error("서버 응답을 해석할 수 없습니다."); }
+  if (!res.ok) throw new Error(data.error || `서버 오류 (HTTP ${res.status})`);
+  return data;
 }
 
 async function afterSaveSuccess(statusEl, prefix) {
@@ -1212,6 +1217,8 @@ manageBody.addEventListener("input", (e) => {
 });
 
 manageBody.addEventListener("click", async (e) => {
+  let activeButton = null;
+  try {
   const resultItem = e.target.closest(".search-result-item");
   if (resultItem && resultItem.dataset.ticker) {
     const target = resultItem.dataset.target;
@@ -1221,8 +1228,10 @@ manageBody.addEventListener("click", async (e) => {
     return;
   }
 
-  const btn = e.target.closest("[data-action]");
+  const targetEl = e.target instanceof Element ? e.target : e.target?.parentElement;
+  const btn = targetEl?.closest("[data-action]");
   if (!btn) return;
+  activeButton = btn;
   const action = btn.dataset.action;
   const ticker = btn.dataset.ticker;
 
@@ -1245,7 +1254,9 @@ manageBody.addEventListener("click", async (e) => {
   if (action === "add-toggle") {
     selectedStock.add = null;
     showSelectedStock("add", "add-selected", "add-search", "add-search-results");
-    document.getElementById("add-form").classList.toggle("open");
+    const form = document.getElementById("add-form");
+    if (!form) throw new Error("신규 등록 입력창을 찾을 수 없습니다. 화면을 다시 열어주세요.");
+    form.classList.toggle("open");
     return;
   }
   if (action === "watch-add-toggle") {
@@ -1288,7 +1299,8 @@ manageBody.addEventListener("click", async (e) => {
     const price = Number(document.getElementById("add-price").value);
     if (!stock) { statusEl.textContent = "종목을 검색해서 선택해주세요."; return; }
     if (!qty || !price) { statusEl.textContent = "수량과 단가를 입력해주세요."; return; }
-    statusEl.textContent = "처리 중...";
+    statusEl.textContent = "서버에 신규 등록 요청 중...";
+    btn.disabled = true;
     const res = await postAction("/holdings", { type: "add", ticker: stock.ticker, name: stock.name, quantity: qty, price });
     if (res.error) { statusEl.textContent = "❌ " + res.error; return; }
     await afterSaveSuccess(statusEl, "✅ 신규등록");
@@ -1314,6 +1326,16 @@ manageBody.addEventListener("click", async (e) => {
     statusEl.textContent = "✅ 추가 완료!";
     await renderManagePanel();
     return;
+  }
+  } catch (err) {
+    const message = err?.name === "AbortError" ? "서버 응답 시간 초과" : (err?.message || "알 수 없는 오류");
+    const action = activeButton?.dataset?.action;
+    const statusId = action === "add-submit" ? "add-status" : action === "watch-add-submit" ? "watch-add-status" : null;
+    const statusEl = statusId ? document.getElementById(statusId) : null;
+    if (statusEl) statusEl.textContent = "❌ 등록 실패: " + message;
+    else if (action === "add-toggle") alert("신규 등록창을 열지 못했습니다: " + message);
+  } finally {
+    if (activeButton) activeButton.disabled = false;
   }
 });
 </script>
