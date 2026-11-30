@@ -758,7 +758,14 @@ async function loadDashboard() {
   // ④ 오늘의 발굴결과: 시장위험과 ETF 매수기회는 별도 표시
   if (discovery && discovery.top5) {
     const mr = discovery.market_risk || {};
-    const counts = discovery.decision_counts || {};
+    const discoveryItems = discovery.all_results || [];
+    const counts = {
+      "매수기회": discoveryItems.filter(x => x.decision === "매수후보").length,
+      "관심": discoveryItems.filter(x => x.decision === "관심종목").length,
+      "관망": discoveryItems.filter(x => ["관망", "매수 대기"].includes(x.decision)).length,
+      "판단보류": discoveryItems.filter(x => x.decision === "판단보류").length,
+      "기회부족": discoveryItems.filter(x => x.decision === "제외권장").length,
+    };
     const riskText = risk?.level || mr.level || "데이터부족";
     const riskScore = risk?.composite_score ?? mr.score ?? "-";
     const riskCoverage = risk?.coverage_pct ?? mr.coverage_pct ?? 0;
