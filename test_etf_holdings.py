@@ -40,7 +40,8 @@ def main():
         items = [[str(code), round(float(row["금액"]) / amount_total, 10)]
                  for code, row in frame.iterrows()]
         quantities_col = next((c for c in frame.columns if "수량" in str(c).replace(" ", "") or "계약수" in str(c).replace(" ", "")), None)
-        quantities = {str(code): float(row[quantities_col]) for code, row in frame.iterrows()
+        quantities = {str(code): float(str(row[quantities_col]).replace(",", "").strip())
+                      for code, row in frame.iterrows()
                       if quantities_col and str(row[quantities_col]).strip().lower() not in ("nan", "")}
         values = {str(code): float(row["금액"]) for code, row in frame.iterrows()}
         holdings[ticker] = {
