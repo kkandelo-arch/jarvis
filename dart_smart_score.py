@@ -31,6 +31,8 @@ FINANCIAL_CACHE = {}
 PERSISTENT_COMPANY_CACHE = {}
 BULK_API_BATCH_COUNT = 0
 BULK_API_COMPANY_COUNT = 0
+BULK_API_AVAILABLE = None
+DEEP_ANALYSIS_CORP_CODES = set()
 CUR_YEAR = datetime.now().year
 FS_DIV_ATTEMPTS = ["CFS", "OFS"]
 
@@ -432,7 +434,7 @@ def score_company(rows, corp_code, year, report_code, period_label, fs_div, fili
 
 def preload_bulk_company_quality(holdings_by_etf, corp_map):
     """최대 100개 국내기업을 묶어 주요계정을 조회하고 기업 캐시를 선충전한다."""
-    global BULK_API_BATCH_COUNT, BULK_API_COMPANY_COUNT
+    global BULK_API_BATCH_COUNT, BULK_API_COMPANY_COUNT, BULK_API_AVAILABLE
     stock_to_corp, corp_info = {}, {}
     for stock_code, info in (corp_map or {}).items():
         corp_code = str((info or {}).get("corp_code") or "").strip()
@@ -477,10 +479,13 @@ def preload_bulk_company_quality(holdings_by_etf, corp_map):
                 BULK_API_BATCH_COUNT += 1
                 if payload.get("status") != "000":
                     print(f"[DART 벌크] {year}/{report_code} 조회 불가: {payload.get('status')} {payload.get('message', '')}")
-                    if payload.get("status") not in ("013",):
-                        break
-                    continue
-                grouped = {}
+                    if payload.get("status") == "013":
+                        BULK_API_AVAILABLE = True
+                        continue
+                    BULK_API_AVAILABLE = False
+                    break
+                BULK_API_AVAILABLE = True
+                grouped = {};
                 for row in payload.get("list", []):
                     stock_code = str(row.get("stock_code") or "").strip().zfill(6)
                     corp_code = stock_to_corp.get(stock_code)
@@ -515,9 +520,11 @@ def preload_bulk_company_quality(holdings_by_etf, corp_map):
                 print(f"[경고] DART 다중회사 조회 실패 {year}/{report_code}: {exc}")
                 break
         print(f"[DART 벌크] {len(batch) - len(remaining)}/{len(batch)}개 기업 주요계정 확보")
-    for corp_code in sorted(set(pending_all) - set(FINANCIAL_CACHE)):
-        stock_code, corp_name = corp_info[corp_code]
-        get_company_quality(corp_code, corp_name)
+    # 벌크 API 미제공 기업은 전수 단일조회로 되돌리지 않는다.
+    # 보유/1차 후보 ETF 편입기업만 아래 심층 단계에서 전체재무제표로 보강한다.
+    unresolved = len(set(pending_all) - set(FINANCIAL_CACHE))
+    if unresolved:
+        print(f"[DART 벌크] 주요계정 미확보 {unresolved}개 기업: 전수 개별조회 대신 심층 대상만 단일조회")
     save_company_cache()
 
 
@@ -616,6 +623,7 @@ def load_deep_analysis_tickers():
 
 def preload_deep_company_quality(holdings_by_etf, corp_map):
     """보유 ETF와 1차 발굴 후보 ETF의 국내 편입기업은 전체 재무제표로 심층 보강한다."""
+    global DEEP_ANALYSIS_CORP_CODES
     deep_tickers = load_deep_analysis_tickers()
     deep_codes = set()
     corp_by_code = {str(v.get("corp_code")): v for v in corp_map.values() if v.get("corp_code")}
@@ -624,6 +632,7 @@ def preload_deep_company_quality(holdings_by_etf, corp_map):
             info = corp_map.get(str(stock_code).strip().zfill(6))
             if info and info.get("corp_code"):
                 deep_codes.add(str(info["corp_code"]))
+    DEEP_ANALYSIS_CORP_CODES = deep_codes
     print(f"[DART 심층] 보유/1차 후보 ETF {len(deep_tickers)}개, 국내기업 {len(deep_codes)}개")
     for corp_code in sorted(deep_codes):
         info = corp_by_code.get(corp_code)
@@ -676,7 +685,10 @@ def main():
             scored = []
             for code, weight, info in eligible:
                 if info:
-                    quality = get_company_quality(info["corp_code"], info["corp_name"])
+                    corp_code = str(info["corp_code"])
+                    quality = FINANCIAL_CACHE.get(corp_code)
+                    if quality is None and corp_code in DEEP_ANALYSIS_CORP_CODES:
+                        quality = get_company_quality(corp_code, info["corp_name"], force_full=True)
                     company_name, source_market = info["corp_name"], "KR"
                 else:
                     quality = get_cached_sec_company_quality(code)
@@ -727,6 +739,7 @@ def main():
               "company_cache_count": len(PERSISTENT_COMPANY_CACHE),
               "dart_bulk_api_batches": BULK_API_BATCH_COUNT,
               "dart_bulk_companies": BULK_API_COMPANY_COUNT,
+              "dart_bulk_api_available": BULK_API_AVAILABLE,
               "freshness_rule_days": 180, "scored_count": len(results), "results": results}
     os.makedirs("data", exist_ok=True)
     temp = "data/dart_smart_scores.json.tmp"
