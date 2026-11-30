@@ -1,0 +1,45 @@
+name: DC 자비스 우선순위 ETF 구성종목 갱신
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "refresh_priority_etf_holdings.py"
+      - ".github/workflows/refresh_priority_etf_holdings.yml"
+      - "data/investment_actions.json"
+      - "data/holdings.json"
+  schedule:
+    - cron: "0 0 * * 1-5" # 평일 한국시간 09:00
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: priority-etf-holdings-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: 보유 ETF 및 매수 검토 후보 KRX PDF 갱신 (회당 최대 20개)
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
+        run: python refresh_priority_etf_holdings.py
+      - name: 캐시 및 갱신 결과 저장
+        run: |
+          git config user.name "dc-jarvis-bot"
+          git config user.email "actions@github.com"
+          git add data/etf_holdings_cache.json data/priority_holdings_refresh.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh priority ETF KRX holdings"
+          git pull --no-rebase -X ours origin main
+          git push origin HEAD:main
