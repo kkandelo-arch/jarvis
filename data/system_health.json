@@ -1,14 +1,14 @@
 {
-  "timestamp": "2026-11-30T06:56:41.249467+00:00",
+  "timestamp": "2026-11-30T08:46:42.699208+00:00",
   "expected_trading_day": "2026-11-30",
   "previous_trading_day": "2026-11-27",
   "force_all": true,
-  "any_stale": true,
+  "any_stale": false,
   "checks": [
     {
       "file": "data/risk_score.json",
-      "last_updated_utc": "2026-11-29T16:50:25.528318+00:00",
-      "last_updated_kst": "2026-11-30T01:50:25.528318+09:00",
+      "last_updated_utc": "2026-11-30T07:21:26.440607+00:00",
+      "last_updated_kst": "2026-11-30T16:21:26.440607+09:00",
       "expected_trading_day": "2026-11-30",
       "previous_trading_day": "2026-11-27",
       "status": "정상",
@@ -17,21 +17,21 @@
     },
     {
       "file": "data/etf_top30.json",
-      "last_updated_utc": "2026-11-28T11:42:19.085434+00:00",
-      "last_updated_kst": "2026-11-28T20:42:19.085434+09:00",
+      "last_updated_utc": "2026-11-30T07:13:24.997601+00:00",
+      "last_updated_kst": "2026-11-30T16:13:24.997601+09:00",
       "expected_trading_day": "2026-11-30",
       "previous_trading_day": "2026-11-27",
-      "status": "오래됨",
+      "status": "정상",
       "retrigger_requested": true,
       "retrigger_reason": "강제 전체갱신"
     },
     {
       "file": "data/etf_discovery.json",
-      "last_updated_utc": "2026-11-28T11:32:34.189420+00:00",
-      "last_updated_kst": "2026-11-28T20:32:34.189420+09:00",
+      "last_updated_utc": "2026-11-30T06:58:09.014568+00:00",
+      "last_updated_kst": "2026-11-30T15:58:09.014568+09:00",
       "expected_trading_day": "2026-11-30",
       "previous_trading_day": "2026-11-27",
-      "status": "오래됨",
+      "status": "정상",
       "retrigger_requested": true,
       "retrigger_reason": "강제 전체갱신"
     },
@@ -47,11 +47,11 @@
     },
     {
       "file": "data/portfolio_snapshot.json",
-      "last_updated_utc": "2026-11-28T11:33:32.765690+00:00",
-      "last_updated_kst": "2026-11-28T20:33:32.765690+09:00",
+      "last_updated_utc": "2026-11-30T06:57:19.676781+00:00",
+      "last_updated_kst": "2026-11-30T15:57:19.676781+09:00",
       "expected_trading_day": "2026-11-30",
       "previous_trading_day": "2026-11-27",
-      "status": "오래됨",
+      "status": "정상",
       "retrigger_requested": true,
       "retrigger_reason": "강제 전체갱신"
     }
