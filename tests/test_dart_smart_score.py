@@ -4,7 +4,48 @@ from unittest.mock import patch
 import pandas as pd
 
 os.environ.setdefault("DART_API_KEY", "test")
-from dart_smart_score import find_account, score_company, get_top_holdings
+from dart_smart_score import find_account, score_company, get_top_holdings, select_fundamental_candidates, load_universe
+
+
+class DartUniverseSelectionTests(unittest.TestCase):
+    def test_selects_all_buy_candidates_and_only_high_score_watchlist(self):
+        discovery = {"all_results": [
+            {"ticker": "100001", "name": "Buy A", "decision": "매수후보", "adjusted_score": 52},
+            {"ticker": "100002", "name": "Watch A", "decision": "관심종목", "adjusted_score": 60},
+            {"ticker": "100003", "name": "Watch B", "decision": "관심종목", "adjusted_score": 59},
+            {"ticker": "100004", "name": "Wait", "decision": "관망", "adjusted_score": 80},
+        ]}
+        self.assertEqual(
+            [x["ticker"] for x in select_fundamental_candidates(discovery)],
+            ["100001", "100002"],
+        )
+
+    def test_load_universe_merges_top30_candidates_and_holdings_without_duplicates(self):
+        import json
+        import os
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "data").mkdir()
+            payloads = {
+                "etf_top30.json": {"top30": [{"ticker": "100001", "name": "Top"}]},
+                "holdings.json": [{"ticker": "200001", "name": "Held"}],
+                "etf_discovery.json": {"all_results": [
+                    {"ticker": "100001", "name": "Duplicate", "decision": "매수후보"},
+                    {"ticker": "300001", "name": "Candidate", "decision": "매수후보"},
+                ]},
+            }
+            for filename, payload in payloads.items():
+                (root / "data" / filename).write_text(json.dumps(payload), encoding="utf-8")
+            old = os.getcwd()
+            try:
+                os.chdir(root)
+                self.assertEqual(load_universe(), [
+                    ("100001", "Top"), ("200001", "Held"), ("300001", "Candidate")
+                ])
+            finally:
+                os.chdir(old)
 
 class DartAccountExtractionTests(unittest.TestCase):
     def test_all_constituents_are_returned_with_original_full_portfolio_weights(self):
