@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-11-30T22:50:36.501551+00:00",
-  "source": "KRX PDF (pykrx)",
+  "timestamp": "2026-11-30T22:52:24.007081+00:00",
+  "source": "KRX Data Marketplace PDF (authenticated)",
   "scope": "10개 운용사 브랜드 표본",
   "tested": 10,
   "success": 10,
