@@ -1,6 +1,11 @@
-name: DC 자비스 구성종목 테스트
+name: DC 자비스 구성종목 KRX 다중브랜드 확인
 
 on:
+  push:
+    paths:
+      - "krx_etf_holdings.py"
+      - "test_etf_holdings.py"
+      - ".github/workflows/test_etf_holdings.yml"
   workflow_dispatch: {}
 
 permissions:
@@ -9,22 +14,20 @@ permissions:
 jobs:
   test-holdings:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt
-      - name: 구성종목 테스트 실행
-        env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
+      - name: 10개 운용사 브랜드의 KRX PDF 표본 조회
         run: python test_etf_holdings.py
       - name: 결과 커밋
         run: |
           git config user.name "dc-jarvis-bot"
           git config user.email "actions@github.com"
-          git add data/test_etf_holdings.json
-          git diff --cached --quiet || git commit -m "구성종목 테스트 결과 갱신"
+          git add data/test_etf_holdings.json data/etf_holdings_cache.json
+          git diff --cached --quiet || git commit -m "Refresh multi-brand KRX ETF PDF sample"
           git pull --no-rebase -X ours
           git push
