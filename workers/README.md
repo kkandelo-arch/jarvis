@@ -7,11 +7,12 @@
 Cloudflare 대시보드에서 기존 Worker `dc-jarvis-chat`에 다음 설정을 추가합니다.
 
 - Secret: `GITHUB_TOKEN` — 저장소 `kkandelo-arch/jarvis`의 `data/holdings.json`에 Contents write 권한이 있는 fine-grained token
+- Secret: `HOLDINGS_ACCESS_KEY` — 사용자만 아는 별도 긴 무작위 문자열. GitHub token과 다른 값을 사용
 - Variable: `GITHUB_OWNER=kkandelo-arch`
 - Variable: `GITHUB_REPO=jarvis`
 - Variable: `GITHUB_BRANCH=main`
 
-토큰은 소스코드나 GitHub 저장소에 넣지 않습니다. 토큰은 `data/holdings.json`만 수정하는 데 사용합니다. 토큰에 Actions 권한은 필요하지 않습니다.
+두 Secret은 소스코드나 GitHub 저장소에 넣지 않습니다. `GITHUB_TOKEN`은 `data/holdings.json`만 수정하는 데 사용하며 Actions 권한은 필요하지 않습니다. `HOLDINGS_ACCESS_KEY`는 공개된 Pages 앱에서 임의 사용자가 보유내역을 바꾸지 못하도록 POST 요청을 인증합니다. 앱에서 최초 등록 시 이 보호키를 입력하면 브라우저 로컬 저장소에 보관됩니다. 보호키를 잊으면 Cloudflare Secret과 앱 저장값을 같은 새 값으로 교체해야 합니다.
 
 ## 2. 기존 Worker에 라우트 연결
 
@@ -36,6 +37,7 @@ Cloudflare 대시보드의 단일 스크립트 편집 방식이라면 `holdings-
 - GitHub 파일 SHA 충돌 시 최신 파일을 다시 읽어 최대 3회 저장 시도
 - 응답은 실제 GitHub 저장 성공 뒤에만 `ok: true` 반환
 - 브라우저 CORS 출처는 GitHub Pages origin으로 제한
+- 모든 POST 변경 요청은 `HOLDINGS_ACCESS_KEY` 인증 필요
 - 매매 주문은 실행하지 않고 보유 기록만 변경
 
 ## 4. 검증
