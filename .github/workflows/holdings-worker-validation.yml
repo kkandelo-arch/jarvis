@@ -24,3 +24,39 @@ jobs:
         run: node --check workers/holdings-route.mjs
       - name: Run holdings operation tests
         run: node --test tests/holdings-worker.test.mjs
+      - name: Check dashboard inline JavaScript
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.active = False
+                  self.parts = []
+                  self.items = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      self.active = True
+                      self.parts = []
+
+              def handle_data(self, data):
+                  if self.active:
+                      self.parts.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.active:
+                      self.items.append("".join(self.parts))
+                      self.active = False
+
+          parser = Scripts()
+          parser.feed(Path("docs/index.html").read_text(encoding="utf-8"))
+          if not parser.items:
+              raise SystemExit("No inline script found")
+          for index, script in enumerate(parser.items, 1):
+              Path(f"/tmp/jarvis-script-{index}.js").write_text(script, encoding="utf-8")
+          PY
+          for file in /tmp/jarvis-script-*.js; do node --check "$file"; done
+          node --check docs/sw.js
