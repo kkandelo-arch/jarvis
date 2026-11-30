@@ -271,7 +271,7 @@ def score_company(rows, corp_code, year, report_code, period_label, fs_div, fili
     # 재무제표의 핵심 손익 계정이 확인되지 않거나 비율 검증 오류가 있으면 점수 보류.
     core_accounts_valid = bool(revenue[0] and operating[0] and revenue[1] > 0)
     financial_score = (round(sum(usable[k] * dimension_weights[k] for k in usable) / total_weight)
-                       if core_accounts_valid and not any(flag in invalid_metrics for flag in ("operating_margin_out_of_range", "net_margin_out_of_range")) and len(usable) >= 2 and total_weight else None)
+                       if core_accounts_valid and not invalid_metrics and len(usable) >= 2 and total_weight else None)
 
     age_days = None
     if filing_date:
