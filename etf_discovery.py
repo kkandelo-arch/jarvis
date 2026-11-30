@@ -486,6 +486,7 @@ def main():
                         "band_score": band_score,
                         "macro_score": macro_score,
                         "supply_net_eok": supply_raw,
+                        "fund_flow_net_eok": supply_raw,
                         "supply_score": supply_score,
                         "supply_data_collected": supply_raw is not None,
                         "fund_flow_method": "AUM/NAV adjusted net creation-redemption estimate",
