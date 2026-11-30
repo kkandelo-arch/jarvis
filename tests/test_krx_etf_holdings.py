@@ -19,13 +19,17 @@ class KRXETFHoldingsAdapterTests(unittest.TestCase):
         return patch("krx_etf_holdings.get_session",
                      return_value=self._session(authenticated, valid))
 
-    def test_fetches_raw_pdf_using_resolved_isin(self):
+    def _patch_dates(self, dates=("20261130", "20261127")):
+        return patch("krx_etf_holdings._listing_and_trading_dates",
+                     return_value=("2026-01-15", list(dates)))
+
+    def test_fetches_raw_pdf_using_resolved_isin_and_listing_date(self):
         frame = pd.DataFrame(
             {"COMPST_ISU_CD": ["KR7005930003", "KR7000660001"],
              "COMPST_ISU_NM": ["삼성전자", "SK하이닉스"],
              "VALU_AMT": ["600,000", "400,000"], "COMPST_ISU_CU1_SHRS": [10, 5]},
         )
-        with self._patch_auth(), \
+        with self._patch_auth(), self._patch_dates(("20261130",)), \
              patch("krx_etf_holdings.get_etx_isin", return_value="KR7069500007") as isin, \
              patch("krx_etf_holdings.PDF") as pdf:
             pdf.return_value.fetch.return_value = frame
@@ -38,6 +42,7 @@ class KRXETFHoldingsAdapterTests(unittest.TestCase):
         self.assertEqual(list(result.index), ["005930", "000660"])
         self.assertEqual(result.attrs["source_type"], "KRX_PDF")
         self.assertEqual(result.attrs["etf_isin"], "KR7069500007")
+        self.assertEqual(result.attrs["listing_date"], "2026-01-15")
 
     def test_fails_fast_when_no_authenticated_session_exists(self):
         with patch("krx_etf_holdings.get_session", return_value=None):
@@ -60,35 +65,35 @@ class KRXETFHoldingsAdapterTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "종목코드 매핑 실패"):
                 fetch_krx_etf_holdings("0183J0")
 
-    def test_tries_previous_calendar_day_when_latest_is_empty(self):
+    def test_uses_actual_trading_dates_and_falls_back_to_earlier_pdf(self):
         frame = pd.DataFrame({"COMPST_ISU_NM": ["삼성전자"],
                               "VALU_AMT": [100]}, index=["005930"])
-        with self._patch_auth(), \
+        with self._patch_auth(), self._patch_dates(("20261130", "20261127")), \
              patch("krx_etf_holdings.get_etx_isin", return_value="KR7069500007"), \
              patch("krx_etf_holdings.PDF") as pdf:
             pdf.return_value.fetch.side_effect = [pd.DataFrame(), frame]
             result = fetch_krx_etf_holdings(
-                "069500", lookback_days=2,
-                today=datetime(2026, 11, 30, tzinfo=ZoneInfo("Asia/Seoul"))
+                "069500", today=datetime(2026, 11, 30, tzinfo=ZoneInfo("Asia/Seoul"))
             )
         self.assertEqual(pdf.return_value.fetch.call_count, 2)
         self.assertEqual(pdf.return_value.fetch.call_args_list[1].args,
-                         ("20261129", "KR7069500007"))
-        self.assertEqual(result.attrs["as_of"], "2026-11-29")
+                         ("20261127", "KR7069500007"))
+        self.assertEqual(result.attrs["as_of"], "2026-11-27")
 
-    def test_returns_diagnostics_when_all_dates_have_no_pdf(self):
-        with self._patch_auth(), \
+    def test_returns_diagnostics_after_searching_to_listing_date(self):
+        with self._patch_auth(), self._patch_dates(("20261130", "20261127", "20260115")), \
              patch("krx_etf_holdings.get_etx_isin", return_value="KR7069500007"), \
              patch("krx_etf_holdings.PDF") as pdf:
             pdf.return_value.fetch.return_value = pd.DataFrame()
             frame, diagnostics = fetch_krx_etf_holdings(
-                "069500", lookback_days=2,
-                today=datetime(2026, 11, 30, tzinfo=ZoneInfo("Asia/Seoul")),
+                "069500", today=datetime(2026, 11, 30, tzinfo=ZoneInfo("Asia/Seoul")),
                 return_diagnostics=True,
             )
         self.assertIsNone(frame)
         self.assertEqual(diagnostics["ticker_mapping"], "matched")
-        self.assertEqual(diagnostics["empty_dates"], ["20261130", "20261129"])
+        self.assertEqual(diagnostics["listing_date"], "2026-01-15")
+        self.assertEqual(diagnostics["trading_days_checked"], 3)
+        self.assertEqual(diagnostics["last_checked_date"], "20260115")
         self.assertEqual(diagnostics["error_count"], 0)
 
 
