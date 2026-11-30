@@ -33,7 +33,7 @@
 - **`docs/manifest.json`**: PWA 설치 메타데이터.
 - **알림 흐름**: 사용자가 대시보드 🔔 버튼으로 구독 → JSON을 `data/push_subscription.json`에 수동 저장(1회) → `risk_monitor.py`/`etf_discovery.py`가 조건 충족 시 `send_push.py`로 발송.
 - **채팅 흐름**: 대시보드 💬 버튼 → Cloudflare Worker(`dc-jarvis-chat`)에 POST → Worker가 GitHub의 실시간 `data/*.json` 5종을 읽어 시스템 프롬프트로 구성 → Groq(`openai/gpt-oss-120b`) 호출 → 답변 반환. 대화 이력은 브라우저 메모리에만 유지(새로고침 시 초기화).
-- Worker 코드: Cloudflare 대시보드(`dash.cloudflare.com` → Workers 및 Pages → `dc-jarvis-chat` → 코드 편집)에서 직접 관리, 이 저장소에는 사본 없음 — **수정 시 반드시 Cloudflare 쪽에서 직접 편집**.
+- 기존 채팅 Worker의 원본 코드는 Cloudflare 대시보드에서 관리하며, 저장소에는 기존 Worker 전체 사본이 없습니다. 보유종목 API의 저장 처리 모듈은 `workers/holdings-route.mjs`에 별도 관리합니다. 이 모듈은 기존 채팅·`/quote`·`/trigger` 라우트를 대체하지 않으며, 기존 Worker에 라우트만 병합해야 합니다. 연동 절차와 필요한 Cloudflare 변수는 `workers/README.md`를 따릅니다.
 
 ## 사용자가 직접 관리하는 데이터 파일
 - `data/holdings.json` — 실제 보유종목 (수동 입력)
