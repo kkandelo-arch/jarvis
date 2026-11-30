@@ -1,0 +1,23 @@
+name: Investment decision regression tests
+
+on:
+  push:
+    branches:
+      - feat/investment-action-engine
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  decision-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m unittest discover -s tests -p 'test_investment_decisions.py' -v
+      - run: python -m py_compile investment_decisions.py tests/test_investment_decisions.py

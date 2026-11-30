@@ -5,6 +5,7 @@ on:
     branches:
       - deploy/holdings-detail-ui
       - feat/risk-data-transparency-ui
+      - feat/investment-action-engine
   pull_request:
     branches:
       - main
@@ -64,3 +65,8 @@ jobs:
           grep -q 'stock-open-row' docs/index.html
           grep -q '위험도 산출 근거 및 지표별 기준일 확인' docs/index.html
           grep -q 'riskCoverage' docs/index.html
+          grep -q 'investment_actions.json' docs/index.html
+          grep -q '오늘의 투자 판단' docs/index.html
+          grep -q '나의 목표 비중 설정' docs/index.html
+          grep -q 'saveTargetWeightsBtn' docs/index.html
+          grep -q '포트폴리오 비중 및 리밸런싱 점검' docs/index.html

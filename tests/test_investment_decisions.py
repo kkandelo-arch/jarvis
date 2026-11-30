@@ -1,0 +1,52 @@
+import unittest
+from investment_decisions import calculate_opportunity, classify_action, build_investment_actions
+
+
+class InvestmentDecisionTests(unittest.TestCase):
+    def item(self, ticker="123456", momentum=8, supply=100, dart=False, dart_score=None,
+             momentum_score=85, band_score=80):
+        return {
+            "ticker": ticker, "name": "ETF",
+            "components": {
+                "momentum_score": momentum_score, "band_score": band_score,
+                "supply_score": 90 if supply > 0 else 10, "supply_net_eok": supply,
+                "momentum_20d_pct": momentum, "smart_score_available": dart,
+                "smart_score": dart_score,
+            }
+        }
+
+    def test_market_risk_and_backtest_are_not_in_opportunity_score(self):
+        result = calculate_opportunity(self.item())
+        self.assertEqual(result["coverage_pct"], 78)
+        self.assertEqual(result["score"], 86)
+
+    def test_missing_coverage_is_not_zero_filled(self):
+        item = {"components": {"momentum_score": 80, "band_score": None,
+                               "supply_score": None, "supply_net_eok": None,
+                               "smart_score_available": False}}
+        result = calculate_opportunity(item)
+        self.assertIsNone(result["score"])
+        self.assertEqual(result["status"], "판단보류")
+
+    def test_holding_loss_alone_does_not_trigger_sell(self):
+        item = self.item(momentum=-2, supply=100, momentum_score=40, band_score=40)
+        result = classify_action(item, True, 55)
+        self.assertEqual(result["action"], "보유 유지")
+
+    def test_holdings_can_be_reviewed_for_trim_when_multiple_signals_weak(self):
+        item = self.item(momentum=-12, supply=-100, momentum_score=20, band_score=30)
+        result = classify_action(item, True, 55)
+        self.assertEqual(result["action"], "매도 검토")
+
+    def test_no_arbitrary_target_weights(self):
+        discovery = {"timestamp": "2026-11-30", "all_results": [self.item()]}
+        portfolio = {"valuation_complete": True, "items": [
+            {"ticker": "123456", "name": "ETF", "eval_amount": 100, "valuation_available": True}
+        ]}
+        output = build_investment_actions(discovery, portfolio, [], {"composite_score": 50})
+        self.assertIsNone(output["portfolio"]["target_weights"])
+        self.assertEqual(output["portfolio"]["target_weight_status"], "미설정")
+
+
+if __name__ == "__main__":
+    unittest.main()
