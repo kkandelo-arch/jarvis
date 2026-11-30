@@ -49,6 +49,16 @@ def latest_etf_trading_dates(tickers, today=None, max_calendar_days=14):
         frame = fetch_etf_daily_trade(day)
         if frame is None or frame.empty:
             continue
+        # Do not trust a non-empty response unless its returned BAS_DD matches
+        # the requested date; stale/fallback payloads must not be relabeled.
+        if "기준일" in frame.columns:
+            actual_dates = {
+                "".join(ch for ch in str(value) if ch.isdigit())[-8:]
+                for value in frame["기준일"].dropna().unique()
+            }
+            actual_dates.discard("")
+            if actual_dates and actual_dates != {day}:
+                continue
         available = set(map(str, frame.index))
         for ticker in requested - set(found):
             if ticker in available:
