@@ -1,12 +1,13 @@
 """
 DC Jarvis - complete ETF universe collector using the approved KRX Open API.
-The ETF daily trading endpoint returns all ETFs and their names for one date.
+Brand classification is derived from the KRX name; no issuer-specific ticker list.
 """
 import json
 import os
 from datetime import datetime, timedelta, timezone
 
 from krx_openapi import fetch_etf_daily_trade
+from etf_brand import enrich_etf_master, summarize_brands
 
 
 def find_recent_trading_date():
@@ -39,15 +40,19 @@ def main():
         if not name or name.lower() == "nan":
             name = str(ticker)
         etfs.append({"ticker": str(ticker), "name": name})
+    etfs = enrich_etf_master(etfs)
 
     if not etfs:
         raise SystemExit("[중단] KRX Open API 응답에서 ETF 종목을 확인하지 못했습니다.")
 
+    brand_counts = summarize_brands(etfs)
     result = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "date_used": date_used,
         "count": len(etfs),
         "source": "KRX Open API etf_bydd_trd",
+        "brand_classification_source": "KRX ETF name prefix",
+        "brand_counts": brand_counts,
         "etfs": etfs,
     }
 
@@ -59,6 +64,7 @@ def main():
     os.replace(temp, filepath)
 
     print(f"[완료] KRX Open API 기준 ETF {len(etfs)}개 저장 (기준일: {date_used})")
+    print("[브랜드별 ETF 수] " + ", ".join(f"{brand}: {count}" for brand, count in brand_counts.items()))
 
 
 if __name__ == "__main__":
