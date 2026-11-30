@@ -86,9 +86,9 @@ class KRXETFHoldingsAdapterTests(unittest.TestCase):
             "20261123", "20261030", "20261029", "20261028", "20261027",
             "20261026", "20261023",
         ]
-        with self._patch_auth(), self._patch_dates(tuple(dates)), \\
-             patch("krx_etf_holdings.get_etx_isin", return_value="KR7069500007"), \\
-             patch("krx_etf_holdings.PDF") as pdf:
+        with (self._patch_auth(), self._patch_dates(tuple(dates)),
+              patch("krx_etf_holdings.get_etx_isin", return_value="KR7069500007"),
+              patch("krx_etf_holdings.PDF") as pdf):
             pdf.return_value.fetch.return_value = pd.DataFrame()
             _, diagnostics = fetch_krx_etf_holdings(
                 "069500", today=datetime(2026, 11, 30, tzinfo=ZoneInfo("Asia/Seoul")),
