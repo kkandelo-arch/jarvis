@@ -16,13 +16,13 @@ class OpportunityRulesTests(unittest.TestCase):
         self.assertAlmostEqual(sum(BASE_WEIGHTS.values()), 1.0)
 
     def test_missing_coverage_is_not_scored_as_opportunity(self):
-        self.assertEqual(classify_opportunity(95, 64.99), "판단보류")
+        self.assertEqual(classify_opportunity(95, 0.6499), "판단보류")
 
     def test_opportunity_boundaries(self):
-        self.assertEqual(classify_opportunity(75, 65), "매수기회")
-        self.assertEqual(classify_opportunity(60, 65), "관심")
-        self.assertEqual(classify_opportunity(45, 65), "관망")
-        self.assertEqual(classify_opportunity(44.99, 65), "기회부족")
+        self.assertEqual(classify_opportunity(75, 0.65), "매수기회")
+        self.assertEqual(classify_opportunity(60, 0.65), "관심")
+        self.assertEqual(classify_opportunity(45, 0.65), "관망")
+        self.assertEqual(classify_opportunity(44.99, 0.65), "기회부족")
 
     def test_bond_mixed_etfs_are_not_excluded_by_broad_bond_keyword(self):
         self.assertNotIn("채권혼합", EXCLUDE_KEYWORDS)
