@@ -34,55 +34,64 @@ TO = TODAY.strftime("%Y%m%d")
 
 
 def load_universe():
+    """KRX 전체 ETF 마스터를 기본 유니버스로 사용하고 사용자/보유종목을 병합한다.
+    거래대금 상위 30개 목록은 전체 마스터를 읽지 못할 때만 하위 호환용으로 사용한다.
+    """
     universe = []
     existing_tickers = set()
 
-    try:
-        with open("data/etf_top30.json", "r", encoding="utf-8") as f:
-            ranking = json.load(f)
-        for item in ranking.get("top30", []):
-            ticker, name = item["ticker"], item["name"]
-            universe.append((ticker, name, "기본(거래대금상위)"))
+    def add_items(items, origin):
+        added = 0
+        for item in items if isinstance(items, list) else []:
+            ticker = str(item.get("ticker") or "").strip()
+            name = str(item.get("name") or ticker).strip()
+            if not ticker or ticker in existing_tickers:
+                continue
+            universe.append((ticker, name, origin))
             existing_tickers.add(ticker)
-        print(f"[디버그] 랭킹 기반 기본목록 {len(universe)}개 로드 (기준일: {ranking.get('data_as_of')})")
+            added += 1
+        return added
+
+    master_loaded = False
+    try:
+        with open("data/etf_master_list.json", "r", encoding="utf-8") as f:
+            master = json.load(f)
+        master_items = master.get("etfs", [])
+        if master_items:
+            add_items(master_items, "KRX 전체 ETF")
+            master_loaded = True
+            print(f"[정보] KRX 전체 ETF 마스터 {len(universe)}개 로드 (기준일: {master.get('date_used')})")
     except Exception as e:
-        print(f"[경고] etf_top30.json 로드 실패, 기본목록 없이 진행: {e}")
+        print(f"[경고] ETF 전체 마스터 로드 실패: {e}")
+
+    if not master_loaded:
+        try:
+            with open("data/etf_top30.json", "r", encoding="utf-8") as f:
+                ranking = json.load(f)
+            add_items(ranking.get("top30", []), "기본(거래대금상위·대체)")
+            print(f"[경고] 전체 마스터가 없어 거래대금 상위 목록으로 대체: {len(universe)}개")
+        except Exception as e:
+            print(f"[경고] etf_top30.json 로드 실패: {e}")
 
     try:
         with open("data/custom_universe.json", "r", encoding="utf-8") as f:
             custom = json.load(f)
-        added = 0
-        for item in custom:
-            ticker = item.get("ticker")
-            name = item.get("name", ticker)
-            if not ticker or ticker in existing_tickers:
-                continue
-            universe.append((ticker, name, "사용자추가"))
-            existing_tickers.add(ticker)
-            added += 1
-        print(f"[디버그] 사용자 임의추가 종목 {added}개 병합 완료")
+        added = add_items(custom, "사용자추가")
+        print(f"[정보] 사용자 추가 ETF {added}개 병합")
+    except FileNotFoundError:
+        pass
     except Exception as e:
-        print(f"[경고] custom_universe.json 로드 실패(없어도 정상 동작): {e}")
+        print(f"[경고] custom_universe.json 로드 실패: {e}")
 
-    # 보유종목은 기본 감시목록과 별개로 항상 분석 유니버스에 포함한다.
     try:
         with open("data/holdings.json", "r", encoding="utf-8") as f:
             holdings = json.load(f)
-        added = 0
-        for item in holdings if isinstance(holdings, list) else []:
-            ticker = str(item.get("ticker") or "").strip()
-            name = item.get("name") or ticker
-            if not ticker or ticker in existing_tickers:
-                continue
-            universe.append((ticker, name, "보유종목"))
-            existing_tickers.add(ticker)
-            added += 1
-        held_tickers = [ticker for ticker, _, origin in universe if origin == "보유종목"]
-        print(f"[디버그] 보유종목 분석대상 {added}개 추가 완료: {held_tickers}")
+        added = add_items(holdings, "보유종목")
+        print(f"[정보] 보유 ETF {added}개 병합")
     except FileNotFoundError:
-        print("[정보] holdings.json 없음, 보유종목 추가 생략")
+        pass
     except Exception as e:
-        print(f"[경고] holdings.json 로드 실패, 보유종목 추가 생략: {e}")
+        print(f"[경고] holdings.json 로드 실패: {e}")
 
     return universe
 
