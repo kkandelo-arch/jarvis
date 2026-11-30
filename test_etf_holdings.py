@@ -30,8 +30,7 @@ def main():
         if frame is None or frame.empty:
             results.append({"ticker": ticker, "name": name, "brand": brand, "status": "조회실패", "diagnostics": diagnostics})
             continue
-        total_amount = float(frame["금액"].sum())
-        weights = [float(value) / total_amount for value in frame["금액"].tolist()]
+        weights = [float(value) for value in frame["정규화비중"].tolist()]
         results.append({
             "ticker": ticker, "name": name, "brand": brand, "status": "성공",
             "as_of": frame.attrs["as_of"], "row_count": len(frame),

@@ -47,9 +47,52 @@ class KRXETFHoldingsAdapterTests(unittest.TestCase):
         self.assertEqual(list(result.index), ["005930", "000660"])
         self.assertEqual(result.attrs["source_type"], "KRX_PDF")
         self.assertEqual(result.attrs["as_of"], "2026-11-30")
+        self.assertEqual(result.attrs["weight_source"], "VALU_AMT")
         self.assertIn("CU 기준 바스켓", result.attrs["data_definition"])
         self.assertEqual(diagnostics["trading_days_checked"], 1)
 
+    def test_uses_official_constituent_ratio_when_evaluation_amounts_are_missing(self):
+        frame = pd.DataFrame({
+            "COMPST_ISU_CD": ["KR7005930003", "KR7000660001"],
+            "COMPST_ISU_NM": ["삼성전자", "SK하이닉스"],
+            "VALU_AMT": ["-", "-"],
+            "COMPST_RTO": ["40.0", "30.0"],
+        })
+        with (
+            self._patch_auth(),
+            patch("krx_etf_holdings.get_etx_isin", return_value="KR7069500007"),
+            patch("krx_etf_holdings.PDF") as pdf,
+        ):
+            pdf.return_value.fetch.return_value = frame
+            result, diagnostics = fetch_krx_etf_holdings(
+                "069500", trade_date="20261130", return_diagnostics=True
+            )
+        self.assertEqual(result["정규화비중"].tolist(), [0.4, 0.3])
+        self.assertEqual(result.attrs["weight_source"], "COMPST_RTO")
+        self.assertEqual(result.attrs["weight_sum"], 0.7)
+        self.assertEqual(result.attrs["weight_coverage_pct"], 70.0)
+        self.assertEqual(diagnostics["status"], "성공")
+
+    def test_reports_missing_weights_without_fabricating_zero_weights(self):
+        frame = pd.DataFrame({
+            "COMPST_ISU_CD": ["KR7005930003"],
+            "COMPST_ISU_NM": ["삼성전자"],
+            "VALU_AMT": ["-"],
+            "COMPST_RTO": ["-"],
+        })
+        with (
+            self._patch_auth(),
+            patch("krx_etf_holdings.get_etx_isin", return_value="KR7069500007"),
+            patch("krx_etf_holdings.PDF") as pdf,
+        ):
+            pdf.return_value.fetch.return_value = frame
+            result, diagnostics = fetch_krx_etf_holdings(
+                "069500", trade_date="20261130", return_diagnostics=True
+            )
+        self.assertIsNone(result)
+        self.assertEqual(diagnostics["status"], "구성비중·평가금액 미제공")
+        self.assertEqual(diagnostics["amount_rows"], 0)
+        self.assertEqual(diagnostics["ratio_rows"], 0)
     def test_uses_shared_open_api_date_lookup_and_stops_when_all_found(self):
         first = pd.DataFrame({"name": ["ETF A", "ETF B"]}, index=["069500", "102110"])
         with patch("krx_etf_holdings.fetch_etf_daily_trade", return_value=first) as api:
