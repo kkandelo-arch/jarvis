@@ -1,0 +1,210 @@
+{
+  "timestamp": "2026-11-30T21:43:32.314918+00:00",
+  "source": "KRX PDF (pykrx)",
+  "selection": "portfolio_then_buy_review_then_buy_wait",
+  "max_per_run": 20,
+  "queue_count": 107,
+  "skipped_fresh": 3,
+  "attempted": 20,
+  "success": 12,
+  "failed": 8,
+  "remaining_uncached_or_stale": 84,
+  "results": [
+    {
+      "ticker": "0183J0",
+      "name": "TIGER 미국우주테크",
+      "brand": "TIGER",
+      "priority": "보유",
+      "score": null,
+      "status": "조회실패"
+    },
+    {
+      "ticker": "0218J0",
+      "name": "RISE 미국우주&로봇TOP2미국채혼합50",
+      "brand": "RISE",
+      "priority": "보유",
+      "score": null,
+      "status": "조회실패"
+    },
+    {
+      "ticker": "0207G0",
+      "name": "SOL 우주항공밸류체인",
+      "brand": "SOL",
+      "priority": "매수 검토",
+      "score": 89,
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 11,
+      "weight_sum": 1.0
+    },
+    {
+      "ticker": "0008T0",
+      "name": "SOL 화장품TOP3플러스",
+      "brand": "SOL",
+      "priority": "매수 검토",
+      "score": 85,
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 11,
+      "weight_sum": 1.0
+    },
+    {
+      "ticker": "453630",
+      "name": "KODEX 미국S&P500필수소비재",
+      "brand": "KODEX",
+      "priority": "매수 검토",
+      "score": 85,
+      "status": "조회실패"
+    },
+    {
+      "ticker": "414780",
+      "name": "TIGER 차이나과창판STAR50(합성)",
+      "brand": "TIGER",
+      "priority": "매수 검토",
+      "score": 84,
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 10,
+      "weight_sum": 1.0
+    },
+    {
+      "ticker": "429000",
+      "name": "TIGER 미국S&P500배당귀족",
+      "brand": "TIGER",
+      "priority": "매수 검토",
+      "score": 81,
+      "status": "조회실패"
+    },
+    {
+      "ticker": "228800",
+      "name": "TIGER 여행레저",
+      "brand": "TIGER",
+      "priority": "매수 검토",
+      "score": 78,
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 17,
+      "weight_sum": 1.0
+    },
+    {
+      "ticker": "244580",
+      "name": "KODEX 바이오",
+      "brand": "KODEX",
+      "priority": "매수 검토",
+      "score": 78,
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 51,
+      "weight_sum": 1.0
+    },
+    {
+      "ticker": "0148J0",
+      "name": "TIGER 코리아휴머노이드로봇산업",
+      "brand": "TIGER",
+      "priority": "매수 검토",
+      "score": 77,
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 16,
+      "weight_sum": 1.0
+    },
+    {
+      "ticker": "476070",
+      "name": "KODEX 글로벌비만치료제TOP2 Plus",
+      "brand": "KODEX",
+      "priority": "매수 검토",
+      "score": 77,
+      "status": "조회실패"
+    },
+    {
+      "ticker": "388280",
+      "name": "RISE K엔터&여행레저",
+      "brand": "RISE",
+      "priority": "매수 검토",
+      "score": 75,
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 26,
+      "weight_sum": 1.0
+    },
+    {
+      "ticker": "463050",
+      "name": "TIME K바이오액티브",
+      "brand": "TIME",
+      "priority": "매수 검토",
+      "score": 75,
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 30,
+      "weight_sum": 1.0
+    },
+    {
+      "ticker": "487910",
+      "name": "ACE 인도컨슈머파워액티브",
+      "brand": "ACE",
+      "priority": "매수 대기",
+      "score": 78,
+      "status": "조회실패"
+    },
+    {
+      "ticker": "487920",
+      "name": "ACE 인도시장대표BIG5그룹액티브",
+      "brand": "ACE",
+      "priority": "매수 대기",
+      "score": 78,
+      "status": "조회실패"
+    },
+    {
+      "ticker": "0000H0",
+      "name": "KODEX 인도Nifty미드캡100",
+      "brand": "KODEX",
+      "priority": "매수 대기",
+      "score": 77,
+      "status": "조회실패"
+    },
+    {
+      "ticker": "266390",
+      "name": "KODEX 경기소비재",
+      "brand": "KODEX",
+      "priority": "매수 대기",
+      "score": 77,
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 21,
+      "weight_sum": 1.0
+    },
+    {
+      "ticker": "0155N0",
+      "name": "HANARO K휴머노이드테마TOP10",
+      "brand": "HANARO",
+      "priority": "매수 대기",
+      "score": 74,
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 11,
+      "weight_sum": 1.0
+    },
+    {
+      "ticker": "454780",
+      "name": "KIWOOM 종합채권(AA-이상)액티브",
+      "brand": "KIWOOM",
+      "priority": "매수 대기",
+      "score": 74,
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 49,
+      "weight_sum": 1.0
+    },
+    {
+      "ticker": "143860",
+      "name": "TIGER 헬스케어",
+      "brand": "TIGER",
+      "priority": "매수 대기",
+      "score": 73,
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 49,
+      "weight_sum": 1.0
+    }
+  ]
+}
