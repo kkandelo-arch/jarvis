@@ -10,6 +10,7 @@ on:
       - "data/holdings.json"
       - "build_dart_corp_map.py"
       - "sec_company_facts.py"
+      - "issuer_etf_holdings.py"
       - ".github/workflows/dart_smart_score.yml"
   schedule:
     - cron: "0 8 * * 1-5"   # 평일 한국시간 17:00
