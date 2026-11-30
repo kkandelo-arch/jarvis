@@ -805,11 +805,10 @@ async function loadDashboard() {
     </div>`;
     const validationBadge = (r) => {
       const v = r.backtest_confidence || {};
-      const v = r.backtest_confidence || {};
       const detail = v.backtest_sample_count ? `${v.label} · ${v.backtest_sample_count}건` : (v.label || "검증전");
       return `<span class="badge 신뢰-검증전">백테스트 ${detail} · 참고용</span>`;
     };
-    const scoreText = (r) => r.opportunity_score == null ? "점수 산출 불가" : `기회점수 ${r.opportunity_score} · 데이터 충족률 ${r.coverage_pct ?? 0}%`;
+    const scoreText = (r) => r.adjusted_score == null ? "점수 산출 불가" : `기회점수 ${r.adjusted_score} · 데이터 충족률 ${r.coverage_pct ?? 0}%`;
     const dartPeriodTags = (r) => {
       const c = r.components || {};
       const periods = c.dart_report_periods || [];
