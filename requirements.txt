@@ -1,6 +1,5 @@
 requests
 yfinance
-pykrx
-pykrxauth @ git+https://github.com/Jin2ouS/pykrxauth.git@c81efd5ff23508f7ec6dfe7dc66dfa85b567192c
+pykrx>=1.2.10
 pywebpush
 openpyxl
