@@ -46,7 +46,7 @@ FIELD_MAP = {
 NUMERIC_COLUMNS = [
     "종가", "대비", "등락률", "NAV", "시가", "고가", "저가",
     "거래량", "거래대금", "시가총액", "순자산총액", "상장좌수",
-    "기초지수종가", "기초지수대비", "기초지수등락률",
+    "기초지수종가", "기초지수대비", "기초지수등락률", "상장주식수", "액면가",
 ]
 
 
@@ -138,7 +138,7 @@ STOCK_BASIC_FIELD_MAP = {
 
 def _fetch_krx_records(endpoint, bas_dd, api_key=None, session=None, timeout=30):
     date = str(bas_dd or "").strip()
-    if not re.fullmatch(r"\\d{8}", date):
+    if not re.fullmatch(r"\d{8}", date):
         raise ValueError("bas_dd must use YYYYMMDD format")
     key = api_key or os.getenv("KRX_OPEN_API_KEY")
     if not key:
