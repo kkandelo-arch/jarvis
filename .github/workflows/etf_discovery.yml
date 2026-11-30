@@ -37,11 +37,14 @@ jobs:
           VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
         run: python etf_discovery.py
 
+      - name: 투자 행동 의견 생성
+        run: python investment_decisions.py
+
       - name: 결과 커밋
         run: |
           git config user.name "dc-jarvis-bot"
           git config user.email "actions@github.com"
-          git add data/etf_discovery.json
-          git diff --cached --quiet || git commit -m "ETF 발굴 결과 자동 갱신"
+          git add data/etf_discovery.json data/investment_actions.json
+          git diff --cached --quiet || git commit -m "ETF 데이터 및 투자 행동 의견 자동 갱신"
           git pull --no-rebase -X ours
           git push
