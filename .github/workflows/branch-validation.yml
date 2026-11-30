@@ -80,5 +80,9 @@ jobs:
           PY
           for file in /tmp/jarvis-inline-*.js; do node --check "$file"; done
           node --check docs/sw.js
+      - name: Validate holdings Worker module and regression tests
+        run: |
+          node --check workers/holdings-route.mjs
+          node --test tests/holdings-worker.test.mjs
       - name: Check whitespace errors
         run: git diff --check HEAD^ HEAD
