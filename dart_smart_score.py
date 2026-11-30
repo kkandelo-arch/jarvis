@@ -136,20 +136,45 @@ def get_statement(corp_code, corp_name, year, report_code):
             print(f"[경고] 재무제표 조회 실패 {corp_name} {year}/{report_code}/{fs_div}: {exc}")
     return None, None, None
 
-def find_account(rows, names):
-    matches = []
+def normalize_account_label(value):
+    return "".join(str(value or "").split()).replace("(손실)", "").replace("(이익)", "")
+
+def find_account(rows, names, report_code="11011", balance=False):
+    """
+    계정명 부분일치로 다른 계정을 잘못 고르는 일을 막는다.
+    손익/현금흐름표는 분기·반기·3분기 보고서의 누적 금액을 사용하고,
+    재무상태표는 기말 잔액(thstrm_amount/frmtrm_amount)을 사용한다.
+    """
+    aliases = {normalize_account_label(x) for x in names}
+    candidates = []
     for row in rows:
-        label = str(row.get("account_nm") or "").replace(" ", "")
-        if any(name.replace(" ", "") in label for name in names):
-            value = amount(row.get("thstrm_amount"))
-            prior = amount(row.get("frmtrm_amount"))
-            if value is not None:
-                matches.append((row, value, prior))
-    if not matches:
+        label = normalize_account_label(row.get("account_nm"))
+        if label not in aliases:
+            continue
+        if balance or report_code == "11011":
+            current = amount(row.get("thstrm_amount"))
+            previous = amount(row.get("frmtrm_amount"))
+        else:
+            # DART 분기보고서의 *_add_amount는 해당 회계연도 누적 금액.
+            current = amount(row.get("thstrm_add_amount"))
+            previous = amount(row.get("frmtrm_add_amount"))
+            # 1분기 응답은 누적=분기이므로 일반 금액 필드만 제공되는 경우 허용.
+            if current is None and report_code == "11013":
+                current = amount(row.get("thstrm_amount"))
+            if previous is None and report_code == "11013":
+                previous = amount(row.get("frmtrm_amount"))
+        if current is None:
+            continue
+        account_id = str(row.get("account_id") or "")
+        # 명시적인 표준 IFRS 계정과 빈 account_detail을 우선한다.
+        id_priority = 0 if account_id.startswith("ifrs-full_") else 1
+        detail_priority = 0 if not str(row.get("account_detail") or "").strip() else 1
+        candidates.append(((id_priority, detail_priority, int(row.get("ord") or 9999)), row, current, previous))
+    if not candidates:
         return None, None, None
-    # 연결/별도 재무제표 응답 내 중복 계정은 첫 번째 표준 계정을 사용
-    row, value, prior = matches[0]
-    return row, value, prior
+    candidates.sort(key=lambda item: item[0])
+    _, row, current, previous = candidates[0]
+    return row, current, previous
 
 def growth_pct(current, previous):
     if current is None or previous is None or previous == 0:
@@ -167,15 +192,15 @@ def scale_margin(value):
     return round(max(0.0, min(30.0, value)) / 30.0 * 100)
 
 def score_company(rows, corp_code, year, report_code, period_label, fs_div, filing_date):
-    revenue = find_account(rows, ["매출액", "영업수익", "수익(매출액)"])
-    operating = find_account(rows, ["영업이익"])
-    net_income = find_account(rows, ["당기순이익", "분기순이익"])
-    cashflow = find_account(rows, ["영업활동현금흐름", "영업활동으로인한현금흐름", "영업활동으로부터의현금흐름"])
-    assets = find_account(rows, ["자산총계"])
-    liabilities = find_account(rows, ["부채총계"])
-    equity = find_account(rows, ["자본총계"])
-    current_assets = find_account(rows, ["유동자산"])
-    current_liabilities = find_account(rows, ["유동부채"])
+    revenue = find_account(rows, ["매출액", "영업수익", "수익(매출액)", "매출"], report_code)
+    operating = find_account(rows, ["영업이익", "영업이익(손실)"], report_code)
+    net_income = find_account(rows, ["당기순이익", "당기순이익(손실)", "분기순이익"], report_code)
+    cashflow = find_account(rows, ["영업활동현금흐름", "영업활동으로인한현금흐름", "영업활동으로부터의현금흐름", "영업활동으로 인한 현금흐름"], report_code)
+    assets = find_account(rows, ["자산총계"], report_code, balance=True)
+    liabilities = find_account(rows, ["부채총계"], report_code, balance=True)
+    equity = find_account(rows, ["자본총계"], report_code, balance=True)
+    current_assets = find_account(rows, ["유동자산"], report_code, balance=True)
+    current_liabilities = find_account(rows, ["유동부채"], report_code, balance=True)
 
     rev_growth = growth_pct(revenue[1], revenue[2]) if revenue[0] else None
     op_growth = growth_pct(operating[1], operating[2]) if operating[0] else None
@@ -192,6 +217,24 @@ def score_company(rows, corp_code, year, report_code, period_label, fs_div, fili
                      if current_assets[0] and current_liabilities[0] and current_liabilities[1] else None)
     cfo_to_ni = (cashflow[1] / net_income[1]
                  if cashflow[0] and net_income[0] and net_income[1] else None)
+
+    # 비정상 비율은 점수에 반영하지 않는다. 원자료 값은 보존하고 검증 상태만 낮춘다.
+    invalid_metrics = []
+    if op_margin is not None and not -100 <= op_margin <= 200:
+        invalid_metrics.append("operating_margin_out_of_range")
+        op_margin = None
+    if net_margin is not None and not -100 <= net_margin <= 200:
+        invalid_metrics.append("net_margin_out_of_range")
+        net_margin = None
+    if debt_ratio is not None and not 0 <= debt_ratio <= 5000:
+        invalid_metrics.append("debt_ratio_out_of_range")
+        debt_ratio = None
+    if current_ratio is not None and not 0 <= current_ratio <= 5000:
+        invalid_metrics.append("current_ratio_out_of_range")
+        current_ratio = None
+    if cfo_to_ni is not None and not -10 <= cfo_to_ni <= 10:
+        invalid_metrics.append("cashflow_to_net_income_out_of_range")
+        cfo_to_ni = None
 
     dimensions = {}
     growth_scores = [scale_growth(rev_growth), scale_growth(op_growth)]
@@ -224,8 +267,10 @@ def score_company(rows, corp_code, year, report_code, period_label, fs_div, fili
                          "earnings_quality": 0.25, "stability": 0.20}
     usable = {k: v for k, v in dimensions.items() if v is not None}
     total_weight = sum(dimension_weights[k] for k in usable)
+    # 재무제표의 핵심 손익 계정이 확인되지 않거나 비율 검증 오류가 있으면 점수 보류.
+    core_accounts_valid = bool(revenue[0] and operating[0] and revenue[1] > 0)
     financial_score = (round(sum(usable[k] * dimension_weights[k] for k in usable) / total_weight)
-                       if len(usable) >= 2 and total_weight else None)
+                       if core_accounts_valid and not invalid_metrics and len(usable) >= 2 and total_weight else None)
 
     age_days = None
     if filing_date:
@@ -343,7 +388,7 @@ def main():
                 "holdings": [], "status": f"수집 오류: {type(exc).__name__}"})
 
     output = {"timestamp": datetime.now(timezone.utc).isoformat(),
-              "engine_version": "2.0", "scoring_model": "financial_quality_v1",
+              "engine_version": "2.1", "scoring_model": "financial_quality_v1",
               "freshness_rule_days": 180, "scored_count": len(results), "results": results}
     os.makedirs("data", exist_ok=True)
     temp = "data/dart_smart_scores.json.tmp"
