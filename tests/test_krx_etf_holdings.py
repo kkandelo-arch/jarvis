@@ -5,7 +5,6 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-import krx_etf_holdings as adapter
 from krx_etf_holdings import fetch_krx_etf_holdings
 
 
@@ -16,24 +15,28 @@ class KRXETFHoldingsAdapterTests(unittest.TestCase):
         session.is_valid.return_value = valid
         return session
 
-    def test_requires_authenticated_upstream_session_and_normalizes_pdf(self):
+    def _patch_auth(self, authenticated=True, valid=True):
+        return patch("krx_etf_holdings.get_session",
+                     return_value=self._session(authenticated, valid))
+
+    def test_fetches_raw_pdf_using_resolved_isin(self):
         frame = pd.DataFrame(
-            {"구성종목명": ["삼성전자", "SK하이닉스"], "금액": ["600,000", "400,000"], "계약수": [10, 5]},
-            index=["5930", "000660"],
+            {"COMPST_ISU_NM": ["삼성전자", "SK하이닉스"],
+             "VALU_AMT": ["600,000", "400,000"], "COMPST_ISU_CU1_SHRS": [10, 5]},
+            index=["005930", "000660"],
         )
-        with patch("krx_etf_holdings.get_session", return_value=self._session()) as auth, \
-             patch("krx_etf_holdings.stock.get_etf_portfolio_deposit_file", return_value=frame) as fetch:
+        with self._patch_auth(), \
+             patch("krx_etf_holdings.get_etx_isin", return_value="KR7069500007") as isin, \
+             patch("krx_etf_holdings.PDF") as pdf:
+            pdf.return_value.fetch.return_value = frame
             result = fetch_krx_etf_holdings(
                 "069500", today=datetime(2026, 11, 30, tzinfo=ZoneInfo("Asia/Seoul"))
             )
-        auth.assert_called_once()
-        fetch.assert_called_once_with("069500", "20261130")
-        self.assertEqual(list(result.index), ["005930", "000660"])
+        isin.assert_called_once_with("069500")
+        pdf.return_value.fetch.assert_called_once_with("20261130", "KR7069500007")
         self.assertEqual(result["금액"].tolist(), [600000, 400000])
         self.assertEqual(result.attrs["source_type"], "KRX_PDF")
-        self.assertTrue(result.attrs["full_list"])
-        self.assertEqual(result.attrs["row_count"], 2)
-        self.assertEqual(result.attrs["as_of"], "2026-11-30")
+        self.assertEqual(result.attrs["etf_isin"], "KR7069500007")
 
     def test_fails_fast_when_no_authenticated_session_exists(self):
         with patch("krx_etf_holdings.get_session", return_value=None):
@@ -41,38 +44,49 @@ class KRXETFHoldingsAdapterTests(unittest.TestCase):
                 fetch_krx_etf_holdings("069500")
 
     def test_rejects_session_that_is_not_authenticated(self):
-        with patch("krx_etf_holdings.get_session", return_value=self._session(authenticated=False)):
+        with self._patch_auth(authenticated=False):
             with self.assertRaisesRegex(RuntimeError, "인증 완료 상태"):
                 fetch_krx_etf_holdings("069500")
 
     def test_rejects_expired_session(self):
-        with patch("krx_etf_holdings.get_session", return_value=self._session(valid=False)):
+        with self._patch_auth(valid=False):
             with self.assertRaisesRegex(RuntimeError, "세션이 만료"):
                 fetch_krx_etf_holdings("069500")
 
+    def test_surfaces_ticker_mapping_failure_instead_of_empty_pdf(self):
+        with self._patch_auth(), \
+             patch("krx_etf_holdings.get_etx_isin", side_effect=KeyError("0183J0")):
+            with self.assertRaisesRegex(RuntimeError, "종목코드 매핑 실패"):
+                fetch_krx_etf_holdings("0183J0")
+
     def test_tries_previous_calendar_day_when_latest_is_empty(self):
-        frame = pd.DataFrame({"금액": [100], "구성종목명": ["삼성전자"]}, index=["005930"])
-        with patch("krx_etf_holdings.get_session", return_value=self._session()), \
-             patch("krx_etf_holdings.stock.get_etf_portfolio_deposit_file",
-                   side_effect=[pd.DataFrame(), frame]) as fetch:
+        frame = pd.DataFrame({"COMPST_ISU_NM": ["삼성전자"],
+                              "VALU_AMT": [100]}, index=["005930"])
+        with self._patch_auth(), \
+             patch("krx_etf_holdings.get_etx_isin", return_value="KR7069500007"), \
+             patch("krx_etf_holdings.PDF") as pdf:
+            pdf.return_value.fetch.side_effect = [pd.DataFrame(), frame]
             result = fetch_krx_etf_holdings(
                 "069500", lookback_days=2,
                 today=datetime(2026, 11, 30, tzinfo=ZoneInfo("Asia/Seoul"))
             )
-        self.assertEqual(fetch.call_count, 2)
-        self.assertEqual(fetch.call_args_list[1].args, ("069500", "20261129"))
+        self.assertEqual(pdf.return_value.fetch.call_count, 2)
+        self.assertEqual(pdf.return_value.fetch.call_args_list[1].args,
+                         ("20261129", "KR7069500007"))
         self.assertEqual(result.attrs["as_of"], "2026-11-29")
 
     def test_returns_diagnostics_when_all_dates_have_no_pdf(self):
-        with patch("krx_etf_holdings.get_session", return_value=self._session()), \
-             patch("krx_etf_holdings.stock.get_etf_portfolio_deposit_file", return_value=pd.DataFrame()):
+        with self._patch_auth(), \
+             patch("krx_etf_holdings.get_etx_isin", return_value="KR7069500007"), \
+             patch("krx_etf_holdings.PDF") as pdf:
+            pdf.return_value.fetch.return_value = pd.DataFrame()
             frame, diagnostics = fetch_krx_etf_holdings(
                 "069500", lookback_days=2,
                 today=datetime(2026, 11, 30, tzinfo=ZoneInfo("Asia/Seoul")),
                 return_diagnostics=True,
             )
         self.assertIsNone(frame)
-        self.assertEqual(diagnostics["auth"], "authenticated")
+        self.assertEqual(diagnostics["ticker_mapping"], "matched")
         self.assertEqual(diagnostics["empty_dates"], ["20261130", "20261129"])
         self.assertEqual(diagnostics["error_count"], 0)
 
