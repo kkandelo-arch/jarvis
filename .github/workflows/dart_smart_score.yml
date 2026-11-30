@@ -13,11 +13,12 @@ on:
       - "sec_company_facts.py"
       - "krx_etf_holdings.py"
       - "data/priority_holdings_refresh.json"
+      - ".github/workflows/dart_smart_score.yml"
   schedule:
     - cron: "0 8 * * 1-5"   # 평일 한국시간 17:00
   workflow_dispatch: {}
   workflow_run:
-    workflows: ["DC 자비스 ETF 발굴"]
+    workflows: ["DC 자비스 ETF 발굴", "DC 자비스 우선순위 ETF 구성종목 갱신"]
     types: [completed]
     branches: [main]
 
