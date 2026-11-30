@@ -4,7 +4,7 @@ from unittest.mock import patch
 import pandas as pd
 
 os.environ.setdefault("DART_API_KEY", "test")
-from dart_smart_score import find_account, score_company, get_top_holdings, select_fundamental_candidates, load_universe, discover_latest_filing
+from dart_smart_score import find_account, score_company, get_top_holdings, select_fundamental_candidates, load_universe, discover_latest_filing, preload_bulk_company_quality
 
 
 class DartUniverseSelectionTests(unittest.TestCase):
@@ -135,6 +135,50 @@ class DartLatestFilingTests(unittest.TestCase):
             "year": 2026, "report_code": "11014",
             "period_label": "3분기 누적", "filing_date": "20261114"
         })
+
+
+class DartBulkApiTests(unittest.TestCase):
+    def test_bulk_query_scores_multiple_company_accounts_and_caches_result(self):
+        import tempfile
+        import dart_smart_score as engine
+        rows = []
+        values = {
+            "매출액": ("1000", "900"), "영업이익": ("180", "150"),
+            "당기순이익": ("120", "100"), "자산총계": ("2000", "1800"),
+            "부채총계": ("900", "850"), "자본총계": ("1100", "950"),
+            "유동자산": ("1000", "900"), "유동부채": ("500", "450"),
+        }
+        for name, (current, prior) in values.items():
+            rows.append({
+                "stock_code": "005930", "fs_div": "CFS", "rcept_no": "20261114001234",
+                "account_nm": name, "thstrm_amount": current, "frmtrm_amount": prior,
+                "thstrm_add_amount": current, "frmtrm_add_amount": prior,
+            })
+        class FakeResponse:
+            def json(self):
+                return {"status": "000", "list": rows}
+        with tempfile.TemporaryDirectory() as tmp:
+            old_cache, old_financial, old_path = engine.PERSISTENT_COMPANY_CACHE, engine.FINANCIAL_CACHE, engine.CACHE_PATH
+            old_batches, old_companies = engine.BULK_API_BATCH_COUNT, engine.BULK_API_COMPANY_COUNT
+            try:
+                engine.PERSISTENT_COMPANY_CACHE, engine.FINANCIAL_CACHE = {}, {}
+                engine.CACHE_PATH = os.path.join(tmp, "cache.json")
+                engine.BULK_API_BATCH_COUNT = engine.BULK_API_COMPANY_COUNT = 0
+                with patch("dart_smart_score.requests.get", return_value=FakeResponse()) as request:
+                    preload_bulk_company_quality(
+                        {"ETF1": [("005930", 1.0)]},
+                        {"005930": {"corp_code": "00126380", "corp_name": "삼성전자"}},
+                    )
+                result = engine.FINANCIAL_CACHE["00126380"]
+                self.assertEqual(result["source_depth"], "주요계정(BS/IS)")
+                self.assertEqual(result["filing_date"], "20261114")
+                self.assertIsNotNone(result["financial_quality_score"])
+                self.assertEqual(request.call_count, 1)
+                self.assertTrue(os.path.exists(engine.CACHE_PATH))
+            finally:
+                engine.PERSISTENT_COMPANY_CACHE, engine.FINANCIAL_CACHE = old_cache, old_financial
+                engine.CACHE_PATH = old_path
+                engine.BULK_API_BATCH_COUNT, engine.BULK_API_COMPANY_COUNT = old_batches, old_companies
 
 if __name__ == "__main__":
     unittest.main()
