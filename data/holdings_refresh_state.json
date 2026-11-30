@@ -214,7 +214,37 @@
       "last_attempt_at": "2026-11-30T22:52:27.390332+00:00",
       "status": "조회오류",
       "retry_after_hours": 24
+    },
+    "0113G0": {
+      "last_attempt_at": "2026-11-30T22:55:47.167193+00:00",
+      "status": "조회오류",
+      "retry_after_hours": 24
+    },
+    "0046A0": {
+      "last_attempt_at": "2026-11-30T22:55:47.167193+00:00",
+      "status": "조회오류",
+      "retry_after_hours": 24
+    },
+    "0085P0": {
+      "last_attempt_at": "2026-11-30T22:55:47.167193+00:00",
+      "status": "조회오류",
+      "retry_after_hours": 24
+    },
+    "476310": {
+      "last_attempt_at": "2026-11-30T22:55:47.167193+00:00",
+      "status": "조회오류",
+      "retry_after_hours": 24
+    },
+    "490490": {
+      "last_attempt_at": "2026-11-30T22:55:47.167193+00:00",
+      "status": "조회오류",
+      "retry_after_hours": 24
+    },
+    "497510": {
+      "last_attempt_at": "2026-11-30T22:55:47.167193+00:00",
+      "status": "조회오류",
+      "retry_after_hours": 24
     }
   },
-  "updated_at": "2026-11-30T22:53:04.572003+00:00"
+  "updated_at": "2026-11-30T22:56:20.407958+00:00"
 }
