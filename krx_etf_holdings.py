@@ -54,6 +54,15 @@ def fetch_krx_etf_holdings(ticker, lookback_days=10, today=None, return_diagnost
                 empty_dates.append(trade_date)
                 continue
             frame = frame.copy()
+            rename_map = {
+                "COMPST_ISU_NM": "구성종목명",
+                "COMPST_ISU_CU1_SHRS": "계약수",
+                "COMPST_ISU_CD": "티커",
+                "VALU_AMT": "금액",
+                "COMPST_AMT": "시가총액",
+                "COMPST_RTO": "비중",
+            }
+            frame = frame.rename(columns={k: v for k, v in rename_map.items() if k in frame.columns})
             amount_col = next((c for c in frame.columns
                                if str(c).replace(" ", "") in ("금액", "평가금액", "구성금액")), None)
             if amount_col is None:
@@ -69,6 +78,11 @@ def fetch_krx_etf_holdings(ticker, lookback_days=10, today=None, return_diagnost
                 empty_dates.append(trade_date)
                 continue
             if "티커" in frame.columns:
+                frame = frame.set_index("티커")
+            if "티커" in frame.columns:
+                frame["티커"] = frame["티커"].astype(str).str.strip().map(
+                    lambda x: x[3:9] if len(x) > 6 else x
+                )
                 frame = frame.set_index("티커")
             frame.index = pd.Index(
                 [str(x).strip().replace(".0", "").zfill(6)
