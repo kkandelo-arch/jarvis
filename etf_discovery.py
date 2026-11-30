@@ -140,6 +140,8 @@ def load_smart_scores():
             return {}
         for item in data.get("results", []):
             if (item.get("smart_score") is not None
+                    and item.get("dart_applicable") is True
+                    and float(item.get("dart_applicable_weight_pct") or 0) >= 30
                     and float(item.get("coverage_pct") or 0) >= 60
                     and int(item.get("scored_holdings_count") or 0) >= 2):
                 smart_map[item["ticker"]] = item["smart_score"]
