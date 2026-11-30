@@ -22,13 +22,14 @@ class InvestmentDecisionTests(unittest.TestCase):
             "components": {
                 "momentum_score": 70, "momentum_20d_pct": 2.5,
                 "band_score": 0, "band_position_pct": None,
-                "supply_score": None, "supply_net_eok": None,
-                "smart_score_available": False,
+                "supply_score": 70, "supply_net_eok": 1.0,
+                "smart_score": 75, "smart_score_available": True,
+                "dart_coverage_pct": 80, "dart_scored_holdings_count": 3,
             }
         }
         result = calculate_opportunity(item)
-        self.assertEqual(result["coverage_pct"], 33)
-        self.assertEqual(result["score"], 70)
+        self.assertEqual(result["coverage_pct"], 83)
+        self.assertEqual(result["score"], 71)
         self.assertIn("band_52w", result["missing"])
 
     def test_market_risk_and_backtest_are_not_in_opportunity_score(self):
