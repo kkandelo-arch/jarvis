@@ -301,6 +301,9 @@ def score_company(rows, corp_code, year, report_code, period_label, fs_div, fili
         "filing_date": filing_date, "data_age_days": age_days,
         "freshness_status": "신선" if fresh else ("공시일 확인 필요" if age_days is None else "오래된 자료"),
         "fresh_for_scoring": fresh,
+        "data_quality_status": "검증 필요" if invalid_metrics or not core_accounts_valid else "검증 통과",
+        "data_quality_flags": invalid_metrics + ([] if core_accounts_valid else ["core_income_statement_missing"]),
+        "value_basis": "연간" if report_code == "11011" else ("1분기 누적" if report_code == "11013" else "당기 누적"),
     }
 
 def get_company_quality(corp_code, corp_name):
