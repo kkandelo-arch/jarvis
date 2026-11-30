@@ -715,7 +715,7 @@ async function loadDashboard() {
     const countHtml = ["매수기회","관심","관망","판단보류","기회부족"].map(k =>
       `<span class="tag">${k} ${counts[k] ?? 0}</span>`).join(" ");
     const sortNote = `<div style="font-size:11px;color:var(--text-sub);margin-bottom:10px">
-      ETF 자체의 20일·60일 추세, 기관·외국인 순매수/거래대금 비율, 거래량으로 산출합니다.
+      아래 점수는 개별 ETF의 참고 지표입니다. 실제 매수·매도·보유 행동은 위의 투자 행동 의견과 데이터 충족률을 우선 확인하세요.
       데이터 충족률 65% 미만은 점수와 무관하게 판단보류합니다. 백테스트는 점수 감점이 아닌 검증상태로만 표시합니다.
     </div>`;
     const validationBadge = (r) => {
@@ -814,7 +814,7 @@ async function loadDashboard() {
         </div>`).join("");
     }
     html += `<div class="card">
-      <p class="card-title">ETF 매수기회 분석 TOP5 <span>${batchBadge(discovery.timestamp)}</span></p>
+      <p class="card-title">ETF 기회지표 TOP5 (참고) <span>${batchBadge(discovery.timestamp)}</span></p>
       ${marketRiskHtml}
       <div class="tag-row" style="margin-bottom:8px">${countHtml}</div>
       ${sortNote}
