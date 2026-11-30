@@ -1,14 +1,357 @@
 {
-  "timestamp": "2026-11-30T23:13:34.134194+00:00",
+  "timestamp": "2026-11-30T23:19:16.226103+00:00",
   "source": "KRX PDF (upstream pykrx authenticated session)",
   "selection": "portfolio_then_buy_review_then_buy_wait",
   "max_per_run": 20,
   "queue_count": 107,
   "skipped_fresh": 58,
-  "skipped_recent_failure": 49,
-  "attempted": 0,
+  "skipped_recent_failure": 47,
+  "attempted": 2,
   "success": 0,
-  "failed": 0,
+  "failed": 2,
   "remaining_uncached_or_stale": 0,
-  "results": []
+  "results": [
+    {
+      "ticker": "0183J0",
+      "name": "TIGER 미국우주테크",
+      "brand": "TIGER",
+      "priority": "보유",
+      "score": null,
+      "status": "가중치 미제공",
+      "unweighted_row_count": 12,
+      "quantity_change": {
+        "as_of": "20261130",
+        "compared_to": null,
+        "change_count": 0,
+        "changes": [],
+        "interpretation": "CU당 구성수량 변화이며 비중·자금유입·실제 보유량 변화로 단정하지 않음"
+      },
+      "diagnostics": {
+        "ticker": "0183J0",
+        "etf_isin": "KR70183J0002",
+        "trade_date": "20261130",
+        "status": "구성비중·평가금액 미제공",
+        "trading_days_checked": 1,
+        "row_count": 12,
+        "columns": [
+          "티커",
+          "구성종목표준코드",
+          "MKT_ID",
+          "SECUGRP_ID",
+          "구성종목명",
+          "계약수",
+          "금액",
+          "시가총액",
+          "비중"
+        ],
+        "amount_rows": 0,
+        "ratio_rows": 0,
+        "raw_samples": [
+          {
+            "티커": "US00217D1000",
+            "구성종목표준코드": "US00217D1000",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "AST SPACEMOBILE INC",
+            "계약수": "348.81",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US2787681061",
+            "구성종목표준코드": "US2787681061",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ECHOSTAR CORP-A",
+            "계약수": "229.62",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US31816X1063",
+            "구성종목표준코드": "US31816X1063",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "FIREFLY AEROSPACE INC",
+            "계약수": "380.08",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US46125A1007",
+            "구성종목표준코드": "US46125A1007",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "INTUITIVE MACHINES INC",
+            "계약수": "3,089.49",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "CA55293N1096",
+            "구성종목표준코드": "CA55293N1096",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "MDA SPACE LTD",
+            "계약수": "296.96",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US72703X1063",
+            "구성종목표준코드": "US72703X1063",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "PLANET LABS PBC",
+            "계약수": "1,252.63",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US75776W1036",
+            "구성종목표준코드": "US75776W1036",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "REDWIRE CORP",
+            "계약수": "4,214.02",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US7731211089",
+            "구성종목표준코드": "US7731211089",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ROCKET LAB CORP",
+            "계약수": "631.38",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US84615Q1031",
+            "구성종목표준코드": "US84615Q1031",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "SPACE EXPLORATION TECHN-CL A",
+            "계약수": "365.33",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US92892B1035",
+            "구성종목표준코드": "US92892B1035",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "VOYAGER TECHNOLOGIES INC-A",
+            "계약수": "290.87",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "KRD010010001",
+            "구성종목표준코드": "KRD010010001",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "원화현금",
+            "계약수": "-",
+            "금액": null,
+            "시가총액": "548,997",
+            "비중": null
+          },
+          {
+            "티커": "CASH00000001",
+            "구성종목표준코드": "CASH00000001",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "설정현금액",
+            "계약수": "-",
+            "금액": null,
+            "시가총액": "256,976,901",
+            "비중": null
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "0218J0",
+      "name": "RISE 미국우주&로봇TOP2미국채혼합50",
+      "brand": "RISE",
+      "priority": "보유",
+      "score": null,
+      "status": "가중치 미제공",
+      "unweighted_row_count": 12,
+      "quantity_change": {
+        "as_of": "20261130",
+        "compared_to": null,
+        "change_count": 0,
+        "changes": [],
+        "interpretation": "CU당 구성수량 변화이며 비중·자금유입·실제 보유량 변화로 단정하지 않음"
+      },
+      "diagnostics": {
+        "ticker": "0218J0",
+        "etf_isin": "KR70218J0001",
+        "trade_date": "20261130",
+        "status": "구성비중·평가금액 미제공",
+        "trading_days_checked": 1,
+        "row_count": 12,
+        "columns": [
+          "티커",
+          "구성종목표준코드",
+          "MKT_ID",
+          "SECUGRP_ID",
+          "구성종목명",
+          "계약수",
+          "금액",
+          "시가총액",
+          "비중"
+        ],
+        "amount_rows": 0,
+        "ratio_rows": 0,
+        "raw_samples": [
+          {
+            "티커": "US74933W4520",
+            "구성종목표준코드": "US74933W4520",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "F/M US TREASURY 3 MONTH BILL",
+            "계약수": "167.56",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US3814305294",
+            "구성종목표준코드": "US3814305294",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "GOLDMAN SACHS ACCESS TREASUR",
+            "계약수": "83.42",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US46138G8886",
+            "구성종목표준코드": "US46138G8886",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "INVESCO SHORT TERM TREASURY",
+            "계약수": "79.36",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US4642886794",
+            "구성종목표준코드": "US4642886794",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ISHARES 0-1 YEAR TREASURY BO",
+            "계약수": "378.50",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US46436E7186",
+            "구성종목표준코드": "US46436E7186",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ISHARES 0-3 MONTH TREASURY B",
+            "계약수": "414.74",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US84615Q1031",
+            "구성종목표준코드": "US84615Q1031",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "SPACE EXPLORATION TECHN-CL A",
+            "계약수": "601.10",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US78468R6633",
+            "구성종목표준코드": "US78468R6633",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "SS SPDR BB 1-3M T-BILL ETF",
+            "계약수": "455.60",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US78468R5239",
+            "구성종목표준코드": "US78468R5239",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "SS SPDRB B 3-12M T-BILL ETF",
+            "계약수": "84.07",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US88160R1014",
+            "구성종목표준코드": "US88160R1014",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "TESLA INC",
+            "계약수": "218.51",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US9220408457",
+            "구성종목표준코드": "US9220408457",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "VANGUARD 0-3M T-BILL ETF",
+            "계약수": "110.26",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "KRD010010001",
+            "구성종목표준코드": "KRD010010001",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "원화현금",
+            "계약수": "-",
+            "금액": null,
+            "시가총액": "654,374",
+            "비중": null
+          },
+          {
+            "티커": "CASH00000001",
+            "구성종목표준코드": "CASH00000001",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "설정현금액",
+            "계약수": "-",
+            "금액": null,
+            "시가총액": "437,759,990",
+            "비중": null
+          }
+        ]
+      }
+    }
+  ]
 }
