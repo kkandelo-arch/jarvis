@@ -76,6 +76,17 @@ def _cache_ttl(priority):
     return 7
 
 
+def _optional_float(value):
+    """Parse optional KRX numeric fields; '-' means unavailable, not fatal."""
+    text = str(value).strip().replace(",", "")
+    if text.lower() in ("", "-", "nan", "none", "null"):
+        return None
+    try:
+        return float(text)
+    except (TypeError, ValueError):
+        return None
+
+
 def main():
     DATA.mkdir(exist_ok=True)
     actions = _load(ACTIONS_PATH, {})
@@ -135,8 +146,12 @@ def main():
         names = {str(code): str(row[name_col]).strip()
                  for code, row in frame.iterrows()
                  if name_col and str(row[name_col]).strip().lower() != "nan"}
-        quantities = {str(code): float(row[quantity_col]) for code, row in frame.iterrows()
-                      if quantity_col and str(row[quantity_col]).strip().lower() not in ("nan", "")}
+        quantities = {}
+        if quantity_col:
+            for code, row in frame.iterrows():
+                quantity = _optional_float(row[quantity_col])
+                if quantity is not None:
+                    quantities[str(code)] = quantity
         values = {str(code): float(row["금액"]) for code, row in frame.iterrows()}
         items = [[str(code), round(float(row["금액"]) / amount_total, 10)]
                  for code, row in frame.iterrows()]
