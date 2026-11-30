@@ -113,7 +113,8 @@ def _install_pdf_response_diagnostics(pdf_api):
 
 
 def fetch_krx_etf_holdings(
-    ticker, lookback_days=None, today=None, return_diagnostics=False, trade_date=None
+    ticker, lookback_days=None, today=None, return_diagnostics=False,
+    trade_date=None, resolve_trade_date=True
 ):
     """Fetch one ETF's official KRX PDF for one known trading date.
 
@@ -135,10 +136,8 @@ def fetch_krx_etf_holdings(
             f"{type(exc).__name__}: {str(exc)[:180]}"
         ) from exc
 
-    if not trade_date:
-        resolved = latest_etf_trading_dates(
-            [code], today=today, max_calendar_days=14
-        )
+    if not trade_date and resolve_trade_date:
+        resolved = latest_etf_trading_dates([code], today=today, max_calendar_days=14)
         trade_date = resolved.get(code)
     if not trade_date:
         diagnostics = {
