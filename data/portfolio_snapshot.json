@@ -1,12 +1,12 @@
 {
-  "timestamp": "2026-11-30T06:57:19.676781+00:00",
-  "holdings_count": 1,
-  "priced_holdings_count": 1,
+  "timestamp": "2026-11-30T08:47:10.499687+00:00",
+  "holdings_count": 2,
+  "priced_holdings_count": 2,
   "valuation_complete": true,
-  "total_cost": 120280,
-  "total_eval_amount": 55750,
-  "total_pnl_amount": -64530,
-  "total_pnl_pct": -53.65,
+  "total_cost": 129283,
+  "total_eval_amount": 64690,
+  "total_pnl_amount": -64593,
+  "total_pnl_pct": -49.96,
   "items": [
     {
       "ticker": "0183J0",
@@ -18,6 +18,18 @@
       "eval_amount": 55750,
       "pnl_amount": -64530,
       "pnl_pct": -53.65,
+      "valuation_available": true
+    },
+    {
+      "ticker": "0218J0",
+      "name": "RISE 미국우주&로봇TOP2미국채혼합50",
+      "quantity": 1,
+      "avg_price": 9003,
+      "current_price": 8940.0,
+      "purchase_date": "2026-11-30",
+      "eval_amount": 8940,
+      "pnl_amount": -63,
+      "pnl_pct": -0.7,
       "valuation_available": true
     }
   ]
