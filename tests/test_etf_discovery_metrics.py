@@ -26,7 +26,7 @@ class ETFDiscoveryMetricTests(unittest.TestCase):
     def test_aum_growth_without_nav_growth_is_detected_as_net_creation(self):
         frame = pd.DataFrame({
             "NAV": [100] * 21,
-            "순자산총액": [1000] + [1010] * 20,
+            "순자산총액": [1_000_000_000_000] + [1_010_000_000_000] * 20,
         })
         amount, flow_pct = calculate_fund_flow(frame)
         self.assertGreater(amount, 0)
