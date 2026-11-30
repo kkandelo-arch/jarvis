@@ -33,8 +33,8 @@ def calculate_opportunity(item):
     """Legacy discovery schema를 호환하면서 시장위험·백테스트를 기회점수에서 제외."""
     c = item.get("components") or {}
     metrics = {
-        "momentum": _number(c.get("momentum_score")),
-        "band_52w": _number(c.get("band_score")),
+        "momentum": _number(c.get("momentum_score")) if _number(c.get("momentum_20d_pct")) is not None else None,
+        "band_52w": _number(c.get("band_score")) if _number(c.get("band_position_pct")) is not None else None,
         "supply": _number(c.get("supply_score")) if c.get("supply_net_eok") is not None else None,
         "dart": _number(c.get("smart_score")) if c.get("smart_score_available") and _number(c.get("dart_coverage_pct")) is not None and _number(c.get("dart_coverage_pct")) >= DART_MIN_HOLDING_COVERAGE_PCT and int(c.get("dart_scored_holdings_count") or 0) >= DART_MIN_SCORED_HOLDINGS else None,
     }
