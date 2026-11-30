@@ -469,7 +469,7 @@ async function loadDashboard() {
     fetchJson("risk_alerts.json"),
     fetchJson("system_health.json"),
     fetchJson("backtest_result.json"),
-    fetchJson("holdings.json"),
+    loadHoldings(),
     fetchJson("custom_universe.json"),
     fetchJson("etf_top30.json"),
   ]);
@@ -1102,6 +1102,27 @@ document.getElementById("closeManageBtn").addEventListener("click", () => {
   manageOverlay.classList.remove("open");
 });
 
+async function fetchHoldingsFromWorker() {
+  const res = await fetchWithTimeout(WORKER_BASE + "/holdings", {}, 8000);
+  const raw = await res.text();
+  let data;
+  try { data = raw ? JSON.parse(raw) : {}; }
+  catch { throw new Error("보유종목 서버 응답을 해석할 수 없습니다."); }
+  if (!res.ok) throw new Error(data.error || `보유종목 조회 실패 (HTTP ${res.status})`);
+  if (!Array.isArray(data.holdings)) throw new Error("서버 보유종목 데이터 형식이 올바르지 않습니다.");
+  return data.holdings;
+}
+
+// Worker 조회가 가능하면 서버 원본을 우선 사용하고, 조회 장애 때만 공개 JSON으로 화면을 표시합니다.
+async function loadHoldings() {
+  try { return await fetchHoldingsFromWorker(); }
+  catch (workerError) {
+    const fallback = await fetchJson("holdings.json");
+    if (Array.isArray(fallback)) return fallback;
+    throw workerError;
+  }
+}
+
 async function postAction(path, body) {
   const res = await fetchWithTimeout(WORKER_BASE + path, {
     method: "POST",
@@ -1116,15 +1137,17 @@ async function postAction(path, body) {
   return data;
 }
 
-async function waitForHolding(ticker, expectedQuantity, timeoutMs = 30000) {
+async function waitForHolding(ticker, expectedQuantity, timeoutMs = 15000) {
   const startedAt = Date.now();
   while (Date.now() - startedAt < timeoutMs) {
-    const holdings = await fetchJson("holdings.json");
-    if (Array.isArray(holdings)) {
+    try {
+      const holdings = await fetchHoldingsFromWorker();
       const saved = holdings.find((item) => item.ticker === ticker);
       if (saved && Number(saved.quantity) === expectedQuantity) return saved;
+    } catch (error) {
+      // Worker의 원본 조회가 일시적으로 실패하면 짧은 간격으로 재시도합니다.
     }
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await new Promise((resolve) => setTimeout(resolve, 1000));
   }
   return null;
 }
@@ -1342,13 +1365,14 @@ manageBody.addEventListener("click", async (e) => {
     const res = await postAction("/holdings", { type: "add", ticker: stock.ticker, name: stock.name, quantity: qty, price });
     if (res.error) { statusEl.textContent = "❌ " + res.error; return; }
     statusEl.textContent = "서버 응답 수신. 보유종목 저장 여부 확인 중...";
-    const saved = await waitForHolding(stock.ticker, qty);
+    const responseSaved = Array.isArray(res.holdings) ? res.holdings.find((item) => item.ticker === stock.ticker && Number(item.quantity) === qty) : null;
+    const saved = responseSaved || await waitForHolding(stock.ticker, qty);
     if (!saved) {
       statusEl.textContent = "⚠️ 서버 응답은 받았지만 holdings.json 반영을 확인하지 못했습니다. 중복 등록을 막기 위해 재시도 전에 새로고침해 확인해주세요.";
       return;
     }
     await afterSaveSuccess(statusEl, "✅ 신규등록");
-    showToast("신규 보유종목 저장을 holdings.json에서 확인했습니다.", false);
+    showToast("신규 보유종목 저장을 서버 응답으로 확인했습니다.", false);
     return;
   }
 
