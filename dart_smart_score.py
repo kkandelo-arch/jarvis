@@ -24,6 +24,9 @@ REQUEST_TIMEOUT_SEC = 12
 CACHE_PATH = "data/company_financial_cache.json"
 CACHE_SCHEMA_VERSION = 1
 CACHE_RECHECK_DAYS = 7
+HOLDINGS_CACHE_PATH = "data/etf_holdings_cache.json"
+HOLDINGS_CACHE_DAYS = 1
+ETF_HOLDINGS_CACHE = {}
 FINANCIAL_CACHE = {}
 PERSISTENT_COMPANY_CACHE = {}
 BULK_API_BATCH_COUNT = 0
@@ -103,7 +106,31 @@ def find_holdings_date(ticker):
             pass
     return None
 
+def load_etf_holdings_cache():
+    global ETF_HOLDINGS_CACHE
+    try:
+        with open(HOLDINGS_CACHE_PATH, "r", encoding="utf-8") as f:
+            ETF_HOLDINGS_CACHE = json.load(f).get("holdings", {})
+    except FileNotFoundError:
+        ETF_HOLDINGS_CACHE = {}
+    except Exception as exc:
+        print(f"[경고] ETF 구성종목 캐시 로드 실패: {exc}")
+        ETF_HOLDINGS_CACHE = {}
+
+
+def save_etf_holdings_cache():
+    os.makedirs("data", exist_ok=True)
+    temp = HOLDINGS_CACHE_PATH + ".tmp"
+    payload = {"updated_at": datetime.now(timezone.utc).isoformat(), "holdings": ETF_HOLDINGS_CACHE}
+    with open(temp, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(temp, HOLDINGS_CACHE_PATH)
+
 def get_top_holdings(ticker):
+    cached = ETF_HOLDINGS_CACHE.get(str(ticker))
+    age = cache_age_days(cached) if cached else None
+    if cached and age is not None and age < HOLDINGS_CACHE_DAYS:
+        return [(str(code), float(weight)) for code, weight in cached.get("items", [])]
     frame = find_holdings_date(ticker)
     if frame is None or frame.empty:
         return []
@@ -116,7 +143,10 @@ def get_top_holdings(ticker):
     # 상위 N개로 자르지 않는다. ETF 전체 포트폴리오를 분모로 한 원래 편입비중을 보존한다.
     # 분석 가능한 종목만 나중에 점수화하고, 미분석 편입비중은 coverage로 명시한다.
     frame = frame.sort_values("weight", ascending=False)
-    return [(str(code), round(float(row["weight"]), 8)) for code, row in frame.iterrows()]
+    items = [(str(code), round(float(row["weight"]), 8)) for code, row in frame.iterrows()]
+    ETF_HOLDINGS_CACHE[str(ticker)] = {"checked_at": datetime.now(timezone.utc).isoformat(), "items": items}
+    save_etf_holdings_cache()
+    return items
 
 def amount(value):
     try:
@@ -545,6 +575,7 @@ def get_company_quality(corp_code, corp_name):
 
 def main():
     load_company_cache()
+    load_etf_holdings_cache()
     universe = load_universe()
     corp_map = load_corp_map()
     results = []
