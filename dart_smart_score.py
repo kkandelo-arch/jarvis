@@ -27,6 +27,8 @@ CACHE_RECHECK_DAYS = 7
 HOLDINGS_CACHE_PATH = "data/etf_holdings_cache.json"
 HOLDINGS_CACHE_DAYS = 1
 ETF_HOLDINGS_CACHE = {}
+ETF_HOLDING_NAMES = {}
+ETF_HOLDINGS_META = {}
 FINANCIAL_CACHE = {}
 PERSISTENT_COMPANY_CACHE = {}
 BULK_API_BATCH_COUNT = 0
@@ -90,10 +92,12 @@ def load_corp_map():
         return json.load(f).get("mapping", {})
 
 def find_holdings_date(ticker):
-    # KRX/pykrx 조회 실패 시 운용사 공식 구성종목 공시 페이지를 우선 사용한다.
+    # 운용사 공식 구성종목 표를 우선 사용하고, 실패 시 KRX/pykrx 원천으로 대체한다.
     try:
         issuer_date, issuer_frame = get_issuer_holdings(ticker)
         if issuer_frame is not None and not issuer_frame.empty:
+            issuer_frame.attrs["source"] = issuer_frame.attrs.get("source") or "issuer_official"
+            issuer_frame.attrs["as_of"] = issuer_date or issuer_frame.attrs.get("as_of")
             print(f"[구성종목] {ticker} 운용사 공식 자료 사용: {issuer_date or '기준일 확인 필요'}")
             return issuer_frame
     except Exception as exc:
@@ -103,21 +107,31 @@ def find_holdings_date(ticker):
         try:
             frame = stock.get_etf_portfolio_deposit_file(ticker, day)
             if frame is not None and not frame.empty:
+                frame.attrs["source"] = "KRX/pykrx"
+                frame.attrs["as_of"] = day
                 return frame
         except Exception:
             pass
     return None
 
 def load_etf_holdings_cache():
-    global ETF_HOLDINGS_CACHE
+    global ETF_HOLDINGS_CACHE, ETF_HOLDING_NAMES, ETF_HOLDINGS_META
     try:
         with open(HOLDINGS_CACHE_PATH, "r", encoding="utf-8") as f:
             ETF_HOLDINGS_CACHE = json.load(f).get("holdings", {})
+        ETF_HOLDING_NAMES = {
+            str(ticker): {str(k): str(v) for k, v in (entry.get("names") or {}).items()}
+            for ticker, entry in ETF_HOLDINGS_CACHE.items()
+        }
+        ETF_HOLDINGS_META = {
+            str(ticker): {"source": entry.get("source"), "as_of": entry.get("as_of")}
+            for ticker, entry in ETF_HOLDINGS_CACHE.items()
+        }
     except FileNotFoundError:
-        ETF_HOLDINGS_CACHE = {}
+        ETF_HOLDINGS_CACHE, ETF_HOLDING_NAMES, ETF_HOLDINGS_META = {}, {}, {}
     except Exception as exc:
         print(f"[경고] ETF 구성종목 캐시 로드 실패: {exc}")
-        ETF_HOLDINGS_CACHE = {}
+        ETF_HOLDINGS_CACHE, ETF_HOLDING_NAMES, ETF_HOLDINGS_META = {}, {}, {}
 
 
 def save_etf_holdings_cache():
@@ -129,24 +143,48 @@ def save_etf_holdings_cache():
     os.replace(temp, HOLDINGS_CACHE_PATH)
 
 def get_top_holdings(ticker):
-    cached = ETF_HOLDINGS_CACHE.get(str(ticker))
+    ticker = str(ticker)
+    cached = ETF_HOLDINGS_CACHE.get(ticker)
     age = cache_age_days(cached) if cached else None
     if cached and age is not None and age < HOLDINGS_CACHE_DAYS:
+        ETF_HOLDING_NAMES[ticker] = {
+            str(k): str(v) for k, v in (cached.get("names") or {}).items()
+        }
+        ETF_HOLDINGS_META[ticker] = {
+            "source": cached.get("source") or "기존 캐시(원천 미기록)",
+            "as_of": cached.get("as_of"),
+        }
         return [(str(code), float(weight)) for code, weight in cached.get("items", [])]
     frame = find_holdings_date(ticker)
     if frame is None or frame.empty:
+        ETF_HOLDINGS_META[ticker] = {"source": "조회 실패", "as_of": None}
         return []
     frame = frame.copy()
     frame["금액"] = frame["금액"].astype(float)
     total = frame["금액"].sum()
     if total <= 0:
+        ETF_HOLDINGS_META[ticker] = {"source": "금액 합계 0", "as_of": frame.attrs.get("as_of")}
         return []
+    name_col = next((c for c in frame.columns if "종목명" in str(c).replace(" ", "") or str(c).lower() == "name"), None)
+    names = {}
+    if name_col is not None:
+        names = {
+            str(code): str(row[name_col]).strip()
+            for code, row in frame.iterrows()
+            if str(row[name_col]).strip() and str(row[name_col]).lower() != "nan"
+        }
     frame["weight"] = frame["금액"] / total
-    # 상위 N개로 자르지 않는다. ETF 전체 포트폴리오를 분모로 한 원래 편입비중을 보존한다.
-    # 분석 가능한 종목만 나중에 점수화하고, 미분석 편입비중은 coverage로 명시한다.
+    # 상위 N개로 자르지 않는다. 전체 포트폴리오의 원래 편입비중과 원천/기준일을 함께 보존한다.
     frame = frame.sort_values("weight", ascending=False)
     items = [(str(code), round(float(row["weight"]), 8)) for code, row in frame.iterrows()]
-    ETF_HOLDINGS_CACHE[str(ticker)] = {"checked_at": datetime.now(timezone.utc).isoformat(), "items": items}
+    meta = {"source": frame.attrs.get("source", "KRX/pykrx"),
+            "as_of": frame.attrs.get("as_of")}
+    ETF_HOLDING_NAMES[ticker] = names
+    ETF_HOLDINGS_META[ticker] = meta
+    ETF_HOLDINGS_CACHE[ticker] = {
+        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "items": items, "names": names, **meta,
+    }
     save_etf_holdings_cache()
     return items
 
@@ -664,6 +702,8 @@ def main():
                     "freshness_coverage_pct": 0, "scored_holdings_count": 0,
                     "holdings_count": 0, "dart_applicable": None,
                     "dart_applicable_weight_pct": None, "holdings": [],
+                    "holdings_source": ETF_HOLDINGS_META.get(ticker, {}).get("source", "조회 실패"),
+                    "holdings_as_of": ETF_HOLDINGS_META.get(ticker, {}).get("as_of"),
                     "status": "구성종목 데이터 미확보: DART 점수 미반영"})
                 continue
             # 국내 종목은 DART, 미국 상장 종목은 SEC 공시로 연결한다.
@@ -692,7 +732,7 @@ def main():
                     company_name, source_market = info["corp_name"], "KR"
                 else:
                     quality = get_cached_sec_company_quality(code)
-                    company_name, source_market = code, "US/SEC"
+                    company_name, source_market = ETF_HOLDING_NAMES.get(ticker, {}).get(str(code), code), "US/SEC"
                 if quality and quality["financial_quality_score"] is not None:
                     scored.append({"stock_code": code, "corp_name": company_name,
                                    "source_market": source_market, "weight": weight, **quality})
@@ -713,6 +753,8 @@ def main():
                 "scored_holdings_count": len(scored), "fresh_scored_holdings_count":
                     len([x for x in scored if x.get("fresh_for_scoring")]),
                 "holdings_count": len(holdings), "dart_applicable": applicable_pct >= 30,
+                "holdings_source": ETF_HOLDINGS_META.get(ticker, {}).get("source"),
+                "holdings_as_of": ETF_HOLDINGS_META.get(ticker, {}).get("as_of"),
                 "dart_applicable_weight_pct": applicable_pct,
                 "report_periods": sorted({x["source_period"] for x in scored}),
                 "oldest_filing_date": min((x["filing_date"] for x in scored if x.get("filing_date")), default=None),
