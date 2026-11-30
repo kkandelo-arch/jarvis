@@ -175,6 +175,7 @@ def fetch_krx_etf_holdings(
         "COMPST_ISU_NM": "구성종목명",
         "COMPST_ISU_CU1_SHRS": "계약수",
         "COMPST_ISU_CD": "티커",
+        "COMPST_ISU_CD2": "구성종목표준코드",
         "VALU_AMT": "금액",
         "COMPST_AMT": "시가총액",
         "COMPST_RTO": "비중",
@@ -221,11 +222,20 @@ def fetch_krx_etf_holdings(
         weight_sum = float(frame["정규화비중"].sum())
         weight_coverage_pct = min(100.0, round(weight_sum * 100, 2))
     else:
+        sample_columns = [
+            column for column in (
+                "티커", "구성종목표준코드", "MKT_ID", "SECUGRP_ID",
+                "구성종목명", "계약수", "금액", "시가총액", "비중",
+            ) if column in frame.columns
+        ]
+        sample = frame[sample_columns].head(20)
+        raw_samples = sample.astype(object).where(pd.notna(sample), None).to_dict(orient="records")
         diagnostics = {
             "ticker": code, "etf_isin": str(isin), "trade_date": str(trade_date),
             "status": "구성비중·평가금액 미제공", "trading_days_checked": 1,
             "row_count": raw_row_count, "columns": list(frame.columns),
             "amount_rows": amount_count, "ratio_rows": ratio_count,
+            "raw_samples": raw_samples,
         }
         return (None, diagnostics) if return_diagnostics else None
 
