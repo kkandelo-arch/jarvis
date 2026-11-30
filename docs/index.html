@@ -804,66 +804,56 @@ async function loadDashboard() {
       데이터 충족률 65% 미만은 점수와 무관하게 판단보류합니다. 백테스트는 점수 감점이 아닌 검증상태로만 표시합니다.
     </div>`;
     const validationBadge = (r) => {
-      const v = r.backtest_validation || {};
-      const detail = v.sample_count ? `${v.label} · ${v.sample_count}건` : (v.label || "검증전");
+      const v = r.backtest_confidence || {};
+      const v = r.backtest_confidence || {};
+      const detail = v.backtest_sample_count ? `${v.label} · ${v.backtest_sample_count}건` : (v.label || "검증전");
       return `<span class="badge 신뢰-검증전">백테스트 ${detail} · 참고용</span>`;
     };
     const scoreText = (r) => r.opportunity_score == null ? "점수 산출 불가" : `기회점수 ${r.opportunity_score} · 데이터 충족률 ${r.coverage_pct ?? 0}%`;
     const dartPeriodTags = (r) => {
       const c = r.components || {};
-      const periods = c.dart_financial_report_periods || [];
-      const status = c.dart_analysis_status || "DART 결과 미확보";
-      const reason = c.dart_analysis_reason ? ` · ${c.dart_analysis_reason}` : "";
-      const score = c.dart_smart_score_reference != null
-        ? ` · DART 참고점수 ${c.dart_smart_score_reference}${c.dart_score_capped ? " (상한/하한 적용)" : ""}`
-        : " · 점수 산출 보류";
-      const date = c.dart_financial_data_as_of
-        ? ` · 최근 접수 ${c.dart_financial_data_as_of}${c.dart_oldest_financial_data_as_of ? " ~ 오래된 접수 " + c.dart_oldest_financial_data_as_of : ""}`
-        : "";
-      const growth = c.dart_weighted_avg_growth_pct != null
-        ? ` · 비교가능 종목 가중 순이익 성장률 ${c.dart_weighted_avg_growth_pct > 0 ? "+" : ""}${c.dart_weighted_avg_growth_pct}%`
-        : "";
-      const scope = c.dart_analysis_scope ? ` · ${c.dart_analysis_scope}` : "";
-      const topCoverage = c.dart_top_n_weight_coverage_pct != null
-        ? ` · 상위 5개 편입비중 ${c.dart_top_n_weight_coverage_pct}%` : "";
-      const financialCoverage = c.dart_financial_data_weight_coverage_pct != null
-        ? ` · 재무자료 확보비중 ${c.dart_financial_data_weight_coverage_pct}%` : "";
-      const comparableCoverage = c.dart_growth_comparable_weight_coverage_pct != null
-        ? ` · 성장률 비교가능 비중 ${c.dart_growth_comparable_weight_coverage_pct}%` : "";
+      const periods = c.dart_report_periods || [];
+      const status = c.dart_analysis_status || "기업 재무자료 미확보";
+      const score = c.smart_score_available && c.smart_score != null
+        ? ` · 재무품질 ${c.smart_score}점` : " · 점수 미반영";
+      const coverage = c.dart_coverage_pct != null
+        ? ` · 전체 편입비중 분석 ${c.dart_coverage_pct}%` : "";
+      const freshness = c.dart_freshness_coverage_pct != null
+        ? ` · 최신자료 비중 ${c.dart_freshness_coverage_pct}%` : "";
+      const count = c.dart_scored_holdings_count != null
+        ? ` · 분석기업 ${c.dart_scored_holdings_count}개` : "";
+      const date = c.dart_oldest_filing_date ? ` · 가장 오래된 접수 ${c.dart_oldest_filing_date}` : "";
       const periodText = periods.length ? ` · 실적기준 ${periods.join(" / ")}` : "";
-      return `<span class="tag">DART ${status}${score}${growth}${periodText}${date}${scope}${topCoverage}${financialCoverage}${comparableCoverage}${reason}</span>`;
+      return `<span class="tag">기업 재무 ${status}${score}${coverage}${freshness}${count}${periodText}${date}</span>`;
     };
     const metric = (label, value, suffix = "") => `
       <div class="component-row"><span class="component-label">${label}</span><span class="component-value">${value == null ? "자료없음" : value + suffix}</span></div>`;
     const etfDetailHtml = (r) => {
       const c = r.components || {};
-      const risk = r.market_risk || {};
-      const bt = r.backtest_validation || {};
       const pct = (v) => v == null ? null : (v > 0 ? "+" : "") + v + "%";
+      const bt = r.backtest_confidence || {};
       return `<div class="etf-detail" style="display:none;padding:10px 8px 14px;background:#f8fafc;border-top:1px solid var(--border)">
         <div style="font-weight:700;margin-bottom:6px">종목별 분석 근거</div>
-        ${metric("판정 / 기회점수", r.decision, r.opportunity_score == null ? "" : " · " + r.opportunity_score + "점")}
+        ${metric("판정 / 조정점수", r.decision, r.adjusted_score == null ? "" : " · " + r.adjusted_score + "점")}
         ${metric("데이터 충족률", r.coverage_pct, "%")}
-        ${metric("20일 가격 모멘텀", pct(c.momentum_20d_pct))}
-        ${metric("60일 추세", pct(c.trend_60d_pct))}
-        ${metric("기관 순매수", c.institution_net_buy_value == null ? null : fmtNum(c.institution_net_buy_value), "원")}
-        ${metric("외국인 순매수", c.foreign_net_buy_value == null ? null : fmtNum(c.foreign_net_buy_value), "원")}
-        ${metric("기관·외국인 합산 순매수 / 거래대금", pct(c.supply_flow_ratio_pct))}
-        ${metric("거래량 배율 (최근 5일 / 직전 20일)", c.volume_ratio_5d_20d, "배")}
-        ${metric("20일 모멘텀 점수", c.momentum_20d_score, "점")}
-        ${metric("60일 추세 점수", c.trend_60d_score, "점")}
-        ${metric("수급 점수", c.supply_flow_score, "점")}
-        ${metric("거래량 점수", c.volume_score, "점")}
-        ${metric("시장 위험도 (별도 지표)", risk.level, risk.score == null ? "" : " · " + risk.score + "점")}
-        ${metric("DART 분석 상태", c.dart_analysis_status)}
-        ${metric("DART 실적 기준", (c.dart_financial_report_periods || []).join(" / ") || null)}
-        ${metric("DART 비교가능 편입비중", c.dart_growth_comparable_weight_coverage_pct, "%")}
-        ${metric("DART 재무자료 확보비중", c.dart_financial_data_weight_coverage_pct, "%")}
-        ${metric("DART 가중 순이익 성장률", pct(c.dart_weighted_avg_growth_pct))}
-        ${metric("DART 자료 기준일", c.dart_financial_data_as_of)}
-        ${metric("백테스트 검증", bt.label, bt.sample_count == null ? "" : " · " + bt.sample_count + "건")}
-        <div style="font-size:12px;color:var(--text-sub);margin-top:8px;line-height:1.5"><strong>판정 사유</strong><br>${r.reason || "제공된 사유 없음"}<br><br><strong>DART 참고 사유</strong><br>${c.dart_analysis_reason || "DART 분석 자료 없음"}</div>
-        <div style="font-size:10px;color:var(--text-sub);margin-top:8px">기회점수와 DART 재무분석은 별도 지표입니다. 데이터가 없는 항목은 추정하지 않습니다.</div>
+        ${metric("20거래일 가격 모멘텀", pct(c.momentum_20d_pct))}
+        ${metric("52주 가격 밴드 위치", c.band_position_pct, "%")}
+        ${metric("20일 추정 순설정액", c.supply_net_eok == null ? null : fmtNum(c.supply_net_eok), "억원")}
+        ${metric("20일 순설정률 (평균 순자산 대비)", pct(c.fund_flow_pct_20d))}
+        ${metric("순설정 흐름 상대점수", c.fund_flow_score, "점")}
+        ${metric("NAV", c.nav == null ? null : fmtNum(c.nav), "원")}
+        ${metric("시장가격-NAV 괴리율", pct(c.premium_discount_pct))}
+        ${metric("거래량 평가", r.volume_evaluation)}
+        ${metric("거시 위험 보정점수", c.macro_score, "점")}
+        ${metric("기업 재무품질 점수", c.smart_score_available ? c.smart_score : null, "점")}
+        ${metric("전체 편입비중 재무 커버리지", c.dart_coverage_pct, "%")}
+        ${metric("최신 재무자료 커버리지", c.dart_freshness_coverage_pct, "%")}
+        ${metric("재무 분석기업 수", c.dart_scored_holdings_count, "개")}
+        ${metric("재무 기준기간", (c.dart_report_periods || []).join(" / ") || null)}
+        ${metric("가장 오래된 공시 접수일", c.dart_oldest_filing_date)}
+        ${metric("백테스트 검증", bt.label, bt.backtest_sample_count == null ? "" : " · " + bt.backtest_sample_count + "건")}
+        <div style="font-size:12px;color:var(--text-sub);margin-top:8px;line-height:1.5"><strong>판정 사유</strong><br>${r.reason || "제공된 사유 없음"}</div>
+        <div style="font-size:10px;color:var(--text-sub);margin-top:8px">순설정액은 KRX 순자산총액과 NAV 변화를 이용한 ETF 전체 설정·환매 추정치이며, 기관·외국인 투자자별 순매매와는 다른 지표입니다. 괴리율은 가격과 NAV의 차이이며, 관련 공시 원인 연결은 별도 개선 중입니다.</div>
       </div>`;
     };
     let topHtml = discovery.top5.map(r => `
@@ -876,7 +866,7 @@ async function loadDashboard() {
             <div class="tag-row">${validationBadge(r)}
               ${dartPeriodTags(r)}
               ${r.origin ? `<span class="tag">${r.origin}</span>` : ""}
-              ${["기관","외국인"].includes(r.leading_actor) ? `<span class="tag">${r.leading_actor} 주도</span>` : ""}
+              ${["ETF 순유입","ETF 순유출"].includes(r.leading_actor) ? `<span class="tag">${r.leading_actor} 주도</span>` : ""}
               ${r.volume_evaluation ? `<span class="tag">거래량 ${r.volume_evaluation}</span>` : ""}
             </div>
           </div>
@@ -891,7 +881,7 @@ async function loadDashboard() {
           <div class="compact-row etf-detail-toggle" data-ticker="${r.ticker || ""}" style="cursor:pointer">
             <span>${r.name} <span style="color:var(--blue)">상세보기 ▾</span></span>
             <span style="display:flex;gap:6px;align-items:center">
-              ${r.opportunity_score == null ? "점수없음" : r.opportunity_score + "점"}
+              ${r.adjusted_score == null ? "점수없음" : r.adjusted_score + "점"}
               <span class="badge ${r.decision}" style="font-size:10px;padding:2px 8px">${r.decision}</span>
             </span>
           </div>
@@ -905,7 +895,7 @@ async function loadDashboard() {
       ${sortNote}
       ${topHtml}
       <div style="font-size:10px;color:var(--text-sub);margin-top:8px">
-        기본 30개는 거래대금과 기초노출 분산으로 구성한 감시대상이며, 매수추천 30개라는 뜻이 아닙니다.
+        KRX 상장 ETF 전체를 1차 스캔한 결과입니다. TOP5는 데이터 커버리지와 기회점수 기준 상위 항목이며, 매수추천 목록과 동일하지 않습니다.
       </div>
       <button class="expand-btn" id="toggleAllBtn">감시대상 전체보기 (탭하면 근거 펼쳐짐) ▾</button>
       <div id="allResultsBox" style="display:none;margin-top:6px">${allHtml}</div>
