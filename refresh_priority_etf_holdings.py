@@ -29,6 +29,8 @@ def _save_json_atomic(path, payload, compact=False):
         encoded = json.dumps(payload, ensure_ascii=False, indent=2)
     tmp.write_text(encoded, encoding='utf-8')
     tmp.replace(path)
+
+
 def _load(path, default):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -150,6 +152,13 @@ def main():
     trade_dates = latest_etf_trading_dates([x["ticker"] for x in selected]) if selected else {}
 
     results = []
+    def checkpoint():
+        stamp = datetime.now(timezone.utc).isoformat()
+        cache['updated_at'] = stamp
+        state['updated_at'] = stamp
+        _save_json_atomic(CACHE_PATH, cache, compact=True)
+        _save_json_atomic(STATE_PATH, state)
+
     for item in selected:
         ticker = item["ticker"]
         try:
@@ -194,8 +203,7 @@ def main():
             time.sleep(DELAY_SECONDS)
             continue
 
-        amount_total
- = float(frame["금액"].sum())
+        amount_total = float(frame["금액"].sum())
         if amount_total <= 0:
             results.append({**item, "status": "금액오류"})
             attempts_state[ticker] = {
