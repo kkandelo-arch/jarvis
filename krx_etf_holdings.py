@@ -1,26 +1,25 @@
-"""Authenticated KRX ETF PDF adapter with explicit ticker-to-ISIN diagnostics."""
-from datetime import datetime, timedelta
+"""Authenticated KRX ETF PDF adapter using official ETF listing date and trading dates."""
+from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import pandas as pd
 from pykrx.website.comm.webio import get_session
-from pykrx.website.krx.etx.core import PDF
+from pykrx.website.krx.etx.core import (
+    ETF_전종목기본종목,
+    PDF,
+    개별종목시세_ETF,
+)
 from pykrx.website.krx.etx.ticker import get_etx_isin
 
 
 def _ensure_krx_login():
-    """Require the maintained upstream pykrx KRX session before querying PDFs."""
     session = get_session()
     if session is None:
-        raise RuntimeError(
-            "KRX 인증 세션이 없습니다. GitHub Actions의 KRX_ID/KRX_PW와 로그인 응답을 확인해야 합니다."
-        )
+        raise RuntimeError("KRX 인증 세션이 없습니다. GitHub Actions의 KRX_ID/KRX_PW를 확인해야 합니다.")
     if not getattr(session, "is_authenticated", False):
         raise RuntimeError("KRX 로그인 세션이 인증 완료 상태가 아닙니다.")
     if hasattr(session, "is_valid") and not session.is_valid(buffer_seconds=0):
         raise RuntimeError("KRX 로그인 세션이 만료되었습니다.")
-    # pykrx's PDF POST path does not set a request timeout. Bound each call so
-    # one stalled KRX response cannot hold the scheduled refresh indefinitely.
     http_session = getattr(session, "session", None)
     if http_session is not None and not getattr(http_session, "_jarvis_timeout_wrapped", False):
         original_request = http_session.request
@@ -32,33 +31,60 @@ def _ensure_krx_login():
     return session
 
 
-def fetch_krx_etf_holdings(ticker, lookback_days=10, today=None, return_diagnostics=False):
-    """Return the latest raw KRX PDF and distinguish code mapping from missing PDFs."""
+def _listing_and_trading_dates(ticker, isin, end_date):
+    """Get LIST_DD from KRX ETF master and actual trading dates since listing."""
+    master = ETF_전종목기본종목().fetch()
+    code_col = "ISU_SRT_CD"
+    listing_col = "LIST_DD"
+    if master is None or master.empty or code_col not in master.columns or listing_col not in master.columns:
+        raise RuntimeError("KRX ETF 기본정보에서 상장일(LIST_DD)을 확인할 수 없습니다.")
+    matched = master[master[code_col].astype(str).str.strip() == str(ticker)]
+    if matched.empty:
+        raise RuntimeError(f"KRX ETF 기본정보에 종목코드가 없습니다: {ticker}")
+    listing_raw = str(matched.iloc[0][listing_col]).strip()
+    listing_date = pd.to_datetime(listing_raw, errors="coerce")
+    if pd.isna(listing_date):
+        raise RuntimeError(f"KRX ETF 상장일 형식 오류: {ticker} / {listing_raw}")
+    start_date = listing_date.strftime("%Y%m%d")
+    price_history = 개별종목시세_ETF().fetch(start_date, end_date, isin)
+    if price_history is None or price_history.empty or "TRD_DD" not in price_history.columns:
+        # Listing day is still a valid first PDF date to probe if the history endpoint is empty.
+        dates = [start_date]
+    else:
+        dates = []
+        for value in price_history["TRD_DD"].dropna().tolist():
+            parsed = pd.to_datetime(str(value), errors="coerce")
+            if not pd.isna(parsed):
+                dates.append(parsed.strftime("%Y%m%d"))
+        dates = sorted(set(dates), reverse=True)
+        if not dates:
+            dates = [start_date]
+    return start_date, dates
+
+
+def fetch_krx_etf_holdings(ticker, lookback_days=None, today=None, return_diagnostics=False):
+    """Fetch latest available PDF, searching actual ETF trading dates back to LIST_DD."""
     code = str(ticker).strip()
     if not code:
         raise ValueError("ETF ticker is required")
     _ensure_krx_login()
-
     try:
         isin = get_etx_isin(code)
         if not isin or not str(isin).strip():
             raise ValueError("빈 ISIN")
     except Exception as exc:
         raise RuntimeError(
-            f"KRX ETF 종목코드 매핑 실패: ticker={code}, "
-            f"{type(exc).__name__}: {str(exc)[:180]}"
+            f"KRX ETF 종목코드 매핑 실패: ticker={code}, {type(exc).__name__}: {str(exc)[:180]}"
         ) from exc
 
     base = today or datetime.now(ZoneInfo("Asia/Seoul"))
-    errors, empty_dates, attempted_dates = [], [], []
+    end_date = base.strftime("%Y%m%d")
+    listing_date, trading_dates = _listing_and_trading_dates(code, str(isin), end_date)
+    attempted_dates, empty_dates, errors = [], [], []
     pdf_api = PDF()
-    for offset in range(max(1, int(lookback_days))):
-        trade_date = (base - timedelta(days=offset)).strftime("%Y%m%d")
+    for trade_date in trading_dates:
         attempted_dates.append(trade_date)
         try:
-            # Call the raw PDF endpoint directly. stock.get_etf_portfolio_deposit_file
-            # wraps this in dataframe_empty_handler, which masks mapping/API errors
-            # as an ordinary empty DataFrame.
             frame = pdf_api.fetch(trade_date, str(isin))
             if frame is None or frame.empty:
                 empty_dates.append(trade_date)
@@ -102,6 +128,7 @@ def fetch_krx_etf_holdings(ticker, lookback_days=10, today=None, return_diagnost
                 "source": "KRX PDF (authenticated raw endpoint)",
                 "source_type": "KRX_PDF",
                 "as_of": f"{trade_date[:4]}-{trade_date[4:6]}-{trade_date[6:]}",
+                "listing_date": listing_date,
                 "full_list": True,
                 "row_count": int(len(frame)),
                 "etf_isin": str(isin),
@@ -110,23 +137,24 @@ def fetch_krx_etf_holdings(ticker, lookback_days=10, today=None, return_diagnost
                 "auth": "authenticated",
                 "ticker_mapping": "matched",
                 "etf_isin": str(isin),
-                "attempted_dates": attempted_dates,
-                "empty_dates": empty_dates,
+                "listing_date": listing_date,
+                "trading_days_checked": len(attempted_dates),
+                "attempted_dates": attempted_dates[-20:],
+                "empty_dates_count": len(empty_dates),
                 "error_count": len(errors),
             }
             return (frame, diagnostics) if return_diagnostics else frame
         except Exception as exc:
-            errors.append({
-                "date": trade_date,
-                "type": type(exc).__name__,
-                "message": str(exc)[:240],
-            })
+            errors.append({"date": trade_date, "type": type(exc).__name__, "message": str(exc)[:240]})
     diagnostics = {
         "auth": "authenticated",
         "ticker_mapping": "matched",
         "etf_isin": str(isin),
-        "attempted_dates": attempted_dates,
-        "empty_dates": empty_dates,
+        "listing_date": listing_date,
+        "trading_days_checked": len(attempted_dates),
+        "first_checked_date": attempted_dates[0] if attempted_dates else None,
+        "last_checked_date": attempted_dates[-1] if attempted_dates else None,
+        "empty_dates_count": len(empty_dates),
         "errors": errors[-3:],
         "error_count": len(errors),
     }
