@@ -35,30 +35,38 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements.txt
       - name: DART 스마트발굴 실행
+        id: dart
         env:
           KRX_ID: ${{ secrets.KRX_ID }}
           KRX_PW: ${{ secrets.KRX_PW }}
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
         run: python dart_smart_score.py
       - name: 최신 DART 지표 반영 투자 의견 재생성
+        id: decisions
         run: python investment_decisions.py
-      - name: 결과 커밋
+
+      - name: 결과 및 캐시 단일 커밋
+        if: always()
+        env:
+          DART_OUTCOME: ${{ steps.dart.outcome }}
+          DECISIONS_OUTCOME: ${{ steps.decisions.outcome }}
         run: |
           git config user.name "dc-jarvis-bot"
           git config user.email "actions@github.com"
-          git add data/dart_smart_scores.json data/investment_actions.json
-          git diff --cached --quiet || git commit -m "DART 스마트발굴 결과 자동 갱신"
-          git pull --no-rebase -X ours
-          git push
 
-      - name: 기업 재무 캐시 체크포인트 저장
-        if: always()
-        run: |
-          if [ -f data/company_financial_cache.json ]; then
-            git config user.name "dc-jarvis-bot"
-            git config user.email "actions@github.com"
-            git add data/company_financial_cache.json data/etf_holdings_cache.json
-            git diff --cached --quiet || git commit -m "DART 기업 재무 캐시 체크포인트"
-            git pull --no-rebase -X ours
-            git push
+          # 실행 중 생성된 캐시는 성공/실패와 관계없이 체크포인트로 보존
+          git add -A -- data/company_financial_cache.json data/etf_holdings_cache.json
+
+          # 분석과 투자 의견 생성이 모두 성공한 경우에만 결과 파일도 함께 저장
+          if [ "$DART_OUTCOME" = "success" ] && [ "$DECISIONS_OUTCOME" = "success" ]; then
+            git add -A -- data/dart_smart_scores.json data/investment_actions.json
           fi
+
+          if git diff --cached --quiet; then
+            echo "저장할 변경사항 없음"
+            exit 0
+          fi
+
+          git commit -m "DART 분석 결과 및 재무 캐시 체크포인트"
+          git pull --no-rebase -X ours origin main
+          git push origin HEAD:main
