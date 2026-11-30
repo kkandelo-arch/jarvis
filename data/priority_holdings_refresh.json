@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-30T23:19:16.226103+00:00",
+  "timestamp": "2026-11-30T23:21:01.169337+00:00",
   "source": "KRX PDF (upstream pykrx authenticated session)",
   "selection": "portfolio_then_buy_review_then_buy_wait",
   "max_per_run": 20,
@@ -7,8 +7,10 @@
   "skipped_fresh": 58,
   "skipped_recent_failure": 47,
   "attempted": 2,
-  "success": 0,
-  "failed": 2,
+  "success": 2,
+  "weighted_success": 0,
+  "weight_unavailable": 2,
+  "failed": 0,
   "remaining_uncached_or_stale": 0,
   "results": [
     {
