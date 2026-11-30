@@ -19,6 +19,16 @@ def _ensure_krx_login():
         raise RuntimeError("KRX 로그인 세션이 인증 완료 상태가 아닙니다.")
     if hasattr(session, "is_valid") and not session.is_valid(buffer_seconds=0):
         raise RuntimeError("KRX 로그인 세션이 만료되었습니다.")
+    # pykrx's PDF POST path does not set a request timeout. Bound each call so
+    # one stalled KRX response cannot hold the scheduled refresh indefinitely.
+    http_session = getattr(session, "session", None)
+    if http_session is not None and not getattr(http_session, "_jarvis_timeout_wrapped", False):
+        original_request = http_session.request
+        def request_with_timeout(method, url, **kwargs):
+            kwargs.setdefault("timeout", 15)
+            return original_request(method, url, **kwargs)
+        http_session.request = request_with_timeout
+        http_session._jarvis_timeout_wrapped = True
     return session
 
 
