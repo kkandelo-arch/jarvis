@@ -165,7 +165,7 @@ def main():
 
     report = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "source": "KRX PDF (pykrx)",
+        "source": "KRX PDF (upstream pykrx authenticated session)",
         "selection": "portfolio_then_buy_review_then_buy_wait",
         "max_per_run": MAX_PER_RUN,
         "queue_count": len(queue),
