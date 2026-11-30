@@ -59,6 +59,34 @@ def _listing_and_trading_dates(ticker, isin, end_date):
         dates = sorted(set(dates), reverse=True)
         if not dates:
             dates = [start_date]
+    # Query the newest trading sessions first, then concentrate historical
+    # checks around each calendar month-end (the common index/ETF rebalance
+    # window). If those dates have no PDF, retain the full listing-to-current
+    # fallback so irregular/month-internal changes are not silently missed.
+    if len(dates) > 5:
+        recent = dates[:5]
+        month_end_candidates = []
+        parsed_dates = [(value, pd.to_datetime(value, format="%Y%m%d", errors="coerce")) for value in dates]
+        valid = [(value, parsed) for value, parsed in parsed_dates if not pd.isna(parsed)]
+        if valid:
+            first_month = min(parsed for _, parsed in valid).to_period("M")
+            last_month = max(parsed for _, parsed in valid).to_period("M")
+            month = first_month
+            while month <= last_month:
+                month_end = month.to_timestamp(how="end").normalize()
+                nearby = [(value, parsed) for value, parsed in valid if abs((parsed - month_end).days) <= 4]
+                before = [item for item in nearby if item[1] <= month_end]
+                after = [item for item in nearby if item[1] > month_end]
+                if before:
+                    month_end_candidates.append(max(before, key=lambda item: item[1])[0])
+                if after:
+                    month_end_candidates.append(min(after, key=lambda item: item[1])[0])
+                month += 1
+        prioritized = []
+        for value in recent + sorted(set(month_end_candidates), reverse=True) + dates:
+            if value not in prioritized:
+                prioritized.append(value)
+        dates = prioritized
     return start_date, dates
 
 
