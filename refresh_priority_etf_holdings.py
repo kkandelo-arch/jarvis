@@ -244,7 +244,8 @@ def main():
             "as_of": frame.attrs.get("as_of"),
             "listing_date": frame.attrs.get("listing_date"),
             "full_list": True,
-            "row_count": len(items),
+            "row_count": len(frame),
+            "weighted_row_count": len(items),
             "items": items,
             "names": names,
             "quantities": quantities,
@@ -254,7 +255,8 @@ def main():
         }
         results.append({
             **item, "status": "성공", "as_of": frame.attrs.get("as_of"),
-            "row_count": len(items), "weight_sum": round(sum(x[1] for x in items), 6),
+            "row_count": len(frame), "weighted_row_count": len(items),
+            "weight_sum": round(sum(x[1] for x in items), 6),
             "weight_source": frame.attrs.get("weight_source", "VALU_AMT"),
         })
         attempts_state.pop(ticker, None)
