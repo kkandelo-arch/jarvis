@@ -5,17 +5,20 @@ for the official issuer identity or holdings data.
 """
 import re
 
+# Prefixes observed in KRX's complete ETF master. Keep unknown labels visible
+# rather than silently assigning them to a known manager.
 KNOWN_BRANDS = (
     "에셋플러스", "아이엠에셋", "마이티", "더제이", "KIWOOM", "HANARO",
     "KoAct", "TIGER", "KODEX", "RISE", "SOL", "PLUS", "ACE", "TIME",
-    "1Q", "WON", "FOCUS", "HK", "BNK", "IBK",
+    "1Q", "WON", "FOCUS", "HK", "BNK", "IBK", "MIDAS", "파워",
+    "UNICORN", "DAISHIN", "DS", "TREX", "TRUSTON", "KCGI",
 )
 _PREFIXES = tuple(sorted(KNOWN_BRANDS, key=len, reverse=True))
 
 
 def classify_etf_brand(name):
     """Return a recognized brand prefix, or '기타/미분류' without guessing."""
-    normalized = re.sub(r"\s+", " ", str(name or "")).strip()
+    normalized = re.sub(r"\\s+", " ", str(name or "")).strip()
     for brand in _PREFIXES:
         if normalized == brand or normalized.startswith(brand + " "):
             return brand

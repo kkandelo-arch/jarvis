@@ -4,7 +4,7 @@ from etf_brand import classify_etf_brand, enrich_etf_master, summarize_brands
 
 
 class ETFBrandTests(unittest.TestCase):
-    def test_classifies_major_brands_from_krx_names(self):
+    def test_classifies_brands_observed_in_krx_master(self):
         cases = {
             "TIGER 미국S&P500": "TIGER",
             "KODEX 200": "KODEX",
@@ -17,6 +17,13 @@ class ETFBrandTests(unittest.TestCase):
             "KoAct 미국바이오헬스케어액티브": "KoAct",
             "HANARO 유럽방산": "HANARO",
             "마이티 200TR": "마이티",
+            "MIDAS 일본테크액티브": "MIDAS",
+            "파워 K-주주가치액티브": "파워",
+            "UNICORN 생성형AI강소기업액티브": "UNICORN",
+            "DAISHIN AI반도체&인프라액티브": "DAISHIN",
+            "TRUSTON 주주가치액티브": "TRUSTON",
+            "KCGI 미국S&P500 TOP10": "KCGI",
+            "TREX": "TREX",
         }
         for name, expected in cases.items():
             with self.subTest(name=name):
