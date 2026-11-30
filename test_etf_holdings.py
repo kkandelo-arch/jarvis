@@ -4,7 +4,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from krx_etf_holdings import fetch_krx_etf_holdings
+from krx_etf_holdings import fetch_krx_etf_holdings, latest_etf_trading_dates
 
 SAMPLES = [
     ("069500", "KODEX 200", "KODEX"),
@@ -25,10 +25,13 @@ def main():
     payload = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {"holdings": {}}
     holdings = payload.setdefault("holdings", {})
     results = []
+    trade_dates = latest_etf_trading_dates([x[0] for x in SAMPLES])
     for ticker, name, brand in SAMPLES:
-        frame = fetch_krx_etf_holdings(ticker, lookback_days=5)
+        frame, diagnostics = fetch_krx_etf_holdings(
+            ticker, trade_date=trade_dates.get(ticker), return_diagnostics=True
+        )
         if frame is None or frame.empty:
-            results.append({"ticker": ticker, "name": name, "brand": brand, "status": "조회실패"})
+            results.append({"ticker": ticker, "name": name, "brand": brand, "status": "조회실패", "diagnostics": diagnostics})
             continue
         amount_total = float(frame["금액"].sum())
         name_col = next((c for c in frame.columns if "종목명" in str(c).replace(" ", "")), None)
@@ -63,7 +66,7 @@ def main():
     tmp.replace(cache_path)
     report = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "source": "KRX PDF (pykrx)", "scope": "10개 운용사 브랜드 표본",
+        "source": "KRX Data Marketplace PDF (authenticated)", "scope": "10개 운용사 브랜드 표본",
         "tested": len(results), "success": sum(x["status"] == "성공" for x in results),
         "failed": sum(x["status"] != "성공" for x in results), "results": results,
     }
