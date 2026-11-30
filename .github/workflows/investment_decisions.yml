@@ -18,6 +18,10 @@ on:
     - cron: "30 8 * * 1-5" # 평일 KST 17:30, 장마감 이후 자료 반영
   workflow_dispatch: {}
 
+concurrency:
+  group: investment-data-pipeline-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -26,6 +30,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: 최신 main 데이터 기준 동기화
+        run: |
+          git fetch origin main
+          git reset --hard origin/main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"

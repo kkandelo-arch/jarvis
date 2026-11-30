@@ -12,14 +12,13 @@ on:
       - "build_dart_corp_map.py"
       - "sec_company_facts.py"
       - "issuer_etf_holdings.py"
-      - ".github/workflows/dart_smart_score.yml"
   schedule:
     - cron: "0 8 * * 1-5"   # 평일 한국시간 17:00
   workflow_dispatch: {}
 
 concurrency:
-  group: dart-smart-score-${{ github.ref }}
-  cancel-in-progress: true
+  group: investment-data-pipeline-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -30,6 +29,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: 최신 main 데이터 기준 동기화
+        run: |
+          git fetch origin main
+          git reset --hard origin/main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
