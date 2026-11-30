@@ -148,6 +148,7 @@ def get_top_holdings(ticker, allow_fetch=True):
             "weight_source": cached.get("weight_source"),
             "weight_sum": cached.get("weight_sum", sum(float(x[1]) for x in cached.get("items", []))),
             "weight_coverage_pct": cached.get("weight_coverage_pct", min(100, sum(float(x[1]) for x in cached.get("items", [])) * 100)),
+            "unweighted_items": cached.get("unweighted_items", []),
             "as_of": cached.get("as_of"),
             "full_list": cached.get("full_list"),
             "row_count": cached.get("row_count", len(cached.get("items", []))),
@@ -196,6 +197,7 @@ def get_top_holdings(ticker, allow_fetch=True):
         "weight_source": weight_source,
         "weight_sum": frame.attrs.get("weight_sum", round(total_weight, 6)),
         "weight_coverage_pct": frame.attrs.get("weight_coverage_pct", min(100, round(total_weight * 100, 2))),
+        "unweighted_items": [],
         "as_of": frame.attrs.get("as_of"),
         "full_list": bool(frame.attrs.get("full_list", True)),
         "row_count": int(frame.attrs.get("row_count", len(frame))),
@@ -729,8 +731,10 @@ def main():
                     "holdings_weight_source": ETF_HOLDINGS_META.get(ticker, {}).get("weight_source"),
                     "holdings_weight_sum": ETF_HOLDINGS_META.get(ticker, {}).get("weight_sum"),
                     "holdings_weight_coverage_pct": ETF_HOLDINGS_META.get(ticker, {}).get("weight_coverage_pct"),
+                    "holdings_unweighted_items": ETF_HOLDINGS_META.get(ticker, {}).get("unweighted_items", []),
+                    "holdings_unweighted_count": len(ETF_HOLDINGS_META.get(ticker, {}).get("unweighted_items", [])),
                     "holdings_definition": ETF_HOLDINGS_META.get(ticker, {}).get("data_definition"),
-                    "status": "구성종목 데이터 미확보: DART 점수 미반영"})
+                    "status": "구성종목은 확인되나 비중 미제공: DART 점수 미반영" if ETF_HOLDINGS_META.get(ticker, {}).get("unweighted_items") else "구성종목 데이터 미확보: DART 점수 미반영"})
                 continue
             # 국내 종목은 DART, 미국 상장 종목은 SEC 공시로 연결한다.
             eligible = [(code, weight, corp_map.get(code)) for code, weight in holdings
@@ -786,6 +790,8 @@ def main():
                 "holdings_weight_source": ETF_HOLDINGS_META.get(ticker, {}).get("weight_source"),
                 "holdings_weight_sum": ETF_HOLDINGS_META.get(ticker, {}).get("weight_sum"),
                 "holdings_weight_coverage_pct": ETF_HOLDINGS_META.get(ticker, {}).get("weight_coverage_pct"),
+                "holdings_unweighted_items": ETF_HOLDINGS_META.get(ticker, {}).get("unweighted_items", []),
+                "holdings_unweighted_count": len(ETF_HOLDINGS_META.get(ticker, {}).get("unweighted_items", [])),
                 "holdings_definition": ETF_HOLDINGS_META.get(ticker, {}).get("data_definition"),
                 "dart_applicable_weight_pct": applicable_pct,
                 "report_periods": sorted({x["source_period"] for x in scored}),
