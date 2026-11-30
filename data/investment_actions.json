@@ -1,8 +1,11 @@
 {
-  "timestamp": "2026-11-30T10:21:28.605275+00:00",
-  "engine_version": "1.0",
+  "timestamp": "2026-11-30T10:29:33.796515+00:00",
+  "engine_version": "1.1",
   "market_risk_score": 55.0,
   "market_risk_is_separate_from_opportunity": true,
+  "holding_status_does_not_change_opportunity_score": true,
+  "portfolio_weight_never_changes_asset_action": true,
+  "holding_trim_sell_requires_asset_thesis_deterioration": true,
   "rules": {
     "opportunity_weights": {
       "momentum": 0.3,
@@ -59,8 +62,10 @@
       "holding": true,
       "score": 25,
       "coverage_pct": 78,
+      "opportunity_action": "신규 투자 제외",
+      "opportunity_reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다.",
       "action": "보유 유지",
-      "reason": "현재 자료만으로 비중 변경을 확정할 근거가 부족합니다. 손실률만으로 매도하지 않습니다."
+      "reason": "현재 종목 자체의 투자 논리가 훼손됐다는 복합 신호가 확인되지 않았습니다. 보유 비중만으로 축소하지 않습니다."
     },
     {
       "ticker": "0218J0",
@@ -68,8 +73,10 @@
       "holding": true,
       "score": 51,
       "coverage_pct": 78,
+      "opportunity_action": "관망",
+      "opportunity_reason": "현재 기회 신호가 충분히 강하지 않습니다.",
       "action": "보유 유지",
-      "reason": "현재 자료만으로 비중 변경을 확정할 근거가 부족합니다. 손실률만으로 매도하지 않습니다."
+      "reason": "현재 종목 자체의 투자 논리가 훼손됐다는 복합 신호가 확인되지 않았습니다. 보유 비중만으로 축소하지 않습니다."
     },
     {
       "ticker": "487240",
