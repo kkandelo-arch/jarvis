@@ -195,19 +195,37 @@ def load_smart_scores():
             stamp = stamp.replace(tzinfo=timezone.utc)
         age_days = (datetime.now(timezone.utc) - stamp).total_seconds() / 86400
         if age_days < 0 or age_days > 14:
-            print(f"[경고] DART 자료가 오래되어 미사용: {age_days:.1f}일")
+            print(f"[경고] 기업 재무자료가 오래되어 미사용: {age_days:.1f}일")
             return {}
+        usable_count = 0
         for item in data.get("results", []):
-            if (item.get("smart_score") is not None
-                    and item.get("dart_applicable") is True
-                    and float(item.get("dart_applicable_weight_pct") or 0) >= 30
-                    and float(item.get("coverage_pct") or 0) >= 60
-                    and int(item.get("scored_holdings_count") or 0) >= 2):
-                smart_map[item["ticker"]] = item["smart_score"]
-        print(f"[디버그] 품질 기준 통과 DART 스마트점수 {len(smart_map)}개 ETF 로드")
+            ticker = str(item.get("ticker") or "").strip()
+            if not ticker:
+                continue
+            usable = bool(
+                item.get("smart_score") is not None
+                and item.get("dart_applicable") is True
+                and float(item.get("dart_applicable_weight_pct") or 0) >= 30
+                and float(item.get("coverage_pct") or 0) >= 60
+                and float(item.get("freshness_coverage_pct") or 0) >= 60
+                and int(item.get("scored_holdings_count") or 0) >= 2
+            )
+            if usable:
+                usable_count += 1
+            smart_map[ticker] = {
+                "smart_score": item.get("smart_score") if usable else None,
+                "usable": usable,
+                "coverage_pct": item.get("coverage_pct"),
+                "freshness_coverage_pct": item.get("freshness_coverage_pct"),
+                "scored_holdings_count": item.get("scored_holdings_count"),
+                "report_periods": item.get("report_periods", []),
+                "oldest_filing_date": item.get("oldest_filing_date"),
+                "status": item.get("status"),
+            }
+        print(f"[정보] 기업 재무품질 기준 통과 {usable_count}개 ETF 로드")
         return smart_map
     except Exception as e:
-        print(f"[경고] dart_smart_scores.json 로드 실패, DART 미반영 후 가용 지표 재가중: {e}")
+        print(f"[경고] dart_smart_scores.json 로드 실패, 재무품질 미반영 후 가용 지표 재가중: {e}")
         return {}
 
 
@@ -410,8 +428,9 @@ def main():
                 if nav and last_price is not None else None
             )
 
-            smart_score = smart_score_map.get(ticker)
-            smart_available = smart_score is not None
+            smart_entry = smart_score_map.get(ticker, {})
+            smart_score = smart_entry.get("smart_score")
+            smart_available = bool(smart_entry.get("usable"))
 
             # DART 미확보는 50점(중립)으로 대체하지 않는다. 실제 확보된 지표만 재가중한다.
             base_metrics = {
@@ -476,7 +495,13 @@ def main():
                         "premium_discount_pct": premium_discount_pct,
                         "smart_score": smart_score,
                         "smart_score_available": smart_available,
-                        "dart_scoring_model": "financial_quality_v1" if smart_available else None,
+                        "dart_coverage_pct": smart_entry.get("coverage_pct"),
+                        "dart_freshness_coverage_pct": smart_entry.get("freshness_coverage_pct"),
+                        "dart_scored_holdings_count": smart_entry.get("scored_holdings_count"),
+                        "dart_report_periods": smart_entry.get("report_periods", []),
+                        "dart_oldest_filing_date": smart_entry.get("oldest_filing_date"),
+                        "dart_analysis_status": smart_entry.get("status") or ("정상" if smart_available else "자료 미확보/커버리지 부족"),
+                        "dart_scoring_model": "financial_quality_v3_all_holdings_multi_market" if smart_available else None,
                     },
                 }
             )
