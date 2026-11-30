@@ -1,10 +1,25 @@
 import os
 import unittest
+from unittest.mock import patch
+import pandas as pd
 
 os.environ.setdefault("DART_API_KEY", "test")
-from dart_smart_score import find_account, score_company
+from dart_smart_score import find_account, score_company, get_top_holdings
 
 class DartAccountExtractionTests(unittest.TestCase):
+    def test_all_constituents_are_returned_with_original_full_portfolio_weights(self):
+        frame = pd.DataFrame(
+            {"금액": [400, 250, 150, 100, 50, 25, 15, 10]},
+            index=["000001", "000002", "000003", "000004", "000005", "000006", "000007", "000008"],
+        )
+        with patch("dart_smart_score.find_holdings_date", return_value=("2026-11-30", frame)):
+            holdings = get_top_holdings("123456")
+        self.assertEqual(len(holdings), 8)
+        self.assertAlmostEqual(sum(weight for _, weight in holdings), 1.0, places=6)
+        self.assertEqual(holdings[0][0], "000001")
+        self.assertAlmostEqual(holdings[0][1], 0.4, places=6)
+        self.assertAlmostEqual(holdings[-1][1], 0.01, places=6)
+
     def test_q3_uses_ytd_values_not_single_quarter_values(self):
         rows = [
             {"account_nm":"매출액","account_id":"ifrs-full_Revenue","thstrm_amount":"300","thstrm_add_amount":"900","frmtrm_amount":"250","frmtrm_add_amount":"750","ord":"1"},
