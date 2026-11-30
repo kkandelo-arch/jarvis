@@ -5,6 +5,7 @@
 """
 import json
 import os
+import re
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -17,16 +18,14 @@ DART_API_KEY = os.environ["DART_API_KEY"]
 BASE_URL = "https://opendart.fss.or.kr/api"
 FINANCIAL_URL = f"{BASE_URL}/fnlttSinglAcntAll.json"
 DISCLOSURE_URL = f"{BASE_URL}/list.json"
-REQUEST_DELAY_SEC = 0.25
+REQUEST_DELAY_SEC = 0.15
+REQUEST_TIMEOUT_SEC = 12
+CACHE_PATH = "data/company_financial_cache.json"
+CACHE_SCHEMA_VERSION = 1
+CACHE_RECHECK_DAYS = 7
 FINANCIAL_CACHE = {}
-FILING_CACHE = {}
+PERSISTENT_COMPANY_CACHE = {}
 CUR_YEAR = datetime.now().year
-REPORT_ATTEMPTS = [
-    (CUR_YEAR, "11014", "3분기 누적"),
-    (CUR_YEAR, "11012", "반기 누적"),
-    (CUR_YEAR, "11013", "1분기"),
-    (CUR_YEAR - 1, "11011", "전년도 연간"),
-]
 FS_DIV_ATTEMPTS = ["CFS", "OFS"]
 
 def select_fundamental_candidates(discovery):
@@ -139,43 +138,94 @@ def report_title_matches(report_name, code):
         return False
     return True
 
-def get_filing_date(corp_code, year, report_code):
-    key = (corp_code, year, report_code)
-    if key in FILING_CACHE:
-        return FILING_CACHE[key]
+def discover_latest_filing(corp_code, corp_name):
+    """기업별 정기공시 목록을 한 번 조회해 최신 회계기간과 접수일을 찾는다."""
     today = datetime.now().strftime("%Y%m%d")
     params = {
         "crtfc_key": DART_API_KEY, "corp_code": corp_code,
-        "bgn_de": f"{year}0101", "end_de": today,
+        "bgn_de": f"{max(2015, CUR_YEAR - 3)}0101", "end_de": today,
         "page_no": "1", "page_count": "100", "sort": "date", "sort_mth": "desc",
     }
     try:
-        response = requests.get(DISCLOSURE_URL, params=params, timeout=15)
+        response = requests.get(DISCLOSURE_URL, params=params, timeout=REQUEST_TIMEOUT_SEC)
         payload = response.json()
-        candidates = [x for x in payload.get("list", [])
-                      if report_title_matches(x.get("report_nm"), report_code)]
-        candidates.sort(key=lambda x: str(x.get("rcept_dt") or ""), reverse=True)
-        value = candidates[0].get("rcept_dt") if candidates else None
+        if payload.get("status") != "000":
+            print(f"[DART 공시목록] {corp_name}: {payload.get('status')} {payload.get('message', '')}")
+            return None
+        month_map = {3: ("11013", "1분기 누적"), 6: ("11012", "반기 누적"),
+                     9: ("11014", "3분기 누적"), 12: ("11011", "연간")}
+        candidates = []
+        for item in payload.get("list", []):
+            title = str(item.get("report_nm") or "")
+            match = re.search(r"\\((20\\d{2})\\.(\\d{2})\\)", title)
+            if not match:
+                continue
+            year, month = int(match.group(1)), int(match.group(2))
+            if month not in month_map:
+                continue
+            code, period = month_map[month]
+            if report_title_matches(title, code):
+                candidates.append((year, month, str(item.get("rcept_dt") or ""), code, period, item.get("rcept_dt")))
+        if not candidates:
+            return None
+        latest = max(candidates, key=lambda x: (x[0], x[1], x[2]))
+        return {"year": latest[0], "report_code": latest[3],
+                "period_label": latest[4], "filing_date": latest[5]}
     except Exception as exc:
-        print(f"[경고] 공시 접수일 조회 실패 {corp_code}: {exc}")
-        value = None
-    FILING_CACHE[key] = value
-    return value
+        print(f"[경고] 최신 정기공시 목록 조회 실패 {corp_code}: {exc}")
+        return None
+
 
 def get_statement(corp_code, corp_name, year, report_code):
+    """선택된 최신 보고서만 조회한다. 연결재무제표 우선, 없을 때 별도재무제표."""
     for fs_div in FS_DIV_ATTEMPTS:
         try:
             params = {"crtfc_key": DART_API_KEY, "corp_code": corp_code,
                       "bsns_year": str(year), "reprt_code": report_code, "fs_div": fs_div}
-            payload = requests.get(FINANCIAL_URL, params=params, timeout=20).json()
+            response = requests.get(FINANCIAL_URL, params=params, timeout=REQUEST_TIMEOUT_SEC)
+            payload = response.json()
             if payload.get("status") == "000" and payload.get("list"):
-                filing_date = get_filing_date(corp_code, year, report_code)
-                return payload.get("list", []), fs_div, filing_date
-            print(f"[DART 조회] {corp_name} {year}/{report_code}/{fs_div}: "
+                return payload.get("list", []), fs_div
+            print(f"[DART 재무제표] {corp_name} {year}/{report_code}/{fs_div}: "
                   f"{payload.get('status')} {payload.get('message', '')}")
         except Exception as exc:
             print(f"[경고] 재무제표 조회 실패 {corp_name} {year}/{report_code}/{fs_div}: {exc}")
-    return None, None, None
+    return None, None
+
+
+def load_company_cache():
+    global PERSISTENT_COMPANY_CACHE
+    try:
+        with open(CACHE_PATH, "r", encoding="utf-8") as f:
+            payload = json.load(f)
+        PERSISTENT_COMPANY_CACHE = payload.get("companies", {}) if payload.get("schema_version") == CACHE_SCHEMA_VERSION else {}
+    except FileNotFoundError:
+        PERSISTENT_COMPANY_CACHE = {}
+    except Exception as exc:
+        print(f"[경고] 재무 캐시 로드 실패: {exc}")
+        PERSISTENT_COMPANY_CACHE = {}
+    print(f"[캐시] 기존 기업 재무평가 {len(PERSISTENT_COMPANY_CACHE)}개 로드")
+
+
+def save_company_cache():
+    os.makedirs("data", exist_ok=True)
+    temp = CACHE_PATH + ".tmp"
+    payload = {"schema_version": CACHE_SCHEMA_VERSION,
+               "updated_at": datetime.now(timezone.utc).isoformat(),
+               "companies": PERSISTENT_COMPANY_CACHE}
+    with open(temp, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(temp, CACHE_PATH)
+
+
+def cache_age_days(record):
+    try:
+        cached = datetime.fromisoformat(record.get("checked_at", "").replace("Z", "+00:00"))
+        if cached.tzinfo is None:
+            cached = cached.replace(tzinfo=timezone.utc)
+        return (datetime.now(timezone.utc) - cached).days
+    except Exception:
+        return None
 
 def normalize_account_label(value):
     return "".join(str(value or "").split()).replace("(손실)", "").replace("(이익)", "")
@@ -348,22 +398,45 @@ def score_company(rows, corp_code, year, report_code, period_label, fs_div, fili
     }
 
 def get_company_quality(corp_code, corp_name):
+    corp_code = str(corp_code)
     if corp_code in FINANCIAL_CACHE:
         return FINANCIAL_CACHE[corp_code]
-    for year, code, period in REPORT_ATTEMPTS:
-        rows, fs_div, filing_date = get_statement(corp_code, corp_name, year, code)
-        time.sleep(REQUEST_DELAY_SEC)
-        if not rows:
-            continue
-        result = score_company(rows, corp_code, year, code, period, fs_div, filing_date)
-        # 최신 공시가 확인됐으나 계정·비율 검증에 실패한 경우 과거 연간자료로
-        # 조용히 대체하지 않는다. 최신 자료를 검증 보류로 남겨야 한다.
-        FINANCIAL_CACHE[corp_code] = result if result["financial_quality_score"] is not None else None
+    cached = PERSISTENT_COMPANY_CACHE.get(corp_code)
+    age = cache_age_days(cached) if cached else None
+    if cached and age is not None and age < CACHE_RECHECK_DAYS:
+        FINANCIAL_CACHE[corp_code] = cached.get("result")
         return FINANCIAL_CACHE[corp_code]
-    FINANCIAL_CACHE[corp_code] = None
-    return None
+
+    # 7일마다 공시목록만 확인한다. 동일한 최신 공시면 재무제표 API를 다시 호출하지 않는다.
+    latest = discover_latest_filing(corp_code, corp_name)
+    if latest is None:
+        FINANCIAL_CACHE[corp_code] = None
+        return None
+    cached_result = cached.get("result") if cached else None
+    if (cached_result
+            and str(cached_result.get("source_period", "")) == f"{latest['year']} {latest['period_label']}"
+            and str(cached_result.get("source_report_code", "")) == latest["report_code"]
+            and str(cached_result.get("filing_date") or "") == str(latest.get("filing_date") or "")):
+        cached["checked_at"] = datetime.now(timezone.utc).isoformat()
+        FINANCIAL_CACHE[corp_code] = cached_result
+        save_company_cache()
+        return cached_result
+
+    rows, fs_div = get_statement(corp_code, corp_name, latest["year"], latest["report_code"])
+    time.sleep(REQUEST_DELAY_SEC)
+    if not rows:
+        FINANCIAL_CACHE[corp_code] = None
+        return None
+    result = score_company(rows, corp_code, latest["year"], latest["report_code"],
+                           latest["period_label"], fs_div, latest["filing_date"])
+    PERSISTENT_COMPANY_CACHE[corp_code] = {
+        "checked_at": datetime.now(timezone.utc).isoformat(), "result": result}
+    FINANCIAL_CACHE[corp_code] = result
+    save_company_cache()
+    return result
 
 def main():
+    load_company_cache()
     universe = load_universe()
     corp_map = load_corp_map()
     results = []
@@ -441,9 +514,11 @@ def main():
                 "holdings": [], "status": f"수집 오류: {type(exc).__name__}"})
 
     output = {"timestamp": datetime.now(timezone.utc).isoformat(),
-              "engine_version": "2.4", "scoring_model": "financial_quality_v3_all_holdings_multi_market",
+              "engine_version": "3.0", "scoring_model": "financial_quality_v3_all_holdings_multi_market",
               "analysis_scope": "보유 ETF + 거래대금 상위 30개 + 1차 발굴 매수후보/고득점 관심종목",
               "candidate_rule": "매수후보 전체 및 adjusted_score 60점 이상 관심종목",
+              "collection_method": "기업별 영구 캐시 + 7일 주기 최신 정기공시 확인 + 변경 기업만 재수집",
+              "company_cache_count": len(PERSISTENT_COMPANY_CACHE),
               "freshness_rule_days": 180, "scored_count": len(results), "results": results}
     os.makedirs("data", exist_ok=True)
     temp = "data/dart_smart_scores.json.tmp"
