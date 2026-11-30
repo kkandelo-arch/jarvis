@@ -206,17 +206,20 @@ def fetch_krx_etf_holdings(
     # amounts are absent/partial but official constituent ratios exist, keep
     # those ratios without inflating a partial basket to 100%.
     if ratio_total > 0 and ratio_count > amount_count:
-        frame = frame.loc[ratio_valid].copy()
         frame["정규화비중"] = frame["비중"] / 100.0 if ratio_total > 1.5 else frame["비중"]
         weight_source = "COMPST_RTO"
+        weight_sum = float(frame["정규화비중"].sum())
+        weight_coverage_pct = min(100.0, round(weight_sum * 100, 2))
     elif amount_total > 0:
-        frame = frame.loc[amount_valid].copy()
         frame["정규화비중"] = frame["금액"] / amount_total
         weight_source = "VALU_AMT"
+        weight_sum = float(frame["정규화비중"].sum())
+        weight_coverage_pct = min(100.0, round(amount_count / max(1, raw_row_count) * 100, 2))
     elif ratio_total > 0:
-        frame = frame.loc[ratio_valid].copy()
         frame["정규화비중"] = frame["비중"] / 100.0 if ratio_total > 1.5 else frame["비중"]
         weight_source = "COMPST_RTO"
+        weight_sum = float(frame["정규화비중"].sum())
+        weight_coverage_pct = min(100.0, round(weight_sum * 100, 2))
     else:
         diagnostics = {
             "ticker": code, "etf_isin": str(isin), "trade_date": str(trade_date),
@@ -226,10 +229,10 @@ def fetch_krx_etf_holdings(
         }
         return (None, diagnostics) if return_diagnostics else None
 
-    weight_sum = float(frame["정규화비중"].sum())
     if weight_source == "COMPST_RTO" and 0.98 <= weight_sum <= 1.02:
         frame["정규화비중"] = frame["정규화비중"] / weight_sum
         weight_sum = 1.0
+        weight_coverage_pct = 100.0
 
     if "티커" in frame.columns:
         frame["티커"] = frame["티커"].astype(str).str.strip().map(
@@ -249,17 +252,20 @@ def fetch_krx_etf_holdings(
         "composition_type": "CU_BASKET",
         "as_of": as_of,
         "full_list": True,
-        "row_count": int(len(frame)),
+        "row_count": int(raw_row_count),
+        "weighted_row_count": int((frame["정규화비중"] > 0).sum()),
         "weight_source": weight_source,
         "weight_sum": weight_sum,
-        "weight_coverage_pct": min(100.0, round(weight_sum * 100, 2)),
+        "weight_coverage_pct": weight_coverage_pct,
         "etf_isin": str(isin),
         "trade_date": str(trade_date),
         "data_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
     })
     diagnostics = {
         "ticker": code, "etf_isin": str(isin), "trade_date": str(trade_date),
-        "status": "성공", "trading_days_checked": 1, "row_count": int(len(frame)),
+        "status": "성공", "trading_days_checked": 1, "row_count": int(raw_row_count),
+        "weighted_row_count": int((frame["정규화비중"] > 0).sum()),
         "weight_source": weight_source, "weight_sum": round(weight_sum, 6),
+        "weight_coverage_pct": weight_coverage_pct,
     }
     return (frame, diagnostics) if return_diagnostics else frame
