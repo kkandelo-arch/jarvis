@@ -465,10 +465,16 @@ def preload_bulk_company_quality(holdings_by_etf, corp_map):
                     fs_div = "CFS" if grouped.get((corp_code, "CFS")) else "OFS"
                     receipt = str(rows[0].get("rcept_no") or "")
                     filing_date = receipt[:8] if len(receipt) >= 8 and receipt[:8].isdigit() else None
-                    result = score_company(rows, corp_code, year, report_code, period_label, fs_div, filing_date)
-                    result["source"] = "OpenDART 다중회사 주요계정"
-                    result["source_depth"] = "주요계정(BS/IS)"
-                    result["data_quality_flags"] = list(result.get("data_quality_flags", [])) + ["cashflow_not_available_in_multi_company_api"]
+                    previous = PERSISTENT_COMPANY_CACHE.get(corp_code, {}).get("result")
+                    if (previous and previous.get("source_depth") != "주요계정(BS/IS)"
+                            and previous.get("source_period") == f"{year} {period_label}"
+                            and previous.get("filing_date") == filing_date):
+                        result = previous
+                    else:
+                        result = score_company(rows, corp_code, year, report_code, period_label, fs_div, filing_date)
+                        result["source"] = "OpenDART 다중회사 주요계정"
+                        result["source_depth"] = "주요계정(BS/IS)"
+                        result["data_quality_flags"] = list(result.get("data_quality_flags", [])) + ["cashflow_not_available_in_multi_company_api"]
                     PERSISTENT_COMPANY_CACHE[corp_code] = {
                         "checked_at": datetime.now(timezone.utc).isoformat(), "result": result}
                     FINANCIAL_CACHE[corp_code] = result
