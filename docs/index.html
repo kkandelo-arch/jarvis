@@ -540,6 +540,7 @@ async function loadDashboard() {
     `).join("");
     html += `<div class="card">
       <p class="card-title">보유종목 (${rows.length}개) <span>${liveData ? liveBadge(liveData.fetched_at) : "🕐 현재가 확인 중"}</span></p>
+      <button class="manage-add-btn" id="dashboardAddHoldingBtn" type="button" style="width:100%;margin:0 0 8px">＋ 보유종목 추가</button>
       ${pricedRows.length ? `<div class="risk-score"><span class="num ${totalPct !== null ? pnlClass(totalPct) : ""}">${totalPct !== null ? pnlSign(totalPct) : "-"}</span><span style="color:var(--text-sub);font-size:13px">${totalPct !== null ? (totalPnl>=0?"+":"")+fmtNum(Math.round(totalPnl))+"원" : "평가 미확정"}</span></div><div style="font-size:12px;color:var(--text-sub);margin-top:2px">확인된 ${pricedRows.length}/${rows.length}개 종목 기준 평가금액 ${fmtNum(totalEval)}원</div>` : ""}
       ${itemsHtml}
     </div>`;
@@ -976,6 +977,9 @@ detailOverlay.addEventListener("click", (event) => {
 });
 
 // 대시보드 상단에서 바로 신규 보유종목 등록창을 엽니다.
+document.getElementById("dashboardAddHoldingBtn")?.addEventListener("click", () => {
+  document.getElementById("quickAddHoldingBtn").click();
+});
 document.getElementById("quickAddHoldingBtn").addEventListener("click", async () => {
   const button = document.getElementById("quickAddHoldingBtn");
   button.disabled = true;
