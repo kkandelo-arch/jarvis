@@ -53,7 +53,9 @@ class InvestmentDecisionTests(unittest.TestCase):
         discovery = {"all_results": [item]}
         dart = {"timestamp": "2026-11-30T10:00:00+00:00", "results": [{
             "ticker": "123456", "smart_score": 90, "coverage_pct": 85,
-            "scored_holdings_count": 4
+            "scored_holdings_count": 4, "fresh_scored_holdings_count": 4,
+            "freshness_coverage_pct": 80, "dart_applicable": True,
+            "dart_applicable_weight_pct": 85
         }]}
         enriched, _ = apply_dart_scores(discovery, dart, now=datetime.fromisoformat("2026-11-30T11:00:00+00:00"))
         self.assertTrue(enriched[0]["components"]["smart_score_available"])
@@ -72,12 +74,27 @@ class InvestmentDecisionTests(unittest.TestCase):
         self.assertFalse(enriched[0]["components"]["smart_score_available"])
         self.assertEqual(calculate_opportunity(enriched[0])["coverage_pct"], 78)
 
+    def test_old_issuer_filings_do_not_enter_dart_score_even_if_file_is_recent(self):
+        item = self.item(dart=False)
+        discovery = {"all_results": [item]}
+        dart = {"timestamp": "2026-11-30T10:00:00+00:00", "results": [{
+            "ticker": "123456", "smart_score": 95, "coverage_pct": 90,
+            "scored_holdings_count": 5, "fresh_scored_holdings_count": 1,
+            "freshness_coverage_pct": 25, "dart_applicable": True,
+            "dart_applicable_weight_pct": 95
+        }]}
+        enriched, _ = apply_dart_scores(discovery, dart, now=datetime.fromisoformat("2026-11-30T11:00:00+00:00"))
+        self.assertFalse(enriched[0]["components"]["smart_score_available"])
+        self.assertEqual(calculate_opportunity(enriched[0])["coverage_pct"], 78)
+
     def test_stale_dart_score_is_not_used(self):
         item = self.item(dart=False)
         discovery = {"all_results": [item]}
         dart = {"timestamp": "2026-11-01T10:00:00+00:00", "results": [{
             "ticker": "123456", "smart_score": 99, "coverage_pct": 90,
-            "scored_holdings_count": 5
+            "scored_holdings_count": 5, "fresh_scored_holdings_count": 5,
+            "freshness_coverage_pct": 90, "dart_applicable": True,
+            "dart_applicable_weight_pct": 90
         }]}
         enriched, _ = apply_dart_scores(discovery, dart, now=datetime.fromisoformat("2026-11-30T11:00:00+00:00"))
         self.assertFalse(enriched[0]["components"]["smart_score_available"])

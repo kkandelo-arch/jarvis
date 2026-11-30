@@ -1,8 +1,7 @@
-"""
-DC 자비스 - DART 스마트발굴 (v1.4 - 개별 종목 증가율 극단치 클리핑 추가)
-반기(가장 최신) -> 1분기 -> 작년 3분기 -> 작년 연간 순으로 시도해 가장 최근 실적을 우선 사용
-전기 금액이 0에 가까워 증가율(%)이 비정상적으로 폭발하는 걸 막기 위해
-개별 종목 단위에서 -100%~+300% 범위로 먼저 클리핑한 뒤 가중평균
+"""DC 자비스 - DART 분기 재무품질 평가 엔진.
+
+재무점수와 자료 신뢰도를 분리한다. 최신 공시부터 조회하고 실제 접수일/회계기간을
+함께 저장한다. 결측 재무지표는 0점으로 넣지 않고 가용 차원만 재가중한다.
 """
 import json
 import os
@@ -13,230 +12,395 @@ import requests
 from pykrx import stock
 
 DART_API_KEY = os.environ["DART_API_KEY"]
-DART_FINANCIAL_URL = "https://opendart.fss.or.kr/api/fnlttSinglAcntAll.json"
-
+BASE_URL = "https://opendart.fss.or.kr/api"
+FINANCIAL_URL = f"{BASE_URL}/fnlttSinglAcntAll.json"
+DISCLOSURE_URL = f"{BASE_URL}/list.json"
 TOP_N_HOLDINGS = 5
-REQUEST_DELAY_SEC = 0.3
-
+REQUEST_DELAY_SEC = 0.25
+FINANCIAL_CACHE = {}
+FILING_CACHE = {}
 CUR_YEAR = datetime.now().year
 REPORT_ATTEMPTS = [
-    (CUR_YEAR, "11014"),       # 올해 3분기보고서 (11월 공시)
-    (CUR_YEAR, "11012"),       # 올해 반기보고서
-    (CUR_YEAR, "11013"),       # 올해 1분기보고서
-    (CUR_YEAR - 1, "11011"),   # 작년 사업보고서(연간)
+    (CUR_YEAR, "11014", "3분기 누적"),
+    (CUR_YEAR, "11012", "반기 누적"),
+    (CUR_YEAR, "11013", "1분기"),
+    (CUR_YEAR - 1, "11011", "전년도 연간"),
 ]
 FS_DIV_ATTEMPTS = ["CFS", "OFS"]
 
-
 def load_universe():
-    universe = []
-    try:
-        with open("data/etf_top30.json", "r", encoding="utf-8") as f:
-            ranking = json.load(f)
-        for item in ranking.get("top30", []):
-            universe.append((item["ticker"], item["name"]))
-    except Exception as e:
-        print(f"[경고] etf_top30.json 로드 실패: {e}")
-    seen = {ticker for ticker, _ in universe}
-    try:
-        with open("data/holdings.json", "r", encoding="utf-8") as f:
-            held = json.load(f)
-        for item in held if isinstance(held, list) else []:
-            ticker = str(item.get("ticker") or "").strip()
-            if ticker and ticker not in seen:
-                universe.append((ticker, item.get("name") or ticker))
-                seen.add(ticker)
-        print(f"[디버그] DART 분석 유니버스: 거래대금 상위 + 보유종목, 총 {len(universe)}개")
-    except FileNotFoundError:
-        pass
+    universe, seen = [], set()
+    for path, key in [("data/etf_top30.json", "top30"), ("data/holdings.json", None)]:
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            items = data.get(key, []) if key else data
+            for item in items if isinstance(items, list) else []:
+                ticker = str(item.get("ticker") or "").strip()
+                if ticker and ticker not in seen:
+                    universe.append((ticker, item.get("name") or ticker))
+                    seen.add(ticker)
+        except FileNotFoundError:
+            continue
+        except Exception as exc:
+            print(f"[경고] {path} 로드 실패: {exc}")
+    print(f"[정보] DART 분석 ETF {len(universe)}개")
     return universe
-
 
 def load_corp_map():
     with open("data/dart_corp_map.json", "r", encoding="utf-8") as f:
-        data = json.load(f)
-    return data.get("mapping", {})
-
+        return json.load(f).get("mapping", {})
 
 def find_holdings_date(ticker):
-    for i in range(10):
-        candidate = (datetime.now() - timedelta(days=i)).strftime("%Y%m%d")
+    for offset in range(10):
+        day = (datetime.now() - timedelta(days=offset)).strftime("%Y%m%d")
         try:
-            df = stock.get_etf_portfolio_deposit_file(ticker, candidate)
-            if not df.empty:
-                return df
+            frame = stock.get_etf_portfolio_deposit_file(ticker, day)
+            if frame is not None and not frame.empty:
+                return frame
         except Exception:
-            continue
+            pass
     return None
 
-
-def get_top_holdings(etf_ticker):
-    df = find_holdings_date(etf_ticker)
-    if df is None or df.empty:
+def get_top_holdings(ticker):
+    frame = find_holdings_date(ticker)
+    if frame is None or frame.empty:
         return []
-
-    df = df.copy()
-    df["금액"] = df["금액"].astype(float)
-    total = df["금액"].sum()
+    frame = frame.copy()
+    frame["금액"] = frame["금액"].astype(float)
+    total = frame["금액"].sum()
     if total <= 0:
         return []
+    frame["weight"] = frame["금액"] / total
+    frame = frame.sort_values("weight", ascending=False).head(TOP_N_HOLDINGS)
+    return [(str(code), round(float(row["weight"]), 6)) for code, row in frame.iterrows()]
 
-    df["계산비중"] = df["금액"] / total
-    df = df.sort_values("계산비중", ascending=False).head(TOP_N_HOLDINGS)
-
-    return [(idx, round(row["계산비중"], 4)) for idx, row in df.iterrows()]
-
-
-def parse_amount(raw):
-    if raw is None or raw == "":
-        return None
+def amount(value):
     try:
-        return float(str(raw).replace(",", ""))
-    except ValueError:
+        if value is None or str(value).strip() in ("", "-"):
+            return None
+        return float(str(value).replace(",", ""))
+    except (TypeError, ValueError):
         return None
 
+def report_title_matches(report_name, code):
+    title = str(report_name or "")
+    keyword = {"11014": "분기보고서", "11012": "반기보고서",
+               "11013": "분기보고서", "11011": "사업보고서"}.get(code, "")
+    if keyword not in title:
+        return False
+    # DART 보고서명에는 회계기간 말 월이 포함된다. 3Q와 1Q를 혼동하지 않는다.
+    if code == "11014" and not (".09" in title or "09)" in title or "3분기" in title):
+        return False
+    if code == "11013" and not (".03" in title or "03)" in title or "1분기" in title):
+        return False
+    if code == "11012" and not (".06" in title or "06)" in title or "반기" in title):
+        return False
+    return True
 
-def get_net_income_growth(corp_code, corp_name, debug_shown):
-    for year, reprt_code in REPORT_ATTEMPTS:
-        for fs_div in FS_DIV_ATTEMPTS:
-            try:
-                params = {
-                    "crtfc_key": DART_API_KEY,
-                    "corp_code": corp_code,
-                    "bsns_year": str(year),
-                    "reprt_code": reprt_code,
-                    "fs_div": fs_div,
-                }
-                resp = requests.get(DART_FINANCIAL_URL, params=params, timeout=15)
-                data = resp.json()
+def get_filing_date(corp_code, year, report_code):
+    key = (corp_code, year, report_code)
+    if key in FILING_CACHE:
+        return FILING_CACHE[key]
+    today = datetime.now().strftime("%Y%m%d")
+    params = {
+        "crtfc_key": DART_API_KEY, "corp_code": corp_code,
+        "bgn_de": f"{year}0101", "end_de": today,
+        "page_no": "1", "page_count": "100", "sort": "date", "sort_mth": "desc",
+    }
+    try:
+        response = requests.get(DISCLOSURE_URL, params=params, timeout=15)
+        payload = response.json()
+        candidates = [x for x in payload.get("list", [])
+                      if report_title_matches(x.get("report_nm"), report_code)]
+        candidates.sort(key=lambda x: str(x.get("rcept_dt") or ""), reverse=True)
+        value = candidates[0].get("rcept_dt") if candidates else None
+    except Exception as exc:
+        print(f"[경고] 공시 접수일 조회 실패 {corp_code}: {exc}")
+        value = None
+    FILING_CACHE[key] = value
+    return value
 
-                if not debug_shown[0]:
-                    print(f"[디버그] DART 응답 예시(연도{year}, 보고서{reprt_code}, {fs_div}): status={data.get('status')}")
-                    debug_shown[0] = True
+def get_statement(corp_code, corp_name, year, report_code):
+    for fs_div in FS_DIV_ATTEMPTS:
+        try:
+            params = {"crtfc_key": DART_API_KEY, "corp_code": corp_code,
+                      "bsns_year": str(year), "reprt_code": report_code, "fs_div": fs_div}
+            payload = requests.get(FINANCIAL_URL, params=params, timeout=20).json()
+            if payload.get("status") == "000" and payload.get("list"):
+                filing_date = get_filing_date(corp_code, year, report_code)
+                return payload.get("list", []), fs_div, filing_date
+            print(f"[DART 조회] {corp_name} {year}/{report_code}/{fs_div}: "
+                  f"{payload.get('status')} {payload.get('message', '')}")
+        except Exception as exc:
+            print(f"[경고] 재무제표 조회 실패 {corp_name} {year}/{report_code}/{fs_div}: {exc}")
+    return None, None, None
 
-                if data.get("status") != "000":
-                    continue
+def normalize_account_label(value):
+    return "".join(str(value or "").split()).replace("(손실)", "").replace("(이익)", "")
 
-                rows = [r for r in data.get("list", []) if r.get("account_nm") == "당기순이익"]
-                if not rows:
-                    rows = [r for r in data.get("list", []) if "당기순이익" in (r.get("account_nm") or "")]
-                if not rows:
-                    continue
+def find_account(rows, names, report_code="11011", balance=False):
+    """
+    계정명 부분일치로 다른 계정을 잘못 고르는 일을 막는다.
+    손익/현금흐름표는 분기·반기·3분기 보고서의 누적 금액을 사용하고,
+    재무상태표는 기말 잔액(thstrm_amount/frmtrm_amount)을 사용한다.
+    """
+    aliases = {normalize_account_label(x) for x in names}
+    candidates = []
+    for row in rows:
+        label = normalize_account_label(row.get("account_nm"))
+        if label not in aliases:
+            continue
+        if balance or report_code == "11011":
+            current = amount(row.get("thstrm_amount"))
+            previous = amount(row.get("frmtrm_amount"))
+        else:
+            # DART 분기보고서의 *_add_amount는 해당 회계연도 누적 금액.
+            current = amount(row.get("thstrm_add_amount"))
+            previous = amount(row.get("frmtrm_add_amount"))
+            # 1분기 응답은 누적=분기이므로 일반 금액 필드만 제공되는 경우 허용.
+            if current is None and report_code == "11013":
+                current = amount(row.get("thstrm_amount"))
+            if previous is None and report_code == "11013":
+                previous = amount(row.get("frmtrm_amount"))
+        if current is None:
+            continue
+        account_id = str(row.get("account_id") or "")
+        # 명시적인 표준 IFRS 계정과 빈 account_detail을 우선한다.
+        id_priority = 0 if account_id.startswith("ifrs-full_") else 1
+        detail_priority = 0 if not str(row.get("account_detail") or "").strip() else 1
+        candidates.append(((id_priority, detail_priority, int(row.get("ord") or 9999)), row, current, previous))
+    if not candidates:
+        return None, None, None
+    candidates.sort(key=lambda item: item[0])
+    _, row, current, previous = candidates[0]
+    return row, current, previous
 
-                row = rows[0]
-                this_term = parse_amount(row.get("thstrm_amount"))
-                prev_term = parse_amount(row.get("frmtrm_amount"))
-
-                if this_term is None or prev_term is None or prev_term == 0:
-                    continue
-
-                growth_pct = (this_term - prev_term) / abs(prev_term) * 100
-                # 전기 금액이 0에 가까우면 %가 수천~수만%로 폭발하는 착시가 생기므로,
-                # 개별 종목 단위에서 먼저 상한선을 씌워 가중평균 왜곡을 방지
-                growth_pct = max(-100, min(300, growth_pct))
-                period_label = f"{year}년 보고서{reprt_code} {fs_div} ({row.get('thstrm_nm')} vs {row.get('frmtrm_nm')})"
-                return round(growth_pct, 2), period_label
-
-            except Exception as e:
-                print(f"[경고] {corp_code} DART 조회 실패({year}/{reprt_code}/{fs_div}): {e}")
-                continue
-
-    return None, None
-
-
-def score_growth(growth_pct):
-    if growth_pct is None:
+def growth_pct(current, previous):
+    if current is None or previous is None or previous == 0:
         return None
-    clipped = max(-30, min(100, growth_pct))
-    return round((clipped + 30) * 100 / 130)
+    return (current - previous) / abs(previous) * 100
 
+def scale_growth(value):
+    if value is None:
+        return None
+    return round((max(-30.0, min(50.0, value)) + 30.0) / 80.0 * 100)
+
+def scale_margin(value):
+    if value is None:
+        return None
+    return round(max(0.0, min(30.0, value)) / 30.0 * 100)
+
+def score_company(rows, corp_code, year, report_code, period_label, fs_div, filing_date):
+    revenue = find_account(rows, ["매출액", "영업수익", "수익(매출액)", "매출"], report_code)
+    operating = find_account(rows, ["영업이익", "영업이익(손실)"], report_code)
+    net_income = find_account(rows, ["당기순이익", "당기순이익(손실)", "분기순이익"], report_code)
+    cashflow = find_account(rows, ["영업활동현금흐름", "영업활동으로인한현금흐름", "영업활동으로부터의현금흐름", "영업활동으로 인한 현금흐름"], report_code)
+    assets = find_account(rows, ["자산총계"], report_code, balance=True)
+    liabilities = find_account(rows, ["부채총계"], report_code, balance=True)
+    equity = find_account(rows, ["자본총계"], report_code, balance=True)
+    current_assets = find_account(rows, ["유동자산"], report_code, balance=True)
+    current_liabilities = find_account(rows, ["유동부채"], report_code, balance=True)
+
+    rev_growth = growth_pct(revenue[1], revenue[2]) if revenue[0] else None
+    op_growth = growth_pct(operating[1], operating[2]) if operating[0] else None
+    net_growth = growth_pct(net_income[1], net_income[2]) if net_income[0] else None
+    cfo_growth = growth_pct(cashflow[1], cashflow[2]) if cashflow[0] else None
+
+    op_margin = (operating[1] / revenue[1] * 100
+                 if operating[0] and revenue[0] and revenue[1] else None)
+    net_margin = (net_income[1] / revenue[1] * 100
+                  if net_income[0] and revenue[0] and revenue[1] else None)
+    debt_ratio = (liabilities[1] / equity[1] * 100
+                  if liabilities[0] and equity[0] and equity[1] else None)
+    current_ratio = (current_assets[1] / current_liabilities[1] * 100
+                     if current_assets[0] and current_liabilities[0] and current_liabilities[1] else None)
+    cfo_to_ni = (cashflow[1] / net_income[1]
+                 if cashflow[0] and net_income[0] and net_income[1] else None)
+
+    # 비정상 비율은 점수에 반영하지 않는다. 원자료 값은 보존하고 검증 상태만 낮춘다.
+    invalid_metrics = []
+    if op_margin is not None and not -100 <= op_margin <= 200:
+        invalid_metrics.append("operating_margin_out_of_range")
+        op_margin = None
+    if net_margin is not None and not -100 <= net_margin <= 200:
+        invalid_metrics.append("net_margin_out_of_range")
+        net_margin = None
+    if debt_ratio is not None and not 0 <= debt_ratio <= 5000:
+        invalid_metrics.append("debt_ratio_out_of_range")
+        debt_ratio = None
+    if current_ratio is not None and not 0 <= current_ratio <= 5000:
+        invalid_metrics.append("current_ratio_out_of_range")
+        current_ratio = None
+    if cfo_to_ni is not None and not -10 <= cfo_to_ni <= 10:
+        # CFO/NI는 이익이 매우 작거나 음수일 때 급등할 수 있어 단독으로 점수 전체를 무효화하지 않는다.
+        invalid_metrics.append("cashflow_to_net_income_out_of_range")
+        cfo_to_ni = None
+
+    dimensions = {}
+    growth_scores = [scale_growth(rev_growth), scale_growth(op_growth)]
+    growth_scores = [x for x in growth_scores if x is not None]
+    if growth_scores:
+        dimensions["growth"] = round(sum(growth_scores) / len(growth_scores))
+
+    profitability = [scale_margin(op_margin), scale_margin(net_margin)]
+    profitability = [x for x in profitability if x is not None]
+    if profitability:
+        dimensions["profitability"] = round(sum(profitability) / len(profitability))
+
+    quality_parts = [scale_growth(net_growth), scale_growth(cfo_growth)]
+    if cfo_to_ni is not None:
+        quality_parts.append(round(max(0, min(1.5, cfo_to_ni)) / 1.5 * 100))
+    quality_parts = [x for x in quality_parts if x is not None]
+    if quality_parts:
+        dimensions["earnings_quality"] = round(sum(quality_parts) / len(quality_parts))
+
+    stability_parts = []
+    if debt_ratio is not None:
+        stability_parts.append(round(max(0, min(250, 250 - debt_ratio)) / 250 * 100))
+    if current_ratio is not None:
+        stability_parts.append(round(max(0, min(200, current_ratio)) / 200 * 100))
+    if stability_parts:
+        dimensions["stability"] = round(sum(stability_parts) / len(stability_parts))
+
+    # 4개 분기 연속성은 분기별 이력 확보 전까지 점수화하지 않는다.
+    dimension_weights = {"growth": 0.30, "profitability": 0.25,
+                         "earnings_quality": 0.25, "stability": 0.20}
+    usable = {k: v for k, v in dimensions.items() if v is not None}
+    total_weight = sum(dimension_weights[k] for k in usable)
+    # 재무제표의 핵심 손익 계정이 확인되지 않거나 비율 검증 오류가 있으면 점수 보류.
+    core_accounts_valid = bool(revenue[0] and operating[0] and revenue[1] > 0)
+    financial_score = (round(sum(usable[k] * dimension_weights[k] for k in usable) / total_weight)
+                       if core_accounts_valid and not any(flag in invalid_metrics for flag in ("operating_margin_out_of_range", "net_margin_out_of_range")) and len(usable) >= 2 and total_weight else None)
+
+    age_days = None
+    if filing_date:
+        try:
+            age_days = (datetime.now(timezone.utc).date() -
+                        datetime.strptime(filing_date, "%Y%m%d").date()).days
+        except ValueError:
+            pass
+    fresh = age_days is not None and 0 <= age_days <= 180
+    metrics = {
+        "revenue_growth_pct": round(rev_growth, 2) if rev_growth is not None else None,
+        "operating_profit_growth_pct": round(op_growth, 2) if op_growth is not None else None,
+        "net_income_growth_pct": round(net_growth, 2) if net_growth is not None else None,
+        "operating_cashflow_growth_pct": round(cfo_growth, 2) if cfo_growth is not None else None,
+        "operating_margin_pct": round(op_margin, 2) if op_margin is not None else None,
+        "net_margin_pct": round(net_margin, 2) if net_margin is not None else None,
+        "debt_ratio_pct": round(debt_ratio, 2) if debt_ratio is not None else None,
+        "current_ratio_pct": round(current_ratio, 2) if current_ratio is not None else None,
+        "operating_cashflow_to_net_income": round(cfo_to_ni, 3) if cfo_to_ni is not None else None,
+    }
+    return {
+        "corp_code": corp_code, "financial_quality_score": financial_score,
+        "smart_score": financial_score, "financial_dimensions": dimensions,
+        "persistence_score": None, "persistence_status": "분기 이력 누적 중",
+        "metrics": metrics, "source_period": f"{year} {period_label}",
+        "source_report_code": report_code, "fs_div": fs_div,
+        "filing_date": filing_date, "data_age_days": age_days,
+        "freshness_status": "신선" if fresh else ("공시일 확인 필요" if age_days is None else "오래된 자료"),
+        "fresh_for_scoring": fresh,
+        "data_quality_status": "검증 필요" if invalid_metrics or not core_accounts_valid else "검증 통과",
+        "data_quality_flags": invalid_metrics + ([] if core_accounts_valid else ["core_income_statement_missing"]),
+        "value_basis": "연간" if report_code == "11011" else ("1분기 누적" if report_code == "11013" else "당기 누적"),
+    }
+
+def get_company_quality(corp_code, corp_name):
+    if corp_code in FINANCIAL_CACHE:
+        return FINANCIAL_CACHE[corp_code]
+    for year, code, period in REPORT_ATTEMPTS:
+        rows, fs_div, filing_date = get_statement(corp_code, corp_name, year, code)
+        time.sleep(REQUEST_DELAY_SEC)
+        if not rows:
+            continue
+        result = score_company(rows, corp_code, year, code, period, fs_div, filing_date)
+        # 최신 공시가 확인됐으나 계정·비율 검증에 실패한 경우 과거 연간자료로
+        # 조용히 대체하지 않는다. 최신 자료를 검증 보류로 남겨야 한다.
+        FINANCIAL_CACHE[corp_code] = result if result["financial_quality_score"] is not None else None
+        return FINANCIAL_CACHE[corp_code]
+    FINANCIAL_CACHE[corp_code] = None
+    return None
 
 def main():
     universe = load_universe()
     corp_map = load_corp_map()
-    print(f"[디버그] 스캔 대상 {len(universe)}개 ETF, DART 매핑 {len(corp_map)}개 종목")
-
-    debug_shown = [False]
     results = []
-
-    for etf_ticker, etf_name in universe:
+    for ticker, name in universe:
+        holdings = []
         try:
-            holdings = get_top_holdings(etf_ticker)
+            holdings = get_top_holdings(ticker)
             if not holdings:
-                print(f"[경고] {etf_name}({etf_ticker}) 구성종목 조회 실패, 스킵")
+                results.append({"ticker": ticker, "name": name, "smart_score": None,
+                    "financial_quality_score": None, "coverage_pct": 0,
+                    "freshness_coverage_pct": 0, "scored_holdings_count": 0,
+                    "top_holdings_count": 0, "dart_applicable": None,
+                    "dart_applicable_weight_pct": None, "holdings": [],
+                    "status": "구성종목 데이터 미확보: DART 점수 미반영"})
+                continue
+            eligible = [(code, weight, corp_map.get(code)) for code, weight in holdings]
+            eligible = [(code, weight, info) for code, weight, info in eligible if info]
+            total_weight = sum(weight for _, weight, _ in eligible)
+            all_top_weight = sum(weight for _, weight in holdings)
+            applicable_pct = round(total_weight / all_top_weight * 100, 1) if all_top_weight else 0
+            if not eligible:
+                results.append({"ticker": ticker, "name": name, "smart_score": None,
+                    "financial_quality_score": None, "coverage_pct": 0,
+                    "freshness_coverage_pct": 0, "scored_holdings_count": 0,
+                    "top_holdings_count": len(holdings), "dart_applicable": False,
+                    "dart_applicable_weight_pct": 0, "holdings": [],
+                    "status": "DART 비적용: 국내 DART 대상 구성종목 없음"})
                 continue
 
-            holding_scores = []
-            for stock_code, weight in holdings:
-                corp_info = corp_map.get(stock_code)
-                if not corp_info:
-                    print(f"[정보] {etf_name} 구성종목 {stock_code} DART 매핑 없음(상장사 아닐 수 있음), 스킵")
-                    continue
+            scored = []
+            for code, weight, info in eligible:
+                quality = get_company_quality(info["corp_code"], info["corp_name"])
+                if quality and quality["financial_quality_score"] is not None:
+                    scored.append({"stock_code": code, "corp_name": info["corp_name"],
+                                   "weight": weight, **quality})
+            scored_weight = sum(x["weight"] for x in scored)
+            fresh_weight = sum(x["weight"] for x in scored if x.get("fresh_for_scoring"))
+            coverage = round(scored_weight / total_weight * 100, 1) if total_weight else 0
+            freshness_coverage = round(fresh_weight / total_weight * 100, 1) if total_weight else 0
+            weighted_score = (round(sum(x["financial_quality_score"] * x["weight"] for x in scored) /
+                                    scored_weight, 1) if scored_weight else None)
+            usable = (weighted_score is not None and coverage >= 60 and freshness_coverage >= 60
+                      and len([x for x in scored if x.get("fresh_for_scoring")]) >= 2
+                      and applicable_pct >= 30)
+            results.append({
+                "ticker": ticker, "name": name,
+                "smart_score": weighted_score if usable else None,
+                "financial_quality_score": weighted_score,
+                "coverage_pct": coverage, "freshness_coverage_pct": freshness_coverage,
+                "scored_holdings_count": len(scored), "fresh_scored_holdings_count":
+                    len([x for x in scored if x.get("fresh_for_scoring")]),
+                "top_holdings_count": len(holdings), "dart_applicable": applicable_pct >= 30,
+                "dart_applicable_weight_pct": applicable_pct,
+                "report_periods": sorted({x["source_period"] for x in scored}),
+                "oldest_filing_date": min((x["filing_date"] for x in scored if x.get("filing_date")), default=None),
+                "status": "정상" if usable else "자료 신뢰도/커버리지 부족",
+                "holdings": scored,
+            })
+            print(f"[DART] {name}({ticker}) 재무품질={weighted_score}, 커버리지={coverage}%, "
+                  f"신선도커버리지={freshness_coverage}%")
+        except Exception as exc:
+            print(f"[경고] {name}({ticker}) 처리 실패: {exc}")
+            results.append({"ticker": ticker, "name": name, "smart_score": None,
+                "financial_quality_score": None, "coverage_pct": 0,
+                "freshness_coverage_pct": 0, "scored_holdings_count": 0,
+                "top_holdings_count": len(holdings) if "holdings" in locals() else 0,
+                "dart_applicable": None, "dart_applicable_weight_pct": None,
+                "holdings": [], "status": f"수집 오류: {type(exc).__name__}"})
 
-                growth_pct, source = get_net_income_growth(
-                    corp_info["corp_code"], corp_info["corp_name"], debug_shown
-                )
-                time.sleep(REQUEST_DELAY_SEC)
-
-                if growth_pct is None:
-                    print(f"[정보] {corp_info['corp_name']}({stock_code}) 순이익 데이터 조회 실패, 스킵")
-                    continue
-
-                holding_scores.append(
-                    {
-                        "stock_code": stock_code,
-                        "corp_name": corp_info["corp_name"],
-                        "weight": weight,
-                        "net_income_growth_pct": growth_pct,
-                        "source": source,
-                    }
-                )
-                print(f"[디버그] {corp_info['corp_name']} 사용된 기준: {source}, 증가율 {growth_pct}%")
-
-            if not holding_scores:
-                print(f"[경고] {etf_name}({etf_ticker}) 유효한 재무데이터 없음, 스킵")
-                continue
-
-            total_top_weight = sum(weight for _, weight in holdings)
-            scored_weight = sum(h["weight"] for h in holding_scores)
-            coverage_pct = round(scored_weight / total_top_weight * 100, 1) if total_top_weight else 0
-            total_weight = scored_weight
-            weighted_growth = sum(
-                h["net_income_growth_pct"] * (h["weight"] / total_weight) for h in holding_scores
-            )
-            smart_score = score_growth(weighted_growth)
-
-            results.append(
-                {
-                    "ticker": etf_ticker,
-                    "name": etf_name,
-                    "smart_score": smart_score,
-                    "weighted_avg_growth_pct": round(weighted_growth, 2),
-                    "scored_holdings_count": len(holding_scores),
-                    "coverage_pct": coverage_pct,
-                    "top_holdings_count": len(holdings),
-                    "report_periods": sorted({h["source"] for h in holding_scores}),
-                    "holdings": holding_scores,
-                }
-            )
-            print(f"[디버그] {etf_name}({etf_ticker}) 스마트점수 {smart_score} (가중평균 증가율 {round(weighted_growth,2)}%)")
-
-        except Exception as e:
-            print(f"[경고] {etf_name}({etf_ticker}) 처리 중 오류, 스킵: {e}")
-            continue
-
-    output = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "scored_count": len(results),
-        "results": results,
-    }
-
+    output = {"timestamp": datetime.now(timezone.utc).isoformat(),
+              "engine_version": "2.1", "scoring_model": "financial_quality_v1",
+              "freshness_rule_days": 180, "scored_count": len(results), "results": results}
     os.makedirs("data", exist_ok=True)
-    with open("data/dart_smart_scores.json", "w", encoding="utf-8") as f:
+    temp = "data/dart_smart_scores.json.tmp"
+    with open(temp, "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
-
-    print(f"[디버그] 총 {len(results)}개 ETF 스마트점수 산출 완료")
-
+    os.replace(temp, "data/dart_smart_scores.json")
+    print(f"[완료] ETF {len(results)}개 DART 재무품질 평가 저장")
 
 if __name__ == "__main__":
     main()
