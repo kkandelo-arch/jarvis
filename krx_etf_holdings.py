@@ -1,10 +1,11 @@
-"""Authenticated KRX ETF PDF adapter shared by every domestic ETF brand."""
+"""Authenticated KRX ETF PDF adapter with explicit ticker-to-ISIN diagnostics."""
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pandas as pd
-from pykrx import stock
 from pykrx.website.comm.webio import get_session
+from pykrx.website.krx.etx.core import PDF
+from pykrx.website.krx.etx.ticker import get_etx_isin
 
 
 def _ensure_krx_login():
@@ -22,18 +23,33 @@ def _ensure_krx_login():
 
 
 def fetch_krx_etf_holdings(ticker, lookback_days=10, today=None, return_diagnostics=False):
-    """Return the latest KRX PDF; optionally return per-date diagnostics."""
+    """Return the latest raw KRX PDF and distinguish code mapping from missing PDFs."""
     code = str(ticker).strip()
     if not code:
         raise ValueError("ETF ticker is required")
     _ensure_krx_login()
+
+    try:
+        isin = get_etx_isin(code)
+        if not isin or not str(isin).strip():
+            raise ValueError("빈 ISIN")
+    except Exception as exc:
+        raise RuntimeError(
+            f"KRX ETF 종목코드 매핑 실패: ticker={code}, "
+            f"{type(exc).__name__}: {str(exc)[:180]}"
+        ) from exc
+
     base = today or datetime.now(ZoneInfo("Asia/Seoul"))
     errors, empty_dates, attempted_dates = [], [], []
+    pdf_api = PDF()
     for offset in range(max(1, int(lookback_days))):
         trade_date = (base - timedelta(days=offset)).strftime("%Y%m%d")
         attempted_dates.append(trade_date)
         try:
-            frame = stock.get_etf_portfolio_deposit_file(code, trade_date)
+            # Call the raw PDF endpoint directly. stock.get_etf_portfolio_deposit_file
+            # wraps this in dataframe_empty_handler, which masks mapping/API errors
+            # as an ordinary empty DataFrame.
+            frame = pdf_api.fetch(trade_date, str(isin))
             if frame is None or frame.empty:
                 empty_dates.append(trade_date)
                 continue
@@ -52,6 +68,8 @@ def fetch_krx_etf_holdings(ticker, lookback_days=10, today=None, return_diagnost
             if frame.empty or float(frame["금액"].sum()) <= 0:
                 empty_dates.append(trade_date)
                 continue
+            if "티커" in frame.columns:
+                frame = frame.set_index("티커")
             frame.index = pd.Index(
                 [str(x).strip().replace(".0", "").zfill(6)
                  if str(x).strip().replace(".0", "").isdigit()
@@ -59,14 +77,17 @@ def fetch_krx_etf_holdings(ticker, lookback_days=10, today=None, return_diagnost
                 name="티커",
             )
             frame.attrs.update({
-                "source": "KRX PDF (pykrx upstream authenticated session)",
+                "source": "KRX PDF (authenticated raw endpoint)",
                 "source_type": "KRX_PDF",
                 "as_of": f"{trade_date[:4]}-{trade_date[4:6]}-{trade_date[6:]}",
                 "full_list": True,
                 "row_count": int(len(frame)),
+                "etf_isin": str(isin),
             })
             diagnostics = {
                 "auth": "authenticated",
+                "ticker_mapping": "matched",
+                "etf_isin": str(isin),
                 "attempted_dates": attempted_dates,
                 "empty_dates": empty_dates,
                 "error_count": len(errors),
@@ -80,6 +101,8 @@ def fetch_krx_etf_holdings(ticker, lookback_days=10, today=None, return_diagnost
             })
     diagnostics = {
         "auth": "authenticated",
+        "ticker_mapping": "matched",
+        "etf_isin": str(isin),
         "attempted_dates": attempted_dates,
         "empty_dates": empty_dates,
         "errors": errors[-3:],
