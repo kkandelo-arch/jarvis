@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 import requests
 from pykrx import stock
 from sec_company_facts import get_sec_company_quality
-from issuer_etf_holdings import get_issuer_holdings
+from krx_etf_holdings import fetch_krx_etf_holdings
 
 DART_API_KEY = os.environ["DART_API_KEY"]
 BASE_URL = "https://opendart.fss.or.kr/api"
@@ -92,27 +92,9 @@ def load_corp_map():
         return json.load(f).get("mapping", {})
 
 def find_holdings_date(ticker):
-    # 운용사 공식 구성종목 표를 우선 사용하고, 실패 시 KRX/pykrx 원천으로 대체한다.
-    try:
-        issuer_date, issuer_frame = get_issuer_holdings(ticker)
-        if issuer_frame is not None and not issuer_frame.empty:
-            issuer_frame.attrs["source"] = issuer_frame.attrs.get("source") or "issuer_official"
-            issuer_frame.attrs["as_of"] = issuer_date or issuer_frame.attrs.get("as_of")
-            print(f"[구성종목] {ticker} 운용사 공식 자료 사용: {issuer_date or '기준일 확인 필요'}")
-            return issuer_frame
-    except Exception as exc:
-        print(f"[경고] {ticker} 운용사 공식 구성종목 조회 실패: {exc}")
-    for offset in range(10):
-        day = (datetime.now() - timedelta(days=offset)).strftime("%Y%m%d")
-        try:
-            frame = stock.get_etf_portfolio_deposit_file(ticker, day)
-            if frame is not None and not frame.empty:
-                frame.attrs["source"] = "KRX/pykrx"
-                frame.attrs["as_of"] = day
-                return frame
-        except Exception:
-            pass
-    return None
+    """모든 브랜드에 동일하게 KRX PDF를 우선 적용한다. 운용사별 상품 ID는 사용하지 않는다."""
+    return fetch_krx_etf_holdings(ticker, lookback_days=10)
+
 
 def load_etf_holdings_cache():
     global ETF_HOLDINGS_CACHE, ETF_HOLDING_NAMES, ETF_HOLDINGS_META
@@ -124,7 +106,11 @@ def load_etf_holdings_cache():
             for ticker, entry in ETF_HOLDINGS_CACHE.items()
         }
         ETF_HOLDINGS_META = {
-            str(ticker): {"source": entry.get("source"), "as_of": entry.get("as_of")}
+            str(ticker): {
+                "source": entry.get("source"), "source_type": entry.get("source_type"),
+                "as_of": entry.get("as_of"), "full_list": entry.get("full_list"),
+                "row_count": entry.get("row_count", len(entry.get("items", []))),
+            }
             for ticker, entry in ETF_HOLDINGS_CACHE.items()
         }
     except FileNotFoundError:
@@ -152,7 +138,10 @@ def get_top_holdings(ticker):
         }
         ETF_HOLDINGS_META[ticker] = {
             "source": cached.get("source") or "기존 캐시(원천 미기록)",
+            "source_type": cached.get("source_type"),
             "as_of": cached.get("as_of"),
+            "full_list": cached.get("full_list"),
+            "row_count": cached.get("row_count", len(cached.get("items", []))),
         }
         return [(str(code), float(weight)) for code, weight in cached.get("items", [])]
     frame = find_holdings_date(ticker)
@@ -177,8 +166,13 @@ def get_top_holdings(ticker):
     # 상위 N개로 자르지 않는다. 전체 포트폴리오의 원래 편입비중과 원천/기준일을 함께 보존한다.
     frame = frame.sort_values("weight", ascending=False)
     items = [(str(code), round(float(row["weight"]), 8)) for code, row in frame.iterrows()]
-    meta = {"source": frame.attrs.get("source", "KRX/pykrx"),
-            "as_of": frame.attrs.get("as_of")}
+    meta = {
+        "source": frame.attrs.get("source", "KRX PDF"),
+        "source_type": frame.attrs.get("source_type", "KRX_PDF"),
+        "as_of": frame.attrs.get("as_of"),
+        "full_list": bool(frame.attrs.get("full_list", True)),
+        "row_count": int(frame.attrs.get("row_count", len(frame))),
+    }
     ETF_HOLDING_NAMES[ticker] = names
     ETF_HOLDINGS_META[ticker] = meta
     ETF_HOLDINGS_CACHE[ticker] = {

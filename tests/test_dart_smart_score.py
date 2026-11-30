@@ -210,5 +210,37 @@ class DartDeepUpgradeTests(unittest.TestCase):
                 engine.PERSISTENT_COMPANY_CACHE, engine.FINANCIAL_CACHE = old_cache, old_financial
                 engine.CACHE_PATH = old_path
 
+class KRXHoldingsSourceTests(unittest.TestCase):
+    def test_find_holdings_date_uses_same_krx_source_for_any_brand(self):
+        import dart_smart_score as engine
+        sample = pd.DataFrame({"금액": [600, 400], "구성종목명": ["삼성전자", "SK하이닉스"]}, index=["005930", "000660"])
+        sample.attrs.update({"source": "KRX PDF (pykrx)", "source_type": "KRX_PDF", "as_of": "2026-11-30", "full_list": True, "row_count": 2})
+        with patch("dart_smart_score.fetch_krx_etf_holdings", return_value=sample) as fetch:
+            result = engine.find_holdings_date("148020")
+        fetch.assert_called_once_with("148020", lookback_days=10)
+        self.assertEqual(result.attrs["source_type"], "KRX_PDF")
+        self.assertTrue(result.attrs["full_list"])
+
+    def test_saved_cache_marks_full_list_and_provenance(self):
+        import tempfile, json
+        import dart_smart_score as engine
+        sample = pd.DataFrame({"금액": [600, 400], "구성종목명": ["삼성전자", "SK하이닉스"]}, index=["005930", "000660"])
+        sample.attrs.update({"source": "KRX PDF (pykrx)", "source_type": "KRX_PDF", "as_of": "2026-11-30", "full_list": True, "row_count": 2})
+        old = (engine.ETF_HOLDINGS_CACHE, engine.ETF_HOLDING_NAMES, engine.ETF_HOLDINGS_META, engine.HOLDINGS_CACHE_PATH)
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                engine.ETF_HOLDINGS_CACHE, engine.ETF_HOLDING_NAMES, engine.ETF_HOLDINGS_META = {}, {}, {}
+                engine.HOLDINGS_CACHE_PATH = os.path.join(tmp, "holdings.json")
+                with patch("dart_smart_score.find_holdings_date", return_value=sample):
+                    result = engine.get_top_holdings("148020")
+                with open(engine.HOLDINGS_CACHE_PATH, encoding="utf-8") as f: saved = json.load(f)
+                entry = saved["holdings"]["148020"]
+                self.assertEqual(len(result), 2)
+                self.assertEqual(entry["source_type"], "KRX_PDF")
+                self.assertTrue(entry["full_list"])
+                self.assertEqual(entry["row_count"], 2)
+                self.assertEqual(entry["as_of"], "2026-11-30")
+        finally:
+            engine.ETF_HOLDINGS_CACHE, engine.ETF_HOLDING_NAMES, engine.ETF_HOLDINGS_META, engine.HOLDINGS_CACHE_PATH = old
 if __name__ == "__main__":
     unittest.main()
