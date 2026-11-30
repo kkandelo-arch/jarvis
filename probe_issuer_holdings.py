@@ -5,6 +5,8 @@ from html import unescape
 PAGES = {
     "RISE_0218J0": "https://www.riseetf.co.kr/prod/finderDetail/44K7",
     "TIGER_0183J0": "https://www.tigeretf.com/ko/product/search/detail/index.do?ksdFund=KR70183J0002&otherPage=asset",
+    "ETFRO_0183J0": "https://etfro.com/etf/0183J0",
+    "ETFRO_0218J0": "https://etfro.com/etf/0218J0",
 }
 headers = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
