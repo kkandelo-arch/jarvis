@@ -51,7 +51,8 @@ def calculate_opportunity(item):
     }
 
 
-def classify_action(item, is_holding, market_risk_score):
+def classify_opportunity_action(item, market_risk_score):
+    """보유 여부와 무관하게 모든 ETF에 동일하게 적용하는 종목 자체의 투자 기회 판정."""
     calc = calculate_opportunity(item)
     if calc["score"] is None:
         return {**calc, "action": "판단보류", "reason": "기회지표 데이터 충족률이 기준 미달입니다."}
@@ -62,34 +63,57 @@ def classify_action(item, is_holding, market_risk_score):
     supply = _number(c.get("supply_net_eok"))
     risk = _number(market_risk_score)
 
-    if is_holding:
-        # 손실률만으로 매도하지 않는다. 가격추세와 수급의 동시 악화가 확인될 때만 검토.
-        if score < 35 and mom is not None and mom <= -10 and supply is not None and supply < 0:
-            action = "매도 검토"
-            reason = "기회점수 저하와 가격 모멘텀·수급 악화가 함께 관찰됩니다. 투자 논리 훼손 여부를 확인해야 합니다."
-        elif score < 45 and mom is not None and mom < -5 and supply is not None and supply < 0:
-            action = "비중 축소 검토"
-            reason = "기회점수와 추세·수급이 모두 약합니다. 포트폴리오 내 역할과 중복 노출을 점검해야 합니다."
-        elif score >= 70 and (mom is None or mom >= 0) and (supply is None or supply >= 0):
-            action = "비중 확대 검토"
-            reason = "기회점수와 추세·수급이 양호합니다. 목표 위험한도 안에서만 확대를 검토합니다."
-        else:
-            action = "보유 유지"
-            reason = "현재 자료만으로 비중 변경을 확정할 근거가 부족합니다. 손실률만으로 매도하지 않습니다."
-        return {**calc, "action": action, "reason": reason}
-
     if risk is not None and risk >= 80:
-        return {**calc, "action": "매수 대기", "reason": "시장 위험도가 높은 구간입니다. 신규 매수보다 위험 완화와 가격 안정 확인을 우선합니다."}
-    if score >= 75 and (mom is None or mom >= 0) and (supply is None or supply > 0):
+        action = "매수 대기"
+        reason = "종목 기회점수와 별개로 시장 위험도가 높아 신규 진입은 대기합니다."
+    elif score >= 75 and (mom is None or mom >= 0) and (supply is None or supply > 0):
         if risk is not None and risk >= 55:
-            return {**calc, "action": "분할 매수 검토", "reason": "개별 ETF 기회는 양호하지만 시장 위험이 높아 일괄 매수보다 분할 접근이 적절합니다."}
-        return {**calc, "action": "매수 검토", "reason": "기회점수와 가격 추세·수급이 함께 양호합니다. 가격·유동성 확인 후 검토합니다."}
-    if score >= 60:
-        return {**calc, "action": "매수 대기", "reason": "관심을 유지하되 추세·수급의 추가 확인이 필요합니다."}
-    if score >= 45:
-        return {**calc, "action": "관망", "reason": "현재 기회 신호가 충분히 강하지 않습니다."}
-    return {**calc, "action": "신규 투자 제외", "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."}
+            action = "분할 매수 검토"
+            reason = "종목 기회 신호는 양호하지만 시장 위험이 높아 분할 접근을 검토합니다."
+        else:
+            action = "매수 검토"
+            reason = "기회점수와 가격 추세·수급이 함께 양호합니다."
+    elif score >= 60:
+        action = "매수 대기"
+        reason = "관심을 유지하되 추세·수급의 추가 확인이 필요합니다."
+    elif score >= 45:
+        action = "관망"
+        reason = "현재 기회 신호가 충분히 강하지 않습니다."
+    else:
+        action = "신규 투자 제외"
+        reason = "현재 지표 조합에서 신규 투자 매력이 낮습니다."
+    return {**calc, "action": action, "reason": reason}
 
+
+def classify_holding_action(item, opportunity):
+    """보유 판단은 종목의 논리 훼손 신호로만 결정하며 보유 비중은 참조하지 않는다."""
+    if opportunity["score"] is None:
+        return {**opportunity, "action": "판단보류",
+                "reason": "종목 분석 데이터가 부족합니다. 자료 확보 전 매도·축소 판단을 보류합니다."}
+
+    c = item.get("components") or {}
+    score = opportunity["score"]
+    mom = _number(c.get("momentum_20d_pct"))
+    supply = _number(c.get("supply_net_eok"))
+
+    # 투자 논리 훼손: 낮은 기회점수 + 중기 가격추세 급락 + 자금흐름 이탈이 동시 확인될 때만 매도 검토.
+    if score < 35 and mom is not None and mom <= -10 and supply is not None and supply < 0:
+        return {**opportunity, "action": "매도 검토",
+                "reason": "종목 기회점수·가격 추세·자금흐름이 동시에 악화됐습니다. 투자 논리 훼손 여부를 우선 점검합니다."}
+    if score < 45 and mom is not None and mom < -5 and supply is not None and supply < 0:
+        return {**opportunity, "action": "비중 축소 검토",
+                "reason": "종목 기회점수와 가격 추세·자금흐름이 함께 약화됐습니다. 악화 지속성과 회복 가능성을 확인합니다."}
+    if score >= 75 and (mom is None or mom >= 0) and (supply is None or supply > 0):
+        return {**opportunity, "action": "비중 확대 검토",
+                "reason": "종목 자체의 기회 신호가 강하고 추세·수급도 양호합니다. 추가 매수는 별도 위험한도 확인 후 검토합니다."}
+    return {**opportunity, "action": "보유 유지",
+            "reason": "현재 종목 자체의 투자 논리가 훼손됐다는 복합 신호가 확인되지 않았습니다. 보유 비중만으로 축소하지 않습니다."}
+
+
+def classify_action(item, is_holding, market_risk_score):
+    """하위 호환용 래퍼. 신규/보유 구분은 최종 행동에만 적용한다."""
+    opportunity = classify_opportunity_action(item, market_risk_score)
+    return classify_holding_action(item, opportunity) if is_holding else opportunity
 
 def build_investment_actions(discovery, portfolio, holdings, risk, now=None):
     results = discovery.get("all_results") or discovery.get("top5") or []
@@ -108,10 +132,13 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None):
                 "current_weight_pct": None,
             })
             continue
-        result = classify_action(source, True, risk_score)
+        opportunity = classify_opportunity_action(source, risk_score)
+        result = classify_holding_action(source, opportunity)
         actions.append({
             "ticker": ticker, "name": h.get("name") or source.get("name", ticker),
             "holding": True, "score": result["score"], "coverage_pct": result["coverage_pct"],
+            "opportunity_action": opportunity["action"],
+            "opportunity_reason": opportunity["reason"],
             "action": result["action"], "reason": result["reason"],
         })
 
@@ -165,9 +192,12 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None):
     holding_actions = [x for x in actions if x["holding"]]
     return {
         "timestamp": (now or datetime.now(timezone.utc)).isoformat(),
-        "engine_version": "1.0",
+        "engine_version": "1.1",
         "market_risk_score": risk_score,
         "market_risk_is_separate_from_opportunity": True,
+        "holding_status_does_not_change_opportunity_score": True,
+        "portfolio_weight_never_changes_asset_action": True,
+        "holding_trim_sell_requires_asset_thesis_deterioration": True,
         "rules": {
             "opportunity_weights": OPPORTUNITY_WEIGHTS,
             "minimum_data_coverage_pct": MIN_COVERAGE_PCT,
