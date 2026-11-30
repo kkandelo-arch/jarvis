@@ -34,7 +34,8 @@ def calculate_opportunity(item):
     c = item.get("components") or {}
     metrics = {
         "momentum": _number(c.get("momentum_score")) if _number(c.get("momentum_20d_pct")) is not None else None,
-        "band_52w": _number(c.get("band_score")) if _number(c.get("band_position_pct")) is not None else None,
+        "band_52w": (_number(c.get("band_score")) if _number(c.get("band_position_pct")) is not None
+                     else (_number(c.get("momentum_60d_score")) if _number(c.get("momentum_60d_pct")) is not None else None)),
         "supply": _number(c.get("fund_flow_score") if c.get("fund_flow_score") is not None else c.get("supply_score"))
             if (c.get("fund_flow_net_eok") is not None or c.get("supply_net_eok") is not None) else None,
         "dart": _number(c.get("smart_score")) if c.get("smart_score_available") and _number(c.get("dart_coverage_pct")) is not None and _number(c.get("dart_coverage_pct")) >= DART_MIN_HOLDING_COVERAGE_PCT and int(c.get("dart_scored_holdings_count") or 0) >= DART_MIN_SCORED_HOLDINGS else None,
@@ -42,16 +43,20 @@ def calculate_opportunity(item):
     available = {k: v for k, v in metrics.items() if v is not None}
     weight = sum(OPPORTUNITY_WEIGHTS[k] for k in available)
     coverage = round(weight / sum(OPPORTUNITY_WEIGHTS.values()) * 100)
+    trend_basis = ("52주 고저점 위치" if _number(c.get("band_position_pct")) is not None
+                   else ("60거래일 추세 대체" if _number(c.get("momentum_60d_pct")) is not None else None))
     if coverage < MIN_COVERAGE_PCT or not available:
         return {
             "score": None, "coverage_pct": coverage, "status": "판단보류",
             "missing": [k for k, v in metrics.items() if v is None],
+            "trend_basis": trend_basis,
         }
     score = round(sum(available[k] * OPPORTUNITY_WEIGHTS[k] for k in available) / weight)
     return {
         "score": score, "coverage_pct": coverage,
         "status": "정상" if coverage == 100 else "부분수집",
         "missing": [k for k, v in metrics.items() if v is None],
+        "trend_basis": trend_basis,
     }
 
 

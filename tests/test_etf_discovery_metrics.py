@@ -1,7 +1,7 @@
 import unittest
 import pandas as pd
 
-from etf_discovery import score_momentum, score_52w_band, calculate_fund_flow, rank_fund_flows
+from etf_discovery import score_momentum, score_52w_band, score_60d_trend, calculate_fund_flow, rank_fund_flows
 
 
 class ETFDiscoveryMetricTests(unittest.TestCase):
@@ -12,6 +12,13 @@ class ETFDiscoveryMetricTests(unittest.TestCase):
         self.assertAlmostEqual(momentum, 20.0, places=2)
         self.assertGreater(score, 0)
 
+
+    def test_60d_trend_is_available_for_etfs_without_252_sessions(self):
+        frame = pd.DataFrame({"종가": [100 + i * 0.2 for i in range(61)]})
+        ret, score = score_60d_trend(frame)
+        self.assertAlmostEqual(ret, 12.0, places=2)
+        self.assertEqual(score, 80)
+        self.assertEqual(score_60d_trend(frame.iloc[:60]), (None, None))
 
     def test_aum_nav_adjusted_flow_removes_price_return_component(self):
         # NAV +10%, AUM +10%: 순설정 추정액은 0이어야 한다.

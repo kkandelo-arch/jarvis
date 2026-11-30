@@ -37,6 +37,22 @@ class InvestmentDecisionTests(unittest.TestCase):
         self.assertEqual(result["coverage_pct"], 78)
         self.assertEqual(result["score"], 86)
 
+    def test_60d_trend_substitutes_for_missing_52_week_band(self):
+        item = {
+            "components": {
+                "momentum_score": 70, "momentum_20d_pct": 2.5,
+                "band_score": 0, "band_position_pct": None,
+                "momentum_60d_pct": 8.0, "momentum_60d_score": 70,
+                "supply_score": 70, "supply_net_eok": 1.0,
+                "smart_score_available": False,
+            }
+        }
+        result = calculate_opportunity(item)
+        self.assertEqual(result["coverage_pct"], 78)
+        self.assertEqual(result["score"], 70)
+        self.assertEqual(result["trend_basis"], "60거래일 추세 대체")
+        self.assertNotIn("band_52w", result["missing"])
+
     def test_missing_coverage_is_not_zero_filled(self):
         item = {"components": {"momentum_score": 80, "band_score": None,
                                "supply_score": None, "supply_net_eok": None,

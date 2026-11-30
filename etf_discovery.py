@@ -252,6 +252,17 @@ def score_52w_band(ohlcv):
     return round(position, 1), round(score)
 
 
+def score_60d_trend(ohlcv):
+    """52주 이력이 짧은 ETF의 보조 추세지표. 최소 60거래일을 요구한다."""
+    closes = ohlcv["종가"].dropna()
+    if len(closes) < 61:
+        return None, None
+    ret_60d = (closes.iloc[-1] / closes.iloc[-61] - 1) * 100
+    # -20%를 0점, +20%를 100점으로 선형 변환하고 범위를 제한한다.
+    score = max(0, min(100, (ret_60d + 20) * 2.5))
+    return round(ret_60d, 2), round(score)
+
+
 def evaluate_volume(ohlcv):
     vol = ohlcv["거래량"].dropna()
     if len(vol) < 20:
@@ -412,6 +423,11 @@ def main():
 
             mom_raw, mom_score = score_momentum(ohlcv)
             band_raw, band_score = score_52w_band(ohlcv)
+            mom60_raw, mom60_score = score_60d_trend(ohlcv)
+            # 252거래일 미만 ETF는 60거래일 추세를 같은 15% 추세 가중치의 대체 지표로 사용한다.
+            trend_score = band_score if band_raw is not None else mom60_score
+            trend_available = band_raw is not None or mom60_raw is not None
+            trend_basis = "52주 고저점 위치" if band_raw is not None else ("60거래일 추세 대체" if mom60_raw is not None else None)
             supply_raw = flow_amount_map.get(ticker)
             supply_score = flow_score_map.get(ticker)
             flow_pct_20d = flow_pct_map.get(ticker)
@@ -435,7 +451,7 @@ def main():
             # DART 미확보는 50점(중립)으로 대체하지 않는다. 실제 확보된 지표만 재가중한다.
             base_metrics = {
                 "momentum": (mom_score, 0.30, mom_raw is not None),
-                "band_52w": (band_score, 0.15, band_raw is not None),
+                "band_52w": (trend_score, 0.15, trend_available),
                 "macro": (macro_score, 0.10, macro_score is not None),
                 "supply": (supply_score, 0.25, supply_raw is not None and supply_score is not None),
                 "dart_financial_quality": (smart_score, 0.20, smart_available),
@@ -484,6 +500,9 @@ def main():
                         "momentum_score": mom_score,
                         "band_position_pct": band_raw,
                         "band_score": band_score,
+                        "momentum_60d_pct": mom60_raw,
+                        "momentum_60d_score": mom60_score,
+                        "trend_metric_basis": trend_basis,
                         "macro_score": macro_score,
                         "supply_net_eok": supply_raw,
                         "fund_flow_net_eok": supply_raw,
