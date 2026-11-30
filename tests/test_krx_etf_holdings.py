@@ -68,15 +68,15 @@ class KRXETFHoldingsAdapterTests(unittest.TestCase):
             result = latest_etf_trading_dates(
                 ["069500", "102110"], today=datetime(2026, 11, 30), max_calendar_days=10
             )
-        self.assertEqual(result, {"069500": "20261130", "102110": "20261129"})
+        self.assertEqual(result, {"069500": "20261130", "102110": "20261127"})
         self.assertEqual(api.call_count, 2)
 
     def test_rejects_stale_open_api_payload_date(self):
         stale = pd.DataFrame({"기준일": ["20261129"], "name": ["ETF A"]}, index=["069500"])
-        correct = pd.DataFrame({"기준일": ["20261129"], "name": ["ETF A"]}, index=["069500"])
+        correct = pd.DataFrame({"기준일": ["20261127"], "name": ["ETF A"]}, index=["069500"])
         with patch("krx_etf_holdings.fetch_etf_daily_trade", side_effect=[stale, correct]) as api:
-            result = latest_etf_trading_dates(["069500"], today=datetime(2026, 11, 30), max_calendar_days=3)
-        self.assertEqual(result, {"069500": "20261129"})
+            result = latest_etf_trading_dates(["069500"], today=datetime(2026, 11, 30), max_calendar_days=4)
+        self.assertEqual(result, {"069500": "20261127"})
         self.assertEqual(api.call_count, 2)
 
     def test_does_not_repeat_date_lookup_when_batch_resolution_was_empty(self):
@@ -98,7 +98,7 @@ class KRXETFHoldingsAdapterTests(unittest.TestCase):
                 ["069500"], today=datetime(2026, 11, 30), max_calendar_days=3
             )
         self.assertEqual(result, {})
-        self.assertEqual(api.call_count, 3)
+        self.assertEqual(api.call_count, 1)
 
     def test_fails_fast_when_no_authenticated_session_exists(self):
         with patch("krx_etf_holdings.get_session", return_value=None):
