@@ -157,7 +157,7 @@ def discover_latest_filing(corp_code, corp_name):
         candidates = []
         for item in payload.get("list", []):
             title = str(item.get("report_nm") or "")
-            match = re.search(r"\\((20\\d{2})\\.(\\d{2})\\)", title)
+            match = re.search(r"\((20\d{2})\.(\d{2})\)", title)
             if not match:
                 continue
             year, month = int(match.group(1)), int(match.group(2))
