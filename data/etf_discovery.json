@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-30T10:16:36.308948+00:00",
+  "timestamp": "2026-11-30T11:26:43.170623+00:00",
   "macro_composite_score": 55,
   "scanned_count": 32,
   "ranking_basis": "adjusted_score (5지표 가중합산 x 백테스트 신뢰도), 기본목록은 거래대금 상위 자동선정",
