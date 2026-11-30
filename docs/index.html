@@ -101,6 +101,14 @@
   .allocation-track span{display:block;height:100%;background:#2563eb;border-radius:999px}
   .decision-note{font-size:10px;color:var(--text-sub);line-height:1.5;margin-top:9px}
   .decision-disclaimer{font-size:9px;color:#dbeafe;line-height:1.5;margin-top:12px}
+  .target-editor{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
+  .target-weight-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--border);font-size:11px}
+  .target-weight-row span{font-weight:650;min-width:0}
+  .target-weight-row small{display:block;color:var(--text-sub);font-size:9px;font-weight:400;margin-top:2px}
+  .target-weight-row input{width:82px;padding:8px;border:1px solid var(--border);border-radius:8px;text-align:right;font:inherit;background:#fff;color:var(--text)}
+  .target-save-btn{width:100%;border:0;border-radius:10px;padding:11px;background:#2563eb;color:#fff;font-weight:750;margin-top:10px}
+  .target-save-btn:disabled{opacity:.45}
+  .target-preview{font-size:11px;line-height:1.55;padding:9px;margin-top:8px;background:#eff6ff;border-radius:9px;color:#1e40af;white-space:pre-line}
   @media(max-width:360px){.decision-stats{gap:4px}.decision-stats strong{font-size:18px}.decision-stats span{font-size:8px}.decision-row{gap:5px}.decision-row .badge{font-size:10px;padding:3px 7px}}
 
   .component-row {
@@ -335,7 +343,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-11-30-10"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-11-30-11"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -560,11 +568,14 @@ async function loadDashboard() {
       <span class="badge ${actionBadge(a.action)}">${a.action}</span>
     </div>`;
     const pf = investmentActions.portfolio || {};
+    let savedTargets = {};
+    try { savedTargets = JSON.parse(localStorage.getItem("jarvisTargetWeights") || "{}"); } catch (_) { savedTargets = {}; }
     const concentrationRows = (pf.items || []).map(x => `<div class="allocation-row">
       <div class="allocation-head"><strong>${x.name || x.ticker}</strong><span>${x.current_weight_pct == null ? "비중 미확정" : x.current_weight_pct + "%"} </span></div>
       <div class="allocation-track"><span style="width:${Math.max(0,Math.min(100,Number(x.current_weight_pct)||0))}%"></span></div>
-      <div class="decision-meta">${x.status} · 평가 ${x.eval_amount == null ? "자료 없음" : fmtNum(x.eval_amount)+"원"}</div>
+      <div class="decision-meta">평가 ${x.eval_amount == null ? "자료 없음" : fmtNum(x.eval_amount)+"원"} · ${x.status}</div>
     </div>`).join("");
+    const targetInputs = (pf.items || []).map(x => `<label class="target-weight-row"><span>${x.name || x.ticker}<small>현재 ${x.current_weight_pct == null ? "-" : x.current_weight_pct + "%"}</small></span><input type="number" inputmode="decimal" min="0" max="100" step="0.5" data-target-ticker="${x.ticker}" data-eval="${x.eval_amount ?? ""}" data-price="${x.current_price ?? ""}" value="${savedTargets[x.ticker] ?? ""}" placeholder="목표 %" /></label>`).join("");
     const riskLabel = investmentActions.market_risk_score == null ? "위험도 자료 미확보" : "시장 위험도 " + investmentActions.market_risk_score + "점";
     html += `<section class="decision-dashboard">
       <div class="decision-heading">
@@ -591,6 +602,13 @@ async function loadDashboard() {
           <div class="decision-status">${pf.rebalance_status || "비중 분석 자료 없음"}</div>
           ${concentrationRows || '<div class="decision-empty">평가 가능한 보유종목이 없습니다.</div>'}
           <div class="decision-note">${pf.target_weight_note || "목표 비중 자료 없음"}</div>
+          <div class="target-editor">
+            <div class="decision-section-title"><span>나의 목표 비중 설정</span><small>보유 ETF 기준 합계 100%</small></div>
+            ${pf.valuation_complete ? (targetInputs || '<div class="decision-empty">목표 비중을 설정할 보유종목이 없습니다.</div>') : '<div class="decision-empty">보유종목 평가자료가 완전하지 않아 목표 비중과 조정 금액을 계산하지 않습니다.</div>'}
+            <button type="button" class="target-save-btn" id="saveTargetWeightsBtn" ${pf.valuation_complete && (pf.items || []).length ? "" : "disabled"}>목표 비중 저장 및 조정안 계산</button>
+            <div id="targetWeightPreview" class="target-preview">목표 비중을 입력하면 현재 평가금액 기준 조정안을 계산합니다. 입력값은 이 기기에만 저장됩니다.</div>
+            <div class="decision-note">목표 비중 합계가 100%일 때만 계산합니다. 계산 결과는 참고용이며 거래비용·세금·호가 차이와 현금 보유액은 반영하지 않습니다.</div>
+          </div>
         </div>
       </details>
       ${pendingActions.length ? `<details class="decision-details"><summary>판단보류 ${pendingActions.length}개 종목과 자료 부족 사유</summary><div class="decision-details-body">${pendingActions.slice(0,10).map(actionRow).join("")}</div></details>` : ""}
@@ -951,6 +969,51 @@ async function loadDashboard() {
     ranking: rankingConfig || {},
     alerts: Array.isArray(alerts?.alerts) ? alerts.alerts : []
   };
+
+  const targetSaveBtn = document.getElementById("saveTargetWeightsBtn");
+  const targetInputs = [...document.querySelectorAll("[data-target-ticker]")];
+  const targetPreview = document.getElementById("targetWeightPreview");
+  const calculateTargetPreview = () => {
+    if (!targetPreview || !targetInputs.length) return;
+    const vals = targetInputs.map(input => ({input, value: input.value.trim() === "" ? null : Number(input.value)}));
+    if (vals.some(x => x.value === null || !Number.isFinite(x.value) || x.value < 0 || x.value > 100)) {
+      targetPreview.textContent = "모든 종목의 목표 비중을 0~100% 범위로 입력하세요.";
+      return;
+    }
+    const total = vals.reduce((sum,x)=>sum+x.value,0);
+    if (Math.abs(total-100) > 0.01) {
+      targetPreview.textContent = `목표 비중 합계 ${total.toFixed(1)}% · 100%가 되도록 조정해야 매매 조정안을 계산할 수 있습니다.`;
+      return;
+    }
+    const totalValue = Number(investmentActions?.portfolio?.total_eval_amount || 0);
+    if (!totalValue) {
+      targetPreview.textContent = "총 평가금액이 없어 조정 금액을 계산할 수 없습니다.";
+      return;
+    }
+    const lines = vals.map(({input,value}) => {
+      const current = Number(input.dataset.eval);
+      const price = Number(input.dataset.price);
+      if (!Number.isFinite(current) || !Number.isFinite(price) || price <= 0) return `${input.dataset.targetTicker}: 현재 평가금액 또는 현재가 자료 부족`;
+      const delta = Math.round(totalValue * value / 100 - current);
+      if (Math.abs(delta) < price) return `${input.dataset.targetTicker}: 목표 범위 근접 (1주 미만 차이)`;
+      const shares = Math.floor(Math.abs(delta) / price);
+      return `${input.dataset.targetTicker}: ${delta > 0 ? "매수 검토" : "매도 검토"} 약 ${fmtNum(Math.abs(delta))}원 · 약 ${shares}주`;
+    });
+    targetPreview.textContent = `목표 비중 합계 100% 확인\n${lines.join("\n")}\n※ 정수 주식 기준 단순 계산이며 실제 주문 전 가격과 잔여 현금을 확인하세요.`;
+  };
+  targetInputs.forEach(input => input.addEventListener("input", calculateTargetPreview));
+  if (targetSaveBtn) targetSaveBtn.addEventListener("click", () => {
+    const vals = targetInputs.map(input => ({ticker: input.dataset.targetTicker, value: input.value.trim() === "" ? null : Number(input.value)}));
+    if (vals.some(x => x.value === null || !Number.isFinite(x.value) || x.value < 0 || x.value > 100) || Math.abs(vals.reduce((sum,x)=>sum+x.value,0)-100) > 0.01) {
+      if (targetPreview) targetPreview.textContent = "저장할 수 없습니다. 모든 종목의 목표 비중 합계를 정확히 100%로 입력하세요.";
+      return;
+    }
+    const targets = Object.fromEntries(vals.map(x=>[x.ticker,x.value]));
+    localStorage.setItem("jarvisTargetWeights", JSON.stringify(targets));
+    calculateTargetPreview();
+    showToast("목표 비중을 이 기기에 저장했습니다.");
+  });
+  if (targetInputs.length && targetInputs.every(input => input.value.trim() !== "")) calculateTargetPreview();
 
   const toggleBtn = document.getElementById("toggleAllBtn");
   if (toggleBtn) {
