@@ -1,0 +1,29 @@
+name: DC 자비스 투자 행동 의견 생성
+
+on:
+  schedule:
+    - cron: "30 8 * * 1-5" # 평일 KST 17:30, 장마감 이후 자료 반영
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  investment-actions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: 투자 행동 의견 생성
+        run: python investment_decisions.py
+      - name: 결과 커밋
+        run: |
+          git config user.name "dc-jarvis-bot"
+          git config user.email "actions@github.com"
+          git add data/investment_actions.json
+          git diff --cached --quiet || git commit -m "투자 행동 의견 자동 갱신"
+          git pull --no-rebase -X ours
+          git push
