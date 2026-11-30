@@ -1,14 +1,247 @@
 {
-  "timestamp": "2026-11-30T22:58:30.344450+00:00",
+  "timestamp": "2026-11-30T23:03:50.649643+00:00",
   "source": "KRX PDF (upstream pykrx authenticated session)",
   "selection": "portfolio_then_buy_review_then_buy_wait",
   "max_per_run": 20,
   "queue_count": 107,
   "skipped_fresh": 58,
-  "skipped_recent_failure": 49,
-  "attempted": 0,
+  "skipped_recent_failure": 41,
+  "attempted": 8,
   "success": 0,
-  "failed": 0,
+  "failed": 8,
   "remaining_uncached_or_stale": 0,
-  "results": []
+  "results": [
+    {
+      "ticker": "0183J0",
+      "name": "TIGER 미국우주테크",
+      "brand": "TIGER",
+      "priority": "보유",
+      "score": null,
+      "status": "가중치 미제공",
+      "diagnostics": {
+        "ticker": "0183J0",
+        "etf_isin": "KR70183J0002",
+        "trade_date": "20261130",
+        "status": "구성비중·평가금액 미제공",
+        "trading_days_checked": 1,
+        "row_count": 12,
+        "columns": [
+          "티커",
+          "COMPST_ISU_CD2",
+          "MKT_ID",
+          "SECUGRP_ID",
+          "구성종목명",
+          "계약수",
+          "금액",
+          "시가총액",
+          "비중"
+        ],
+        "amount_rows": 0,
+        "ratio_rows": 0
+      }
+    },
+    {
+      "ticker": "0218J0",
+      "name": "RISE 미국우주&로봇TOP2미국채혼합50",
+      "brand": "RISE",
+      "priority": "보유",
+      "score": null,
+      "status": "가중치 미제공",
+      "diagnostics": {
+        "ticker": "0218J0",
+        "etf_isin": "KR70218J0001",
+        "trade_date": "20261130",
+        "status": "구성비중·평가금액 미제공",
+        "trading_days_checked": 1,
+        "row_count": 12,
+        "columns": [
+          "티커",
+          "COMPST_ISU_CD2",
+          "MKT_ID",
+          "SECUGRP_ID",
+          "구성종목명",
+          "계약수",
+          "금액",
+          "시가총액",
+          "비중"
+        ],
+        "amount_rows": 0,
+        "ratio_rows": 0
+      }
+    },
+    {
+      "ticker": "0113G0",
+      "name": "KoAct 미국바이오헬스케어액티브",
+      "brand": "KoAct",
+      "priority": "매수 대기",
+      "score": 61,
+      "status": "가중치 미제공",
+      "diagnostics": {
+        "ticker": "0113G0",
+        "etf_isin": "KR70113G0000",
+        "trade_date": "20261130",
+        "status": "구성비중·평가금액 미제공",
+        "trading_days_checked": 1,
+        "row_count": 75,
+        "columns": [
+          "티커",
+          "COMPST_ISU_CD2",
+          "MKT_ID",
+          "SECUGRP_ID",
+          "구성종목명",
+          "계약수",
+          "금액",
+          "시가총액",
+          "비중"
+        ],
+        "amount_rows": 0,
+        "ratio_rows": 0
+      }
+    },
+    {
+      "ticker": "0046A0",
+      "name": "TIGER 미국초단기(3개월이하)국채",
+      "brand": "TIGER",
+      "priority": "매수 대기",
+      "score": 60,
+      "status": "가중치 미제공",
+      "diagnostics": {
+        "ticker": "0046A0",
+        "etf_isin": "KR70046A0008",
+        "trade_date": "20261130",
+        "status": "구성비중·평가금액 미제공",
+        "trading_days_checked": 1,
+        "row_count": 8,
+        "columns": [
+          "티커",
+          "COMPST_ISU_CD2",
+          "MKT_ID",
+          "SECUGRP_ID",
+          "구성종목명",
+          "계약수",
+          "금액",
+          "시가총액",
+          "비중"
+        ],
+        "amount_rows": 0,
+        "ratio_rows": 0
+      }
+    },
+    {
+      "ticker": "0085P0",
+      "name": "ACE 미국10년국채액티브",
+      "brand": "ACE",
+      "priority": "매수 대기",
+      "score": 60,
+      "status": "가중치 미제공",
+      "diagnostics": {
+        "ticker": "0085P0",
+        "etf_isin": "KR70085P0003",
+        "trade_date": "20261130",
+        "status": "구성비중·평가금액 미제공",
+        "trading_days_checked": 1,
+        "row_count": 19,
+        "columns": [
+          "티커",
+          "COMPST_ISU_CD2",
+          "MKT_ID",
+          "SECUGRP_ID",
+          "구성종목명",
+          "계약수",
+          "금액",
+          "시가총액",
+          "비중"
+        ],
+        "amount_rows": 0,
+        "ratio_rows": 0
+      }
+    },
+    {
+      "ticker": "476310",
+      "name": "RISE 글로벌비만산업TOP2+",
+      "brand": "RISE",
+      "priority": "매수 대기",
+      "score": 60,
+      "status": "가중치 미제공",
+      "diagnostics": {
+        "ticker": "476310",
+        "etf_isin": "KR7476310008",
+        "trade_date": "20261130",
+        "status": "구성비중·평가금액 미제공",
+        "trading_days_checked": 1,
+        "row_count": 12,
+        "columns": [
+          "티커",
+          "COMPST_ISU_CD2",
+          "MKT_ID",
+          "SECUGRP_ID",
+          "구성종목명",
+          "계약수",
+          "금액",
+          "시가총액",
+          "비중"
+        ],
+        "amount_rows": 0,
+        "ratio_rows": 0
+      }
+    },
+    {
+      "ticker": "490490",
+      "name": "SOL 미국배당미국채혼합50",
+      "brand": "SOL",
+      "priority": "매수 대기",
+      "score": 60,
+      "status": "가중치 미제공",
+      "diagnostics": {
+        "ticker": "490490",
+        "etf_isin": "KR7490490000",
+        "trade_date": "20261130",
+        "status": "구성비중·평가금액 미제공",
+        "trading_days_checked": 1,
+        "row_count": 103,
+        "columns": [
+          "티커",
+          "COMPST_ISU_CD2",
+          "MKT_ID",
+          "SECUGRP_ID",
+          "구성종목명",
+          "계약수",
+          "금액",
+          "시가총액",
+          "비중"
+        ],
+        "amount_rows": 0,
+        "ratio_rows": 0
+      }
+    },
+    {
+      "ticker": "497510",
+      "name": "ACE 글로벌빅파마",
+      "brand": "ACE",
+      "priority": "매수 대기",
+      "score": 60,
+      "status": "가중치 미제공",
+      "diagnostics": {
+        "ticker": "497510",
+        "etf_isin": "KR7497510008",
+        "trade_date": "20261130",
+        "status": "구성비중·평가금액 미제공",
+        "trading_days_checked": 1,
+        "row_count": 17,
+        "columns": [
+          "티커",
+          "COMPST_ISU_CD2",
+          "MKT_ID",
+          "SECUGRP_ID",
+          "구성종목명",
+          "계약수",
+          "금액",
+          "시가총액",
+          "비중"
+        ],
+        "amount_rows": 0,
+        "ratio_rows": 0
+      }
+    }
+  ]
 }
