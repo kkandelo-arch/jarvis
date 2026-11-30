@@ -131,9 +131,19 @@ def load_smart_scores():
         with open("data/dart_smart_scores.json", "r", encoding="utf-8") as f:
             data = json.load(f)
         smart_map = {}
+        stamp = datetime.fromisoformat(str(data.get("timestamp", "")).replace("Z", "+00:00"))
+        if stamp.tzinfo is None:
+            stamp = stamp.replace(tzinfo=timezone.utc)
+        age_days = (datetime.now(timezone.utc) - stamp).total_seconds() / 86400
+        if age_days < 0 or age_days > 14:
+            print(f"[경고] DART 자료가 오래되어 미사용: {age_days:.1f}일")
+            return {}
         for item in data.get("results", []):
-            smart_map[item["ticker"]] = item["smart_score"]
-        print(f"[디버그] DART 스마트점수 {len(smart_map)}개 종목 로드")
+            if (item.get("smart_score") is not None
+                    and float(item.get("coverage_pct") or 0) >= 60
+                    and int(item.get("scored_holdings_count") or 0) >= 2):
+                smart_map[item["ticker"]] = item["smart_score"]
+        print(f"[디버그] 품질 기준 통과 DART 스마트점수 {len(smart_map)}개 ETF 로드")
         return smart_map
     except Exception as e:
         print(f"[경고] dart_smart_scores.json 로드 실패, 전종목 중립값(50) 처리: {e}")
