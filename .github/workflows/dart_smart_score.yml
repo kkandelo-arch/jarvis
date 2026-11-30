@@ -19,7 +19,7 @@ on:
     - cron: "0 8 * * 1-5"   # 평일 한국시간 17:00
   workflow_dispatch: {}
   workflow_run:
-    workflows: ["DC 자비스 ETF 발굴", "DC 자비스 우선순위 ETF 구성종목 갱신"]
+    workflows: ["DC 자비스 ETF 발굴"]
     types: [completed]
     branches: [main]
 
