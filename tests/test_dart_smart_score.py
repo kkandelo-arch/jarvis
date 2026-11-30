@@ -198,10 +198,10 @@ class DartDeepUpgradeTests(unittest.TestCase):
                 }
                 engine.FINANCIAL_CACHE = {"00126380": bulk_result}
                 engine.CACHE_PATH = os.path.join(tmp, "cache.json")
-                with patch("dart_smart_score.discover_latest_filing") as discover, \\
-                     patch("dart_smart_score.get_statement", return_value=([{"account_nm": "매출액"}], "CFS")) as statement, \\
-                     patch("dart_smart_score.score_company", return_value={"financial_quality_score": 82}) as scorer:
-                    result = get_company_quality("00126380", "삼성전자", force_full=True)
+                with patch("dart_smart_score.discover_latest_filing") as discover:
+                    with patch("dart_smart_score.get_statement", return_value=([{"account_nm": "매출액"}], "CFS")) as statement:
+                        with patch("dart_smart_score.score_company", return_value={"financial_quality_score": 82}):
+                            result = get_company_quality("00126380", "삼성전자", force_full=True)
                 discover.assert_not_called()
                 statement.assert_called_once_with("00126380", "삼성전자", 2026, "11014")
                 self.assertEqual(result["source_depth"], "전체 재무제표(BS/IS/CF)")
