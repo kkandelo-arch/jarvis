@@ -10,7 +10,6 @@ import time
 from datetime import datetime, timedelta, timezone
 
 import requests
-from pykrx import stock
 from sec_company_facts import get_sec_company_quality
 from krx_etf_holdings import fetch_krx_etf_holdings
 
