@@ -141,7 +141,9 @@ def apply_dart_scores(discovery, dart_data, now=None):
     for item in results:
         entry = score_map.get(str(item.get("ticker")))
         c = item.setdefault("components", {})
-        valid = bool(fresh and entry and _number(entry.get("coverage_pct")) is not None
+        valid = bool(fresh and entry and entry.get("dart_applicable") is True
+            and float(entry.get("dart_applicable_weight_pct") or 0) >= 30
+            and _number(entry.get("coverage_pct")) is not None
             and float(entry.get("coverage_pct")) >= DART_MIN_HOLDING_COVERAGE_PCT
             and int(entry.get("scored_holdings_count") or 0) >= DART_MIN_SCORED_HOLDINGS
             and _number(entry.get("smart_score")) is not None)
