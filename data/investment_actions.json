@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-30T22:51:37.731450+00:00",
+  "timestamp": "2026-11-30T22:52:08.173614+00:00",
   "engine_version": "1.3",
   "market_risk_score": 50.0,
   "market_risk_is_separate_from_opportunity": true,
@@ -60,7 +60,7 @@
     "valued_weight_total_pct": 100.0
   },
   "dart_status": {
-    "timestamp": "2026-11-30T22:51:37.485129+00:00",
+    "timestamp": "2026-11-30T22:52:07.955696+00:00",
     "fresh": true,
     "scoring_model": "financial_quality_v3_all_holdings_multi_market",
     "matched_etf_count": 14
@@ -172,7 +172,7 @@
         "2026 3분기 누적"
       ],
       "dart_oldest_filing_date": "20261113",
-      "dart_as_of": "2026-11-30T22:51:37.485129+00:00",
+      "dart_as_of": "2026-11-30T22:52:07.955696+00:00",
       "fund_flow_net_eok": 48.91,
       "fund_flow_pct_20d": 6.8908,
       "fund_flow_score": 92,
@@ -304,7 +304,7 @@
         "2026 3분기 누적"
       ],
       "dart_oldest_filing_date": "20261113",
-      "dart_as_of": "2026-11-30T22:51:37.485129+00:00",
+      "dart_as_of": "2026-11-30T22:52:07.955696+00:00",
       "fund_flow_net_eok": 16.21,
       "fund_flow_pct_20d": 14.145,
       "fund_flow_score": 96,
@@ -434,7 +434,7 @@
         "2026 3분기 누적"
       ],
       "dart_oldest_filing_date": "20261113",
-      "dart_as_of": "2026-11-30T22:51:37.485129+00:00",
+      "dart_as_of": "2026-11-30T22:52:07.955696+00:00",
       "fund_flow_net_eok": 684.22,
       "fund_flow_pct_20d": 12.6962,
       "fund_flow_score": 95,
@@ -480,7 +480,7 @@
         "2026 3분기 누적"
       ],
       "dart_oldest_filing_date": "20261112",
-      "dart_as_of": "2026-11-30T22:51:37.485129+00:00",
+      "dart_as_of": "2026-11-30T22:52:07.955696+00:00",
       "fund_flow_net_eok": -0.0,
       "fund_flow_pct_20d": -0.0,
       "fund_flow_score": 50,
@@ -545,7 +545,7 @@
         "2026 3분기 누적"
       ],
       "dart_oldest_filing_date": "20261113",
-      "dart_as_of": "2026-11-30T22:51:37.485129+00:00",
+      "dart_as_of": "2026-11-30T22:52:07.955696+00:00",
       "fund_flow_net_eok": 37.05,
       "fund_flow_pct_20d": 14.7452,
       "fund_flow_score": 96,
@@ -591,7 +591,7 @@
         "2026 3분기 누적"
       ],
       "dart_oldest_filing_date": "20261113",
-      "dart_as_of": "2026-11-30T22:51:37.485129+00:00",
+      "dart_as_of": "2026-11-30T22:52:07.955696+00:00",
       "fund_flow_net_eok": 34.04,
       "fund_flow_pct_20d": 2.5417,
       "fund_flow_score": 83,
@@ -614,7 +614,7 @@
         "2026 3분기 누적"
       ],
       "dart_oldest_filing_date": "20261112",
-      "dart_as_of": "2026-11-30T22:51:37.485129+00:00",
+      "dart_as_of": "2026-11-30T22:52:07.955696+00:00",
       "fund_flow_net_eok": 6.8,
       "fund_flow_pct_20d": 3.1391,
       "fund_flow_score": 85,
@@ -658,7 +658,7 @@
         "2026 3분기 누적"
       ],
       "dart_oldest_filing_date": "20261113",
-      "dart_as_of": "2026-11-30T22:51:37.485129+00:00",
+      "dart_as_of": "2026-11-30T22:52:07.955696+00:00",
       "fund_flow_net_eok": 0.27,
       "fund_flow_pct_20d": 0.0133,
       "fund_flow_score": 69,
@@ -681,7 +681,7 @@
         "2026 3분기 누적"
       ],
       "dart_oldest_filing_date": "20261113",
-      "dart_as_of": "2026-11-30T22:51:37.485129+00:00",
+      "dart_as_of": "2026-11-30T22:52:07.955696+00:00",
       "fund_flow_net_eok": 4.11,
       "fund_flow_pct_20d": 0.5372,
       "fund_flow_score": 72,
@@ -1002,7 +1002,7 @@
         "2026 3분기 누적"
       ],
       "dart_oldest_filing_date": "20261113",
-      "dart_as_of": "2026-11-30T22:51:37.485129+00:00",
+      "dart_as_of": "2026-11-30T22:52:07.955696+00:00",
       "fund_flow_net_eok": 12.45,
       "fund_flow_pct_20d": 1.4667,
       "fund_flow_score": 78,
@@ -1132,7 +1132,7 @@
         "2026 3분기 누적"
       ],
       "dart_oldest_filing_date": "20261111",
-      "dart_as_of": "2026-11-30T22:51:37.485129+00:00",
+      "dart_as_of": "2026-11-30T22:52:07.955696+00:00",
       "fund_flow_net_eok": 0.0,
       "fund_flow_pct_20d": 0.0001,
       "fund_flow_score": 66,
@@ -1978,7 +1978,7 @@
         "2026 3분기 누적"
       ],
       "dart_oldest_filing_date": "20261112",
-      "dart_as_of": "2026-11-30T22:51:37.485129+00:00",
+      "dart_as_of": "2026-11-30T22:52:07.955696+00:00",
       "fund_flow_net_eok": 156.31,
       "fund_flow_pct_20d": 3.5774,
       "fund_flow_score": 86,
@@ -2400,7 +2400,7 @@
         "2026 3분기 누적"
       ],
       "dart_oldest_filing_date": "20261112",
-      "dart_as_of": "2026-11-30T22:51:37.485129+00:00",
+      "dart_as_of": "2026-11-30T22:52:07.955696+00:00",
       "fund_flow_net_eok": 460.03,
       "fund_flow_pct_20d": 4.895,
       "fund_flow_score": 89,
@@ -12185,7 +12185,7 @@
         "2026 3분기 누적"
       ],
       "dart_oldest_filing_date": "20261109",
-      "dart_as_of": "2026-11-30T22:51:37.485129+00:00",
+      "dart_as_of": "2026-11-30T22:52:07.955696+00:00",
       "fund_flow_net_eok": -489.03,
       "fund_flow_pct_20d": -2.4303,
       "fund_flow_score": 20,
@@ -20026,7 +20026,7 @@
     "discovery": "2026-11-30T17:06:00.797043+00:00",
     "portfolio": "2026-11-30T09:16:25.640040+00:00",
     "risk": "2026-11-30T21:00:25.356113+00:00",
-    "dart": "2026-11-30T22:51:37.485129+00:00"
+    "dart": "2026-11-30T22:52:07.955696+00:00"
   },
   "disclaimer": "의견은 공개 데이터 기반의 규칙형 검토 신호이며 자동 주문·개인화 투자자문이 아닙니다. 목표 비중과 거래 수량은 투자자 제약조건 입력 전 산출하지 않습니다."
 }
