@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-30T10:09:46.345068+00:00",
+  "timestamp": "2026-11-30T10:21:28.605275+00:00",
   "engine_version": "1.0",
   "market_risk_score": 55.0,
   "market_risk_is_separate_from_opportunity": true,
@@ -20,7 +20,7 @@
     "new_buy_review_count": 0,
     "holding_review_count": 2,
     "holdings_trim_or_sell_review_count": 0,
-    "judgement_pending_count": 2
+    "judgement_pending_count": 0
   },
   "portfolio": {
     "valuation_complete": true,
@@ -57,21 +57,19 @@
       "ticker": "0183J0",
       "name": "TIGER 미국우주테크",
       "holding": true,
-      "action": "판단보류",
-      "score": null,
-      "coverage_pct": 0,
-      "reason": "보유종목의 최신 ETF 분석 결과가 없습니다. 자료 확보 전 비중 조정 의견을 내지 않습니다.",
-      "current_weight_pct": null
+      "score": 25,
+      "coverage_pct": 78,
+      "action": "보유 유지",
+      "reason": "현재 자료만으로 비중 변경을 확정할 근거가 부족합니다. 손실률만으로 매도하지 않습니다."
     },
     {
       "ticker": "0218J0",
       "name": "RISE 미국우주&로봇TOP2미국채혼합50",
       "holding": true,
-      "action": "판단보류",
-      "score": null,
-      "coverage_pct": 0,
-      "reason": "보유종목의 최신 ETF 분석 결과가 없습니다. 자료 확보 전 비중 조정 의견을 내지 않습니다.",
-      "current_weight_pct": null
+      "score": 51,
+      "coverage_pct": 78,
+      "action": "보유 유지",
+      "reason": "현재 자료만으로 비중 변경을 확정할 근거가 부족합니다. 손실률만으로 매도하지 않습니다."
     },
     {
       "ticker": "487240",
@@ -345,7 +343,7 @@
     }
   ],
   "source_timestamps": {
-    "discovery": "2026-11-30T08:47:07.237889+00:00",
+    "discovery": "2026-11-30T10:16:36.308948+00:00",
     "portfolio": "2026-11-30T09:16:25.640040+00:00",
     "risk": "2026-11-30T09:22:58.426764+00:00"
   },
