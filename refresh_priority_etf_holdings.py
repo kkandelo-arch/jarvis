@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from pathlib import Path
 
-from krx_etf_holdings import fetch_krx_etf_holdings
+from krx_etf_holdings import fetch_krx_etf_holdings, latest_etf_trading_dates
 
 DATA = Path("data")
 CACHE_PATH = DATA / "etf_holdings_cache.json"
@@ -137,12 +137,16 @@ def main():
         if len(selected) >= MAX_PER_RUN:
             break
 
+    # Resolve the latest actual trading date once for the whole ETF queue via
+    # the approved all-ETF KRX Open API; never fetch each ETF's full price history.
+    trade_dates = latest_etf_trading_dates([x["ticker"] for x in selected]) if selected else {}
+
     results = []
     for item in selected:
         ticker = item["ticker"]
         try:
             frame, diagnostics = fetch_krx_etf_holdings(
-                ticker, lookback_days=10 if item["priority"] == "보유" else 3, return_diagnostics=True
+                ticker, trade_date=trade_dates.get(ticker), return_diagnostics=True
             )
         except Exception as exc:
             message = str(exc)
@@ -159,7 +163,7 @@ def main():
             time.sleep(DELAY_SECONDS)
             continue
         if frame is None or frame.empty:
-            has_errors = bool(diagnostics.get("error_count"))
+            has_errors = diagnostics.get("status") not in ("해당일 PDF 데이터 없음", "최근 거래일 확인 실패")
             status = "조회오류" if has_errors else "PDF없음"
             results.append({
                 **item,
