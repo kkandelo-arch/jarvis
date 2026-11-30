@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "refresh_priority_etf_holdings.py"
+      - "krx_etf_holdings.py"
+      - "requirements.txt"
       - ".github/workflows/refresh_priority_etf_holdings.yml"
       - "data/investment_actions.json"
       - "data/holdings.json"
