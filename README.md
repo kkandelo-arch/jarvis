@@ -22,7 +22,7 @@
 | DART 스마트발굴 | dart_smart_score.py | dart_smart_score.yml | ETF 구성종목 상위5개 순이익 증가율 가중평균 (평일) |
 | 백테스팅 | backtest.py | backtest.yml | 모멘텀+52주밴드 신호의 과거 승률 검증, etf_top30 기준 동적 (주1회) |
 | **ETF 발굴(최종)** | etf_discovery.py | etf_discovery.yml | ETF 자체의 20일 모멘텀 30%+60일 추세 25%+기관·외국인 수급 35%+거래량 10%로 기회점수 산출. 시장위험은 별도 표시하고 DART·백테스트는 참고/검증 상태로만 표시. 데이터 충족률 65% 미만은 판단보류. |
-| 강화 모니터링 | risk_monitor.py | risk_monitor.yml | 1일 급등락 + 52주밴드 과열/과매도 경보, **긴급/경고 등급만 Web Push 알림 발송** |
+| 강화 모니터링 | risk_monitor.py | risk_monitor.yml | 급락은 가격하락 위험으로, 급등은 상승 모멘텀 참고 신호로 분리. 250거래일 이상 자료로 52주 가격 위치 확인. 하락 위험 중심으로 Web Push 발송 |
 | 포트폴리오 분석 | portfolio_analysis.py | portfolio_analysis.yml | data/holdings.json(사용자가 직접 입력) 기준 손익 계산 |
 | **시스템 자가검증** | system_health.py | system_health.yml | KRX 거래일을 `get_previous_business_days`(30일 범위 조회)로 판정해 연휴 길이와 무관하게 안전. 오래되면 자동 재실행, force_all 옵션으로 강제 전체갱신 가능 |
 | 알림 발송 공용모듈 | send_push.py | (다른 워크플로에서 import) | VAPID 기반 Web Push 발송, 구독 없거나 실패해도 다른 작업 안 죽게 안전 처리 |
