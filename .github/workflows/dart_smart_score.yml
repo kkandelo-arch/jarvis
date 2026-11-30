@@ -27,6 +27,7 @@ permissions:
 jobs:
   smart-score:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -56,7 +57,7 @@ jobs:
           if [ -f data/company_financial_cache.json ]; then
             git config user.name "dc-jarvis-bot"
             git config user.email "actions@github.com"
-            git add data/company_financial_cache.json
+            git add data/company_financial_cache.json data/etf_holdings_cache.json
             git diff --cached --quiet || git commit -m "DART 기업 재무 캐시 체크포인트"
             git pull --no-rebase -X ours
             git push
