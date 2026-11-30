@@ -4,7 +4,7 @@ from unittest.mock import patch
 import pandas as pd
 
 os.environ.setdefault("DART_API_KEY", "test")
-from dart_smart_score import find_account, score_company, get_top_holdings, select_fundamental_candidates, load_universe
+from dart_smart_score import find_account, score_company, get_top_holdings, select_fundamental_candidates, load_universe, discover_latest_filing
 
 
 class DartUniverseSelectionTests(unittest.TestCase):
@@ -117,6 +117,24 @@ class DartAccountExtractionTests(unittest.TestCase):
         result = score_company(rows, "00000000", 2026, "11014", "3분기 누적", "CFS", "20261115")
         self.assertIsNone(result["financial_quality_score"])
         self.assertIn("operating_margin_out_of_range", result["data_quality_flags"])
+
+
+class DartLatestFilingTests(unittest.TestCase):
+    def test_selects_latest_accounting_period_not_latest_filing_date_only(self):
+        class FakeResponse:
+            def json(self):
+                return {"status": "000", "list": [
+                    {"report_nm": "사업보고서 (2025.12)", "rcept_dt": "20260320"},
+                    {"report_nm": "반기보고서 (2026.06)", "rcept_dt": "20260814"},
+                    {"report_nm": "분기보고서 (2026.09)", "rcept_dt": "20261114"},
+                    {"report_nm": "주요사항보고서", "rcept_dt": "20261128"},
+                ]}
+        with patch("dart_smart_score.requests.get", return_value=FakeResponse()):
+            result = discover_latest_filing("00123456", "테스트기업")
+        self.assertEqual(result, {
+            "year": 2026, "report_code": "11014",
+            "period_label": "3분기 누적", "filing_date": "20261114"
+        })
 
 if __name__ == "__main__":
     unittest.main()
