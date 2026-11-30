@@ -207,12 +207,13 @@ def fetch_krx_etf_holdings(
     frame.attrs.update({
         "source": "KRX Data Marketplace PDF (authenticated)",
         "source_type": "KRX_PDF",
+        "composition_type": "CU_BASKET",
         "as_of": as_of,
         "full_list": True,
         "row_count": int(len(frame)),
         "etf_isin": str(isin),
         "trade_date": str(trade_date),
-        "data_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓",
+        "data_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
     })
     diagnostics = {
         "ticker": code, "etf_isin": str(isin), "trade_date": str(trade_date),

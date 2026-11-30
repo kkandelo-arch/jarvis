@@ -347,7 +347,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-11-30-13"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-12-01-01"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -570,6 +570,7 @@ async function loadDashboard() {
         ${a.holding && a.opportunity_action ? `<div class="decision-meta">동일 기준 신규 평가: ${a.opportunity_action}</div>` : ""}
         <div class="decision-meta">${a.fund_flow_net_eok == null ? "ETF 설정·환매 추정자료 미확보" : "20일 추정 순설정 " + fmtNum(a.fund_flow_net_eok) + "억원 · 순설정률 " + (a.fund_flow_pct_20d > 0 ? "+" : "") + a.fund_flow_pct_20d + "%"}${a.premium_discount_pct == null ? "" : " · NAV 괴리율 " + (a.premium_discount_pct > 0 ? "+" : "") + a.premium_discount_pct + "%"}</div>
         <div class="decision-meta">${a.dart_score != null ? "DART 재무품질 " + a.dart_score + "점 · 구성종목 " + (a.dart_coverage_pct ?? 0) + "% · 공시 신선도 " + (a.dart_freshness_coverage_pct ?? 0) + "% · 분석 " + (a.dart_scored_holdings_count ?? 0) + "개" : "DART 재무품질: 신뢰도 기준 미충족 (점수 미반영)"}</div>
+        ${a.dart_score != null && a.dart_holdings_definition ? `<div class="decision-meta">재무 분석 편입 데이터: ${a.dart_holdings_definition}</div>` : ""}
         ${a.dart_score != null ? `<div class="decision-meta">재무 기준기간: ${(a.dart_report_periods || []).join(", ") || "확인 불가"} · 가장 오래된 공시 접수일: ${a.dart_oldest_filing_date || "확인 불가"}</div>` : ""}
         <div class="decision-reason">${a.reason || "판정 근거 없음"}</div>
       </div>
