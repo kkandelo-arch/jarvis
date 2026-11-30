@@ -20,7 +20,7 @@ EXCLUDE_KEYWORDS = [
 ]
 
 TODAY = datetime.now()
-FROM_60D = (TODAY - timedelta(days=60)).strftime("%Y%m%d")
+FROM_52W = (TODAY - timedelta(days=380)).strftime("%Y%m%d")
 TO = TODAY.strftime("%Y%m%d")
 
 PRICE_CHANGE_LEVELS = [
@@ -137,7 +137,7 @@ def main():
             continue
 
         try:
-            ohlcv = stock.get_etf_ohlcv_by_date(FROM_60D, TO, ticker)
+            ohlcv = stock.get_etf_ohlcv_by_date(FROM_52W, TO, ticker)
             closes = ohlcv["종가"].dropna()
             if len(closes) < 2:
                 print(f"[경고] {name}({ticker}) 데이터 부족, 스킵")
@@ -189,9 +189,10 @@ def main():
                     }
                 )
 
+            # 52주 밴드는 최소 250거래일 자료가 확보된 ETF에 대해서만 계산한다.
             window = closes.tail(250)
-            high52, low52 = window.max(), window.min()
-            if high52 != low52:
+            high52, low52 = (window.max(), window.min()) if len(closes) >= 250 else (None, None)
+            if high52 is not None and low52 is not None and high52 != low52:
                 position = (last - low52) / (high52 - low52) * 100
                 if position >= 95:
                     action = "보유비중·변동성 점검" if is_holding else "추격매수 유의"
