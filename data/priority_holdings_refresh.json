@@ -1,529 +1,222 @@
 {
-  "timestamp": "2026-11-30T22:22:57.067491+00:00",
+  "timestamp": "2026-11-30T22:45:58.125750+00:00",
   "source": "KRX PDF (upstream pykrx authenticated session)",
   "selection": "portfolio_then_buy_review_then_buy_wait",
   "max_per_run": 20,
   "queue_count": 107,
-  "skipped_fresh": 29,
-  "skipped_recent_failure": 0,
+  "skipped_fresh": 30,
+  "skipped_recent_failure": 19,
   "attempted": 20,
-  "success": 1,
-  "failed": 19,
-  "remaining_uncached_or_stale": 58,
+  "success": 0,
+  "failed": 20,
+  "remaining_uncached_or_stale": 38,
   "results": [
     {
-      "ticker": "0183J0",
-      "name": "TIGER 미국우주테크",
-      "brand": "TIGER",
-      "priority": "보유",
-      "score": null,
-      "status": "PDF없음",
-      "diagnostics": {
-        "auth": "authenticated",
-        "ticker_mapping": "matched",
-        "etf_isin": "KR70183J0002",
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
-        ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
-        ],
-        "errors": [],
-        "error_count": 0
-      }
-    },
-    {
-      "ticker": "0218J0",
-      "name": "RISE 미국우주&로봇TOP2미국채혼합50",
-      "brand": "RISE",
-      "priority": "보유",
-      "score": null,
-      "status": "PDF없음",
-      "diagnostics": {
-        "auth": "authenticated",
-        "ticker_mapping": "matched",
-        "etf_isin": "KR70218J0001",
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
-        ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129",
-          "20261128",
-          "20261127",
-          "20261126",
-          "20261125",
-          "20261124",
-          "20261123",
-          "20261122"
-        ],
-        "errors": [],
-        "error_count": 0
-      }
-    },
-    {
-      "ticker": "453630",
-      "name": "KODEX 미국S&P500필수소비재",
-      "brand": "KODEX",
-      "priority": "매수 검토",
-      "score": 85,
-      "status": "PDF없음",
-      "diagnostics": {
-        "auth": "authenticated",
-        "ticker_mapping": "matched",
-        "etf_isin": "KR7453630006",
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "errors": [],
-        "error_count": 0
-      }
-    },
-    {
-      "ticker": "429000",
-      "name": "TIGER 미국S&P500배당귀족",
-      "brand": "TIGER",
-      "priority": "매수 검토",
-      "score": 81,
-      "status": "PDF없음",
-      "diagnostics": {
-        "auth": "authenticated",
-        "ticker_mapping": "matched",
-        "etf_isin": "KR7429000003",
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "errors": [],
-        "error_count": 0
-      }
-    },
-    {
-      "ticker": "476070",
-      "name": "KODEX 글로벌비만치료제TOP2 Plus",
-      "brand": "KODEX",
-      "priority": "매수 검토",
-      "score": 77,
-      "status": "PDF없음",
-      "diagnostics": {
-        "auth": "authenticated",
-        "ticker_mapping": "matched",
-        "etf_isin": "KR7476070008",
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "errors": [],
-        "error_count": 0
-      }
-    },
-    {
-      "ticker": "487910",
-      "name": "ACE 인도컨슈머파워액티브",
-      "brand": "ACE",
-      "priority": "매수 대기",
-      "score": 78,
-      "status": "PDF없음",
-      "diagnostics": {
-        "auth": "authenticated",
-        "ticker_mapping": "matched",
-        "etf_isin": "KR7487910002",
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "errors": [],
-        "error_count": 0
-      }
-    },
-    {
-      "ticker": "487920",
-      "name": "ACE 인도시장대표BIG5그룹액티브",
-      "brand": "ACE",
-      "priority": "매수 대기",
-      "score": 78,
-      "status": "PDF없음",
-      "diagnostics": {
-        "auth": "authenticated",
-        "ticker_mapping": "matched",
-        "etf_isin": "KR7487920001",
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "errors": [],
-        "error_count": 0
-      }
-    },
-    {
-      "ticker": "0000H0",
-      "name": "KODEX 인도Nifty미드캡100",
-      "brand": "KODEX",
-      "priority": "매수 대기",
-      "score": 77,
-      "status": "PDF없음",
-      "diagnostics": {
-        "auth": "authenticated",
-        "ticker_mapping": "matched",
-        "etf_isin": "KR70000H0005",
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "errors": [],
-        "error_count": 0
-      }
-    },
-    {
-      "ticker": "498610",
-      "name": "RISE 인도디지털성장",
+      "ticker": "460660",
+      "name": "RISE 미국S&P배당킹",
       "brand": "RISE",
       "priority": "매수 대기",
-      "score": 72,
-      "status": "PDF없음",
+      "score": 67,
+      "status": "조회오류",
       "diagnostics": {
         "auth": "authenticated",
         "ticker_mapping": "matched",
-        "etf_isin": "KR7498610005",
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
+        "etf_isin": "KR7460660004",
+        "listing_date": "20230627",
+        "trading_days_checked": 835,
+        "first_checked_date": "20261130",
+        "last_checked_date": "20230627",
+        "empty_dates_count": 177,
+        "errors": [
+          {
+            "date": "20230629",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          },
+          {
+            "date": "20230628",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          },
+          {
+            "date": "20230627",
+            "type": "JSONDecodeError",
+            "message": "Expecting value: line 13 column 1 (char 25)"
+          }
         ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "errors": [],
-        "error_count": 0
+        "error_count": 658
       }
     },
     {
-      "ticker": "453870",
-      "name": "TIGER 인도니프티50",
-      "brand": "TIGER",
+      "ticker": "485810",
+      "name": "TIME 글로벌바이오액티브",
+      "brand": "TIME",
       "priority": "매수 대기",
-      "score": 71,
-      "status": "PDF없음",
-      "diagnostics": {
-        "auth": "authenticated",
-        "ticker_mapping": "matched",
-        "etf_isin": "KR7453870008",
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "errors": [],
-        "error_count": 0
-      }
+      "score": 67,
+      "status": "인증/조회오류",
+      "reason": "JSONDecodeError: Expecting value: line 13 column 1 (char 25)"
     },
     {
-      "ticker": "479730",
-      "name": "TIGER 인도빌리언컨슈머",
-      "brand": "TIGER",
-      "priority": "매수 대기",
-      "score": 70,
-      "status": "PDF없음",
-      "diagnostics": {
-        "auth": "authenticated",
-        "ticker_mapping": "matched",
-        "etf_isin": "KR7479730004",
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "errors": [],
-        "error_count": 0
-      }
-    },
-    {
-      "ticker": "0002C0",
-      "name": "에셋플러스 인도일등기업포커스20액티브",
-      "brand": "에셋플러스",
-      "priority": "매수 대기",
-      "score": 69,
-      "status": "PDF없음",
-      "diagnostics": {
-        "auth": "authenticated",
-        "ticker_mapping": "matched",
-        "etf_isin": "KR70002C0008",
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "errors": [],
-        "error_count": 0
-      }
-    },
-    {
-      "ticker": "453640",
-      "name": "KODEX 미국S&P500헬스케어",
-      "brand": "KODEX",
-      "priority": "매수 대기",
-      "score": 69,
-      "status": "PDF없음",
-      "diagnostics": {
-        "auth": "authenticated",
-        "ticker_mapping": "matched",
-        "etf_isin": "KR7453640005",
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "errors": [],
-        "error_count": 0
-      }
-    },
-    {
-      "ticker": "453810",
-      "name": "KODEX 인도Nifty50",
-      "brand": "KODEX",
-      "priority": "매수 대기",
-      "score": 69,
-      "status": "PDF없음",
-      "diagnostics": {
-        "auth": "authenticated",
-        "ticker_mapping": "matched",
-        "etf_isin": "KR7453810004",
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "errors": [],
-        "error_count": 0
-      }
-    },
-    {
-      "ticker": "458750",
-      "name": "TIGER 미국배당다우존스타겟커버드콜1호",
-      "brand": "TIGER",
-      "priority": "매수 대기",
-      "score": 69,
-      "status": "PDF없음",
-      "diagnostics": {
-        "auth": "authenticated",
-        "ticker_mapping": "matched",
-        "etf_isin": "KR7458750007",
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "errors": [],
-        "error_count": 0
-      }
-    },
-    {
-      "ticker": "465670",
-      "name": "TIGER 미국캐시카우100",
-      "brand": "TIGER",
-      "priority": "매수 대기",
-      "score": 68,
-      "status": "PDF없음",
-      "diagnostics": {
-        "auth": "authenticated",
-        "ticker_mapping": "matched",
-        "etf_isin": "KR7465670008",
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "errors": [],
-        "error_count": 0
-      }
-    },
-    {
-      "ticker": "475350",
-      "name": "RISE 버크셔포트폴리오TOP10",
-      "brand": "RISE",
-      "priority": "매수 대기",
-      "score": 68,
-      "status": "PDF없음",
-      "diagnostics": {
-        "auth": "authenticated",
-        "ticker_mapping": "matched",
-        "etf_isin": "KR7475350005",
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "errors": [],
-        "error_count": 0
-      }
-    },
-    {
-      "ticker": "415760",
-      "name": "SOL 차이나육성산업액티브(합성)",
+      "ticker": "493420",
+      "name": "SOL 미국배당다우존스2호",
       "brand": "SOL",
       "priority": "매수 대기",
       "score": 67,
-      "status": "PDF없음",
-      "diagnostics": {
-        "auth": "authenticated",
-        "ticker_mapping": "matched",
-        "etf_isin": "KR7415760008",
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "errors": [],
-        "error_count": 0
-      }
+      "status": "인증/조회오류",
+      "reason": "JSONDecodeError: Expecting value: line 13 column 1 (char 25)"
     },
     {
-      "ticker": "416090",
-      "name": "ACE 중국과창판STAR50",
+      "ticker": "0015K0",
+      "name": "TIGER 미국소비트렌드액티브",
+      "brand": "TIGER",
+      "priority": "매수 대기",
+      "score": 66,
+      "status": "인증/조회오류",
+      "reason": "JSONDecodeError: Expecting value: line 13 column 1 (char 25)"
+    },
+    {
+      "ticker": "0214M0",
+      "name": "MIDAS 바이오헬스케어액티브",
+      "brand": "MIDAS",
+      "priority": "매수 대기",
+      "score": 66,
+      "status": "인증/조회오류",
+      "reason": "JSONDecodeError: Expecting value: line 13 column 1 (char 25)"
+    },
+    {
+      "ticker": "309230",
+      "name": "ACE 미국WideMoat동일가중",
       "brand": "ACE",
       "priority": "매수 대기",
-      "score": 67,
-      "status": "PDF없음",
-      "diagnostics": {
-        "auth": "authenticated",
-        "ticker_mapping": "matched",
-        "etf_isin": "KR7416090009",
-        "attempted_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "empty_dates": [
-          "20261201",
-          "20261130",
-          "20261129"
-        ],
-        "errors": [],
-        "error_count": 0
-      }
+      "score": 66,
+      "status": "인증/조회오류",
+      "reason": "JSONDecodeError: Expecting value: line 13 column 1 (char 25)"
     },
     {
-      "ticker": "447660",
-      "name": "PLUS 애플채권혼합",
-      "brand": "PLUS",
+      "ticker": "439860",
+      "name": "KODEX ESG종합채권(A-이상)액티브",
+      "brand": "KODEX",
       "priority": "매수 대기",
-      "score": 67,
-      "status": "성공",
-      "as_of": "2026-12-01",
-      "row_count": 8,
-      "weight_sum": 1.0
+      "score": 66,
+      "status": "인증/조회오류",
+      "reason": "JSONDecodeError: Expecting value: line 13 column 1 (char 25)"
+    },
+    {
+      "ticker": "0115C0",
+      "name": "RISE 미국고배당다우존스TOP10",
+      "brand": "RISE",
+      "priority": "매수 대기",
+      "score": 65,
+      "status": "인증/조회오류",
+      "reason": "JSONDecodeError: Expecting value: line 13 column 1 (char 25)"
+    },
+    {
+      "ticker": "0120J0",
+      "name": "BNK 카카오그룹포커스",
+      "brand": "BNK",
+      "priority": "매수 대기",
+      "score": 65,
+      "status": "인증/조회오류",
+      "reason": "JSONDecodeError: Expecting value: line 13 column 1 (char 25)"
+    },
+    {
+      "ticker": "0131A0",
+      "name": "SOL 차이나소비트렌드",
+      "brand": "SOL",
+      "priority": "매수 대기",
+      "score": 65,
+      "status": "인증/조회오류",
+      "reason": "JSONDecodeError: Expecting value: line 13 column 1 (char 25)"
+    },
+    {
+      "ticker": "185680",
+      "name": "KODEX 미국S&P바이오(합성)",
+      "brand": "KODEX",
+      "priority": "매수 대기",
+      "score": 65,
+      "status": "인증/조회오류",
+      "reason": "JSONDecodeError: Expecting value: line 13 column 1 (char 25)"
+    },
+    {
+      "ticker": "445290",
+      "name": "KODEX 로봇액티브",
+      "brand": "KODEX",
+      "priority": "매수 대기",
+      "score": 65,
+      "status": "인증/조회오류",
+      "reason": "JSONDecodeError: Expecting value: line 13 column 1 (char 25)"
+    },
+    {
+      "ticker": "458730",
+      "name": "TIGER 미국배당다우존스",
+      "brand": "TIGER",
+      "priority": "매수 대기",
+      "score": 65,
+      "status": "인증/조회오류",
+      "reason": "JSONDecodeError: Expecting value: line 13 column 1 (char 25)"
+    },
+    {
+      "ticker": "483030",
+      "name": "KIWOOM 미국블록버스터바이오테크의약품+",
+      "brand": "KIWOOM",
+      "priority": "매수 대기",
+      "score": 65,
+      "status": "인증/조회오류",
+      "reason": "JSONDecodeError: Expecting value: line 13 column 1 (char 25)"
+    },
+    {
+      "ticker": "488500",
+      "name": "TIGER 미국S&P500동일가중",
+      "brand": "TIGER",
+      "priority": "매수 대기",
+      "score": 65,
+      "status": "인증/조회오류",
+      "reason": "JSONDecodeError: Expecting value: line 13 column 1 (char 25)"
+    },
+    {
+      "ticker": "192090",
+      "name": "TIGER 차이나CSI300",
+      "brand": "TIGER",
+      "priority": "매수 대기",
+      "score": 64,
+      "status": "인증/조회오류",
+      "reason": "JSONDecodeError: Expecting value: line 13 column 1 (char 25)"
+    },
+    {
+      "ticker": "360150",
+      "name": "KODEX 코스닥150롱코스피200숏선물",
+      "brand": "KODEX",
+      "priority": "매수 대기",
+      "score": 64,
+      "status": "인증/조회오류",
+      "reason": "JSONDecodeError: Expecting value: line 13 column 1 (char 25)"
+    },
+    {
+      "ticker": "0162M0",
+      "name": "KODEX 금융채1~2년(AA-이상)PLUS액티브",
+      "brand": "KODEX",
+      "priority": "매수 대기",
+      "score": 64,
+      "status": "인증/조회오류",
+      "reason": "JSONDecodeError: Expecting value: line 13 column 1 (char 25)"
+    },
+    {
+      "ticker": "228790",
+      "name": "TIGER 화장품",
+      "brand": "TIGER",
+      "priority": "매수 대기",
+      "score": 64,
+      "status": "인증/조회오류",
+      "reason": "JSONDecodeError: Expecting value: line 13 column 1 (char 25)"
+    },
+    {
+      "ticker": "373790",
+      "name": "KIWOOM 미국방어배당성장나스닥",
+      "brand": "KIWOOM",
+      "priority": "매수 대기",
+      "score": 64,
+      "status": "인증/조회오류",
+      "reason": "JSONDecodeError: Expecting value: line 13 column 1 (char 25)"
     }
   ]
 }
