@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-30T23:13:01.883561+00:00",
+  "timestamp": "2026-11-30T23:13:34.134194+00:00",
   "source": "KRX PDF (upstream pykrx authenticated session)",
   "selection": "portfolio_then_buy_review_then_buy_wait",
   "max_per_run": 20,
