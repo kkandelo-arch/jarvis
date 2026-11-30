@@ -135,7 +135,8 @@ def main():
     for item in queue:
         ticker = item["ticker"]
         old = holdings.get(ticker)
-        if old and old.get("source_type") == "KRX_PDF" and old.get("full_list") is True:
+        if (old and old.get("source_type") == "KRX_PDF" and old.get("full_list") is True
+                and float(old.get("weight_coverage_pct", 0) or 0) >= 90):
             if _age_days(old, today) < _cache_ttl(item["priority"]):
                 skipped_fresh += 1
                 continue
@@ -193,9 +194,40 @@ def main():
                 "가중치 미제공" if diagnostic_status == "구성비중·평가금액 미제공"
                 else ("조회오류" if has_errors else "PDF없음")
             )
+            raw_rows = diagnostics.get("raw_samples", []) if diagnostic_status == "구성비중·평가금액 미제공" else []
+            unweighted_items = []
+            for row in raw_rows:
+                component_code = str(row.get("티커") or row.get("구성종목표준코드") or "").strip()
+                component_name = str(row.get("구성종목명") or "").strip()
+                if not component_code and not component_name:
+                    continue
+                unweighted_items.append({
+                    "code": component_code or component_name,
+                    "isin": str(row.get("구성종목표준코드") or "").strip() or None,
+                    "name": component_name or None,
+                    "quantity": _optional_float(row.get("계약수")),
+                    "market_id": str(row.get("MKT_ID") or "").strip() or None,
+                    "security_group_id": str(row.get("SECUGRP_ID") or "").strip() or None,
+                })
+            if unweighted_items:
+                holdings[ticker] = {
+                    "checked_at": datetime.now(timezone.utc).isoformat(),
+                    "source": "KRX PDF (authenticated)",
+                    "source_type": "KRX_PDF",
+                    "composition_type": "CU_BASKET",
+                    "weight_source": None, "weight_sum": 0, "weight_coverage_pct": 0,
+                    "data_definition": "KRX 납부자산구성내역(PDF); 해외자산 평가금액·비중 미제공. 수량·식별정보만 보존.",
+                    "as_of": diagnostics.get("trade_date"),
+                    "full_list": len(unweighted_items) == diagnostics.get("row_count"),
+                    "row_count": diagnostics.get("row_count", len(unweighted_items)),
+                    "weighted_row_count": 0, "items": [],
+                    "unweighted_items": unweighted_items,
+                    "brand": item["brand"], "etf_name": item["name"],
+                }
             results.append({
                 **item,
                 "status": status,
+                "unweighted_row_count": len(unweighted_items),
                 "diagnostics": diagnostics,
             })
             attempts_state[ticker] = {
