@@ -182,18 +182,54 @@ def fetch_krx_etf_holdings(
     frame = frame.rename(columns={k: v for k, v in rename_map.items() if k in frame.columns})
     if "금액" not in frame.columns:
         raise RuntimeError(f"KRX PDF 금액 컬럼 없음: {list(frame.columns)}")
+    raw_row_count = len(frame)
     frame["금액"] = pd.to_numeric(
         frame["금액"].astype(str).str.replace(",", "", regex=False)
-        .str.replace("원", "", regex=False).str.strip(),
-        errors="coerce",
+        .str.replace("원", "", regex=False).str.strip(), errors="coerce"
     )
-    frame = frame[frame["금액"].notna() & (frame["금액"] >= 0)].copy()
-    if frame.empty or float(frame["금액"].sum()) <= 0:
+    if "비중" in frame.columns:
+        frame["비중"] = pd.to_numeric(
+            frame["비중"].astype(str).str.replace(",", "", regex=False)
+            .str.replace("%", "", regex=False).str.strip(), errors="coerce"
+        )
+    else:
+        frame["비중"] = float("nan")
+
+    amount_valid = frame["금액"].notna() & (frame["금액"] > 0)
+    ratio_valid = frame["비중"].notna() & (frame["비중"] > 0)
+    amount_count = int(amount_valid.sum())
+    ratio_count = int(ratio_valid.sum())
+    amount_total = float(frame.loc[amount_valid, "금액"].sum())
+    ratio_total = float(frame.loc[ratio_valid, "비중"].sum())
+
+    # Prefer the source field covering more component rows. If evaluation
+    # amounts are absent/partial but official constituent ratios exist, keep
+    # those ratios without inflating a partial basket to 100%.
+    if ratio_total > 0 and ratio_count > amount_count:
+        frame = frame.loc[ratio_valid].copy()
+        frame["정규화비중"] = frame["비중"] / 100.0 if ratio_total > 1.5 else frame["비중"]
+        weight_source = "COMPST_RTO"
+    elif amount_total > 0:
+        frame = frame.loc[amount_valid].copy()
+        frame["정규화비중"] = frame["금액"] / amount_total
+        weight_source = "VALU_AMT"
+    elif ratio_total > 0:
+        frame = frame.loc[ratio_valid].copy()
+        frame["정규화비중"] = frame["비중"] / 100.0 if ratio_total > 1.5 else frame["비중"]
+        weight_source = "COMPST_RTO"
+    else:
         diagnostics = {
             "ticker": code, "etf_isin": str(isin), "trade_date": str(trade_date),
-            "status": "유효한 평가금액 없음", "trading_days_checked": 1,
+            "status": "구성비중·평가금액 미제공", "trading_days_checked": 1,
+            "row_count": raw_row_count, "columns": list(frame.columns),
+            "amount_rows": amount_count, "ratio_rows": ratio_count,
         }
         return (None, diagnostics) if return_diagnostics else None
+
+    weight_sum = float(frame["정규화비중"].sum())
+    if weight_source == "COMPST_RTO" and 0.98 <= weight_sum <= 1.02:
+        frame["정규화비중"] = frame["정규화비중"] / weight_sum
+        weight_sum = 1.0
 
     if "티커" in frame.columns:
         frame["티커"] = frame["티커"].astype(str).str.strip().map(
@@ -214,6 +250,9 @@ def fetch_krx_etf_holdings(
         "as_of": as_of,
         "full_list": True,
         "row_count": int(len(frame)),
+        "weight_source": weight_source,
+        "weight_sum": weight_sum,
+        "weight_coverage_pct": min(100.0, round(weight_sum * 100, 2)),
         "etf_isin": str(isin),
         "trade_date": str(trade_date),
         "data_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
@@ -221,5 +260,6 @@ def fetch_krx_etf_holdings(
     diagnostics = {
         "ticker": code, "etf_isin": str(isin), "trade_date": str(trade_date),
         "status": "성공", "trading_days_checked": 1, "row_count": int(len(frame)),
+        "weight_source": weight_source, "weight_sum": round(weight_sum, 6),
     }
     return (frame, diagnostics) if return_diagnostics else frame
