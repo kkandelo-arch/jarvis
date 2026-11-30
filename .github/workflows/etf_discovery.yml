@@ -8,7 +8,7 @@ on:
       - "etf_discovery.py"
       - "data/holdings.json"
   schedule:
-    - cron: "15 10 * * 1-5"   # 임시 보유종목 포함 재분석 실행 (KST 19:15)
+    - cron: "*/5 * * * *"   # 임시 5분 간격 보유종목 재분석 트리거
   workflow_dispatch: {}
 
 permissions:
