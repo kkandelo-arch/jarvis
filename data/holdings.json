@@ -5,5 +5,12 @@
     "quantity": 10,
     "avg_price": 12028,
     "purchase_date": "2026-07-15"
+  },
+  {
+    "ticker": "0218J0",
+    "name": "RISE 미국우주&로봇TOP2미국채혼합50",
+    "quantity": 1,
+    "avg_price": 9003,
+    "purchase_date": "2026-11-30"
   }
 ]
