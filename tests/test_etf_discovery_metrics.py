@@ -1,7 +1,7 @@
 import unittest
 import pandas as pd
 
-from etf_discovery import score_momentum, score_52w_band, score_60d_trend, calculate_fund_flow, rank_fund_flows
+from etf_discovery import score_momentum, score_52w_band, score_60d_trend, calculate_fund_flow, rank_fund_flows, _load_or_fetch_market_day
 
 
 class ETFDiscoveryMetricTests(unittest.TestCase):
@@ -12,6 +12,29 @@ class ETFDiscoveryMetricTests(unittest.TestCase):
         self.assertAlmostEqual(momentum, 20.0, places=2)
         self.assertGreater(score, 0)
 
+
+    def test_daily_market_cache_reuses_saved_krx_response(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        import etf_discovery
+
+        with tempfile.TemporaryDirectory() as tmp:
+            old_dir = etf_discovery.MARKET_HISTORY_CACHE_DIR
+            try:
+                etf_discovery.MARKET_HISTORY_CACHE_DIR = tmp
+                path = Path(tmp) / "20261127.json"
+                path.write_text(json.dumps({
+                    "success": True,
+                    "rows": {"123456": {"종가": 100, "NAV": 99}}
+                }), encoding="utf-8")
+                with unittest.mock.patch("etf_discovery.fetch_etf_daily_trade") as fetch:
+                    rows, success = _load_or_fetch_market_day("20261127", {"123456"})
+                fetch.assert_not_called()
+                self.assertTrue(success)
+                self.assertEqual(rows["123456"]["종가"], 100)
+            finally:
+                etf_discovery.MARKET_HISTORY_CACHE_DIR = old_dir
 
     def test_60d_trend_is_available_for_etfs_without_252_sessions(self):
         frame = pd.DataFrame({"종가": [100 + i * 0.2 for i in range(61)]})

@@ -23,9 +23,18 @@ permissions:
 jobs:
   discover-etf:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: 저장소 체크아웃
         uses: actions/checkout@v4
+
+      - name: ETF 일별 시세 캐시 복원
+        uses: actions/cache@v4
+        with:
+          path: .cache/etf_market_history
+          key: etf-market-history-v1-${{ github.run_id }}
+          restore-keys: |
+            etf-market-history-v1-
 
       - name: 파이썬 설치
         uses: actions/setup-python@v5

@@ -9,6 +9,7 @@ import json
 import os
 import time
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 
 import pandas as pd
@@ -100,32 +101,90 @@ def load_universe():
 
 
 
+MARKET_HISTORY_CACHE_DIR = ".cache/etf_market_history"
+MARKET_HISTORY_CACHE_RETENTION_DAYS = 400
+MARKET_HISTORY_WORKERS = 4
+
+
+def _market_day_cache_path(date_key):
+    return os.path.join(MARKET_HISTORY_CACHE_DIR, f"{date_key}.json")
+
+
+def _load_or_fetch_market_day(date_key, wanted):
+    """하루치 전종목 데이터를 캐시에서 읽고, 없으면 KRX API로 수집한다."""
+    os.makedirs(MARKET_HISTORY_CACHE_DIR, exist_ok=True)
+    path = _market_day_cache_path(date_key)
+    if os.path.isfile(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                payload = json.load(f)
+            rows = payload.get("rows", {})
+            return rows, bool(payload.get("success"))
+        except Exception as exc:
+            print(f"[경고] ETF 일별 캐시 {date_key} 손상, 재수집: {exc}")
+
+    last_error = None
+    for attempt in range(2):
+        try:
+            daily = fetch_etf_daily_trade(date_key, timeout=12)
+            if daily is None or daily.empty:
+                payload = {"success": False, "rows": {}}
+            else:
+                daily = daily.copy()
+                daily.index = daily.index.astype(str)
+                selected = daily.loc[daily.index.intersection(wanted)]
+                rows = json.loads(selected.to_json(orient="index"))
+                payload = {"success": True, "rows": rows}
+            temp = path + ".tmp"
+            with open(temp, "w", encoding="utf-8") as f:
+                json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+            os.replace(temp, path)
+            return payload["rows"], payload["success"]
+        except Exception as exc:
+            last_error = exc
+            if attempt == 0:
+                time.sleep(0.8)
+    raise RuntimeError(str(last_error))
+
+
+def _prune_market_history_cache():
+    cutoff = (TODAY - timedelta(days=MARKET_HISTORY_CACHE_RETENTION_DAYS)).strftime("%Y%m%d")
+    try:
+        for filename in os.listdir(MARKET_HISTORY_CACHE_DIR):
+            if filename.endswith(".json") and filename[:8].isdigit() and filename[:8] < cutoff:
+                os.remove(os.path.join(MARKET_HISTORY_CACHE_DIR, filename))
+    except FileNotFoundError:
+        pass
+
+
 def load_etf_market_history(tickers, lookback_days=380):
-    """KRX ETF 전종목 일별 OHLCV/NAV를 날짜별 일괄조회해 ETF별 시계열로 구성한다."""
+    """KRX ETF 일별 데이터를 4개 병렬 요청으로 수집하고 날짜별 캐시를 재사용한다."""
     wanted = {str(t) for t in tickers}
     rows_by_ticker = defaultdict(list)
-    successful_days = 0
-    failed_days = 0
+    dates = []
     for offset in range(lookback_days - 1, -1, -1):
         day = TODAY - timedelta(days=offset)
-        if day.weekday() >= 5:
-            continue
-        date_key = day.strftime("%Y%m%d")
-        try:
-            daily = fetch_etf_daily_trade(date_key)
-            if daily is None or daily.empty:
-                continue
-            daily = daily.copy()
-            daily.index = daily.index.astype(str)
-            selected = daily.loc[daily.index.intersection(wanted)]
-            for ticker, row in selected.iterrows():
-                rows_by_ticker[str(ticker)].append((pd.Timestamp(day), row.to_dict()))
-            successful_days += 1
-        except Exception as exc:
-            failed_days += 1
-            print(f"[경고] ETF 전종목 시세 {date_key} 조회 실패: {exc}")
-        time.sleep(0.20)
+        if day.weekday() < 5:
+            dates.append((day, day.strftime("%Y%m%d")))
 
+    successful_days = 0
+    failed_days = 0
+    with ThreadPoolExecutor(max_workers=MARKET_HISTORY_WORKERS) as pool:
+        futures = {pool.submit(_load_or_fetch_market_day, date_key, wanted): (day, date_key)
+                   for day, date_key in dates}
+        for future in as_completed(futures):
+            day, date_key = futures[future]
+            try:
+                rows, success = future.result()
+                if success:
+                    successful_days += 1
+                for ticker, row in rows.items():
+                    rows_by_ticker[str(ticker)].append((pd.Timestamp(day), row))
+            except Exception as exc:
+                failed_days += 1
+                print(f"[경고] ETF 전종목 시세 {date_key} 조회 실패: {exc}")
+
+    _prune_market_history_cache()
     if successful_days < 150:
         raise SystemExit(
             f"[중단] ETF 전종목 시세 수집일 {successful_days}일로 부족합니다. "
@@ -140,8 +199,10 @@ def load_etf_market_history(tickers, lookback_days=380):
             index=[date for date, _ in records],
         )
     print(
-        f"[정보] ETF 전종목 일괄 시세 수집 완료: {successful_days}거래일, "
-        f"오류 {failed_days}일, 대상 ETF 시계열 {len(frames)}개"
+        f"[정보] ETF 전종목 일괄 시세 완료: {successful_days}거래일, "
+        f"오류 {failed_days}일, 병렬 {MARKET_HISTORY_WORKERS}개, "
+        f"캐시 {len(dates) - failed_days - sum(1 for _, date_key in dates if os.path.isfile(_market_day_cache_path(date_key)))}일"
+        f", 대상 ETF 시계열 {len(frames)}개"
     )
     return frames
 
