@@ -252,9 +252,9 @@ def build_reason(mom_raw, band_raw, supply_raw, smart_score, smart_available, co
 
     if smart_available:
         if smart_score >= 70:
-            phrases.append(f"재무건전성 양호({smart_score}점)")
+            phrases.append(f"재무품질 양호({smart_score}점)")
         elif smart_score <= 30:
-            phrases.append(f"재무 부진({smart_score}점)")
+            phrases.append(f"재무품질 약세({smart_score}점)")
 
     if supply_raw is not None:
         if supply_raw >= 50:
