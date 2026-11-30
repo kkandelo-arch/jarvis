@@ -1,70 +1,100 @@
 {
-  "timestamp": "2026-11-30T21:35:39.421769+00:00",
+  "timestamp": "2026-11-30T21:37:17.577633+00:00",
   "source": "KRX PDF (pykrx)",
   "scope": "10개 운용사 브랜드 표본",
   "tested": 10,
-  "success": 0,
-  "failed": 10,
+  "success": 10,
+  "failed": 0,
   "results": [
     {
       "ticker": "069500",
       "name": "KODEX 200",
       "brand": "KODEX",
-      "status": "조회실패"
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 202,
+      "weight_sum": 1.0
     },
     {
       "ticker": "102110",
       "name": "TIGER 200",
       "brand": "TIGER",
-      "status": "조회실패"
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 201,
+      "weight_sum": 1.0
     },
     {
       "ticker": "148020",
       "name": "RISE 200",
       "brand": "RISE",
-      "status": "조회실패"
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 201,
+      "weight_sum": 1.0
     },
     {
       "ticker": "0177X0",
       "name": "ACE K휴머노이드로봇산업TOP2+",
       "brand": "ACE",
-      "status": "조회실패"
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 16,
+      "weight_sum": 1.0
     },
     {
       "ticker": "455850",
       "name": "SOL AI반도체소부장",
       "brand": "SOL",
-      "status": "조회실패"
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 21,
+      "weight_sum": 1.0
     },
     {
       "ticker": "421320",
       "name": "PLUS 우주항공",
       "brand": "PLUS",
-      "status": "조회실패"
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 16,
+      "weight_sum": 1.0
     },
     {
       "ticker": "395270",
       "name": "HANARO Fn K-반도체",
       "brand": "HANARO",
-      "status": "조회실패"
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 21,
+      "weight_sum": 1.0
     },
     {
       "ticker": "0182R0",
       "name": "1Q K반도체TOP2+",
       "brand": "1Q",
-      "status": "조회실패"
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 11,
+      "weight_sum": 1.0
     },
     {
       "ticker": "410870",
       "name": "TIME K컬처액티브",
       "brand": "TIME",
-      "status": "조회실패"
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 27,
+      "weight_sum": 1.0
     },
     {
       "ticker": "200250",
       "name": "KIWOOM 인도Nifty50(합성)",
       "brand": "KIWOOM",
-      "status": "조회실패"
+      "status": "성공",
+      "as_of": "2026-12-01",
+      "row_count": 3,
+      "weight_sum": 1.0
     }
   ]
 }
