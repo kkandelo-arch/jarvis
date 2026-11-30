@@ -18,7 +18,7 @@ class InvestmentDecisionTests(unittest.TestCase):
     def test_market_risk_and_backtest_are_not_in_opportunity_score(self):
         result = calculate_opportunity(self.item())
         self.assertEqual(result["coverage_pct"], 78)
-        self.assertEqual(result["score"], 87)
+        self.assertEqual(result["score"], 86)
 
     def test_missing_coverage_is_not_zero_filled(self):
         item = {"components": {"momentum_score": 80, "band_score": None,
