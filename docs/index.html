@@ -545,7 +545,7 @@ async function loadDashboard() {
       ${itemsHtml}
     </div>`;
   } else {
-    html += `<div class="card"><p class="card-title">보유종목</p><div class="empty">등록된 보유종목이 없습니다</div></div>`;
+    html += `<div class="card"><p class="card-title">보유종목</p><button class="manage-add-btn" id="dashboardAddHoldingBtn" type="button" style="width:100%;margin:0 0 8px">＋ 보유종목 추가</button><div class="empty">등록된 보유종목이 없습니다</div></div>`;
   }
 
   // 사용자가 직접 등록한 감시종목은 가격변동 발생 여부와 관계없이 목록 표시
