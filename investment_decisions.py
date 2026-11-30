@@ -141,7 +141,9 @@ def apply_dart_scores(discovery, dart_data, now=None):
     for item in results:
         entry = score_map.get(str(item.get("ticker")))
         c = item.setdefault("components", {})
-        valid = bool(fresh and entry and _number(entry.get("coverage_pct")) is not None
+        valid = bool(fresh and entry and entry.get("dart_applicable") is True
+            and float(entry.get("dart_applicable_weight_pct") or 0) >= 30
+            and _number(entry.get("coverage_pct")) is not None
             and float(entry.get("coverage_pct")) >= DART_MIN_HOLDING_COVERAGE_PCT
             and int(entry.get("scored_holdings_count") or 0) >= DART_MIN_SCORED_HOLDINGS
             and _number(entry.get("smart_score")) is not None)
@@ -177,6 +179,10 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
         actions.append({
             "ticker": ticker, "name": h.get("name") or source.get("name", ticker),
             "holding": True, "score": result["score"], "coverage_pct": result["coverage_pct"],
+            "dart_score": source.get("components", {}).get("smart_score") if source.get("components", {}).get("smart_score_available") else None,
+            "dart_coverage_pct": source.get("components", {}).get("dart_coverage_pct"),
+            "dart_scored_holdings_count": source.get("components", {}).get("dart_scored_holdings_count"),
+            "dart_as_of": source.get("components", {}).get("dart_as_of"),
             "opportunity_action": opportunity["action"],
             "opportunity_reason": opportunity["reason"],
             "action": result["action"], "reason": result["reason"],
@@ -189,6 +195,10 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
         actions.append({
             "ticker": ticker, "name": item.get("name", ticker), "holding": False,
             "score": result["score"], "coverage_pct": result["coverage_pct"],
+            "dart_score": item.get("components", {}).get("smart_score") if item.get("components", {}).get("smart_score_available") else None,
+            "dart_coverage_pct": item.get("components", {}).get("dart_coverage_pct"),
+            "dart_scored_holdings_count": item.get("components", {}).get("dart_scored_holdings_count"),
+            "dart_as_of": item.get("components", {}).get("dart_as_of"),
             "action": result["action"], "reason": result["reason"],
         })
 
@@ -232,7 +242,7 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
     holding_actions = [x for x in actions if x["holding"]]
     return {
         "timestamp": (now or datetime.now(timezone.utc)).isoformat(),
-        "engine_version": "1.1",
+        "engine_version": "1.2",
         "market_risk_score": risk_score,
         "market_risk_is_separate_from_opportunity": True,
         "dart_is_included_when_reliable": True,

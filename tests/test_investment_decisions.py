@@ -1,5 +1,6 @@
 import unittest
-from investment_decisions import calculate_opportunity, classify_action, classify_opportunity_action, classify_holding_action, build_investment_actions
+from datetime import datetime, timezone
+from investment_decisions import calculate_opportunity, classify_action, classify_opportunity_action, classify_holding_action, build_investment_actions, apply_dart_scores
 
 
 class InvestmentDecisionTests(unittest.TestCase):
@@ -46,6 +47,42 @@ class InvestmentDecisionTests(unittest.TestCase):
         output = build_investment_actions(discovery, portfolio, [], {"composite_score": 50})
         self.assertIsNone(output["portfolio"]["target_weights"])
         self.assertEqual(output["portfolio"]["target_weight_status"], "미설정")
+
+    def test_dart_score_is_used_only_with_sufficient_coverage_and_freshness(self):
+        item = self.item(dart=False)
+        discovery = {"all_results": [item]}
+        dart = {"timestamp": "2026-11-30T10:00:00+00:00", "results": [{
+            "ticker": "123456", "smart_score": 90, "coverage_pct": 85,
+            "scored_holdings_count": 4, "dart_applicable": True,
+            "dart_applicable_weight_pct": 85
+        }]}
+        enriched, _ = apply_dart_scores(discovery, dart, now=datetime.fromisoformat("2026-11-30T11:00:00+00:00"))
+        self.assertTrue(enriched[0]["components"]["smart_score_available"])
+        result = calculate_opportunity(enriched[0])
+        self.assertEqual(result["coverage_pct"], 100)
+        self.assertEqual(result["score"], 87)
+
+    def test_low_coverage_dart_is_not_used_as_neutral_or_zero(self):
+        item = self.item(dart=False)
+        discovery = {"all_results": [item]}
+        dart = {"timestamp": "2026-11-30T10:00:00+00:00", "results": [{
+            "ticker": "123456", "smart_score": 99, "coverage_pct": 35,
+            "scored_holdings_count": 1
+        }]}
+        enriched, _ = apply_dart_scores(discovery, dart, now=datetime.fromisoformat("2026-11-30T11:00:00+00:00"))
+        self.assertFalse(enriched[0]["components"]["smart_score_available"])
+        self.assertEqual(calculate_opportunity(enriched[0])["coverage_pct"], 78)
+
+    def test_stale_dart_score_is_not_used(self):
+        item = self.item(dart=False)
+        discovery = {"all_results": [item]}
+        dart = {"timestamp": "2026-11-01T10:00:00+00:00", "results": [{
+            "ticker": "123456", "smart_score": 99, "coverage_pct": 90,
+            "scored_holdings_count": 5
+        }]}
+        enriched, _ = apply_dart_scores(discovery, dart, now=datetime.fromisoformat("2026-11-30T11:00:00+00:00"))
+        self.assertFalse(enriched[0]["components"]["smart_score_available"])
+        self.assertEqual(calculate_opportunity(enriched[0])["coverage_pct"], 78)
 
 
 if __name__ == "__main__":

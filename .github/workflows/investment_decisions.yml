@@ -10,6 +10,8 @@ on:
       - "data/portfolio_snapshot.json"
       - "data/risk_score.json"
       - "data/holdings.json"
+      - "data/dart_smart_scores.json"
+      - "dart_smart_score.py"
       - ".github/workflows/investment_decisions.yml"
       - ".github/workflows/etf_discovery.yml"
   schedule:

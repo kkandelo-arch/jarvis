@@ -1,9 +1,22 @@
 name: DC 자비스 DART 스마트발굴
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "dart_smart_score.py"
+      - "investment_decisions.py"
+      - "data/holdings.json"
+      - "build_dart_corp_map.py"
+      - ".github/workflows/dart_smart_score.yml"
   schedule:
     - cron: "0 8 * * 1-5"   # 평일 한국시간 17:00
   workflow_dispatch: {}
+
+concurrency:
+  group: dart-smart-score-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -23,11 +36,13 @@ jobs:
           KRX_PW: ${{ secrets.KRX_PW }}
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
         run: python dart_smart_score.py
+      - name: 최신 DART 지표 반영 투자 의견 재생성
+        run: python investment_decisions.py
       - name: 결과 커밋
         run: |
           git config user.name "dc-jarvis-bot"
           git config user.email "actions@github.com"
-          git add data/dart_smart_scores.json
+          git add data/dart_smart_scores.json data/investment_actions.json
           git diff --cached --quiet || git commit -m "DART 스마트발굴 결과 자동 갱신"
           git pull --no-rebase -X ours
           git push
