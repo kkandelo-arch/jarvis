@@ -17,6 +17,7 @@ DART_FINANCIAL_URL = "https://opendart.fss.or.kr/api/fnlttSinglAcntAll.json"
 
 TOP_N_HOLDINGS = 5
 REQUEST_DELAY_SEC = 0.3
+DART_FINANCIAL_CACHE = {}
 
 CUR_YEAR = datetime.now().year
 REPORT_ATTEMPTS = [
@@ -97,6 +98,8 @@ def parse_amount(raw):
 
 
 def get_net_income_growth(corp_code, corp_name, debug_shown):
+    if corp_code in DART_FINANCIAL_CACHE:
+        return DART_FINANCIAL_CACHE[corp_code]
     for year, reprt_code in REPORT_ATTEMPTS:
         for fs_div in FS_DIV_ATTEMPTS:
             try:
@@ -135,12 +138,15 @@ def get_net_income_growth(corp_code, corp_name, debug_shown):
                 # 개별 종목 단위에서 먼저 상한선을 씌워 가중평균 왜곡을 방지
                 growth_pct = max(-100, min(300, growth_pct))
                 period_label = f"{year}년 보고서{reprt_code} {fs_div} ({row.get('thstrm_nm')} vs {row.get('frmtrm_nm')})"
-                return round(growth_pct, 2), period_label
+                result = (round(growth_pct, 2), period_label)
+                DART_FINANCIAL_CACHE[corp_code] = result
+                return result
 
             except Exception as e:
                 print(f"[경고] {corp_code} DART 조회 실패({year}/{reprt_code}/{fs_div}): {e}")
                 continue
 
+    DART_FINANCIAL_CACHE[corp_code] = (None, None)
     return None, None
 
 
@@ -167,11 +173,23 @@ def main():
                 continue
 
             holding_scores = []
-            for stock_code, weight in holdings:
-                corp_info = corp_map.get(stock_code)
-                if not corp_info:
-                    print(f"[정보] {etf_name} 구성종목 {stock_code} DART 매핑 없음(상장사 아닐 수 있음), 스킵")
-                    continue
+            dart_eligible = [(stock_code, weight, corp_map.get(stock_code)) for stock_code, weight in holdings]
+            dart_eligible = [(code, weight, info) for code, weight, info in dart_eligible if info]
+            total_top_weight = sum(weight for _, weight in holdings)
+            eligible_weight = sum(weight for _, weight, _ in dart_eligible)
+            applicable_weight_pct = round(eligible_weight / total_top_weight * 100, 1) if total_top_weight else 0
+            if not dart_eligible:
+                results.append({
+                    "ticker": etf_ticker, "name": etf_name, "smart_score": None,
+                    "weighted_avg_growth_pct": None, "scored_holdings_count": 0,
+                    "coverage_pct": 0, "top_holdings_count": len(holdings),
+                    "dart_applicable": False, "dart_applicable_weight_pct": 0,
+                    "holdings": [], "status": "DART 비적용: 국내 DART 대상 구성종목 없음"
+                })
+                print(f"[정보] {etf_name}({etf_ticker}) 국내 DART 대상 구성종목 없음")
+                continue
+
+            for stock_code, weight, corp_info in dart_eligible:
 
                 growth_pct, source = get_net_income_growth(
                     corp_info["corp_code"], corp_info["corp_name"], debug_shown
@@ -194,12 +212,19 @@ def main():
                 print(f"[디버그] {corp_info['corp_name']} 사용된 기준: {source}, 증가율 {growth_pct}%")
 
             if not holding_scores:
-                print(f"[경고] {etf_name}({etf_ticker}) 유효한 재무데이터 없음, 스킵")
+                results.append({
+                    "ticker": etf_ticker, "name": etf_name, "smart_score": None,
+                    "weighted_avg_growth_pct": None, "scored_holdings_count": 0,
+                    "coverage_pct": 0, "top_holdings_count": len(holdings),
+                    "dart_applicable": applicable_weight_pct >= 30,
+                    "dart_applicable_weight_pct": applicable_weight_pct,
+                    "holdings": [], "status": "DART 대상 종목의 재무데이터 미확보"
+                })
+                print(f"[경고] {etf_name}({etf_ticker}) 유효한 재무데이터 없음")
                 continue
 
-            total_top_weight = sum(weight for _, weight in holdings)
             scored_weight = sum(h["weight"] for h in holding_scores)
-            coverage_pct = round(scored_weight / total_top_weight * 100, 1) if total_top_weight else 0
+            coverage_pct = round(scored_weight / eligible_weight * 100, 1) if eligible_weight else 0
             total_weight = scored_weight
             weighted_growth = sum(
                 h["net_income_growth_pct"] * (h["weight"] / total_weight) for h in holding_scores
@@ -215,7 +240,10 @@ def main():
                     "scored_holdings_count": len(holding_scores),
                     "coverage_pct": coverage_pct,
                     "top_holdings_count": len(holdings),
+                    "dart_applicable": applicable_weight_pct >= 30,
+                    "dart_applicable_weight_pct": applicable_weight_pct,
                     "report_periods": sorted({h["source"] for h in holding_scores}),
+                    "status": "정상" if coverage_pct >= 60 and len(holding_scores) >= 2 and applicable_weight_pct >= 30 else "커버리지 부족",
                     "holdings": holding_scores,
                 }
             )
