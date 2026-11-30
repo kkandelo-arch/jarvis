@@ -29,23 +29,53 @@ REPORT_ATTEMPTS = [
 ]
 FS_DIV_ATTEMPTS = ["CFS", "OFS"]
 
+def select_fundamental_candidates(discovery):
+    """1차 발굴 결과 중 매수후보와 점수 60점 이상 관심종목만 심층 재무분석 대상으로 선택."""
+    selected = []
+    for item in (discovery or {}).get("all_results", []):
+        decision = str(item.get("decision") or "")
+        score = amount(item.get("adjusted_score"))
+        if decision == "매수후보" or (decision == "관심종목" and score is not None and score >= 60):
+            selected.append(item)
+    return selected
+
+
 def load_universe():
     universe, seen = [], set()
+
+    def add_items(items, source):
+        added = 0
+        for item in items if isinstance(items, list) else []:
+            ticker = str(item.get("ticker") or "").strip()
+            if not ticker or ticker in seen:
+                continue
+            universe.append((ticker, item.get("name") or ticker))
+            seen.add(ticker)
+            added += 1
+        print(f"[정보] {source}: {added}개 추가")
+        return added
+
     for path, key in [("data/etf_top30.json", "top30"), ("data/holdings.json", None)]:
         try:
             with open(path, "r", encoding="utf-8") as f:
                 data = json.load(f)
-            items = data.get(key, []) if key else data
-            for item in items if isinstance(items, list) else []:
-                ticker = str(item.get("ticker") or "").strip()
-                if ticker and ticker not in seen:
-                    universe.append((ticker, item.get("name") or ticker))
-                    seen.add(ticker)
+            add_items(data.get(key, []) if key else data, path)
         except FileNotFoundError:
             continue
         except Exception as exc:
             print(f"[경고] {path} 로드 실패: {exc}")
-    print(f"[정보] DART 분석 ETF {len(universe)}개")
+
+    try:
+        with open("data/etf_discovery.json", "r", encoding="utf-8") as f:
+            discovery = json.load(f)
+        candidates = select_fundamental_candidates(discovery)
+        add_items(candidates, "1차 발굴 매수후보/관심종목")
+    except FileNotFoundError:
+        print("[정보] 1차 ETF 발굴 결과가 없어 후보 심층분석은 건너뜁니다.")
+    except Exception as exc:
+        print(f"[경고] data/etf_discovery.json 로드 실패: {exc}")
+
+    print(f"[정보] DART/SEC 심층분석 ETF {len(universe)}개")
     return universe
 
 def load_corp_map():
@@ -411,7 +441,9 @@ def main():
                 "holdings": [], "status": f"수집 오류: {type(exc).__name__}"})
 
     output = {"timestamp": datetime.now(timezone.utc).isoformat(),
-              "engine_version": "2.3", "scoring_model": "financial_quality_v3_all_holdings_multi_market",
+              "engine_version": "2.4", "scoring_model": "financial_quality_v3_all_holdings_multi_market",
+              "analysis_scope": "보유 ETF + 거래대금 상위 30개 + 1차 발굴 매수후보/고득점 관심종목",
+              "candidate_rule": "매수후보 전체 및 adjusted_score 60점 이상 관심종목",
               "freshness_rule_days": 180, "scored_count": len(results), "results": results}
     os.makedirs("data", exist_ok=True)
     temp = "data/dart_smart_scores.json.tmp"
