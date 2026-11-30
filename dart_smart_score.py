@@ -118,12 +118,19 @@ def get_net_income_growth(corp_code, corp_name, debug_shown):
                     debug_shown[0] = True
 
                 if data.get("status") != "000":
+                    print(f"[DART 조회상태] {corp_name} {year}/{reprt_code}/{fs_div}: {data.get('status')} {data.get('message', '')}")
                     continue
 
                 rows = [r for r in data.get("list", []) if r.get("account_nm") == "당기순이익"]
                 if not rows:
                     rows = [r for r in data.get("list", []) if "당기순이익" in (r.get("account_nm") or "")]
                 if not rows:
+                    # 3분기 보고서에서는 '분기순이익' 명칭으로 제공되는 회사가 있어 보완
+                    rows = [r for r in data.get("list", []) if "분기순이익" in (r.get("account_nm") or "")]
+                if not rows:
+                    if reprt_code == "11014":
+                        account_names = sorted({r.get("account_nm", "") for r in data.get("list", []) if r.get("account_nm")})
+                        print(f"[DART 3분기 계정 미확인] {corp_name}: 계정명 일부={account_names[:18]}")
                     continue
 
                 row = rows[0]
@@ -131,6 +138,12 @@ def get_net_income_growth(corp_code, corp_name, debug_shown):
                 prev_term = parse_amount(row.get("frmtrm_amount"))
 
                 if this_term is None or prev_term is None or prev_term == 0:
+                    if reprt_code == "11014":
+                        print(
+                            f"[DART 3분기 금액 미사용] {corp_name}: "
+                            f"계정={row.get('account_nm')}, 당기={row.get('thstrm_amount')}, "
+                            f"전기={row.get('frmtrm_amount')}"
+                        )
                     continue
 
                 growth_pct = (this_term - prev_term) / abs(prev_term) * 100
@@ -169,7 +182,21 @@ def main():
         try:
             holdings = get_top_holdings(etf_ticker)
             if not holdings:
-                print(f"[경고] {etf_name}({etf_ticker}) 구성종목 조회 실패, 스킵")
+                print(f"[경고] {etf_name}({etf_ticker}) 구성종목 조회 실패: DART 점수 미산출로 결과에 보존")
+                results.append({
+                    "ticker": etf_ticker,
+                    "name": etf_name,
+                    "smart_score": None,
+                    "weighted_avg_growth_pct": None,
+                    "scored_holdings_count": 0,
+                    "coverage_pct": 0,
+                    "top_holdings_count": 0,
+                    "dart_applicable": None,
+                    "dart_applicable_weight_pct": None,
+                    "report_periods": [],
+                    "holdings": [],
+                    "status": "구성종목 데이터 미확보: DART 점수 미반영"
+                })
                 continue
 
             holding_scores = []
