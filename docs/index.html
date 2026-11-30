@@ -240,7 +240,8 @@
 
 <header>
   <h1>📈 DC 자비스</h1>
-  <div style="display:flex;gap:6px">
+  <div style="display:flex;gap:6px;align-items:center">
+    <button class="manage-btn primary" id="quickAddHoldingBtn" type="button">＋ 보유종목 추가</button>
     <button class="icon-btn" id="refreshBtn" title="새로고침">🔄</button>
     <button class="icon-btn" id="manageBtn" title="종목 관리">📋</button>
     <button class="icon-btn" id="bellBtn" title="알림 설정">🔔</button>
@@ -284,6 +285,15 @@
     <button id="chatSendBtn">➤</button>
   </div>
 </div>
+<div id="stockDetailOverlay" aria-hidden="true" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:450;align-items:flex-end;justify-content:center;padding:12px">
+  <section role="dialog" aria-modal="true" aria-labelledby="stockDetailTitle" style="background:var(--card);color:var(--text);width:100%;max-width:640px;max-height:82vh;overflow:auto;border-radius:16px;padding:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <div><h2 id="stockDetailTitle" style="margin:0;font-size:18px">종목 상세</h2><div id="stockDetailTicker" class="item-reason"></div></div>
+      <button class="icon-btn" id="closeStockDetailBtn" type="button" aria-label="상세 닫기">✕</button>
+    </div>
+    <div id="stockDetailContent" style="margin-top:14px"></div>
+  </section>
+</div>
 <div id="manageOverlay">
   <div id="manageHeader">
     <h2>📋 종목 관리</h2>
@@ -294,7 +304,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-11-28-02"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-11-30-06"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -469,7 +479,7 @@ async function loadDashboard() {
     fetchJson("risk_alerts.json"),
     fetchJson("system_health.json"),
     fetchJson("backtest_result.json"),
-    fetchJson("holdings.json"),
+    loadHoldings(),
     fetchJson("custom_universe.json"),
     fetchJson("etf_top30.json"),
   ]);
@@ -516,9 +526,9 @@ async function loadDashboard() {
     const totalPnl = totalEval-totalCost;
     const totalPct = totalCost>0 ? Math.round(totalPnl/totalCost*10000)/100 : null;
     const itemsHtml = rows.map(it => `
-      <div class="item-row">
+      <div class="item-row stock-open-row" data-ticker="${it.ticker}" data-name="${it.name}" role="button" tabindex="0" aria-label="${it.name} 상세보기" style="cursor:pointer">
         <div>
-          <div class="item-name">${it.name}</div>
+          <div class="item-name">${it.name} <span style="color:var(--blue);font-size:10px">상세보기 ›</span></div>
           <div class="item-reason">${it.ticker} · ${it.quantity}주 · 평단 ${fmtNum(it.avg_price)}원</div>
           <div class="item-reason">${it.currentPrice !== null ? `현재 ${fmtNum(it.currentPrice)}원${it.hasLive ? " (실시간)" : " (최근 저장값)"}` : "현재가 조회 대기 · 보유정보는 정상 등록됨"}</div>
         </div>
@@ -530,11 +540,12 @@ async function loadDashboard() {
     `).join("");
     html += `<div class="card">
       <p class="card-title">보유종목 (${rows.length}개) <span>${liveData ? liveBadge(liveData.fetched_at) : "🕐 현재가 확인 중"}</span></p>
+      <button class="manage-add-btn" id="dashboardAddHoldingBtn" type="button" style="width:100%;margin:0 0 8px">＋ 보유종목 추가</button>
       ${pricedRows.length ? `<div class="risk-score"><span class="num ${totalPct !== null ? pnlClass(totalPct) : ""}">${totalPct !== null ? pnlSign(totalPct) : "-"}</span><span style="color:var(--text-sub);font-size:13px">${totalPct !== null ? (totalPnl>=0?"+":"")+fmtNum(Math.round(totalPnl))+"원" : "평가 미확정"}</span></div><div style="font-size:12px;color:var(--text-sub);margin-top:2px">확인된 ${pricedRows.length}/${rows.length}개 종목 기준 평가금액 ${fmtNum(totalEval)}원</div>` : ""}
       ${itemsHtml}
     </div>`;
   } else {
-    html += `<div class="card"><p class="card-title">보유종목</p><div class="empty">등록된 보유종목이 없습니다</div></div>`;
+    html += `<div class="card"><p class="card-title">보유종목</p><button class="manage-add-btn" id="dashboardAddHoldingBtn" type="button" style="width:100%;margin:0 0 8px">＋ 보유종목 추가</button><div class="empty">등록된 보유종목이 없습니다</div></div>`;
   }
 
   // 사용자가 직접 등록한 감시종목은 가격변동 발생 여부와 관계없이 목록 표시
@@ -545,7 +556,7 @@ async function loadDashboard() {
     <p class="card-title">감시종목 (${watchRows.length}개)</p>
     <div class="item-reason" style="margin-bottom:8px">직접 등록 ${customWatch.length}개 · 기본 분산 감시목록 ${defaultWatch.length}개</div>
     <div class="item-reason" style="margin-bottom:8px">기본 목록은 거래대금 상위 후보에서 동일 기초지수·테마 중복과 단일 카테고리 쏠림을 줄여 선정합니다. 매수 추천 순위가 아닙니다.</div>
-    ${watchRows.length ? watchRows.map(w => `<div class="item-row"><div><div class="item-name">${w.name}</div><div class="item-reason">${w.ticker}${customWatch.some(c=>c.ticker===w.ticker) ? " · 직접 등록" : " · " + (w.category || "기본 감시")}</div></div></div>`).join("") : '<div class="empty">등록된 감시종목이 없습니다</div>'}
+    ${watchRows.length ? watchRows.map(w => `<div class="item-row stock-open-row" data-ticker="${w.ticker}" data-name="${w.name}" role="button" tabindex="0" aria-label="${w.name} 상세보기" style="cursor:pointer"><div><div class="item-name">${w.name} <span style="color:var(--blue);font-size:10px">상세보기 ›</span></div><div class="item-reason">${w.ticker}${customWatch.some(c=>c.ticker===w.ticker) ? " · 직접 등록" : " · " + (w.category || "기본 감시")}</div></div></div>`).join("") : '<div class="empty">등록된 감시종목이 없습니다</div>'}
   </div>`;
 
   // ② 리밸런싱 검토 (보유종목 최우선 정렬)
@@ -555,7 +566,7 @@ async function loadDashboard() {
 
     if (rebal.length > 0) {
       let rebalHtml = rebal.map(a => `
-        <div class="item-row">
+        <div class="item-row stock-open-row" data-ticker="${a.ticker || ""}" data-name="${a.name || ""}" role="button" tabindex="0" style="cursor:pointer">
           <div>
             <div class="item-name" style="font-size:13px">${a.name}</div>
             <div class="item-reason">${a.message.replace(a.name, "").trim()}</div>
@@ -584,7 +595,7 @@ async function loadDashboard() {
       .sort((a, b) => (levelOrder[a.level] ?? 9) - (levelOrder[b.level] ?? 9));
 
     const rowHtml = (a) => `
-      <div class="item-row">
+      <div class="item-row stock-open-row" data-ticker="${a.ticker || ""}" data-name="${a.name || a.message || ""}" role="button" tabindex="0" style="cursor:pointer">
         <div>
           <div class="item-name" style="font-weight:400;font-size:13px">${a.message}</div>
         </div>
@@ -643,51 +654,90 @@ async function loadDashboard() {
     const dartPeriodTags = (r) => {
       const c = r.components || {};
       const periods = c.dart_financial_report_periods || [];
-      if (!periods.length) return '<span class="tag">DART 실적자료 미확보</span>';
-      const date = c.dart_financial_data_as_of ? ` · 최근 접수 ${c.dart_financial_data_as_of}` : "";
+      const status = c.dart_analysis_status || "DART 결과 미확보";
+      const reason = c.dart_analysis_reason ? ` · ${c.dart_analysis_reason}` : "";
+      const score = c.dart_smart_score_reference != null
+        ? ` · DART 참고점수 ${c.dart_smart_score_reference}${c.dart_score_capped ? " (상한/하한 적용)" : ""}`
+        : " · 점수 산출 보류";
+      const date = c.dart_financial_data_as_of
+        ? ` · 최근 접수 ${c.dart_financial_data_as_of}${c.dart_oldest_financial_data_as_of ? " ~ 오래된 접수 " + c.dart_oldest_financial_data_as_of : ""}`
+        : "";
+      const growth = c.dart_weighted_avg_growth_pct != null
+        ? ` · 비교가능 종목 가중 순이익 성장률 ${c.dart_weighted_avg_growth_pct > 0 ? "+" : ""}${c.dart_weighted_avg_growth_pct}%`
+        : "";
       const scope = c.dart_analysis_scope ? ` · ${c.dart_analysis_scope}` : "";
-      const coverage = c.dart_scored_weight_coverage_pct != null
-        ? ` · ETF 전체 대비 실적분석 비중 ${c.dart_scored_weight_coverage_pct}%` : "";
       const topCoverage = c.dart_top_n_weight_coverage_pct != null
-        ? ` · 상위 구성종목 비중 ${c.dart_top_n_weight_coverage_pct}%` : "";
-      return `<span class="tag">실적기준 ${periods.join(" / ")}${date}${scope}${topCoverage}${coverage}</span>`;
+        ? ` · 상위 5개 편입비중 ${c.dart_top_n_weight_coverage_pct}%` : "";
+      const financialCoverage = c.dart_financial_data_weight_coverage_pct != null
+        ? ` · 재무자료 확보비중 ${c.dart_financial_data_weight_coverage_pct}%` : "";
+      const comparableCoverage = c.dart_growth_comparable_weight_coverage_pct != null
+        ? ` · 성장률 비교가능 비중 ${c.dart_growth_comparable_weight_coverage_pct}%` : "";
+      const periodText = periods.length ? ` · 실적기준 ${periods.join(" / ")}` : "";
+      return `<span class="tag">DART ${status}${score}${growth}${periodText}${date}${scope}${topCoverage}${financialCoverage}${comparableCoverage}${reason}</span>`;
+    };
+    const metric = (label, value, suffix = "") => `
+      <div class="component-row"><span class="component-label">${label}</span><span class="component-value">${value == null ? "자료없음" : value + suffix}</span></div>`;
+    const etfDetailHtml = (r) => {
+      const c = r.components || {};
+      const risk = r.market_risk || {};
+      const bt = r.backtest_validation || {};
+      const pct = (v) => v == null ? null : (v > 0 ? "+" : "") + v + "%";
+      return `<div class="etf-detail" style="display:none;padding:10px 8px 14px;background:#f8fafc;border-top:1px solid var(--border)">
+        <div style="font-weight:700;margin-bottom:6px">종목별 분석 근거</div>
+        ${metric("판정 / 기회점수", r.decision, r.opportunity_score == null ? "" : " · " + r.opportunity_score + "점")}
+        ${metric("데이터 충족률", r.coverage_pct, "%")}
+        ${metric("20일 가격 모멘텀", pct(c.momentum_20d_pct))}
+        ${metric("60일 추세", pct(c.trend_60d_pct))}
+        ${metric("기관 순매수", c.institution_net_buy_value == null ? null : fmtNum(c.institution_net_buy_value), "원")}
+        ${metric("외국인 순매수", c.foreign_net_buy_value == null ? null : fmtNum(c.foreign_net_buy_value), "원")}
+        ${metric("기관·외국인 합산 순매수 / 거래대금", pct(c.supply_flow_ratio_pct))}
+        ${metric("거래량 배율 (최근 5일 / 직전 20일)", c.volume_ratio_5d_20d, "배")}
+        ${metric("20일 모멘텀 점수", c.momentum_20d_score, "점")}
+        ${metric("60일 추세 점수", c.trend_60d_score, "점")}
+        ${metric("수급 점수", c.supply_flow_score, "점")}
+        ${metric("거래량 점수", c.volume_score, "점")}
+        ${metric("시장 위험도 (별도 지표)", risk.level, risk.score == null ? "" : " · " + risk.score + "점")}
+        ${metric("DART 분석 상태", c.dart_analysis_status)}
+        ${metric("DART 실적 기준", (c.dart_financial_report_periods || []).join(" / ") || null)}
+        ${metric("DART 비교가능 편입비중", c.dart_growth_comparable_weight_coverage_pct, "%")}
+        ${metric("DART 재무자료 확보비중", c.dart_financial_data_weight_coverage_pct, "%")}
+        ${metric("DART 가중 순이익 성장률", pct(c.dart_weighted_avg_growth_pct))}
+        ${metric("DART 자료 기준일", c.dart_financial_data_as_of)}
+        ${metric("백테스트 검증", bt.label, bt.sample_count == null ? "" : " · " + bt.sample_count + "건")}
+        <div style="font-size:12px;color:var(--text-sub);margin-top:8px;line-height:1.5"><strong>판정 사유</strong><br>${r.reason || "제공된 사유 없음"}<br><br><strong>DART 참고 사유</strong><br>${c.dart_analysis_reason || "DART 분석 자료 없음"}</div>
+        <div style="font-size:10px;color:var(--text-sub);margin-top:8px">기회점수와 DART 재무분석은 별도 지표입니다. 데이터가 없는 항목은 추정하지 않습니다.</div>
+      </div>`;
     };
     let topHtml = discovery.top5.map(r => `
-      <div class="item-row">
-        <div>
-          <div class="item-name">${r.name}</div>
-          <div class="item-reason" style="color:var(--text-sub);font-size:11px">${scoreText(r)}</div>
-          <div class="item-reason">${r.reason || ""}</div>
-          <div class="tag-row">${validationBadge(r)}
-            ${dartPeriodTags(r)}
-            ${r.origin ? `<span class="tag">${r.origin}</span>` : ""}
-            ${["기관","외국인"].includes(r.leading_actor) ? `<span class="tag">${r.leading_actor} 주도</span>` : ""}
-            ${r.volume_evaluation ? `<span class="tag">거래량 ${r.volume_evaluation}</span>` : ""}
-          </div>
-        </div>
-        <span class="badge ${r.decision}">${r.decision}</span>
-      </div>`).join("");
-    let allHtml = "";
-    if (discovery.all_results && discovery.all_results.length > 0) {
-      allHtml = discovery.all_results.map((r, i) => `
-        <div class="all-item">
-          <div class="compact-row" data-idx="${i}" style="cursor:pointer">
-            <span>${r.name} <span style="color:var(--text-sub)">▾</span></span>
-            <span style="display:flex;gap:6px;align-items:center">
-              ${r.opportunity_score == null ? "점수없음" : r.opportunity_score + "점"}
-              <span class="badge ${r.decision}" style="font-size:10px;padding:2px 8px">${r.decision}</span>
-            </span>
-          </div>
-          <div class="all-detail" data-detail="${i}" style="display:none;padding:8px 4px 12px;font-size:12px;color:var(--text-sub)">
-            <div style="margin-bottom:6px">${r.reason || ""}</div>
+      <div class="etf-item">
+        <div class="item-row etf-detail-toggle" data-ticker="${r.ticker || ""}" style="cursor:pointer">
+          <div>
+            <div class="item-name">${r.name} <span style="font-size:10px;color:var(--blue)">상세보기 ▾</span></div>
+            <div class="item-reason" style="color:var(--text-sub);font-size:11px">${scoreText(r)}</div>
+            <div class="item-reason">${r.reason || ""}</div>
             <div class="tag-row">${validationBadge(r)}
               ${dartPeriodTags(r)}
-              <span class="tag">데이터 충족률 ${r.coverage_pct ?? 0}%</span>
               ${r.origin ? `<span class="tag">${r.origin}</span>` : ""}
               ${["기관","외국인"].includes(r.leading_actor) ? `<span class="tag">${r.leading_actor} 주도</span>` : ""}
               ${r.volume_evaluation ? `<span class="tag">거래량 ${r.volume_evaluation}</span>` : ""}
             </div>
           </div>
+          <span class="badge ${r.decision}">${r.decision}</span>
+        </div>
+        ${etfDetailHtml(r)}
+      </div>`).join("");
+    let allHtml = "";
+    if (discovery.all_results && discovery.all_results.length > 0) {
+      allHtml = discovery.all_results.map(r => `
+        <div class="all-item etf-item">
+          <div class="compact-row etf-detail-toggle" data-ticker="${r.ticker || ""}" style="cursor:pointer">
+            <span>${r.name} <span style="color:var(--blue)">상세보기 ▾</span></span>
+            <span style="display:flex;gap:6px;align-items:center">
+              ${r.opportunity_score == null ? "점수없음" : r.opportunity_score + "점"}
+              <span class="badge ${r.decision}" style="font-size:10px;padding:2px 8px">${r.decision}</span>
+            </span>
+          </div>
+          ${etfDetailHtml(r)}
         </div>`).join("");
     }
     html += `<div class="card">
@@ -769,6 +819,13 @@ async function loadDashboard() {
   }
 
   document.getElementById("main").innerHTML = html || `<div class="empty">데이터를 불러올 수 없습니다.</div>`;
+  window.__dashboardDetailIndex = {
+    discovery: discovery || {},
+    holdings: Array.isArray(holdingsConfig) ? holdingsConfig : [],
+    watchlist: Array.isArray(watchlistConfig) ? watchlistConfig : [],
+    top30: Array.isArray(top30Config?.top30) ? top30Config.top30 : [],
+    alerts: Array.isArray(alerts?.alerts) ? alerts.alerts : []
+  };
 
   const toggleBtn = document.getElementById("toggleAllBtn");
   if (toggleBtn) {
@@ -780,18 +837,19 @@ async function loadDashboard() {
     });
   }
 
-  const allResultsBox = document.getElementById("allResultsBox");
-  if (allResultsBox) {
-    allResultsBox.addEventListener("click", (e) => {
-      const row = e.target.closest(".compact-row");
+  const etfDetailRoot = document.getElementById("main");
+  if (etfDetailRoot) {
+    etfDetailRoot.addEventListener("click", (e) => {
+      const row = e.target.closest(".etf-detail-toggle");
       if (!row) return;
-      const idx = row.dataset.idx;
-      const detail = allResultsBox.querySelector(`[data-detail="${idx}"]`);
-      if (!detail) return;
+      const detail = row.nextElementSibling;
+      if (!detail || !detail.classList.contains("etf-detail")) return;
       const open = detail.style.display !== "none";
       detail.style.display = open ? "none" : "block";
-      const arrow = row.querySelector("span span");
-      if (arrow) arrow.textContent = open ? "▾" : "▴";
+      const label = row.querySelector(".item-name span");
+      if (label) label.textContent = open ? "상세보기 ▾" : "상세접기 ▴";
+      const compactLabel = row.querySelector("span span");
+      if (compactLabel && !label) compactLabel.textContent = open ? "상세보기 ▾" : "상세접기 ▴";
     });
   }
 
@@ -837,6 +895,106 @@ document.getElementById("refreshBtn").addEventListener("click", async () => {
 });
 
 loadDashboard();
+
+// 모든 보유/감시 종목 행에서 동일한 상세 패널을 엽니다.
+function openStockDetail(ticker, name) {
+  const index = window.__dashboardDetailIndex || {};
+  const discovery = index.discovery || {};
+  const records = [...(discovery.top5 || []), ...(discovery.all_results || [])];
+  const analysis = records.find((item) => String(item.ticker) === String(ticker));
+  const holding = (index.holdings || []).find((item) => String(item.ticker) === String(ticker));
+  const alert = (index.alerts || []).find((item) => String(item.ticker) === String(ticker));
+  const overlay = document.getElementById("stockDetailOverlay");
+  const content = document.getElementById("stockDetailContent");
+  document.getElementById("stockDetailTitle").textContent = name || analysis?.name || holding?.name || ticker;
+  document.getElementById("stockDetailTicker").textContent = ticker;
+  content.replaceChildren();
+
+  const addLine = (label, value) => {
+    if (value === undefined || value === null || value === "") return;
+    const row = document.createElement("div");
+    row.className = "component-row";
+    const left = document.createElement("span");
+    left.className = "component-label";
+    left.textContent = label;
+    const right = document.createElement("span");
+    right.className = "component-value";
+    right.textContent = String(value);
+    row.append(left, right);
+    content.appendChild(row);
+  };
+  if (holding) {
+    addLine("보유 수량", `${holding.quantity ?? "-"}주`);
+    addLine("평균 매수가", holding.avg_price == null ? null : `${fmtNum(Number(holding.avg_price))}원`);
+  }
+  if (analysis) {
+    addLine("기회 판정", analysis.decision);
+    addLine("기회 점수", analysis.opportunity_score == null ? "산출 불가" : `${analysis.opportunity_score}점`);
+    addLine("데이터 충족률", analysis.coverage_pct == null ? null : `${analysis.coverage_pct}%`);
+    addLine("분석 기준일", analysis.as_of || analysis.timestamp || discovery.timestamp);
+    addLine("분석 요약", analysis.reason);
+    const components = analysis.components || {};
+    addLine("20일 모멘텀", components.momentum_20d_pct == null ? null : `${components.momentum_20d_pct}%`);
+    addLine("60일 추세", components.trend_60d_pct == null ? null : `${components.trend_60d_pct}%`);
+    addLine("기관 순매수", components.institution_net_buy_value == null ? null : `${fmtNum(Number(components.institution_net_buy_value))}원`);
+    addLine("외국인 순매수", components.foreign_net_buy_value == null ? null : `${fmtNum(Number(components.foreign_net_buy_value))}원`);
+    addLine("DART 분석 상태", components.dart_analysis_status);
+    addLine("DART 자료 기준일", components.dart_financial_data_as_of);
+    addLine("판정 사유", analysis.reason);
+  }
+  if (alert) addLine("최근 경보", alert.message || alert.level);
+  if (!holding && !analysis && !alert) {
+    const note = document.createElement("p");
+    note.className = "item-reason";
+    note.textContent = "현재 저장된 상세 분석 자료는 없습니다. 종목 기본 정보와 상세 데이터가 확보되면 이 화면에 표시됩니다.";
+    content.appendChild(note);
+  }
+  overlay.style.display = "flex";
+  overlay.setAttribute("aria-hidden", "false");
+}
+const mainRoot = document.getElementById("main");
+mainRoot.addEventListener("click", (event) => {
+  const row = event.target.closest(".stock-open-row");
+  if (row) openStockDetail(row.dataset.ticker, row.dataset.name);
+});
+mainRoot.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  const row = event.target.closest(".stock-open-row");
+  if (!row) return;
+  event.preventDefault();
+  openStockDetail(row.dataset.ticker, row.dataset.name);
+});
+const detailOverlay = document.getElementById("stockDetailOverlay");
+document.getElementById("closeStockDetailBtn").addEventListener("click", () => {
+  detailOverlay.style.display = "none";
+  detailOverlay.setAttribute("aria-hidden", "true");
+});
+detailOverlay.addEventListener("click", (event) => {
+  if (event.target === detailOverlay) {
+    detailOverlay.style.display = "none";
+    detailOverlay.setAttribute("aria-hidden", "true");
+  }
+});
+
+// 대시보드 상단에서 바로 신규 보유종목 등록창을 엽니다.
+document.getElementById("dashboardAddHoldingBtn")?.addEventListener("click", () => {
+  document.getElementById("quickAddHoldingBtn").click();
+});
+document.getElementById("quickAddHoldingBtn").addEventListener("click", async () => {
+  const button = document.getElementById("quickAddHoldingBtn");
+  button.disabled = true;
+  try {
+    manageOverlay.classList.add("open");
+    await ensureMasterList();
+    await renderManagePanel();
+    document.getElementById("add-form")?.classList.add("open");
+    document.getElementById("add-search")?.focus();
+  } catch (error) {
+    showToast("보유종목 등록 화면을 열지 못했습니다: " + (error.message || error), true);
+  } finally {
+    button.disabled = false;
+  }
+});
 
 // ===== 알림 구독 로직 (기존 로직 그대로, 오버레이 안으로 이동) =====
 function urlBase64ToUint8Array(base64String) {
@@ -983,7 +1141,13 @@ let selectedStock = { add: null, watchAdd: null };
 async function ensureMasterList() {
   if (!etfMasterList) {
     const data = await fetchJson("etf_master_list.json");
-    etfMasterList = data?.etfs || [];
+    if (!Array.isArray(data?.etfs) || data.etfs.length === 0) {
+      throw new Error("ETF 종목목록을 불러오지 못했습니다. 네트워크와 종목목록 갱신 상태를 확인해주세요.");
+    }
+    etfMasterList = data.etfs.filter((item) =>
+      item && typeof item.ticker === "string" && typeof item.name === "string"
+    );
+    if (etfMasterList.length === 0) throw new Error("검색 가능한 ETF 종목이 없습니다.");
   }
   return etfMasterList;
 }
@@ -1041,14 +1205,41 @@ function showSelectedStock(key, selectedElId, searchElId, resultsElId) {
   resultsEl.innerHTML = "";
 }
 
-document.getElementById("manageBtn").addEventListener("click", () => {
+document.getElementById("manageBtn").addEventListener("click", async () => {
   manageOverlay.classList.add("open");
-  ensureMasterList();
-  renderManagePanel();
+  manageBody.innerHTML = `<div class="loading">종목목록과 보유종목을 불러오는 중...</div>`;
+  try {
+    await ensureMasterList();
+    await renderManagePanel();
+  } catch (err) {
+    manageBody.innerHTML = `<div class="empty">종목목록을 불러오지 못했습니다.<br>${String(err.message || err)}</div>`;
+    showToast("종목 검색 준비 실패: " + (err.message || err), true);
+  }
 });
 document.getElementById("closeManageBtn").addEventListener("click", () => {
   manageOverlay.classList.remove("open");
 });
+
+async function fetchHoldingsFromWorker() {
+  const res = await fetchWithTimeout(WORKER_BASE + "/holdings", {}, 8000);
+  const raw = await res.text();
+  let data;
+  try { data = raw ? JSON.parse(raw) : {}; }
+  catch { throw new Error("보유종목 서버 응답을 해석할 수 없습니다."); }
+  if (!res.ok) throw new Error(data.error || `보유종목 조회 실패 (HTTP ${res.status})`);
+  if (!Array.isArray(data.holdings)) throw new Error("서버 보유종목 데이터 형식이 올바르지 않습니다.");
+  return data.holdings;
+}
+
+// Worker 조회가 가능하면 서버 원본을 우선 사용하고, 조회 장애 때만 공개 JSON으로 화면을 표시합니다.
+async function loadHoldings() {
+  try { return await fetchHoldingsFromWorker(); }
+  catch (workerError) {
+    const fallback = await fetchJson("holdings.json");
+    if (Array.isArray(fallback)) return fallback;
+    throw workerError;
+  }
+}
 
 async function postAction(path, body) {
   const res = await fetchWithTimeout(WORKER_BASE + path, {
@@ -1056,7 +1247,27 @@ async function postAction(path, body) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   }, 15000);
-  return await res.json();
+  const raw = await res.text();
+  let data;
+  try { data = raw ? JSON.parse(raw) : {}; }
+  catch { throw new Error("서버 응답을 해석할 수 없습니다."); }
+  if (!res.ok) throw new Error(data.error || `서버 오류 (HTTP ${res.status})`);
+  return data;
+}
+
+async function waitForHolding(ticker, expectedQuantity, timeoutMs = 15000) {
+  const startedAt = Date.now();
+  while (Date.now() - startedAt < timeoutMs) {
+    try {
+      const holdings = await fetchHoldingsFromWorker();
+      const saved = holdings.find((item) => item.ticker === ticker);
+      if (saved && Number(saved.quantity) === expectedQuantity) return saved;
+    } catch (error) {
+      // Worker의 원본 조회가 일시적으로 실패하면 짧은 간격으로 재시도합니다.
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  return null;
 }
 
 async function afterSaveSuccess(statusEl, prefix) {
@@ -1072,7 +1283,7 @@ async function renderManagePanel() {
   manageBody.innerHTML = `<div class="loading">불러오는 중...</div>`;
   selectedStock = { add: null, watchAdd: null };
   const [holdings, watchlist] = await Promise.all([
-    fetchJson("holdings.json"),
+    loadHoldings(),
     fetchJson("custom_universe.json"),
   ]);
 
@@ -1174,6 +1385,8 @@ manageBody.addEventListener("input", (e) => {
 });
 
 manageBody.addEventListener("click", async (e) => {
+  let activeButton = null;
+  try {
   const resultItem = e.target.closest(".search-result-item");
   if (resultItem && resultItem.dataset.ticker) {
     const target = resultItem.dataset.target;
@@ -1183,8 +1396,10 @@ manageBody.addEventListener("click", async (e) => {
     return;
   }
 
-  const btn = e.target.closest("[data-action]");
+  const targetEl = e.target instanceof Element ? e.target : e.target?.parentElement;
+  const btn = targetEl?.closest("[data-action]");
   if (!btn) return;
+  activeButton = btn;
   const action = btn.dataset.action;
   const ticker = btn.dataset.ticker;
 
@@ -1207,7 +1422,9 @@ manageBody.addEventListener("click", async (e) => {
   if (action === "add-toggle") {
     selectedStock.add = null;
     showSelectedStock("add", "add-selected", "add-search", "add-search-results");
-    document.getElementById("add-form").classList.toggle("open");
+    const form = document.getElementById("add-form");
+    if (!form) throw new Error("신규 등록 입력창을 찾을 수 없습니다. 화면을 다시 열어주세요.");
+    form.classList.toggle("open");
     return;
   }
   if (action === "watch-add-toggle") {
@@ -1234,7 +1451,7 @@ manageBody.addEventListener("click", async (e) => {
     const qty = Number(document.getElementById(`sell-qty-${ticker}`).value);
     if (!qty) { statusEl.textContent = "매도 수량을 입력해주세요."; return; }
     statusEl.textContent = "처리 중...";
-    const holdings = await fetchJson("holdings.json");
+    const holdings = await loadHoldings();
     const h = holdings?.find((x) => x.ticker === ticker);
     const type = h && qty >= h.quantity ? "sell_all" : "sell_partial";
     const res = await postAction("/holdings", { type, ticker, quantity: qty });
@@ -1248,12 +1465,32 @@ manageBody.addEventListener("click", async (e) => {
     const stock = selectedStock.add;
     const qty = Number(document.getElementById("add-qty").value);
     const price = Number(document.getElementById("add-price").value);
+    if (!statusEl) throw new Error("신규 등록 상태 표시 영역을 찾을 수 없습니다.");
     if (!stock) { statusEl.textContent = "종목을 검색해서 선택해주세요."; return; }
-    if (!qty || !price) { statusEl.textContent = "수량과 단가를 입력해주세요."; return; }
-    statusEl.textContent = "처리 중...";
+    if (!Number.isSafeInteger(qty) || qty <= 0) { statusEl.textContent = "수량은 1 이상의 정수로 입력해주세요."; return; }
+    if (!Number.isFinite(price) || price <= 0) { statusEl.textContent = "매수 단가는 0보다 큰 숫자로 입력해주세요."; return; }
+    const currentHoldings = await loadHoldings();
+    if (!Array.isArray(currentHoldings)) {
+      statusEl.textContent = "보유종목 목록을 확인하지 못했습니다. 중복 등록 방지를 위해 잠시 후 다시 시도해주세요.";
+      return;
+    }
+    if (currentHoldings.some((item) => item.ticker === stock.ticker)) {
+      statusEl.textContent = "이미 보유종목에 등록된 ETF입니다. 신규등록 대신 '추가매수'를 이용해주세요.";
+      return;
+    }
+    statusEl.textContent = "서버에 신규 등록 요청 중...";
+    btn.disabled = true;
     const res = await postAction("/holdings", { type: "add", ticker: stock.ticker, name: stock.name, quantity: qty, price });
     if (res.error) { statusEl.textContent = "❌ " + res.error; return; }
+    statusEl.textContent = "서버 응답 수신. 보유종목 저장 여부 확인 중...";
+    const responseSaved = Array.isArray(res.holdings) ? res.holdings.find((item) => item.ticker === stock.ticker && Number(item.quantity) === qty) : null;
+    const saved = responseSaved || await waitForHolding(stock.ticker, qty);
+    if (!saved) {
+      statusEl.textContent = "⚠️ 서버 응답은 받았지만 holdings.json 반영을 확인하지 못했습니다. 중복 등록을 막기 위해 재시도 전에 새로고침해 확인해주세요.";
+      return;
+    }
     await afterSaveSuccess(statusEl, "✅ 신규등록");
+    showToast("신규 보유종목 저장을 서버 응답으로 확인했습니다.", false);
     return;
   }
 
@@ -1276,6 +1513,16 @@ manageBody.addEventListener("click", async (e) => {
     statusEl.textContent = "✅ 추가 완료!";
     await renderManagePanel();
     return;
+  }
+  } catch (err) {
+    const message = err?.name === "AbortError" ? "서버 응답 시간 초과" : (err?.message || "알 수 없는 오류");
+    const action = activeButton?.dataset?.action;
+    const statusId = action === "add-submit" ? "add-status" : action === "watch-add-submit" ? "watch-add-status" : null;
+    const statusEl = statusId ? document.getElementById(statusId) : null;
+    if (statusEl) statusEl.textContent = "❌ 등록 실패: " + message;
+    else if (action === "add-toggle") alert("신규 등록창을 열지 못했습니다: " + message);
+  } finally {
+    if (activeButton) activeButton.disabled = false;
   }
 });
 </script>

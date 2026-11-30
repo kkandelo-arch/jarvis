@@ -1,8 +1,8 @@
 """
-DC 자비스 - 강화 모니터링 모듈 (v1.3 - 보유종목 전량표시 + 개별알림 + 중복발송방지)
+DC 자비스 - 강화 모니터링 모듈 (v1.5 - 하락위험/상승모멘텀 분리 + 52주 데이터 검증 + 검증모드 푸시 차단)
 holdings.json(보유종목, 최우선) + etf_top30.json(거래대금 상위) + custom_universe.json(임의추가)을
-합쳐서 1일 급등락 + 52주 밴드 과열/과매도 신호를 점검
-보유종목은 변동폭과 무관하게 항상 기록됨(정상 구간 포함), 그 외는 3%↑ 변동 시에만 기록
+합쳐서 1일 가격하락 위험과 상승 모멘텀을 분리하고, 250거래일 이상 자료로 52주 가격 위치를 점검
+보유종목은 변동폭과 무관하게 항상 기록하고, 그 외는 3% 이상 상승모멘텀 또는 하락위험을 기록
 결과는 data/risk_alerts.json 에 저장됨
 """
 import json
@@ -20,7 +20,7 @@ EXCLUDE_KEYWORDS = [
 ]
 
 TODAY = datetime.now()
-FROM_60D = (TODAY - timedelta(days=60)).strftime("%Y%m%d")
+FROM_52W = (TODAY - timedelta(days=380)).strftime("%Y%m%d")
 TO = TODAY.strftime("%Y%m%d")
 
 PRICE_CHANGE_LEVELS = [
@@ -116,9 +116,12 @@ def load_universe():
 
 
 def price_change_level(pct):
-    abs_pct = abs(pct)
+    # 상승폭은 위험등급이 아니다. 하락폭에 대해서만 위험등급을 부여한다.
+    if pct >= 0:
+        return None
+    decline_pct = abs(pct)
     for threshold, label in PRICE_CHANGE_LEVELS:
-        if abs_pct >= threshold:
+        if decline_pct >= threshold:
             return label
     return None
 
@@ -134,7 +137,7 @@ def main():
             continue
 
         try:
-            ohlcv = stock.get_etf_ohlcv_by_date(FROM_60D, TO, ticker)
+            ohlcv = stock.get_etf_ohlcv_by_date(FROM_52W, TO, ticker)
             closes = ohlcv["종가"].dropna()
             if len(closes) < 2:
                 print(f"[경고] {name}({ticker}) 데이터 부족, 스킵")
@@ -147,28 +150,52 @@ def main():
             is_holding = origin == "보유종목"
 
             level = price_change_level(change_pct)
-            if level or is_holding:
-                direction = "급등" if change_pct > 0 else ("급락" if change_pct < 0 else "보합")
+            if change_pct >= 3:
+                # 상승 모멘텀은 별도 관찰 신호이며 위험경보나 매수추천으로 취급하지 않는다.
+                alerts.append(
+                    {
+                        "ticker": ticker,
+                        "name": name,
+                        "origin": origin,
+                        "type": "상승모멘텀",
+                        "level": "정보",
+                        "change_pct": change_pct,
+                        "message": f"{name} 1일 상승 {change_pct}% · 상승 관찰 신호이며 매수기회 판정은 별도 확인",
+                    }
+                )
+            elif change_pct < 0 and (level or is_holding):
                 display_level = level or "정상"
                 alerts.append(
                     {
                         "ticker": ticker,
                         "name": name,
                         "origin": origin,
-                        "type": "가격변동",
+                        "type": "가격하락위험",
                         "level": display_level,
                         "change_pct": change_pct,
-                        "message": f"{name} 1일 {direction} {abs(change_pct)}%",
+                        "message": f"{name} 1일 하락 {abs(change_pct)}%",
                     }
                 )
-                print(f"[디버그] {name}({ticker}) 가격변동 기록: {display_level} ({change_pct}%)")
+            elif is_holding:
+                alerts.append(
+                    {
+                        "ticker": ticker,
+                        "name": name,
+                        "origin": origin,
+                        "type": "보유가격현황",
+                        "level": "정상",
+                        "change_pct": change_pct,
+                        "message": f"{name} 1일 변동 {change_pct:+.2f}%",
+                    }
+                )
 
+            # 52주 밴드는 최소 250거래일 자료가 확보된 ETF에 대해서만 계산한다.
             window = closes.tail(250)
-            high52, low52 = window.max(), window.min()
-            if high52 != low52:
+            high52, low52 = (window.max(), window.min()) if len(closes) >= 250 else (None, None)
+            if high52 is not None and low52 is not None and high52 != low52:
                 position = (last - low52) / (high52 - low52) * 100
                 if position >= 95:
-                    action = "비중 축소 검토" if is_holding else "신규매수 시 유의(과열구간)"
+                    action = "보유비중·변동성 점검" if is_holding else "추격매수 유의"
                     alerts.append(
                         {
                             "ticker": ticker,
@@ -177,20 +204,19 @@ def main():
                             "type": "리밸런싱검토",
                             "level": "주의",
                             "band_position_pct": round(position, 1),
-                            "message": f"{name} 52주 밴드 상단 근접({round(position,1)}%) - {action}",
+                            "message": f"{name} 52주 밴드 상단 근접({round(position,1)}%) - {action} (자동 매도·매수 신호 아님)",
                         }
                     )
                 elif position <= 5:
-                    action = "저가매수 검토" if is_holding else "관망 후보(저평가구간)"
                     alerts.append(
                         {
                             "ticker": ticker,
                             "name": name,
                             "origin": origin,
-                            "type": "리밸런싱검토",
-                            "level": "주의",
+                            "type": "가격위치참고",
+                            "level": "정보",
                             "band_position_pct": round(position, 1),
-                            "message": f"{name} 52주 밴드 하단 근접({round(position,1)}%) - {action}",
+                            "message": f"{name} 52주 밴드 하단 근접({round(position,1)}%) · 가격위치 참고이며 저평가·매수 신호는 아님",
                         }
                     )
 
@@ -211,14 +237,19 @@ def main():
 
     print(json.dumps(output, ensure_ascii=False, indent=2))
 
-        # ===== 알림 발송 (건별 개별 발송 + 중복 발송 방지) =====
+        # 데이터 검증용 push 실행에서는 실제 사용자 푸시를 발송하지 않는다.
+    if os.environ.get("DISABLE_PUSH_NOTIFICATIONS", "").lower() in {"1", "true", "yes"}:
+        print("[알림 건너뜀] 검증 실행이므로 푸시 알림을 발송하지 않습니다.")
+        return
+
+    # ===== 알림 발송 (건별 개별 발송 + 중복 발송 방지) =====
     notify_state = load_notify_state()
     sent_count = 0
 
-    # 1) 가격변동: 보유종목은 "주의"부터, 그 외는 "경고"부터 발송 (알림 피로 방지)
+    # 1) 가격하락 위험만 푸시 발송. 상승 모멘텀은 위험경보로 발송하지 않는다.
     urgent_price = [
         a for a in alerts
-        if a["type"] == "가격변동" and (
+        if a["type"] == "가격하락위험" and (
             (a["origin"] == "보유종목" and a["level"] in ("긴급", "경고", "주의"))
             or (a["origin"] != "보유종목" and a["level"] in ("긴급", "경고"))
         )

@@ -1,223 +1,160 @@
 {
-  "timestamp": "2026-11-28T11:32:30.528624+00:00",
+  "timestamp": "2026-11-30T06:51:59.300679+00:00",
   "checked_count": 31,
-  "alert_count": 24,
+  "alert_count": 17,
   "alerts": [
     {
       "ticker": "0183J0",
       "name": "TIGER 미국우주테크",
       "origin": "보유종목",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": 3.99,
-      "message": "TIGER 미국우주테크 1일 급등 3.99%"
+      "type": "보유가격현황",
+      "level": "정상",
+      "change_pct": 1.55,
+      "message": "TIGER 미국우주테크 1일 변동 +1.55%"
     },
     {
       "ticker": "069500",
       "name": "KODEX 200",
       "origin": "기본(거래대금상위)",
-      "type": "가격변동",
+      "type": "상승모멘텀",
       "level": "정보",
-      "change_pct": 4.51,
-      "message": "KODEX 200 1일 급등 4.51%"
+      "change_pct": 5.55,
+      "message": "KODEX 200 1일 상승 5.55% · 상승 관찰 신호이며 매수기회 판정은 별도 확인"
     },
     {
       "ticker": "229200",
       "name": "KODEX 코스닥150",
       "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "경고",
-      "change_pct": 9.91,
-      "message": "KODEX 코스닥150 1일 급등 9.91%"
-    },
-    {
-      "ticker": "102110",
-      "name": "TIGER 200",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
+      "type": "상승모멘텀",
       "level": "정보",
-      "change_pct": 4.44,
-      "message": "TIGER 200 1일 급등 4.44%"
+      "change_pct": 3.52,
+      "message": "KODEX 코스닥150 1일 상승 3.52% · 상승 관찰 신호이며 매수기회 판정은 별도 확인"
     },
     {
       "ticker": "396500",
       "name": "TIGER 반도체TOP10",
       "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "주의",
-      "change_pct": 6.15,
-      "message": "TIGER 반도체TOP10 1일 급등 6.15%"
+      "type": "상승모멘텀",
+      "level": "정보",
+      "change_pct": 7.82,
+      "message": "TIGER 반도체TOP10 1일 상승 7.82% · 상승 관찰 신호이며 매수기회 판정은 별도 확인"
     },
     {
       "ticker": "0167A0",
       "name": "SOL AI반도체TOP2플러스",
       "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "주의",
-      "change_pct": 5.89,
-      "message": "SOL AI반도체TOP2플러스 1일 급등 5.89%"
+      "type": "상승모멘텀",
+      "level": "정보",
+      "change_pct": 8.08,
+      "message": "SOL AI반도체TOP2플러스 1일 상승 8.08% · 상승 관찰 신호이며 매수기회 판정은 별도 확인"
     },
     {
       "ticker": "091160",
       "name": "KODEX 반도체",
       "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "경고",
-      "change_pct": 7.86,
-      "message": "KODEX 반도체 1일 급등 7.86%"
+      "type": "상승모멘텀",
+      "level": "정보",
+      "change_pct": 5.68,
+      "message": "KODEX 반도체 1일 상승 5.68% · 상승 관찰 신호이며 매수기회 판정은 별도 확인"
     },
     {
       "ticker": "0148J0",
       "name": "TIGER 코리아휴머노이드로봇산업",
       "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "긴급",
-      "change_pct": 10.55,
-      "message": "TIGER 코리아휴머노이드로봇산업 1일 급등 10.55%"
-    },
-    {
-      "ticker": "232080",
-      "name": "TIGER 코스닥150",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "긴급",
-      "change_pct": 10.06,
-      "message": "TIGER 코스닥150 1일 급등 10.06%"
-    },
-    {
-      "ticker": "395160",
-      "name": "KODEX AI반도체TOP2플러스",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "주의",
-      "change_pct": 5.44,
-      "message": "KODEX AI반도체TOP2플러스 1일 급등 5.44%"
-    },
-    {
-      "ticker": "148020",
-      "name": "RISE 200",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
+      "type": "상승모멘텀",
       "level": "정보",
-      "change_pct": 4.4,
-      "message": "RISE 200 1일 급등 4.4%"
-    },
-    {
-      "ticker": "498400",
-      "name": "KODEX 200타겟위클리커버드콜",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": 4.29,
-      "message": "KODEX 200타겟위클리커버드콜 1일 급등 4.29%"
-    },
-    {
-      "ticker": "0219E0",
-      "name": "KODEX 200커버드콜액티브",
-      "origin": "기본(거래대금상위)",
-      "type": "리밸런싱검토",
-      "level": "주의",
-      "band_position_pct": 4.1,
-      "message": "KODEX 200커버드콜액티브 52주 밴드 하단 근접(4.1%) - 관망 후보(저평가구간)"
-    },
-    {
-      "ticker": "472150",
-      "name": "TIGER 배당커버드콜액티브",
-      "origin": "기본(거래대금상위)",
-      "type": "리밸런싱검토",
-      "level": "주의",
-      "band_position_pct": 5.0,
-      "message": "TIGER 배당커버드콜액티브 52주 밴드 하단 근접(5.0%) - 관망 후보(저평가구간)"
-    },
-    {
-      "ticker": "305720",
-      "name": "KODEX 2차전지산업",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "경고",
-      "change_pct": 7.88,
-      "message": "KODEX 2차전지산업 1일 급등 7.88%"
-    },
-    {
-      "ticker": "381180",
-      "name": "TIGER 미국필라델피아반도체나스닥",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": 4.16,
-      "message": "TIGER 미국필라델피아반도체나스닥 1일 급등 4.16%"
-    },
-    {
-      "ticker": "152100",
-      "name": "PLUS 200",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": 4.44,
-      "message": "PLUS 200 1일 급등 4.44%"
+      "change_pct": 4.25,
+      "message": "TIGER 코리아휴머노이드로봇산업 1일 상승 4.25% · 상승 관찰 신호이며 매수기회 판정은 별도 확인"
     },
     {
       "ticker": "455850",
       "name": "SOL AI반도체소부장",
       "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "경고",
-      "change_pct": 9.01,
-      "message": "SOL AI반도체소부장 1일 급등 9.01%"
+      "type": "상승모멘텀",
+      "level": "정보",
+      "change_pct": 5.21,
+      "message": "SOL AI반도체소부장 1일 상승 5.21% · 상승 관찰 신호이며 매수기회 판정은 별도 확인"
     },
     {
       "ticker": "487240",
       "name": "KODEX AI전력핵심설비",
       "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "경고",
-      "change_pct": 7.81,
-      "message": "KODEX AI전력핵심설비 1일 급등 7.81%"
-    },
-    {
-      "ticker": "471990",
-      "name": "KODEX AI반도체핵심장비",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "경고",
-      "change_pct": 8.29,
-      "message": "KODEX AI반도체핵심장비 1일 급등 8.29%"
-    },
-    {
-      "ticker": "364980",
-      "name": "TIGER 2차전지TOP10",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "경고",
-      "change_pct": 7.08,
-      "message": "TIGER 2차전지TOP10 1일 급등 7.08%"
-    },
-    {
-      "ticker": "390390",
-      "name": "KODEX 미국반도체",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
+      "type": "상승모멘텀",
       "level": "정보",
-      "change_pct": 3.84,
-      "message": "KODEX 미국반도체 1일 급등 3.84%"
+      "change_pct": 8.81,
+      "message": "KODEX AI전력핵심설비 1일 상승 8.81% · 상승 관찰 신호이며 매수기회 판정은 별도 확인"
     },
     {
-      "ticker": "0177N0",
-      "name": "KODEX 삼성전자SK하이닉스채권혼합50",
+      "ticker": "411060",
+      "name": "ACE KRX금현물",
       "origin": "기본(거래대금상위)",
-      "type": "가격변동",
+      "type": "가격위치참고",
       "level": "정보",
-      "change_pct": 3.18,
-      "message": "KODEX 삼성전자SK하이닉스채권혼합50 1일 급등 3.18%"
+      "band_position_pct": 3.6,
+      "message": "ACE KRX금현물 52주 밴드 하단 근접(3.6%) · 가격위치 참고이며 저평가·매수 신호는 아님"
     },
     {
-      "ticker": "278530",
-      "name": "KODEX 200TR",
+      "ticker": "0080G0",
+      "name": "KODEX 방산TOP10",
       "origin": "기본(거래대금상위)",
-      "type": "가격변동",
+      "type": "상승모멘텀",
       "level": "정보",
-      "change_pct": 4.06,
-      "message": "KODEX 200TR 1일 급등 4.06%"
+      "change_pct": 3.58,
+      "message": "KODEX 방산TOP10 1일 상승 3.58% · 상승 관찰 신호이며 매수기회 판정은 별도 확인"
+    },
+    {
+      "ticker": "102970",
+      "name": "KODEX 증권",
+      "origin": "기본(거래대금상위)",
+      "type": "상승모멘텀",
+      "level": "정보",
+      "change_pct": 7.34,
+      "message": "KODEX 증권 1일 상승 7.34% · 상승 관찰 신호이며 매수기회 판정은 별도 확인"
+    },
+    {
+      "ticker": "226490",
+      "name": "KODEX 코스피",
+      "origin": "기본(거래대금상위)",
+      "type": "상승모멘텀",
+      "level": "정보",
+      "change_pct": 5.75,
+      "message": "KODEX 코스피 1일 상승 5.75% · 상승 관찰 신호이며 매수기회 판정은 별도 확인"
+    },
+    {
+      "ticker": "471760",
+      "name": "TIGER AI반도체핵심공정",
+      "origin": "기본(거래대금상위)",
+      "type": "상승모멘텀",
+      "level": "정보",
+      "change_pct": 10.22,
+      "message": "TIGER AI반도체핵심공정 1일 상승 10.22% · 상승 관찰 신호이며 매수기회 판정은 별도 확인"
+    },
+    {
+      "ticker": "457990",
+      "name": "PLUS 태양광&ESS",
+      "origin": "기본(거래대금상위)",
+      "type": "상승모멘텀",
+      "level": "정보",
+      "change_pct": 3.81,
+      "message": "PLUS 태양광&ESS 1일 상승 3.81% · 상승 관찰 신호이며 매수기회 판정은 별도 확인"
+    },
+    {
+      "ticker": "0015B0",
+      "name": "KoAct 미국나스닥성장기업액티브",
+      "origin": "기본(거래대금상위)",
+      "type": "가격위치참고",
+      "level": "정보",
+      "band_position_pct": 3.9,
+      "message": "KoAct 미국나스닥성장기업액티브 52주 밴드 하단 근접(3.9%) · 가격위치 참고이며 저평가·매수 신호는 아님"
+    },
+    {
+      "ticker": "329200",
+      "name": "TIGER 리츠부동산인프라",
+      "origin": "기본(거래대금상위)",
+      "type": "가격위치참고",
+      "level": "정보",
+      "band_position_pct": 0.0,
+      "message": "TIGER 리츠부동산인프라 52주 밴드 하단 근접(0.0%) · 가격위치 참고이며 저평가·매수 신호는 아님"
     }
   ]
 }

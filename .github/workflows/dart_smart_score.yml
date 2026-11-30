@@ -4,30 +4,55 @@ on:
   schedule:
     - cron: "0 8 * * 1-5"   # 평일 한국시간 17:00
   workflow_dispatch: {}
+  push:
+    branches:
+      - feature/dart-data-quality
+    paths:
+      - dart_smart_score.py
+      - etf_discovery.py
+      - build_etf_ranking.py
+      - data/etf_top30.json
+      - data/dart_corp_map.json
 
 permissions:
   contents: write
 
+concurrency:
+  group: jarvis-feature-data-refresh
+  cancel-in-progress: false
+
 jobs:
   smart-score:
+    if: github.actor != 'dc-jarvis-bot'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt
+      - name: 수정된 Python 파일 문법 검사
+        run: python -m py_compile dart_smart_score.py etf_discovery.py build_etf_ranking.py
       - name: DART 스마트발굴 실행
         env:
           KRX_ID: ${{ secrets.KRX_ID }}
           KRX_PW: ${{ secrets.KRX_PW }}
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
         run: python dart_smart_score.py
+      - name: DART 결과를 반영해 ETF 화면 데이터 재생성
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+          DISABLE_PUSH_NOTIFICATIONS: "1"
+        run: python etf_discovery.py
       - name: 결과 커밋
         run: |
           git config user.name "dc-jarvis-bot"
           git config user.email "actions@github.com"
-          git add data/dart_smart_scores.json
+          git add data/dart_smart_scores.json data/etf_discovery.json
           git diff --cached --quiet || git commit -m "DART 스마트발굴 결과 자동 갱신"
           git pull --no-rebase -X ours
           git push

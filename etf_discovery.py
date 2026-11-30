@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pykrx import stock
 from send_push import send_notification
 
-EXCLUDE_KEYWORDS = ["레버리지", "인버스", "곱버스", "국고채", "국채", "미국채", "회사채", "단기채", "종합채권", "채권혼합", "채권", "머니마켓", "금리", "(H)", "커버드콜"]
+EXCLUDE_KEYWORDS = ["레버리지", "인버스", "곱버스", "국고채", "국채", "미국채", "회사채", "단기채", "종합채권", "채권형", "머니마켓", "금리", "(H)", "커버드콜"]
 BASE_WEIGHTS = {"momentum_20d": 0.30, "trend_60d": 0.25, "supply_flow": 0.35, "volume": 0.10}
 MIN_COVERAGE_FOR_DECISION = 0.65
 TODAY = datetime.now()
@@ -89,6 +89,10 @@ def load_smart_scores():
             continue
         result[ticker] = {
             "smart_score": item.get("smart_score"),
+            "weighted_avg_growth_pct": item.get("weighted_avg_growth_pct"),
+            "oldest_financial_data_as_of": item.get("oldest_financial_data_as_of"),
+            "analysis_status": item.get("analysis_status"),
+            "analysis_reason": item.get("analysis_reason"),
             "financial_data_as_of": item.get("financial_data_as_of"),
             "report_periods": item.get("report_periods", []),
             "analysis_scope": item.get("analysis_scope"),
@@ -96,7 +100,10 @@ def load_smart_scores():
             "top_n_holdings_count": item.get("top_n_holdings_count"),
             "top_n_weight_coverage_pct": item.get("top_n_weight_coverage_pct"),
             "mapped_weight_coverage_pct": item.get("mapped_weight_coverage_pct"),
+            "financial_data_weight_coverage_pct": item.get("financial_data_weight_coverage_pct"),
+            "growth_comparable_weight_coverage_pct": item.get("growth_comparable_weight_coverage_pct"),
             "scored_weight_coverage_pct": item.get("scored_weight_coverage_pct"),
+            "score_capped": item.get("score_capped"),
             "holdings_date": item.get("holdings_date"),
         }
     return result
@@ -113,36 +120,38 @@ def score_supply_flow(ticker, ohlcv):
     try:
         df = stock.get_etf_trading_volume_and_value(FROM_20D, TO, ticker, "거래대금", "순매수")
         if df is None or df.empty:
-            return None, None, "데이터없음"
+            return None, None, "데이터없음", None, None
         inst_col = next((c for c in ["기관합계", "기관"] if c in df.columns), None)
         foreign_col = next((c for c in ["외국인합계", "외국인"] if c in df.columns), None)
         if not inst_col and not foreign_col:
-            return None, None, "컬럼확인필요"
-        inst = float(df[inst_col].fillna(0).sum()) if inst_col else 0.0
-        foreign = float(df[foreign_col].fillna(0).sum()) if foreign_col else 0.0
+            return None, None, "컬럼확인필요", None, None
+        inst = float(df[inst_col].fillna(0).sum()) if inst_col else None
+        foreign = float(df[foreign_col].fillna(0).sum()) if foreign_col else None
         traded = float(ohlcv["거래대금"].dropna().tail(20).sum()) if "거래대금" in ohlcv.columns else 0.0
         if traded <= 0:
-            return None, None, "거래대금분모없음"
-        net = inst + foreign
+            return None, None, "거래대금분모없음", inst, foreign
+        net = (inst or 0.0) + (foreign or 0.0)
         ratio_pct = net / traded * 100
         score = round(max(0, min(100, 50 + ratio_pct * 12.5)))
-        leader = "기관" if abs(inst) >= abs(foreign) else "외국인"
-        return round(ratio_pct, 3), score, leader
+        leader = "기관" if abs(inst or 0.0) >= abs(foreign or 0.0) else "외국인"
+        return round(ratio_pct, 3), score, leader, round(inst, 0) if inst is not None else None, round(foreign, 0) if foreign is not None else None
     except Exception as exc:
         print(f"[경고] {ticker} 수급 조회 실패: {exc}")
-        return None, None, "조회실패"
+        return None, None, "조회실패", None, None
 
 
 def evaluate_volume(ohlcv, momentum_pct):
-    if "거래량" not in ohlcv.columns or len(ohlcv) < 20:
+    # 최근 5거래일과 그 직전 20거래일을 겹치지 않게 비교한다.
+    if "거래량" not in ohlcv.columns:
         return None, None, "데이터부족"
     volumes = ohlcv["거래량"].dropna()
-    if len(volumes) < 20:
+    if len(volumes) < 25:
         return None, None, "데이터부족"
-    base = float(volumes.iloc[-20:-5].mean())
+    base = float(volumes.iloc[-25:-5].mean())
+    recent = float(volumes.iloc[-5:].mean())
     if base <= 0:
         return None, None, "데이터부족"
-    ratio = float(volumes.tail(5).mean()) / base
+    ratio = recent / base
     # 거래량 급증은 가격 방향에 따라 매수·매도 압력으로 구분한다.
     direction = 1 if momentum_pct is not None and momentum_pct > 0 else -1 if momentum_pct is not None and momentum_pct < 0 else 0
     score = round(max(0, min(100, 50 + (ratio - 1) * 25 * direction)))
@@ -205,11 +214,11 @@ def main():
                 continue
 
             closes = ohlcv["종가"].dropna()
-            mom = (float(closes.iloc[-1]) / float(closes.iloc[-20]) - 1) * 100 if len(closes) >= 20 else None
-            trend = (float(closes.iloc[-1]) / float(closes.iloc[-60]) - 1) * 100 if len(closes) >= 60 else None
+            mom = (float(closes.iloc[-1]) / float(closes.iloc[-21]) - 1) * 100 if len(closes) >= 21 else None
+            trend = (float(closes.iloc[-1]) / float(closes.iloc[-61]) - 1) * 100 if len(closes) >= 61 else None
             mom_score = score_return(mom)
             trend_score = score_return(trend)
-            flow_raw, flow_score, leader = score_supply_flow(ticker, ohlcv)
+            flow_raw, flow_score, leader, institution_net, foreign_net = score_supply_flow(ticker, ohlcv)
             vol_ratio, vol_score, vol_label = evaluate_volume(ohlcv, mom)
 
             components = {
@@ -219,13 +228,19 @@ def main():
                 "trend_60d_score": trend_score,
                 "supply_flow_ratio_pct": flow_raw,
                 "supply_flow_score": flow_score,
+                "institution_net_buy_value": institution_net,
+                "foreign_net_buy_value": foreign_net,
                 "volume_ratio_5d_20d": vol_ratio,
                 "volume_score": vol_score,
                 "volume_evaluation": vol_label,
                 "band_position_pct": round((float(closes.iloc[-1]) - float(closes.tail(250).min())) /
                     (float(closes.tail(250).max()) - float(closes.tail(250).min())) * 100, 1)
-                    if len(closes) >= 20 and float(closes.tail(250).max()) != float(closes.tail(250).min()) else None,
+                    if len(closes) >= 250 and float(closes.tail(250).max()) != float(closes.tail(250).min()) else None,
                 "dart_smart_score_reference": smart_map.get(ticker, {}).get("smart_score"),
+                "dart_weighted_avg_growth_pct": smart_map.get(ticker, {}).get("weighted_avg_growth_pct"),
+                "dart_oldest_financial_data_as_of": smart_map.get(ticker, {}).get("oldest_financial_data_as_of"),
+                "dart_analysis_status": smart_map.get(ticker, {}).get("analysis_status", "DART 결과 미확보"),
+                "dart_analysis_reason": smart_map.get(ticker, {}).get("analysis_reason"),
                 "dart_financial_data_as_of": smart_map.get(ticker, {}).get("financial_data_as_of"),
                 "dart_financial_report_periods": smart_map.get(ticker, {}).get("report_periods", []),
                 "dart_analysis_scope": smart_map.get(ticker, {}).get("analysis_scope"),
@@ -233,7 +248,10 @@ def main():
                 "dart_top_n_holdings_count": smart_map.get(ticker, {}).get("top_n_holdings_count"),
                 "dart_top_n_weight_coverage_pct": smart_map.get(ticker, {}).get("top_n_weight_coverage_pct"),
                 "dart_mapped_weight_coverage_pct": smart_map.get(ticker, {}).get("mapped_weight_coverage_pct"),
+                "dart_financial_data_weight_coverage_pct": smart_map.get(ticker, {}).get("financial_data_weight_coverage_pct"),
+                "dart_growth_comparable_weight_coverage_pct": smart_map.get(ticker, {}).get("growth_comparable_weight_coverage_pct"),
                 "dart_scored_weight_coverage_pct": smart_map.get(ticker, {}).get("scored_weight_coverage_pct"),
+                "dart_score_capped": smart_map.get(ticker, {}).get("score_capped"),
                 "dart_holdings_date": smart_map.get(ticker, {}).get("holdings_date"),
                 "dart_score_used": False,
             }
@@ -298,12 +316,15 @@ def main():
     with open("data/etf_discovery.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
 
-    for r in candidates[:5]:
-        send_notification(
-            title=f"🎯 DC 자비스 매수기회 · {r['name']}",
-            body=f"기회점수 {r['opportunity_score']} · 시장위험 {market_risk['level']}\n{r['reason']}",
-            url="https://kkandelo-arch.github.io/jarvis/",
-        )
+    # DART workflow에서 화면 데이터만 재생성할 때 중복 푸시를 보내지 않도록 제어한다.
+    disable_push = os.environ.get("DISABLE_PUSH_NOTIFICATIONS", "").lower() in {"1", "true", "yes"}
+    if not disable_push:
+        for r in candidates[:5]:
+            send_notification(
+                title=f"🎯 DC 자비스 매수기회 · {r['name']}",
+                body=f"기회점수 {r['opportunity_score']} · 시장위험 {market_risk['level']}\n{r['reason']}",
+                url="https://kkandelo-arch.github.io/jarvis/",
+            )
 
 
 if __name__ == "__main__":
