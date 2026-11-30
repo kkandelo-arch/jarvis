@@ -83,6 +83,6 @@ jobs:
       - name: Validate holdings Worker module and regression tests
         run: |
           node --check workers/holdings-route.mjs
-          node --test tests/holdings-worker.test.mjs
+          node --test tests/holdings-*.test.mjs
       - name: Check whitespace errors
         run: git diff --check HEAD^ HEAD
