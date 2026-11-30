@@ -71,7 +71,10 @@ test("POST /holdings rejects duplicate ticker without writing", async (t) => {
   const originalFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = originalFetch; });
   let writes = 0;
-  globalThis.fetch = async () => new Response(JSON.stringify(githubFile(initial)), { status: 200 });
+  globalThis.fetch = async (_url, init = {}) => {
+    if (init.method === "PUT") writes++;
+    return new Response(JSON.stringify(githubFile(initial)), { status: 200 });
+  };
 
   const response = await handleHoldingsRoute(request("POST", {
     type: "add", ticker: "0183J0", name: "중복", quantity: 1, price: 10000,
