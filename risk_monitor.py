@@ -2,7 +2,7 @@
 DC 자비스 - 강화 모니터링 모듈 (v1.4 - 하락위험/상승모멘텀 분리 + 52주 데이터 검증)
 holdings.json(보유종목, 최우선) + etf_top30.json(거래대금 상위) + custom_universe.json(임의추가)을
 합쳐서 1일 가격하락 위험과 상승 모멘텀을 분리하고, 250거래일 이상 자료로 52주 가격 위치를 점검
-보유종목은 변동폭과 무관하게 항상 기록됨(정상 구간 포함), 그 외는 3%↑ 변동 시에만 기록
+보유종목은 변동폭과 무관하게 항상 기록하고, 그 외는 3% 이상 상승모멘텀 또는 하락위험을 기록
 결과는 data/risk_alerts.json 에 저장됨
 """
 import json
@@ -250,7 +250,7 @@ def main():
         )
     ]
     for a in urgent_price:
-        key = f"{a['ticker']}_가격하락위험"
+        key = f"{a['ticker']}_가격변동"
         if not should_notify(notify_state, key, a["level"]):
             continue
         icon = "🚨" if a["level"] == "긴급" else "⚠️"
