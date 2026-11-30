@@ -304,7 +304,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-11-30-07"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-11-30-08"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -630,16 +630,44 @@ async function loadDashboard() {
   if (discovery && discovery.top5) {
     const mr = discovery.market_risk || {};
     const counts = discovery.decision_counts || {};
-    const riskText = mr.level || risk?.level || "데이터부족";
-    const riskScore = mr.score ?? risk?.composite_score ?? "-";
+    const riskText = risk?.level || mr.level || "데이터부족";
+    const riskScore = risk?.composite_score ?? mr.score ?? "-";
+    const riskCoverage = risk?.coverage_pct ?? mr.coverage_pct ?? 0;
+    const riskMetricLabels = {
+      vix: ["VIX", "변동성 지수"],
+      high_yield_spread: ["하이일드 스프레드", "회사채 신용위험"],
+      yield_curve_10y2y: ["미국 10년-2년 금리차", "경기·금리 구조"],
+      kospi_drawdown_pct: ["코스피 20일 고점 대비 낙폭", "국내 주식시장 조정"],
+    };
+    const riskMetricRows = Object.entries(riskMetricLabels).map(([key, labels]) => {
+      const item = risk?.components?.[key] || {};
+      const raw = item.raw == null ? "자료 없음" : key === "kospi_drawdown_pct"
+        ? `${item.raw}%` : key === "high_yield_spread" || key === "yield_curve_10y2y"
+          ? `${item.raw}%` : item.raw;
+      const score = item.score == null ? "산출 제외" : `${item.score}점`;
+      const asOf = item.as_of || "기준일 미제공";
+      const status = item.status || (item.score == null ? "자료 미확보" : "상태 미제공");
+      return `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:8px 0;border-top:1px solid var(--border)">
+        <div><strong>${labels[0]}</strong><div style="font-size:10px;color:var(--text-sub)">${labels[1]} · 기준 ${asOf}</div></div>
+        <div style="text-align:right"><strong>${raw}</strong><div style="font-size:10px;color:var(--text-sub)">${score} · ${status}</div></div>
+      </div>`;
+    }).join("");
+    const riskQualityText = risk?.data_quality?.status || (riskCoverage >= 100 ? "정상" : "부분수집");
+    const riskTimestamp = risk?.timestamp ? new Date(risk.timestamp).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }) : "산출시각 미제공";
     const marketRiskHtml = `
       <div class="component-row">
         <span class="component-label">시장 위험도 (별도 산출)</span>
         <span class="component-value">${riskScore}점 <span class="badge ${riskText}">${riskText}</span></span>
       </div>
-      <div style="font-size:11px;color:var(--text-sub);margin:4px 0 10px">
-        시장 위험도는 ETF 매수기회 점수에 합산하거나 감점하지 않습니다. 시장 위험과 개별 ETF 기회는 별개로 판단합니다. 위험지표 충족률 ${mr.coverage_pct ?? risk?.coverage_pct ?? 0}%.
-      </div>`;
+      <div style="font-size:11px;color:var(--text-sub);margin:4px 0 8px">
+        시장 위험과 ETF 매수기회는 별도로 판단합니다. 지표 충족률 ${riskCoverage}% · 자료상태 ${riskQualityText} · 산출 ${riskTimestamp}.
+      </div>
+      <details style="font-size:11px;margin-bottom:10px">
+        <summary style="cursor:pointer;color:var(--blue);font-weight:600;padding:5px 0">위험도 산출 근거 및 지표별 기준일 확인</summary>
+        <div style="padding:4px 2px 2px">${riskMetricRows}
+          <div style="font-size:10px;color:var(--text-sub);margin-top:8px">가용 지표의 원래 가중치 비율로 재정규화합니다. 충족률 50% 미만이면 점수를 새로 산출하지 않습니다.</div>
+        </div>
+      </details>`;
     const countHtml = ["매수기회","관심","관망","판단보류","기회부족"].map(k =>
       `<span class="tag">${k} ${counts[k] ?? 0}</span>`).join(" ");
     const sortNote = `<div style="font-size:11px;color:var(--text-sub);margin-bottom:10px">
