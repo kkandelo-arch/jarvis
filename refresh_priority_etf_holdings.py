@@ -18,7 +18,7 @@ MASTER_PATH = DATA / "etf_master_list.json"
 REPORT_PATH = DATA / "priority_holdings_refresh.json"
 STATE_PATH = DATA / "holdings_refresh_state.json"
 MAX_PER_RUN = 20
-DELAY_SECONDS = 0.5
+DELAY_SECONDS = 1.0
 
 
 def _load(path, default):
@@ -208,6 +208,8 @@ def main():
             "checked_at": datetime.now(timezone.utc).isoformat(),
             "source": frame.attrs.get("source", "KRX PDF (authenticated pykrxauth)"),
             "source_type": "KRX_PDF",
+            "composition_type": "CU_BASKET",
+            "data_definition": frame.attrs.get("data_definition", "KRX 납부자산구성내역(PDF); CU 기준 바스켓"),
             "as_of": frame.attrs.get("as_of"),
             "listing_date": frame.attrs.get("listing_date"),
             "full_list": True,
