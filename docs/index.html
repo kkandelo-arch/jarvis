@@ -347,7 +347,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-11-30-12"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-11-30-13"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -1024,6 +1024,12 @@ async function loadDashboard() {
       return;
     }
     const total = vals.reduce((sum,x)=>sum+x.value,0);
+    const profileLimit = Number(investorProfile?.maxPosition || 100);
+    const overLimit = vals.filter(x => x.value > profileLimit);
+    if (overLimit.length) {
+      targetPreview.textContent = `저장한 최대 단일종목 비중 ${profileLimit}%를 초과했습니다: ${overLimit.map(x=>x.input.dataset.targetTicker).join(", ")}. 목표 비중을 낮추세요.`;
+      return;
+    }
     if (Math.abs(total-100) > 0.01) {
       targetPreview.textContent = `목표 비중 합계 ${total.toFixed(1)}% · 100%가 되도록 조정해야 매매 조정안을 계산할 수 있습니다.`;
       return;
