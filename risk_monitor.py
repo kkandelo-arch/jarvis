@@ -237,7 +237,12 @@ def main():
 
     print(json.dumps(output, ensure_ascii=False, indent=2))
 
-        # ===== 알림 발송 (건별 개별 발송 + 중복 발송 방지) =====
+        # 데이터 검증용 push 실행에서는 실제 사용자 푸시를 발송하지 않는다.
+    if os.environ.get("DISABLE_PUSH_NOTIFICATIONS", "").lower() in {"1", "true", "yes"}:
+        print("[알림 건너뜀] 검증 실행이므로 푸시 알림을 발송하지 않습니다.")
+        return
+
+    # ===== 알림 발송 (건별 개별 발송 + 중복 발송 방지) =====
     notify_state = load_notify_state()
     sent_count = 0
 
