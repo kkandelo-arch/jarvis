@@ -181,13 +181,14 @@
       "score": 58,
       "coverage_pct": 78,
       "dart_score": null,
-      "dart_coverage_pct": 50.2,
-      "dart_scored_holdings_count": 1,
-      "dart_freshness_coverage_pct": 50.2,
+      "dart_coverage_pct": 54.8,
+      "dart_scored_holdings_count": 2,
+      "dart_freshness_coverage_pct": null,
       "dart_report_periods": [
-        "2026 3분기 누적"
+        "2025년 보고서11011 CFS (제 57 기 vs 제 56 기)",
+        "2025년 보고서11011 CFS (제 78 기 vs 제 77 기)"
       ],
-      "dart_oldest_filing_date": "20261116",
+      "dart_oldest_filing_date": null,
       "dart_as_of": null,
       "action": "관망",
       "reason": "현재 기회 신호가 충분히 강하지 않습니다."
@@ -271,13 +272,17 @@
       "score": 23,
       "coverage_pct": 78,
       "dart_score": null,
-      "dart_coverage_pct": 46.8,
-      "dart_scored_holdings_count": 2,
-      "dart_freshness_coverage_pct": 46.8,
+      "dart_coverage_pct": 100.0,
+      "dart_scored_holdings_count": 5,
+      "dart_freshness_coverage_pct": null,
       "dart_report_periods": [
-        "2026 3분기 누적"
+        "2025년 보고서11011 CFS (제 11 기 vs 제 10 기)",
+        "2025년 보고서11011 CFS (제 31 기 vs 제 30 기)",
+        "2025년 보고서11011 CFS (제 46 기 vs 제 45 기)",
+        "2025년 보고서11011 CFS (제 57 기 vs 제 56 기)",
+        "2025년 보고서11011 CFS (제 78 기 vs 제 77 기)"
       ],
-      "dart_oldest_filing_date": "20261113",
+      "dart_oldest_filing_date": null,
       "dart_as_of": null,
       "action": "신규 투자 제외",
       "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."
@@ -461,13 +466,17 @@
       "score": 17,
       "coverage_pct": 78,
       "dart_score": null,
-      "dart_coverage_pct": 44.9,
-      "dart_scored_holdings_count": 2,
-      "dart_freshness_coverage_pct": 44.9,
+      "dart_coverage_pct": 100.0,
+      "dart_scored_holdings_count": 5,
+      "dart_freshness_coverage_pct": null,
       "dart_report_periods": [
-        "2026 3분기 누적"
+        "2025년 보고서11011 CFS (제 11 기 vs 제 10 기)",
+        "2025년 보고서11011 CFS (제 31 기 vs 제 30 기)",
+        "2025년 보고서11011 CFS (제 46 기 vs 제 45 기)",
+        "2025년 보고서11011 CFS (제 54 기 vs 제 53 기)",
+        "2025년 보고서11011 OFS (제 9 기 vs 제 8 기)"
       ],
-      "dart_oldest_filing_date": "20261113",
+      "dart_oldest_filing_date": null,
       "dart_as_of": null,
       "action": "신규 투자 제외",
       "reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다."

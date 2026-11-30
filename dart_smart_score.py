@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 import requests
 from pykrx import stock
 from sec_company_facts import get_sec_company_quality
+from issuer_etf_holdings import get_issuer_holdings
 
 DART_API_KEY = os.environ["DART_API_KEY"]
 BASE_URL = "https://opendart.fss.or.kr/api"
@@ -53,6 +54,14 @@ def load_corp_map():
         return json.load(f).get("mapping", {})
 
 def find_holdings_date(ticker):
+    # KRX/pykrx 조회 실패 시 운용사 공식 구성종목 공시 페이지를 우선 사용한다.
+    try:
+        issuer_date, issuer_frame = get_issuer_holdings(ticker)
+        if issuer_frame is not None and not issuer_frame.empty:
+            print(f"[구성종목] {ticker} 운용사 공식 자료 사용: {issuer_date or '기준일 확인 필요'}")
+            return issuer_frame
+    except Exception as exc:
+        print(f"[경고] {ticker} 운용사 공식 구성종목 조회 실패: {exc}")
     for offset in range(10):
         day = (datetime.now() - timedelta(days=offset)).strftime("%Y%m%d")
         try:
@@ -341,7 +350,8 @@ def main():
                 continue
             # 국내 종목은 DART, 미국 상장 종목은 SEC 공시로 연결한다.
             eligible = [(code, weight, corp_map.get(code)) for code, weight in holdings
-                        if corp_map.get(code) or str(code).strip().isalpha()]
+                        if corp_map.get(code) or str(code).strip().isalpha()
+                        or (str(code).strip().upper().startswith("US") and len(str(code).strip()) == 12)]
             total_weight = sum(weight for _, weight, _ in eligible)
             all_top_weight = sum(weight for _, weight in holdings)
             applicable_pct = round(total_weight / all_top_weight * 100, 1) if all_top_weight else 0
