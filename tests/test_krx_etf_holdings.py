@@ -21,9 +21,9 @@ class KRXETFHoldingsAdapterTests(unittest.TestCase):
 
     def test_fetches_raw_pdf_using_resolved_isin(self):
         frame = pd.DataFrame(
-            {"COMPST_ISU_NM": ["삼성전자", "SK하이닉스"],
+            {"COMPST_ISU_CD": ["KR7005930003", "KR7000660001"],
+             "COMPST_ISU_NM": ["삼성전자", "SK하이닉스"],
              "VALU_AMT": ["600,000", "400,000"], "COMPST_ISU_CU1_SHRS": [10, 5]},
-            index=["005930", "000660"],
         )
         with self._patch_auth(), \
              patch("krx_etf_holdings.get_etx_isin", return_value="KR7069500007") as isin, \
