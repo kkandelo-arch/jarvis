@@ -5,9 +5,9 @@
 """
 import json
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
-PIPELINE_VERSION = "2026-11-30-workflow-run-chained", timedelta
+# ETF 발굴 완료 후 DART 분석이 최신 투자 의견을 재생성하는 파이프라인 연계 버전.
 
 OPPORTUNITY_WEIGHTS = {
     "momentum": 0.30,
