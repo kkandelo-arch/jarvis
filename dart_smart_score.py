@@ -20,9 +20,9 @@ REQUEST_DELAY_SEC = 0.3
 
 CUR_YEAR = datetime.now().year
 REPORT_ATTEMPTS = [
-    (CUR_YEAR, "11012"),       # 올해 반기보고서 (가장 최신, 8월 중순 마감)
+    (CUR_YEAR, "11014"),       # 올해 3분기보고서 (11월 공시)
+    (CUR_YEAR, "11012"),       # 올해 반기보고서
     (CUR_YEAR, "11013"),       # 올해 1분기보고서
-    (CUR_YEAR - 1, "11014"),   # 작년 3분기보고서
     (CUR_YEAR - 1, "11011"),   # 작년 사업보고서(연간)
 ]
 FS_DIV_ATTEMPTS = ["CFS", "OFS"]
@@ -37,6 +37,18 @@ def load_universe():
             universe.append((item["ticker"], item["name"]))
     except Exception as e:
         print(f"[경고] etf_top30.json 로드 실패: {e}")
+    seen = {ticker for ticker, _ in universe}
+    try:
+        with open("data/holdings.json", "r", encoding="utf-8") as f:
+            held = json.load(f)
+        for item in held if isinstance(held, list) else []:
+            ticker = str(item.get("ticker") or "").strip()
+            if ticker and ticker not in seen:
+                universe.append((ticker, item.get("name") or ticker))
+                seen.add(ticker)
+        print(f"[디버그] DART 분석 유니버스: 거래대금 상위 + 보유종목, 총 {len(universe)}개")
+    except FileNotFoundError:
+        pass
     return universe
 
 
@@ -185,7 +197,10 @@ def main():
                 print(f"[경고] {etf_name}({etf_ticker}) 유효한 재무데이터 없음, 스킵")
                 continue
 
-            total_weight = sum(h["weight"] for h in holding_scores)
+            total_top_weight = sum(weight for _, weight in holdings)
+            scored_weight = sum(h["weight"] for h in holding_scores)
+            coverage_pct = round(scored_weight / total_top_weight * 100, 1) if total_top_weight else 0
+            total_weight = scored_weight
             weighted_growth = sum(
                 h["net_income_growth_pct"] * (h["weight"] / total_weight) for h in holding_scores
             )
@@ -198,6 +213,9 @@ def main():
                     "smart_score": smart_score,
                     "weighted_avg_growth_pct": round(weighted_growth, 2),
                     "scored_holdings_count": len(holding_scores),
+                    "coverage_pct": coverage_pct,
+                    "top_holdings_count": len(holdings),
+                    "report_periods": sorted({h["source"] for h in holding_scores}),
                     "holdings": holding_scores,
                 }
             )
