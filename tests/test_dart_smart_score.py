@@ -31,6 +31,21 @@ class DartAccountExtractionTests(unittest.TestCase):
         _, current, prior = find_account(rows, ["자산총계"], "11014", balance=True)
         self.assertEqual((current, prior), (1000, 800))
 
+    def test_invalid_debt_ratio_blocks_financial_score(self):
+        rows = [
+            {"account_nm":"매출액","thstrm_add_amount":"1000","frmtrm_add_amount":"900"},
+            {"account_nm":"영업이익","thstrm_add_amount":"200","frmtrm_add_amount":"150"},
+            {"account_nm":"당기순이익","thstrm_add_amount":"150","frmtrm_add_amount":"100"},
+            {"account_nm":"자산총계","thstrm_amount":"10000","frmtrm_amount":"9000"},
+            {"account_nm":"부채총계","thstrm_amount":"9000","frmtrm_amount":"8000"},
+            {"account_nm":"자본총계","thstrm_amount":"1","frmtrm_amount":"1000"},
+            {"account_nm":"유동자산","thstrm_amount":"5000","frmtrm_amount":"4000"},
+            {"account_nm":"유동부채","thstrm_amount":"2000","frmtrm_amount":"1800"},
+        ]
+        result = score_company(rows, "00000000", 2026, "11014", "3분기 누적", "CFS", "20261115")
+        self.assertIsNone(result["financial_quality_score"])
+        self.assertIn("debt_ratio_out_of_range", result["data_quality_flags"])
+
     def test_implausible_margin_blocks_financial_score(self):
         rows = [
             {"account_nm":"매출액","thstrm_add_amount":"100","frmtrm_add_amount":"90"},
