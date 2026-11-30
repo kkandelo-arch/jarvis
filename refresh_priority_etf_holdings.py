@@ -105,9 +105,11 @@ def main():
                 ticker, lookback_days=10, return_diagnostics=True
             )
         except Exception as exc:
+            message = str(exc)
+            status = "종목코드매핑오류" if "종목코드 매핑 실패" in message else "인증/조회오류"
             results.append({
-                **item, "status": "인증/조회오류",
-                "reason": f"{type(exc).__name__}: {str(exc)[:240]}",
+                **item, "status": status,
+                "reason": f"{type(exc).__name__}: {message[:240]}",
             })
             time.sleep(DELAY_SECONDS)
             continue
