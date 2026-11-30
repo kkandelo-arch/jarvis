@@ -113,7 +113,11 @@ def classify_holding_action(item, opportunity):
 def classify_action(item, is_holding, market_risk_score):
     """하위 호환용 래퍼. 신규/보유 구분은 최종 행동에만 적용한다."""
     opportunity = classify_opportunity_action(item, market_risk_score)
-    return classify_holding_action(item, opportunity) if is_holding else opportunity
+    if not is_holding:
+        return opportunity
+    holding = classify_holding_action(item, opportunity)
+    return {**holding, "opportunity_action": opportunity["action"],
+            "opportunity_reason": opportunity["reason"]}
 
 def build_investment_actions(discovery, portfolio, holdings, risk, now=None):
     results = discovery.get("all_results") or discovery.get("top5") or []
