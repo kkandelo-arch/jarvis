@@ -107,6 +107,8 @@ def load_etf_holdings_cache():
         ETF_HOLDINGS_META = {
             str(ticker): {
                 "source": entry.get("source"), "source_type": entry.get("source_type"),
+                "composition_type": entry.get("composition_type"),
+                "data_definition": entry.get("data_definition"),
                 "as_of": entry.get("as_of"), "full_list": entry.get("full_list"),
                 "row_count": entry.get("row_count", len(entry.get("items", []))),
             }
@@ -138,6 +140,8 @@ def get_top_holdings(ticker, allow_fetch=True):
         ETF_HOLDINGS_META[ticker] = {
             "source": cached.get("source") or "기존 캐시(원천 미기록)",
             "source_type": cached.get("source_type"),
+            "composition_type": cached.get("composition_type"),
+            "data_definition": cached.get("data_definition"),
             "as_of": cached.get("as_of"),
             "full_list": cached.get("full_list"),
             "row_count": cached.get("row_count", len(cached.get("items", []))),
@@ -171,6 +175,8 @@ def get_top_holdings(ticker, allow_fetch=True):
     meta = {
         "source": frame.attrs.get("source", "KRX PDF"),
         "source_type": frame.attrs.get("source_type", "KRX_PDF"),
+        "composition_type": frame.attrs.get("composition_type", "CU_BASKET"),
+        "data_definition": frame.attrs.get("data_definition", "KRX 납부자산구성내역(PDF); CU 기준 바스켓"),
         "as_of": frame.attrs.get("as_of"),
         "full_list": bool(frame.attrs.get("full_list", True)),
         "row_count": int(frame.attrs.get("row_count", len(frame))),
@@ -700,6 +706,8 @@ def main():
                     "dart_applicable_weight_pct": None, "holdings": [],
                     "holdings_source": ETF_HOLDINGS_META.get(ticker, {}).get("source", "조회 실패"),
                     "holdings_as_of": ETF_HOLDINGS_META.get(ticker, {}).get("as_of"),
+                    "holdings_composition_type": ETF_HOLDINGS_META.get(ticker, {}).get("composition_type"),
+                    "holdings_definition": ETF_HOLDINGS_META.get(ticker, {}).get("data_definition"),
                     "status": "구성종목 데이터 미확보: DART 점수 미반영"})
                 continue
             # 국내 종목은 DART, 미국 상장 종목은 SEC 공시로 연결한다.
@@ -751,6 +759,8 @@ def main():
                 "holdings_count": len(holdings), "dart_applicable": applicable_pct >= 30,
                 "holdings_source": ETF_HOLDINGS_META.get(ticker, {}).get("source"),
                 "holdings_as_of": ETF_HOLDINGS_META.get(ticker, {}).get("as_of"),
+                "holdings_composition_type": ETF_HOLDINGS_META.get(ticker, {}).get("composition_type"),
+                "holdings_definition": ETF_HOLDINGS_META.get(ticker, {}).get("data_definition"),
                 "dart_applicable_weight_pct": applicable_pct,
                 "report_periods": sorted({x["source_period"] for x in scored}),
                 "oldest_filing_date": min((x["filing_date"] for x in scored if x.get("filing_date")), default=None),
