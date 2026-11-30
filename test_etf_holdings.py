@@ -20,16 +20,6 @@ SAMPLES = [
 ]
 
 
-def _optional_float(value):
-    cleaned = str(value).strip().replace(",", "")
-    if cleaned.lower() in ("", "-", "nan", "none", "null"):
-        return None
-    try:
-        return float(cleaned)
-    except (TypeError, ValueError):
-        return None
-
-
 def main():
     results = []
     trade_dates = latest_etf_trading_dates([x[0] for x in SAMPLES])
@@ -40,12 +30,14 @@ def main():
         if frame is None or frame.empty:
             results.append({"ticker": ticker, "name": name, "brand": brand, "status": "조회실패", "diagnostics": diagnostics})
             continue
+        total_amount = float(frame["금액"].sum())
+        weights = [float(value) / total_amount for value in frame["금액"].tolist()]
         results.append({
             "ticker": ticker, "name": name, "brand": brand, "status": "성공",
             "as_of": frame.attrs["as_of"], "row_count": len(frame),
-            "weight_sum": round(sum(x[1] for x in items), 6),
+            "weight_sum": round(sum(weights), 6),
         })
-        time.sleep(0.4)
+        time.sleep(1.0)
     report = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "source": "KRX Data Marketplace PDF (authenticated)", "scope": "10개 운용사 브랜드 표본",
