@@ -94,10 +94,11 @@ class KRXETFHoldingsAdapterTests(unittest.TestCase):
                 "069500", today=datetime(2026, 11, 30, tzinfo=ZoneInfo("Asia/Seoul")),
                 return_diagnostics=True,
             )
-        checked = diagnostics["attempted_dates"]
+        checked = [call.args[0] for call in pdf.return_value.fetch.call_args_list]
         self.assertEqual(checked[:5], dates[:5])
         self.assertIn("20261030", checked[5:])
         self.assertLess(checked.index("20261030"), checked.index("20261029"))
+        self.assertEqual(diagnostics["last_checked_date"], dates[-1])
 
     def test_returns_diagnostics_after_searching_to_listing_date(self):
         with self._patch_auth(), self._patch_dates(("20261130", "20261127", "20260115")), \
