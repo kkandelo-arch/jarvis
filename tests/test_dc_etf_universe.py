@@ -27,6 +27,7 @@ def valid_payload():
             "eligible_count": 1,
             "ineligible_count": 1,
             "review_required_count": 0,
+            "excluded_reit_etf_count": 1,
         },
         "classification_records": [
             {
@@ -81,6 +82,11 @@ class DcEtfUniverseTests(unittest.TestCase):
             "is_reit_etf": True,
             "eligibility_evidence": payload["classification_records"][1]["eligibility_evidence"],
         })
+        self.assertEqual(validate_universe_payload(payload), [])
+
+    def test_rejects_mismatched_reit_exclusion_audit_count(self):
+        payload = valid_payload()
+        payload["audit"]["excluded_reit_etf_count"] = 0
         self.assertEqual(validate_universe_payload(payload), [])
 
     def test_rejects_missing_reit_classification(self):
