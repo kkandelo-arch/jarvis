@@ -8,7 +8,6 @@ on:
       - "krx_etf_holdings.py"
       - "requirements.txt"
       - "data/holdings.json"
-      - "data/holdings_refresh_state.json"
   workflow_dispatch: {}
 
 permissions:
