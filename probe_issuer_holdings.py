@@ -9,6 +9,7 @@ from urllib.parse import urljoin
 import requests
 
 TARGETS = {
+    "0183J0": {"name":"TIGER 미국우주테크","brand":"TIGER","url":"https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR70183J0002","definition":"ISSUER_OFFICIAL_COMPOSITION_PDF","composition_type":"ISSUER_OFFICIAL_COMPOSITION_PDF_UNVERIFIED"},
     "0218J0": {"name":"RISE 미국우주&로봇TOP2미국채혼합50","brand":"RISE","url":"https://www.riseetf.co.kr/prod/finderDetail/44K7","definition":"ISSUER_OFFICIAL_COMPOSITION_PDF","composition_type":"ISSUER_OFFICIAL_COMPOSITION_PDF_UNVERIFIED"},
     "0207G0": {"name":"SOL 우주항공밸류체인","brand":"SOL","url":"https://www.soletf.co.kr/ko/fund/etf/211116?tabIndex=3","definition":"ISSUER_OFFICIAL_COMPOSITION_PDF","composition_type":"CU_BASKET"},
     "421320": {"name":"PLUS 우주항공","brand":"PLUS","url":"https://www.plusetf.co.kr/product/detail?n=006344","definition":"ISSUER_OFFICIAL_COMPOSITION_PDF","composition_type":"ISSUER_OFFICIAL_COMPOSITION_PDF_UNVERIFIED"},
