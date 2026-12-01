@@ -77,6 +77,7 @@ def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=
             disclosure_items.append({
                 "corp_name": company.get("corp_name") or disclosure.get("corp_name"),
                 "stock_code": company.get("stock_code"),
+                "corp_code": corp_code or None,
                 "weight_pct": round(weight_pct, 2),
                 "category": disclosure.get("category"),
                 "report_nm": disclosure.get("report_nm"),
@@ -108,7 +109,8 @@ def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=
         positive = (revenue is not None and operating is not None and net_income is not None
             and revenue >= 15 and operating >= 20 and net_income > 0 and (op_margin is None or op_margin > 0))
         row = {"corp_name": company.get("corp_name") or company.get("stock_code"),
-            "stock_code": company.get("stock_code"), "weight_pct": round(weight_pct, 2),
+            "stock_code": company.get("stock_code"), "corp_code": corp_code or None,
+            "weight_pct": round(weight_pct, 2),
             "revenue_growth_pct": revenue, "operating_profit_growth_pct": operating,
             "net_income_growth_pct": net_income, "operating_margin_pct": op_margin,
             "debt_ratio_pct": debt_ratio, "current_ratio_pct": current_ratio,
@@ -431,13 +433,14 @@ def build_company_signal_universe(results):
     """
     companies = {}
 
-    def get_company(stock_code, name=None):
+    def get_company(stock_code, name=None, corp_code=None):
         ticker = str(stock_code or "").strip().zfill(6)
         if not ticker or ticker == "000000":
             return None
         return companies.setdefault(ticker, {
             "ticker": ticker,
             "name": name or ticker,
+            "corp_code": str(corp_code or "") or None,
             "etf_exposures": {},
             "financial_signals": [],
             "disclosures": [],
@@ -469,7 +472,7 @@ def build_company_signal_universe(results):
         for key, reason in (("risk_companies", "위기"), ("opportunity_companies", "기회")):
             for item in signals.get(key) or []:
                 stock_code = item.get("stock_code")
-                row = get_company(stock_code, item.get("corp_name"))
+                row = get_company(stock_code, item.get("corp_name"), item.get("corp_code"))
                 if row is None:
                     continue
                 add_exposure(row, etf_ticker, item.get("weight_pct"))
@@ -503,7 +506,7 @@ def build_company_signal_universe(results):
 
         for item in signals.get("disclosure_items") or []:
             stock_code = item.get("stock_code")
-            row = get_company(stock_code, item.get("corp_name"))
+            row = get_company(stock_code, item.get("corp_name"), item.get("corp_code"))
             if row is None:
                 continue
             add_exposure(row, etf_ticker, item.get("weight_pct"))
@@ -541,7 +544,8 @@ def build_company_signal_universe(results):
                     "return_20d_pct": item.get("return_20d_pct"),
                     "volume_ratio_20d": item.get("volume_ratio_20d"),
                     "turnover_ratio_20d": item.get("turnover_ratio_20d"),
-                    "date": item.get("date") or market.get("as_of"),
+                    "date": item.get("date") or item.get("price_data_as_of") or market.get("as_of"),
+                    "price_data_as_of": item.get("price_data_as_of") or item.get("date") or market.get("as_of"),
                     "status": item.get("status"),
                 }
             if item.get("signal") == "하락·거래량 급증 점검":
