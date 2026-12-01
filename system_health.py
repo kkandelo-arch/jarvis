@@ -12,16 +12,17 @@ from pykrx import stock
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN")
 REPO = os.environ.get("GITHUB_REPOSITORY")
 FORCE_ALL = os.environ.get("FORCE_ALL", "false").lower() == "true"
-
-RETRIGGER_DELAY_SEC = 90
+CHECK_ONLY = os.environ.get("CHECK_ONLY", "false").lower() == "true"
 
 CHECKS = [
-    {"file": "data/risk_score.json", "workflow": "risk_score.yml"},
-    {"file": "data/etf_top30.json", "workflow": "build_etf_ranking.yml"},
-    {"file": "data/etf_discovery.json", "workflow": "etf_discovery.yml"},
-    {"file": "data/risk_alerts.json", "workflow": "risk_monitor.yml"},
-    {"file": "data/portfolio_snapshot.json", "workflow": "portfolio_analysis.yml"},
+    {"file": "data/etf_master_list.json", "date_field": "date_used"},
+    {"file": "data/etf_top30.json", "date_field": "data_as_of"},
+    {"file": "data/etf_discovery.json", "date_field": "market_data_as_of"},
+    {"file": "data/portfolio_snapshot.json", "date_field": "market_data_as_of"},
+    {"file": "data/risk_score.json", "date_field": "market_data_as_of"},
+    {"file": "data/dart_smart_scores.json", "max_age_hours": 36},
 ]
+RECOVERY_WORKFLOW = "daily_data_pipeline.yml"
 
 KST = timezone(timedelta(hours=9))
 MARKET_CLOSE_HOUR_KST = 16
@@ -37,20 +38,22 @@ def _to_date(x):
 
 def get_latest_trading_day():
     """오늘(KST) 기준, 오늘을 포함해 가장 최근의 실제 거래일을 반환한다."""
-    today = datetime.now(KST).date()
+    now = datetime.now(KST)
+    today = now.date()
+    cutoff = today if now.hour >= MARKET_CLOSE_HOUR_KST else today - timedelta(days=1)
     try:
-        fromdate = (today - timedelta(days=CALENDAR_LOOKBACK_DAYS)).strftime("%Y%m%d")
-        todate = today.strftime("%Y%m%d")
+        fromdate = (cutoff - timedelta(days=CALENDAR_LOOKBACK_DAYS)).strftime("%Y%m%d")
+        todate = cutoff.strftime("%Y%m%d")
         raw_days = stock.get_previous_business_days(fromdate=fromdate, todate=todate)
         days = sorted(_to_date(d) for d in raw_days)
         print(f"[디버그] 최근 {CALENDAR_LOOKBACK_DAYS}일 내 거래일 개수: {len(days)}, 마지막: {days[-1] if days else None}")
-        past_or_today = [d for d in days if d <= today]
+        past_or_today = [d for d in days if d <= cutoff]
         if past_or_today:
             return max(past_or_today)
-        print("[경고] 검색 범위 내 거래일을 찾지 못함, 오늘 날짜로 대체")
+        print("[경고] 검색 범위 내 완료 거래일을 찾지 못함, 기준일 대체")
     except Exception as e:
         print(f"[경고] 거래일 조회 실패, 오늘 날짜로 대체: {e}")
-    return today
+    return cutoff
 
 
 def get_previous_trading_day(from_date):
@@ -100,18 +103,33 @@ def trigger_workflow(workflow_file):
         return False
 
 
+def parse_market_date(value):
+    if value in (None, ""):
+        return None
+    raw = str(value).strip()
+    try:
+        if len(raw) == 8 and raw.isdigit():
+            return datetime.strptime(raw, "%Y%m%d").date()
+        return datetime.fromisoformat(raw[:10]).date()
+    except ValueError:
+        return None
+
+
+def evaluate_market_freshness(value, expected_trading_day):
+    market_date = parse_market_date(value)
+    if market_date is None:
+        return "확인불가(시장 기준일 없음)"
+    return "정상" if market_date >= expected_trading_day else "오래됨"
+
+
 def evaluate_freshness(file_ts_utc, expected_trading_day, previous_trading_day, now_kst):
     if file_ts_utc is None:
         return "확인불가(timestamp 없음)"
-
     file_date = file_ts_utc.astimezone(KST).date()
-
     if file_date >= expected_trading_day:
         return "정상"
-
     if file_date == previous_trading_day and now_kst.hour < MARKET_CLOSE_HOUR_KST:
         return "정상(직전 거래일 기준, 오늘 장마감 전)"
-
     return "오래됨"
 
 
