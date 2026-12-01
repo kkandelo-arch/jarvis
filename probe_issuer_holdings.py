@@ -1,4 +1,4 @@
-"""Fetch official issuer constituent tables only for ETFs with identified data gaps.
+"""Fetch official issuer constituent tables only for ETFs with identified data gaps.\n\nRevision: persist parsed official tables for the targeted-gap workflow.
 
 The result preserves the issuer's original definition and does not relabel a
 Portfolio Deposit File (PDF) as actual fund holdings.
