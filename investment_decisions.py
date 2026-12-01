@@ -32,8 +32,8 @@ def _number(value):
         return None
 
 
-def build_constituent_signal_summary(entry):
-    """실제 펀드 보유내역으로 검증된 경우에만 편입기업 실적 신호를 가중 집계한다."""
+def build_constituent_signal_summary(entry, disclosure_data=None):
+    """검증된 실제 펀드 보유내역과 기업별 DART 실적·주요공시를 편입비중 가중 집계."""
     entry = entry or {}
     valid_types = {"FUND_HOLDINGS", "ACTUAL_FUND_HOLDINGS", "OFFICIAL_FUND_HOLDINGS", "ISSUER_HOLDINGS"}
     as_of = entry.get("holdings_as_of")
@@ -46,23 +46,50 @@ def build_constituent_signal_summary(entry):
         and entry.get("holdings_weight_source") in {"COMPST_RTO", "VALU_AMT", "ISSUER_WEIGHT"})
     if not verified:
         return {"verified": False, "not_applicable": False, "status": "실제 편입자료 검증 대기",
-            "reason": "구성종목 원천·기준일·전체성·비중이 검증되지 않아 기업 실적 신호를 판정에 반영하지 않습니다.",
+            "reason": "구성종목 원천·기준일·전체성·비중이 검증되지 않아 기업 실적·공시 신호를 ETF 판정에 반영하지 않습니다.",
             "as_of": as_of, "risk_weight_pct": None, "opportunity_weight_pct": None,
             "analyzed_weight_pct": 0, "scored_company_count": 0, "risk_companies": [],
-            "opportunity_companies": [], "disclosure_status": "DART 주요공시 분석 미연결"}
+            "opportunity_companies": [], "disclosure_items": [],
+            "disclosure_status": "실제 편입자료 검증 후 공시 수집"}
     if entry.get("dart_applicable") is False:
         return {"verified": True, "not_applicable": True, "status": "기업 실적 분석 비적용",
             "reason": "검증된 기초자산은 확인됐으나 기업 재무분석 대상 자산이 아닙니다.",
             "as_of": as_of, "risk_weight_pct": 0, "opportunity_weight_pct": 0,
             "analyzed_weight_pct": 0, "scored_company_count": 0, "risk_companies": [],
-            "opportunity_companies": [], "disclosure_status": "기업 공시 분석 비적용"}
+            "opportunity_companies": [], "disclosure_items": [],
+            "disclosure_status": "기업 공시 분석 비적용"}
+
+    disclosure_map = {str(x.get("corp_code")): x.get("disclosures", [])
+        for x in (disclosure_data or {}).get("companies", []) if x.get("corp_code")}
     risk_weight = opportunity_weight = analyzed_weight = 0.0
-    risk_companies, opportunity_companies = [], []
+    risk_companies, opportunity_companies, disclosure_items = [], [], []
+    risk_codes, financing_codes, opportunity_codes = set(), set(), set()
     for company in entry.get("holdings") or []:
         weight = _number(company.get("weight"))
-        if weight is None or weight <= 0 or not company.get("fresh_for_scoring") or company.get("data_quality_status") != "검증 통과":
+        if weight is None or weight <= 0:
             continue
         weight_pct = weight * 100 if weight <= 1.000001 else weight
+        corp_code = str(company.get("corp_code") or "")
+        for disclosure in disclosure_map.get(corp_code, []):
+            disclosure_items.append({
+                "corp_name": company.get("corp_name") or disclosure.get("corp_name"),
+                "stock_code": company.get("stock_code"),
+                "weight_pct": round(weight_pct, 2),
+                "category": disclosure.get("category"),
+                "report_nm": disclosure.get("report_nm"),
+                "rcept_dt": disclosure.get("rcept_dt"),
+                "url": disclosure.get("url"),
+                "review_status": disclosure.get("review_status", "원문 확인 필요"),
+            })
+            if disclosure.get("category") == "위험 점검":
+                risk_codes.add(corp_code)
+            elif disclosure.get("category") == "자금조달·희석 점검":
+                financing_codes.add(corp_code)
+            elif disclosure.get("category") == "사업기회 후보":
+                opportunity_codes.add(corp_code)
+
+        if not company.get("fresh_for_scoring") or company.get("data_quality_status") != "검증 통과":
+            continue
         metrics = company.get("metrics") or {}
         revenue = _number(metrics.get("revenue_growth_pct"))
         operating = _number(metrics.get("operating_profit_growth_pct"))
@@ -90,20 +117,33 @@ def build_constituent_signal_summary(entry):
             opportunity_weight += weight_pct
             row["signal"] = "실적 개선"
             opportunity_companies.append(row)
+
     top = lambda rows: sorted(rows, key=lambda x: x["weight_pct"], reverse=True)[:5]
+    company_weights = {str(x.get("corp_code")): (_number(x.get("weight")) or 0) * (100 if (_number(x.get("weight")) or 0) <= 1.000001 else 1)
+        for x in entry.get("holdings") or [] if x.get("corp_code")}
+    disclosure_risk = sum(company_weights.get(code, 0) for code in risk_codes)
+    financing_watch = sum(company_weights.get(code, 0) for code in financing_codes)
+    disclosure_opportunity = sum(company_weights.get(code, 0) for code in opportunity_codes)
     risk_pct, opportunity_pct, analyzed_pct = round(risk_weight, 2), round(opportunity_weight, 2), round(analyzed_weight, 2)
     if analyzed_pct < 50: status = "기업 실적 커버리지 부족"
     elif risk_pct >= 20 and opportunity_pct >= 20: status = "편입기업 실적 혼재"
     elif risk_pct >= 20: status = "편입기업 실적 위험"
     elif opportunity_pct >= 20: status = "편입기업 실적 개선"
     else: status = "뚜렷한 실적 신호 없음"
+    disclosure_status = "DART 주요공시 수집 대기"
+    if disclosure_data:
+        disclosure_status = "DART 주요공시 신호 없음" if not disclosure_items else f"DART 주요공시 {len(disclosure_items)}건 · 원문 확인 필요"
     return {"verified": True, "not_applicable": False, "status": status,
         "reason": "실제 펀드 보유내역 기준으로 기업별 실적을 편입비중 가중 집계했습니다.",
         "as_of": as_of, "risk_weight_pct": risk_pct, "opportunity_weight_pct": opportunity_pct,
         "analyzed_weight_pct": analyzed_pct,
         "scored_company_count": sum(1 for x in entry.get("holdings") or [] if x.get("fresh_for_scoring") and x.get("data_quality_status") == "검증 통과"),
         "risk_companies": top(risk_companies), "opportunity_companies": top(opportunity_companies),
-        "disclosure_status": "DART 주요공시 분석 미연결"}
+        "disclosure_risk_weight_pct": round(disclosure_risk, 2),
+        "financing_watch_weight_pct": round(financing_watch, 2),
+        "disclosure_opportunity_weight_pct": round(disclosure_opportunity, 2),
+        "disclosure_items": sorted(disclosure_items, key=lambda x: (x.get("rcept_dt") or "", x["weight_pct"]), reverse=True)[:10],
+        "disclosure_status": disclosure_status}
 
 
 def calculate_opportunity(item):
