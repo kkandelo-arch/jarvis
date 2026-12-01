@@ -140,3 +140,12 @@ DC 적격 여부는 분석대상 편입 필터일 뿐이며 투자점수·판단
 현재 단계:
 - 1단계 DC 공통 ETF 유니버스 확정은 계속 진행 중이다.
 - 한국투자증권 첨부 XLSX 원본 파싱과 KRX 전체 종목별 상품구조 분류가 미완료이므로 유니버스 확정 및 2단계 진입은 보류한다.
+
+
+### 2026-12-02 테스트 재실행 결과 — 리츠 ETF 제외 변경 검증 완료
+
+- 코드 및 테스트 변경이 포함된 커밋 `c7b36badeb5d1f285f55b652644bcbc8c96db11a`에서 PR CI 5개 workflow가 모두 성공했다.
+- `Investment decision regression tests`는 전체 145개 테스트를 실행했고 `OK`로 종료했다. 앞서 실패했던 구형 유니버스 fixture 테스트를 새 감사완료 스키마로 갱신한 뒤 통과했으며, 리츠 ETF 제외 테스트도 실행되어 통과했다.
+- 같은 커밋에서 `Jarvis data pipeline regression tests`, `Risk score regression tests`, `Company-level crisis and opportunity signal tests`, `Jarvis production UI validation`도 모두 성공했다.
+- 이후 문서·유니버스 정책 메타데이터 변경으로 PR head는 `10756dd47e62b63b0405030b5c8fb38dd0560e87`까지 이동했다. 이 최신 head에서 다시 시작된 5개 workflow는 확인 시점에 진행 중이므로, 최신 head 전체 CI 완료 여부는 별도로 확인한다.
+- 테스트 통과는 코드·테스트 커밋 `c7b36badeb5d1f285f55b652644bcbc8c96db11a` 기준으로 확인했다. 유니버스 자체는 원본 XLSX와 전체 종목별 공식 상품구조 분류가 끝나지 않아 계속 `unconfirmed`다.
