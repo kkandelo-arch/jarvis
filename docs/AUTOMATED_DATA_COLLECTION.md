@@ -77,8 +77,8 @@
 - `krx_openapi.py`: KRX ETF 일별매매정보 호출 및 필드 정규화
 - `build_etf_master_list.py`: KRX 전체 ETF 목록 갱신
 - `etf_discovery.py`: ETF 일별 이력 캐시와 ETF 자체 지표 계산
-- `daily_data_pipeline.py`: 일일 수집·분석 순서 제어 및 실행 상태 기록
-- `.github/workflows/daily_data_pipeline.yml`: 평일 예약 실행 및 수동 실행 경로
+- `daily_data_pipeline.py`: 일일 수집·분석 순서 제어 및 실행 상태 기록. KRX 키 존재 시 `configured_unverified`, 공식 ETF 응답이 정상 확인된 뒤에만 `authenticated`로 기록
+- `.github/workflows/daily_data_pipeline.yml`: 평일 예약 실행 및 수동 실행 경로. 수동 실행 시 선택한 브랜치에만 수집 결과를 저장해 Draft PR 검증 중 `main`을 변경하지 않음
 - DART 및 운용사 편입자료는 선택적 보조 수집으로 취급한다.
 - 개인 계좌 보유내역·잔고 평가 단계는 일일 자동화에서 제외한다.
 
