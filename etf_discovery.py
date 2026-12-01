@@ -103,6 +103,7 @@ def load_universe():
 
 MARKET_HISTORY_CACHE_DIR = ".cache/etf_market_history"
 MARKET_HISTORY_CACHE_RETENTION_DAYS = 400
+MARKET_HISTORY_CACHE_RETRY_DAYS = 7
 MARKET_HISTORY_WORKERS = 4
 
 
@@ -119,7 +120,15 @@ def _load_or_fetch_market_day(date_key, wanted):
             with open(path, "r", encoding="utf-8") as f:
                 payload = json.load(f)
             rows = payload.get("rows", {})
-            return rows, bool(payload.get("success"))
+            if payload.get("success"):
+                return rows, True
+            # A recent empty response may mean KRX has not published the day's
+            # finalized data yet. Retry it on the next run; only age out old
+            # empty dates as non-trading days to avoid repeated holiday calls.
+            retry_cutoff = (TODAY - timedelta(days=MARKET_HISTORY_CACHE_RETRY_DAYS)).strftime("%Y%m%d")
+            if date_key < retry_cutoff:
+                return rows, False
+            print(f"[정보] 최근 미게시/빈 KRX 응답 {date_key}, 다음 수집에서 재시도")
         except Exception as exc:
             print(f"[경고] ETF 일별 캐시 {date_key} 손상, 재수집: {exc}")
 
@@ -598,8 +607,25 @@ def main():
     results.sort(key=lambda x: (x.get("coverage_pct", 0) >= 65, x["adjusted_score"]), reverse=True)
     top5 = results[:5]
 
+    market_dates = sorted({
+        pd.Timestamp(history.index[-1]).date().isoformat()
+        for history in market_history.values()
+        if history is not None and not history.empty
+    })
+    market_data_as_of = market_dates[-1] if market_dates else None
+    latest_date_ticker_count = sum(
+        1 for history in market_history.values()
+        if history is not None and not history.empty
+        and pd.Timestamp(history.index[-1]).date().isoformat() == market_data_as_of
+    )
+
     output = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
+        "market_data_as_of": market_data_as_of,
+        "market_data_source": "KRX Open API etf_bydd_trd",
+        "market_data_latest_date_ticker_count": latest_date_ticker_count,
+        "market_data_universe_count": len(universe),
+        "market_data_latest_date_coverage_pct": round(latest_date_ticker_count / len(universe) * 100, 1) if universe else 0,
         "macro_composite_score": macro_composite,
         "scanned_count": len(results),
         "eligible_count": sum(1 for item in results if item.get("coverage_pct", 0) >= 65),
