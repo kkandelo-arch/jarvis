@@ -20,9 +20,13 @@ on:
     paths:
       - "constituent_market_monitor.py"
       - "constituent_disclosure_monitor.py"
+      - "kbsec_investor_flow.py"
+      - "investment_decisions.py"
       - "krx_openapi.py"
       - "tests/test_constituent_market_monitor.py"
       - "tests/test_constituent_disclosure_monitor.py"
+      - "tests/test_kbsec_investor_flow.py"
+      - "tests/test_investment_decisions.py"
       - ".github/workflows/company_signal_tests.yml"
 
 permissions:
