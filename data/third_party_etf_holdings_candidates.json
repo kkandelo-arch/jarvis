@@ -126,7 +126,7 @@
           "unit1_cu_stocks": 1458
         }
       ],
-      "note": "ETFro 공개 JSON에서 holdings.count=15, disclosure.policy=all, disclosed=15, limit=null. items 전체가 현금을 제외한 전 종목임을 명시. ETF 발행사 공식자료가 아닌 KG제로인 집계자료이며, ETF 실제 NAV 전체 비중으로 혼동하지 않고 PDR/CU 바스켓 후보로만 사용."
+      "note": "2026-12-01 ETFro JSON의 holdings.as_of=20261201, count=15, disclosure.policy=all, disclosed=15, limit=null. items 전체 15종목이며 현금 제외. 1CU 수량 및 비중 제공. ETFro는 KG제로인의 중립 제3자 집계자료이며 운용사 공식 원본과 분리 보관."
     },
     {
       "ticker": "0218J0",
