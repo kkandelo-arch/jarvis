@@ -11,6 +11,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+PIPELINE_VERSION = "1.0"
 DATA = Path("data")
 STATUS_PATH = DATA / "daily_data_pipeline.json"
 DISCOVERY_PATH = DATA / "etf_discovery.json"
@@ -54,6 +55,7 @@ def _normalize_date(value):
 
 def main():
     status = {
+        "pipeline_version": PIPELINE_VERSION,
         "timestamp": _now(),
         "updated_at": _now(),
         "status": "in_progress",
