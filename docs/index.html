@@ -612,7 +612,7 @@ async function loadDashboard() {
   }
   if (discovery) {
     const universeLabel = discovery.universe_status === "confirmed" ? "확정" : "미확정";
-    const universeCount = Number.isFinite(Number(discovery.universe_count)) ? Number(discovery.universe_count) : null;
+    const universeCount = discovery.universe_count !== null && discovery.universe_count !== undefined && Number.isFinite(Number(discovery.universe_count)) ? Number(discovery.universe_count) : null;
     html += `<div class="card" id="discoveryDataStatus">
       <p class="card-title">ETF 분석 유니버스 상태</p>
       <div class="component-row"><span class="component-label">공식 DC 공통 유니버스</span><span class="component-value">${universeLabel}</span></div>
