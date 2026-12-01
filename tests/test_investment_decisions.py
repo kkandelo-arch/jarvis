@@ -117,7 +117,7 @@ class InvestmentDecisionTests(unittest.TestCase):
 
     def test_no_arbitrary_target_weights(self):
         discovery = {"timestamp": "2026-11-30", "all_results": [self.item()]}
-        portfolio = {"valuation_complete": True, "items": [
+        portfolio = {"valuation_complete": True, "total_eval_amount": 100, "items": [
             {"ticker": "123456", "name": "ETF", "eval_amount": 100, "valuation_available": True}
         ]}
         output = build_investment_actions(discovery, portfolio, [], {"composite_score": 50})
