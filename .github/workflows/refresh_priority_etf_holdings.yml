@@ -7,7 +7,6 @@ on:
       - "refresh_priority_etf_holdings.py"
       - "krx_etf_holdings.py"
       - "requirements.txt"
-      - ".github/workflows/refresh_priority_etf_holdings.yml"
       - "data/holdings.json"
       - "data/holdings_refresh_state.json"
 Remove overlapping priority holdings schedule in favor of daily pipeline  workflow_dispatch: {}
