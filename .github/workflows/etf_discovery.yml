@@ -8,9 +8,7 @@ on:
       - "etf_discovery.py"
       - "data/holdings.json"
       - "data/etf_master_list.json"
-  schedule:
-    - cron: "0 7 * * 1-5"   # 평일 UTC 07:00 = 한국시간 16:00 (장마감 직후)
-  workflow_dispatch: {}
+Remove standalone ETF discovery schedule; central daily pipeline owns refresh  workflow_dispatch: {}
 
 concurrency:
   group: investment-data-pipeline-${{ github.ref }}
