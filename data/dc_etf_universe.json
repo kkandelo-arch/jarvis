@@ -78,5 +78,19 @@
     "review_required_count": 0,
     "excluded_reit_etf_count": 0
   },
-  "classification_records": []
+  "classification_records": [],
+  "krx_sources": [
+    {
+      "title": "KRX Data Marketplace - ETF 전종목 기본정보",
+      "url": "https://data.krx.co.kr/",
+      "role": "official full listed ETF population; obtain official export and listing/delisting fields",
+      "status": "identified_export_required"
+    },
+    {
+      "title": "KRX Open API - service list",
+      "url": "https://openapi.krx.co.kr/contents/OPP/INFO/service/OPPINFO004.cmd",
+      "role": "currently confirms ETF daily trading information; ETF basic-information API not identified in service catalog",
+      "status": "daily_trade_api_only"
+    }
+  ]
 }
