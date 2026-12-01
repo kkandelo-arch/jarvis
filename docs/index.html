@@ -377,7 +377,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-12-02-10"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-12-02-11"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -1835,6 +1835,18 @@ async function waitForHolding(ticker, expectedQuantity, timeoutMs = 15000) {
   return null;
 }
 
+async function waitForHoldingRemoval(ticker, timeoutMs = 15000) {
+  const startedAt = Date.now();
+  while (Date.now() - startedAt < timeoutMs) {
+    try {
+      const holdings = await loadHoldings();
+      if (!holdings.some((item) => String(item.ticker) === String(ticker))) return true;
+    } catch (error) {}
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  return false;
+}
+
 async function afterSaveSuccess(statusEl, prefix) {
   statusEl.textContent = prefix + " 저장 완료! 전체 데이터 갱신 중...";
   await renderManagePanel();
@@ -2003,10 +2015,25 @@ manageBody.addEventListener("click", async (e) => {
     const statusEl = document.getElementById(`buy-status-${ticker}`);
     const qty = Number(document.getElementById(`buy-qty-${ticker}`).value);
     const price = Number(document.getElementById(`buy-price-${ticker}`).value);
-    if (!qty || !price) { statusEl.textContent = "수량과 단가를 입력해주세요."; return; }
+    if (!Number.isSafeInteger(qty) || qty <= 0) { statusEl.textContent = "추가매수 수량은 1 이상의 정수로 입력해주세요."; return; }
+    if (!Number.isFinite(price) || price <= 0) { statusEl.textContent = "매수 단가는 0보다 큰 숫자로 입력해주세요."; return; }
+    const currentHoldings = await loadHoldings();
+    const current = currentHoldings.find((item) => String(item.ticker) === String(ticker));
+    const currentQuantity = Number(current?.quantity);
+    if (!current || !Number.isSafeInteger(currentQuantity) || currentQuantity <= 0) {
+      statusEl.textContent = "현재 보유수량을 확인하지 못했습니다. 저장 상태를 확인한 뒤 다시 시도해주세요.";
+      return;
+    }
+    const expectedQuantity = currentQuantity + qty;
     statusEl.textContent = "처리 중...";
     const res = await postAction("/holdings", { type: "buy", ticker, quantity: qty, price });
     if (res.error) { statusEl.textContent = "❌ " + res.error; return; }
+    statusEl.textContent = "서버 응답 수신. 추가매수 저장 상태 확인 중...";
+    const saved = await waitForHolding(ticker, expectedQuantity);
+    if (!saved) {
+      statusEl.textContent = "⚠️ 서버 응답은 받았지만 추가매수 후 보유수량 반영을 확인하지 못했습니다. 재시도 전에 새로고침해 확인해주세요.";
+      return;
+    }
     await afterSaveSuccess(statusEl, "✅ 추가매수");
     return;
   }
@@ -2014,13 +2041,31 @@ manageBody.addEventListener("click", async (e) => {
   if (action === "sell-submit") {
     const statusEl = document.getElementById(`sell-status-${ticker}`);
     const qty = Number(document.getElementById(`sell-qty-${ticker}`).value);
-    if (!qty) { statusEl.textContent = "매도 수량을 입력해주세요."; return; }
-    statusEl.textContent = "처리 중...";
+    if (!Number.isSafeInteger(qty) || qty <= 0) { statusEl.textContent = "매도 수량은 1 이상의 정수로 입력해주세요."; return; }
     const holdings = await loadHoldings();
-    const h = holdings?.find((x) => x.ticker === ticker);
-    const type = h && qty >= h.quantity ? "sell_all" : "sell_partial";
+    const h = holdings?.find((x) => String(x.ticker) === String(ticker));
+    const currentQuantity = Number(h?.quantity);
+    if (!h || !Number.isSafeInteger(currentQuantity) || currentQuantity <= 0) {
+      statusEl.textContent = "현재 보유수량을 확인하지 못했습니다. 매도를 중단합니다.";
+      return;
+    }
+    if (qty > currentQuantity) {
+      statusEl.textContent = `매도 수량이 현재 보유수량(${currentQuantity}주)을 초과합니다.`;
+      return;
+    }
+    const expectedQuantity = currentQuantity - qty;
+    const type = expectedQuantity === 0 ? "sell_all" : "sell_partial";
+    statusEl.textContent = "처리 중...";
     const res = await postAction("/holdings", { type, ticker, quantity: qty });
     if (res.error) { statusEl.textContent = "❌ " + res.error; return; }
+    statusEl.textContent = "서버 응답 수신. 매도 후 보유상태 확인 중...";
+    const saved = expectedQuantity === 0
+      ? await waitForHoldingRemoval(ticker)
+      : await waitForHolding(ticker, expectedQuantity);
+    if (!saved) {
+      statusEl.textContent = "⚠️ 서버 응답은 받았지만 매도 후 보유상태 반영을 확인하지 못했습니다. 재시도 전에 새로고침해 확인해주세요.";
+      return;
+    }
     await afterSaveSuccess(statusEl, "✅ 매도");
     return;
   }
