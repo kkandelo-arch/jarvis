@@ -631,9 +631,16 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
         if ticker in held:
             continue
         result = classify_action(item, False, risk_score)
+        # 보유 여부와 무관하게 동일한 ETF 자체 데이터로 보유 관점 판정을 함께 계산한다.
+        # 사용자의 수량·평단·손익은 이 계산에 전달하지 않는다.
+        holding_result = classify_holding_action(item, classify_opportunity_action(item, risk_score))
         actions.append({
             "ticker": ticker, "name": item.get("name", ticker), "holding": False,
             "score": result["score"], "coverage_pct": result["coverage_pct"],
+            "opportunity_action": result["action"], "opportunity_reason": result["reason"],
+            "holding_action": holding_result["action"],
+            "holding_action_label": action_display_label(holding_result["action"]),
+            "holding_reason": holding_result["reason"],
             "dart_score": item.get("components", {}).get("smart_score") if item.get("components", {}).get("smart_score_available") else None,
             "dart_coverage_pct": item.get("components", {}).get("dart_coverage_pct"),
             "dart_scored_holdings_count": item.get("components", {}).get("dart_scored_holdings_count"),
