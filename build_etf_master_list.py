@@ -30,6 +30,23 @@ def find_recent_trading_date():
     return None, None
 
 
+def build_etf_master_payload(date_used, etfs):
+    """Build an explicitly scoped daily-trading snapshot, never a full listing master."""
+    brand_counts = summarize_brands(etfs)
+    return {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "date_used": date_used,
+        "count": len(etfs),
+        "count_semantics": "KRX ETF daily-trading response rows for date_used; not the full listed ETF population",
+        "coverage_scope": "daily_trading_records_only",
+        "listing_status_included": False,
+        "source": "KRX Open API etf_bydd_trd",
+        "brand_classification_source": "KRX ETF name prefix",
+        "brand_counts": brand_counts,
+        "etfs": etfs,
+    }
+
+
 def main():
     date_used, frame = find_recent_trading_date()
     if frame is None or frame.empty:
@@ -46,19 +63,8 @@ def main():
     if not etfs:
         raise SystemExit("[중단] KRX Open API 응답에서 ETF 종목을 확인하지 못했습니다.")
 
-    brand_counts = summarize_brands(etfs)
-    result = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "date_used": date_used,
-        "count": len(etfs),
-        "count_semantics": "KRX ETF daily-trading response rows for date_used; not the full listed ETF population",
-        "coverage_scope": "daily_trading_records_only",
-        "listing_status_included": False,
-        "source": "KRX Open API etf_bydd_trd",
-        "brand_classification_source": "KRX ETF name prefix",
-        "brand_counts": brand_counts,
-        "etfs": etfs,
-    }
+    result = build_etf_master_payload(date_used, etfs)
+    brand_counts = result["brand_counts"]
 
     os.makedirs("data", exist_ok=True)
     filepath = "data/etf_master_list.json"
