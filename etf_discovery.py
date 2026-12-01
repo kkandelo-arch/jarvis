@@ -31,8 +31,73 @@ FROM_20D = (TODAY - timedelta(days=40)).strftime("%Y%m%d")
 TO = TODAY.strftime("%Y%m%d")
 
 
+def validate_universe_payload(payload):
+    """Fail closed unless every KRX ETF has an auditable classification.
+
+    Eligibility is used only to select the ETF analysis universe. It is not a
+    scoring feature. Review-required items prevent a complete universe claim.
+    """
+    if not isinstance(payload, dict):
+        return []
+    if payload.get("scope") != "market_wide_dc_eligible" or payload.get("account_type") != "DC":
+        return []
+    if payload.get("status") != "confirmed" or not payload.get("as_of") or not payload.get("source"):
+        return []
+
+    audit = payload.get("audit") or {}
+    master_count = audit.get("krx_master_count")
+    classified_count = audit.get("classified_count")
+    review_count = audit.get("review_required_count")
+    records = payload.get("classification_records")
+    if (not isinstance(master_count, int) or master_count <= 0
+            or classified_count != master_count or review_count != 0
+            or not isinstance(records, list) or len(records) != master_count):
+        return []
+
+    statuses = {"eligible", "ineligible", "review_required"}
+    record_by_ticker = {}
+    for item in records:
+        if not isinstance(item, dict):
+            return []
+        ticker = str(item.get("ticker") or "").strip()
+        status = item.get("eligibility_status")
+        if (len(ticker) != 6 or not ticker.isdigit() or status not in statuses
+                or ticker in record_by_ticker):
+            return []
+        record_by_ticker[ticker] = item
+    if any(x.get("eligibility_status") == "review_required" for x in records):
+        return []
+
+    eligible = {ticker for ticker, item in record_by_ticker.items()
+                if item.get("eligibility_status") == "eligible"}
+    if not eligible:
+        return []
+    listed = payload.get("etfs")
+    if not isinstance(listed, list):
+        return []
+    listed_by_ticker = {}
+    for item in listed:
+        if not isinstance(item, dict):
+            return []
+        ticker = str(item.get("ticker") or "").strip()
+        evidence = item.get("eligibility_evidence") or {}
+        if (ticker in listed_by_ticker or ticker not in eligible
+                or item.get("eligibility_status") != "eligible"
+                or item.get("tradable") is not True
+                or not evidence.get("legal_source_url")
+                or not evidence.get("product_structure_source_url")
+                or not evidence.get("checked_at")):
+            return []
+        listed_by_ticker[ticker] = item
+    if set(listed_by_ticker) != eligible:
+        return []
+
+    return [(ticker, str(listed_by_ticker[ticker].get("name") or ticker),
+             "DC 공통 거래가능 ETF") for ticker in sorted(eligible)]
+
+
 def load_universe():
-    """특정 금융회사와 무관한 DC형 공통 거래 가능 ETF 유니버스를 반환한다."""
+    """특정 금융회사와 무관한, 전 종목 근거 검증이 끝난 DC 공통 ETF 유니버스."""
     path = "data/dc_etf_universe.json"
     try:
         with open(path, "r", encoding="utf-8") as f:
@@ -44,25 +109,9 @@ def load_universe():
         print(f"[중단] DC ETF 유니버스를 읽을 수 없습니다: {exc}")
         return []
 
-    if payload.get("scope") != "market_wide_dc_eligible" or payload.get("account_type") != "DC":
-        print("[중단] ETF 목록이 금융회사 공통 DC 유니버스 형식이 아닙니다.")
-        return []
-    if payload.get("status") != "confirmed" or not payload.get("as_of") or not payload.get("source"):
-        print("[중단] DC 공통 거래 가능 ETF 목록의 기준일·출처가 확인되지 않았습니다.")
-        return []
-
-    universe, seen = [], set()
-    for item in payload.get("etfs", []):
-        if not isinstance(item, dict) or item.get("tradable") is not True:
-            continue
-        ticker = str(item.get("ticker") or "").strip()
-        name = str(item.get("name") or ticker).strip()
-        if not ticker or ticker in seen:
-            continue
-        seen.add(ticker)
-        universe.append((ticker, name, "DC 공통 거래가능 ETF"))
+    universe = validate_universe_payload(payload)
     if not universe:
-        print("[중단] 공식 확인된 DC 공통 거래 가능 ETF가 0개입니다.")
+        print("[중단] DC 공통 ETF 유니버스의 전체 종목분류·종목별 공식근거 검증이 완료되지 않았습니다.")
         return []
     print(f"[정보] DC 공통 거래 가능 ETF {len(universe)}개 로드 (목록 기준일: {payload.get('as_of')})")
     return universe
