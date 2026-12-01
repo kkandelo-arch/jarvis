@@ -39,7 +39,7 @@
     border: none; background: var(--gray-bg); border-radius: 10px;
     width: 38px; height: 38px; font-size: 16px; cursor: pointer;
   }
-  main { padding: 14px; max-width: 480px; margin: 0 auto; }
+  main { padding: 14px 14px 104px; max-width: 480px; margin: 0 auto; }
   .card {
     background: white; border-radius: 14px; padding: 16px;
     margin-bottom: 12px; border: 1px solid var(--border);
@@ -176,6 +176,13 @@
   #subscribeOverlay .close { background: none; color: var(--text-sub); margin-top: 8px; }
   #subJson { width: 100%; height: 120px; margin-top: 10px; font-size: 10px; font-family: monospace; }
   .loading { text-align: center; color: var(--text-sub); padding: 30px 0; font-size: 13px; }
+  .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid var(--border);backdrop-filter:blur(12px)}
+  .bottom-nav-inner{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  .bottom-nav button{border:0;background:transparent;color:var(--text-sub);border-radius:10px;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:10px;cursor:pointer}
+  .bottom-nav button strong{font-size:17px;line-height:1.1;font-weight:500}
+  .bottom-nav button.active{background:#eff6ff;color:var(--blue);font-weight:750}
+  #todayDecision,#portfolioSection,#discoverySection,#riskSection,#dataStatus{scroll-margin-top:82px}
+
 
   #chatFab {
     position: fixed; right: 18px; bottom: 18px; z-index: 50;
@@ -309,6 +316,15 @@
   </div>
 </div>
 
+<nav id="bottomNav" class="bottom-nav" aria-label="주요 화면 바로가기">
+  <div class="bottom-nav-inner">
+    <button type="button" class="active" data-target="todayDecision" aria-current="page"><strong>⌂</strong><span>판단</span></button>
+    <button type="button" data-target="portfolioSection"><strong>▣</strong><span>보유</span></button>
+    <button type="button" data-target="discoverySection"><strong>⌕</strong><span>발굴</span></button>
+    <button type="button" data-target="riskSection"><strong>◉</strong><span>감시</span></button>
+    <button type="button" data-target="dataStatus"><strong>▤</strong><span>데이터</span></button>
+  </div>
+</nav>
 <button id="chatFab" title="DC 자비스에게 물어보기">💬</button>
 
 <div id="chatOverlay">
@@ -556,7 +572,7 @@ async function loadDashboard() {
     const stale = health.any_stale;
     const marketChecks = (health.checks || []).filter(item => item.date_field);
     const marketStatus = marketChecks.map(item => `${item.file.replace("data/", "")}: ${item.data_as_of || "-"} (${item.status})`).join(" · ");
-    html += `<div class="freshness ${stale ? 'stale' : ''}">
+    html += `<div id="dataStatus" class="freshness ${stale ? 'stale' : ''}">
       ${stale ? '⚠️ 일부 원천 데이터 기준일 확인 필요' : '✅ 원천 데이터 기준일 확인 완료'} · 기대 거래일 ${health.expected_trading_day || "-"} · 검증 ${timeAgo(health.timestamp)}
       ${marketStatus ? `<div style="font-size:10px;line-height:1.5;margin-top:4px">${marketStatus}</div>` : ""}
     </div>`;
@@ -636,7 +652,7 @@ async function loadDashboard() {
     </div>`).join("");
     const targetInputs = (pf.items || []).map(x => `<label class="target-weight-row"><span>${x.name || x.ticker}<small>현재 ${x.current_weight_pct == null ? "-" : x.current_weight_pct + "%"}</small></span><input type="number" inputmode="decimal" min="0" max="100" step="0.5" data-target-ticker="${x.ticker}" data-eval="${x.eval_amount ?? ""}" data-price="${x.current_price ?? ""}" value="${savedTargets[x.ticker] ?? ""}" placeholder="목표 %" /></label>`).join("");
     const riskLabel = investmentActions.market_risk_score == null ? "위험도 자료 미확보" : "시장 위험도 " + investmentActions.market_risk_score + "점";
-    html += `<section class="decision-dashboard">
+    html += `<section id="todayDecision" class="decision-dashboard">
       <div class="decision-heading">
         <div><div class="eyebrow">TODAY'S INVESTMENT PLAN</div><h2>오늘 먼저 확인할 투자 판단</h2><p>${riskLabel} · 분석 기준 ${batchBadge(investmentActions.timestamp)}</p></div>
         <span class="decision-live">ACTION</span>
@@ -728,21 +744,21 @@ async function loadDashboard() {
         </div>
       </div>
     `).join("");
-    html += `<div class="card">
+    html += `<div class="card" id="portfolioSection">
       <p class="card-title">보유종목 (${rows.length}개) <span>${liveData ? liveBadge(liveData.fetched_at) : "🕐 현재가 확인 중"}</span></p>
       <button class="manage-add-btn" id="dashboardAddHoldingBtn" type="button" style="width:100%;margin:0 0 8px">＋ 보유종목 추가</button>
       ${pricedRows.length ? `<div class="risk-score"><span class="num ${totalPct !== null ? pnlClass(totalPct) : ""}">${totalPct !== null ? pnlSign(totalPct) : "-"}</span><span style="color:var(--text-sub);font-size:13px">${totalPct !== null ? (totalPnl>=0?"+":"")+fmtNum(Math.round(totalPnl))+"원" : "평가 미확정"}</span></div><div style="font-size:12px;color:var(--text-sub);margin-top:2px">확인된 ${pricedRows.length}/${rows.length}개 종목 기준 평가금액 ${fmtNum(totalEval)}원</div>` : ""}
       ${itemsHtml}
     </div>`;
   } else {
-    html += `<div class="card"><p class="card-title">보유종목</p><button class="manage-add-btn" id="dashboardAddHoldingBtn" type="button" style="width:100%;margin:0 0 8px">＋ 보유종목 추가</button><div class="empty">등록된 보유종목이 없습니다</div></div>`;
+    html += `<div class="card" id="portfolioSection"><p class="card-title">보유종목</p><button class="manage-add-btn" id="dashboardAddHoldingBtn" type="button" style="width:100%;margin:0 0 8px">＋ 보유종목 추가</button><div class="empty">등록된 보유종목이 없습니다</div></div>`;
   }
 
   // 사용자가 직접 등록한 감시종목은 가격변동 발생 여부와 관계없이 목록 표시
   const customWatch = Array.isArray(watchlistConfig) ? watchlistConfig : [];
   const defaultWatch = Array.isArray(top30Config?.top30) ? top30Config.top30 : [];
   const watchRows = [...customWatch, ...defaultWatch.filter(x => !customWatch.some(w => w.ticker === x.ticker))];
-  html += `<div class="card">
+  html += `<div class="card" id="watchlistSection">
     <p class="card-title">감시종목 (${watchRows.length}개)</p>
     <div class="item-reason" style="margin-bottom:8px">직접 등록 ${customWatch.length}개 · 기본 분산 감시목록 ${defaultWatch.length}개</div>
     <div class="item-reason" style="margin-bottom:8px">기본 목록은 거래대금 상위 후보에서 동일 기초지수·테마 중복과 단일 카테고리 쏠림을 줄여 선정합니다. 매수 추천 순위가 아닙니다.</div>
@@ -807,7 +823,7 @@ async function loadDashboard() {
       총 ${alerts.checked_count ?? "?"}개 종목 감시 중 (보유종목 ${holdingsCount}개는 변동폭 무관 항상 표시)
     </div>`;
 
-    html += `<div class="card">
+    html += `<div class="card" id="riskSection">
       <p class="card-title">최근 가격변동 경보 <span>${batchBadge(alerts.timestamp)}</span></p>
       ${monitorNote}
       ${holdingBlock}
@@ -954,7 +970,7 @@ async function loadDashboard() {
           ${etfDetailHtml(r)}
         </div>`).join("");
     }
-    html += `<div class="card">
+    html += `<div class="card" id="discoverySection">
       <p class="card-title">ETF 기회지표 TOP5 (참고) <span>${batchBadge(discovery.timestamp)}</span></p>
       ${marketRiskHtml}
       <div class="tag-row" style="margin-bottom:8px">${countHtml}</div>
@@ -1270,6 +1286,23 @@ function openStockDetail(ticker, name) {
   document.body.style.overflow = "hidden";
   document.getElementById("closeStockDetailBtn").focus();
 }
+const bottomNav = document.getElementById("bottomNav");
+bottomNav?.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-target]");
+  if (!button) return;
+  const target = document.getElementById(button.dataset.target);
+  if (!target) {
+    showToast("해당 화면 자료가 아직 준비되지 않았습니다.", true);
+    return;
+  }
+  bottomNav.querySelectorAll("button[data-target]").forEach((item) => {
+    item.classList.toggle("active", item === button);
+    if (item === button) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
+  });
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
 const mainRoot = document.getElementById("main");
 mainRoot.addEventListener("click", (event) => {
   const addButton = event.target.closest("#dashboardAddHoldingBtn");
