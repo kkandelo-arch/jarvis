@@ -53,6 +53,7 @@ class DartAccountExtractionTests(unittest.TestCase):
             {"금액": [400, 250, 150, 100, 50, 25, 15, 10]},
             index=["000001", "000002", "000003", "000004", "000005", "000006", "000007", "000008"],
         )
+        frame.attrs.update({"composition_type": "FUND_HOLDINGS", "source": "운용사 공식 보유내역", "source_type": "ISSUER_OFFICIAL"})
         with patch("dart_smart_score.find_holdings_date", return_value=frame):
             holdings = get_top_holdings("123456")
         self.assertEqual(len(holdings), 8)
@@ -61,7 +62,7 @@ class DartAccountExtractionTests(unittest.TestCase):
         self.assertAlmostEqual(holdings[0][1], 0.4, places=6)
         self.assertAlmostEqual(holdings[-1][1], 0.01, places=6)
 
-    def test_get_top_holdings_preserves_partial_official_ratio_coverage(self):
+    def test_krx_cu_basket_is_not_used_as_actual_fund_holdings(self):
         import dart_smart_score as engine
         frame = pd.DataFrame(
             {"정규화비중": [0.4, 0.3], "금액": [None, None], "구성종목명": ["A", "B"]},
@@ -78,11 +79,28 @@ class DartAccountExtractionTests(unittest.TestCase):
             engine.ETF_HOLDINGS_CACHE, engine.ETF_HOLDING_NAMES, engine.ETF_HOLDINGS_META = {}, {}, {}
             with patch("dart_smart_score.find_holdings_date", return_value=frame):
                 holdings = get_top_holdings("654321")
-            self.assertAlmostEqual(sum(weight for _, weight in holdings), 0.7, places=6)
-            self.assertEqual(engine.ETF_HOLDINGS_META["654321"]["weight_source"], "COMPST_RTO")
-            self.assertEqual(engine.ETF_HOLDINGS_META["654321"]["weight_coverage_pct"], 70.0)
+            self.assertEqual(holdings, [])
+            self.assertFalse(engine.ETF_HOLDINGS_META["654321"]["analysis_eligible"])
+            self.assertTrue(engine.ETF_HOLDINGS_META["654321"]["issuer_supplement_required"])
+            self.assertEqual(engine.ETF_HOLDINGS_META["654321"]["composition_type"], "CU_BASKET")
         finally:
             engine.ETF_HOLDINGS_CACHE, engine.ETF_HOLDING_NAMES, engine.ETF_HOLDINGS_META = old_cache, old_names, old_meta
+
+    def test_cached_krx_cu_basket_is_not_used_for_fundamental_weights(self):
+        import dart_smart_score as engine
+        old_cache, old_names, old_meta = engine.ETF_HOLDINGS_CACHE, engine.ETF_HOLDING_NAMES, engine.ETF_HOLDINGS_META
+        try:
+            engine.ETF_HOLDINGS_CACHE = {"654322": {
+                "items": [["000001", 1.0]], "names": {"000001": "A"},
+                "composition_type": "CU_BASKET", "source_type": "KRX_PDF",
+                "as_of": "2026-12-01", "full_list": True, "weight_coverage_pct": 100,
+            }}
+            engine.ETF_HOLDING_NAMES, engine.ETF_HOLDINGS_META = {}, {}
+            self.assertEqual(get_top_holdings("654322"), [])
+            self.assertFalse(engine.ETF_HOLDINGS_META["654322"]["analysis_eligible"])
+        finally:
+            engine.ETF_HOLDINGS_CACHE, engine.ETF_HOLDING_NAMES, engine.ETF_HOLDINGS_META = old_cache, old_names, old_meta
+
     def test_q3_uses_ytd_values_not_single_quarter_values(self):
         rows = [
             {"account_nm":"매출액","account_id":"ifrs-full_Revenue","thstrm_amount":"300","thstrm_add_amount":"900","frmtrm_amount":"250","frmtrm_add_amount":"750","ord":"1"},
