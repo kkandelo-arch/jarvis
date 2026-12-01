@@ -509,3 +509,5 @@ ETF별로 최소한 다음 상태를 기록하고, 이 매트릭스가 보완 �
 - 공식 출처 표본 수집 결과는 GitHub Actions artifact issuer-constituent-probe로 14일 보관하도록 변경했다. 이는 표본 확인을 위한 임시 결과이며, 원본 데이터 파일이나 실제 보유내역 데이터베이스로 자동 병합하지 않는다.
 - 관련 회귀검증: tests/test_probe_issuer_holdings.py에서 표 파싱 및 ETF별 출처 정의 분리를 검증하고, 투자판정 회귀 워크플로에서 컴파일 검사를 수행하도록 추가했다.
 - KOFIA 정기공시 조사 재확인: 전자공시서비스 매뉴얼은 영업보고서에 투자신탁재산 운용현황, 결산보고서에 대차대조표·손익계산서·자산운용보고서 첨부, 자산운용보고서에 자산현황·투자자산 매매내역이 포함된다고 안내한다. 보고서 유형과 공시 주기는 일별 PDF와 다르므로, 펀드코드/ETF코드 연결 및 첨부 자산명세의 종목별 수량·평가금액·비중·기준일이 실제 확인된 경우에만 FUND_HOLDINGS 원천으로 채택한다. 근거: KOFIA 전자공시서비스 이용자 매뉴얼(https://dis.kofia.or.kr/doc/dis_manual.pdf), DART 펀드공시 상세검색 안내(https://dart.fss.or.kr/guide/main.jsp?menu=125).
+
+- 2026-12-01: 실제 보유 ETF인 TIGER 미국우주테크(0183J0, ISIN KR70183J0002)를 운용사 공식 페이지 검증 표본에 추가했다. 상품 페이지는 ISIN 기반 공식 URL로 연결하며, 수집 성공 여부·기준일·전체 행 수·현금/파생 항목 포함 여부를 확인하기 전까지는 ISSUER_OFFICIAL_COMPOSITION_PDF_UNVERIFIED로 유지한다.
