@@ -528,3 +528,30 @@ ETF별로 최소한 다음 상태를 기록하고, 이 매트릭스가 보완 �
 - KRX Data Marketplace 웹 조회는 약관상 자동 수집 대상에서 제외한다. 자동화가 필요하면 증권사가 공식 제공하는 사용자 인증 API를 우선 검토한다.
 - KB증권 Open API의 IVU10430은 개별 종목의 투자자별 매매동향(금액/수량, 순매수/매수/매도, 일자별/누적)을 제공하는 공식 API 예제가 확인됐다. 사용하려면 KB증권 계좌, Open API 사용 신청, appKey/appSecret 발급이 필요하다. 주문 기능은 사용하지 않고 조회 전용으로 제한할 수 있다.
 - 계좌 및 API 사용 신청은 사용자가 직접 해야 하며, 인증정보는 GitHub 저장소 파일에 넣지 않는다. KB증권 계좌 사용 여부를 확인하기 전에는 어댑터를 활성화하지 않는다. 근거: KB증권 Open API 이용 안내(https://openapi.kbsec.com/howto_b2c), 공식 KB증권 GitHub 예제(https://github.com/kbsecurities/kb-openapi).
+
+
+## 10. 실제 편입자료의 기준일·전체성 검증 강화 — 2026-12-01
+
+- 우선 확보 대상은 포트폴리오에 실제 보유 중인 0183J0(TIGER 미국우주테크), 0218J0(RISE 미국우주&로봇TOP2미국채혼합50)이다. 이 두 상품의 운용사 공식 페이지를 우선 조사하고, 이후 신규 매수 검토 후보로 확대한다.
+- RISE 0218J0 공식 상품 페이지에서 구성종목(PDF) 표와 엑셀 다운로드 기능을 확인했다. 웹 검색으로 확인 가능한 페이지 스냅샷은 2026-09-11 기준이므로 최신 보유자료로 사용할 수 없다. 실제 수집 시 페이지의 기준일, 전체 행 수, 내려받은 원본 파일, 비중 합계가 모두 다시 확인되어야 한다.
+- TIGER 0183J0은 KIND에서 ETF 표준코드 KR70183J0002, 단축코드 0183J0, 운용사 미래에셋자산운용을 교차확인했다. KIND 상품 개요는 식별정보 확인용이며 실제 편입종목 명세의 원천으로 대체하지 않는다.
+- 기존 probe_issuer_holdings.py는 공식 페이지의 HTML 표를 찾더라도 보이는 행 수와 전체 행 수를 비교하지 못했다. 10/16처럼 일부 행만 노출되는 페이지를 식별할 수 있도록 기준일 추출(YYYY.MM.DD 기준 포함), 표시 행 수/전체 행 수 추출, 비중 필드 커버리지 및 합계 검사를 추가했다.
+- full_list_candidate는 화면 행 수와 명시된 전체 행 수가 일치하고 비중 필드가 100% 존재하며 비중 합계가 99.5~100.5%일 때만 참이다. 단, 이 값도 후보일 뿐이다. full_list와 is_actual_fund_holdings_verified는 자동으로 참이 되지 않는다. 실제 펀드 보유내역과 CU 바스켓, 지수 구성종목은 별도 검증을 통과하기 전까지 구분한다.
+- 회귀테스트 6개를 추가해 기준일 추출, 10/16 부분 노출, 전체 행 수 불일치, 전체 행 수 일치 후보, 전체 행 수 미제공 상황을 검증한다. 워크플로는 push와 pull_request에서 검증을 실행하도록 변경했다.
+- 변경 파일: probe_issuer_holdings.py, test_issuer_holdings_probe.py, .github/workflows/probe_issuer_holdings.yml, 본 기록.
+- 미완료: 공식 페이지의 엑셀/PDF 실제 다운로드 응답과 내부 전체 행 수를 운용사별로 검증해야 한다. HTML에 표시된 TOP10이나 지수 구성종목은 전체 보유내역으로 대체하지 않는다. 이 단계에서는 실제 FUND_HOLDINGS 커버리지 숫자를 증가시키지 않는다.
+
+
+### 공식 운용사 페이지 수집 실가동 검증 — 2026-12-01
+- PR 검증 run `46670134299`에서 신규 기준일·전체 행 수 테스트 6개 통과, 공식 페이지 조회 단계까지 실행 완료. 결과 artifact `issuer-constituent-probe`(artifact ID `15499952331`)를 보관했다.
+- 포트폴리오 보유 ETF 0183J0은 미래에셋 TIGER 공식 페이지에서 HTTP 403, 0218J0은 RISE 공식 페이지 연결 시간초과, 비교 표본 421320 PLUS는 연결 시간초과로 GitHub Actions 러너에서 수집하지 못했다. 이는 데이터 부재가 아니라 해당 실행환경에서의 원천 접근 실패로 기록한다.
+- SOL 0207G0 공식 페이지는 HTTP 200으로 HTML 표 11행을 수집했다. 비중 필드 커버리지 100%, 합계 100.00%, 현금성자산 행 포함을 확인했다. 페이지 HTML에서 기준일 및 전체 행 수는 확인하지 못했으므로 `as_of=null`, `full_list=false`, `full_list_candidate=false`로 유지했다. 구성표는 CU 바스켓으로 취급하며 실제 펀드 보유내역으로 승격하지 않는다.
+- 신규 기준 검증 테스트 6개 통과. 종합 투자판정 CI run `46670134352`에서 기존 114개 테스트 및 py_compile 통과, 위험점수 CI run `46670134450` 통과, 대시보드 UI 검사 run `46670136002` 통과.
+- 결론: HTML 표의 행·비중 파싱은 동작하지만, 주요 운용사 페이지의 자동화 접근성과 다운로드 파일 검증이 남아 있다. 다음 단계는 페이지 HTML을 무리하게 재시도하는 대신 공개 다운로드/API 경로를 개별 운용사별로 식별하고, 접근 가능한 원본 파일을 수집한 뒤 원본 파일 해시·기준일·전체 행 수·비중 합계를 검증하는 방식으로 전환한다. 인증 우회, CAPTCHA/Cloudflare 우회, 제3자 TOP10 대체는 구현하지 않는다.
+
+
+### 운용사 문서 아카이브 경로 조사 추가 — 2026-12-01
+- RISE 공식 문서 아카이브 `/prod/document/pdf`와 검색용 `/prod/document/file/listJquery` 경로를 확인했다. 아카이브 목록에 0218J0 상품이 표시되며 구성종목 PDF 카테고리를 제공한다. 다만 이번 조사에서 ETF 코드별 최신 PDF의 직접 다운로드 URL과 다운로드 파라미터는 확인하지 못했으므로 자동 수집 경로로 확정하지 않는다. 참고: https://www.riseetf.co.kr/prod/document/pdf, https://riseetf.co.kr/prod/document/file/listJquery.
+- RISE 상품 페이지의 구성종목(PDF) 예시에는 설정현금액과 개별 자산이 함께 표시된다. 운용사 안내의 CU 정의는 ETF 설정·환매를 위한 납입자산구성내역을 뜻하므로, PDF 표를 실제 펀드 보유내역으로 자동 간주하지 않는다. 참고: https://www.riseetf.co.kr/prod/finderDetail/44K7, https://www.riseetf.co.kr/prod/document/file.
+- TIGER는 `develop.investments.miraeasset.com` 및 `prod.investments.miraeasset.com` 호스트에서 상품별 자료조회/상품 상세 페이지가 검색 인덱싱되는 것을 확인했다. 기존 investments 호스트의 Actions 수집은 403이므로 대체 호스트의 공식 페이지와 실제 PDF 응답을 별도 검증한다. 참고: https://develop.investments.miraeasset.com/tigeretf/ko/reference/list.do, https://prod.investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do.
+- 다음 구현 후보는 (1) RISE 문서 아카이브에서 상품코드와 문서유형을 기준으로 PDF 링크를 확인하는 어댑터, (2) TIGER 대체 공식 호스트에서 PDF 링크를 확인하는 어댑터다. 각 어댑터는 실제 다운로드 응답과 파일 해시를 확보하기 전에는 holdings cache에 쓰지 않는다.
