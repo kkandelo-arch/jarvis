@@ -92,7 +92,7 @@ def main():
         master = _load(MASTER_PATH)
         target_date = _normalize_date(master.get("date_used"))
         if not target_date:
-            raise RuntimeError("KRX ETF master did not provide a valid date_used.")
+            raise RuntimeError("KRX ETF daily-trading snapshot did not provide a valid date_used.")
         status["target_market_date"] = target_date
         status["data_dates"]["etf_master"] = target_date
         _save_status(status)
