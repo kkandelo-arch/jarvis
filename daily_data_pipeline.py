@@ -136,6 +136,7 @@ def main():
 
         _run_step("편입자산 출처·커버리지 감사", "holdings_source_audit.py", status)
         _run_step("DART·SEC 기업 재무 및 공시 기반 분석", "dart_smart_score.py", status)
+        _run_step("실제 편입기업 주요공시 감시", "constituent_disclosure_monitor.py", status)
         _run_step("최종 투자 행동 의견 재생성", "investment_decisions.py", status)
 
         os.environ["CHECK_ONLY"] = "true"
