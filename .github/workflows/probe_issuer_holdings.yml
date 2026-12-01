@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: python -m pip install requests pandas lxml html5lib
+      - run: python -m pip install requests
       - run: python probe_issuer_holdings.py
       - name: Print collected official source data
         if: always()
