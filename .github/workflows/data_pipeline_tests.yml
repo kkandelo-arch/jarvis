@@ -4,8 +4,12 @@ on:
   pull_request:
     paths:
       - "daily_data_pipeline.py"
+      - "collect_etf_market_history.py"
+      - "collect_etf_market_history.py"
       - "investment_decisions.py"
       - "tests/test_daily_data_pipeline.py"
+      - "tests/test_collect_etf_market_history.py"
+      - "tests/test_collect_etf_market_history.py"
       - "tests/test_investment_decisions.py"
       - ".github/workflows/data_pipeline_tests.yml"
   push:
@@ -36,4 +40,5 @@ jobs:
       - name: Run collection and ETF decision regression tests
         run: |
           python -m unittest discover -s tests -p "test_daily_data_pipeline.py" -v
+          python -m unittest discover -s tests -p "test_collect_etf_market_history.py" -v
           python -m unittest discover -s tests -p "test_investment_decisions.py" -v
