@@ -82,7 +82,7 @@ jobs:
           grep -q '판정 근거:' docs/index.html
           grep -q 'const cost = hasQuantity && hasAvgPrice ?' docs/index.html
           grep -q '손익 계산 가능' docs/index.html
-          grep -q '매수금액 ${fmtNum(it.cost)}원' docs/index.html
+          grep -q '매수금액 ${it.cost !== null ? fmtNum(it.cost) + "원" : "자료 없음"}' docs/index.html
           grep -q '손익금액</div>' docs/index.html
           grep -q '손익률</div>' docs/index.html
           grep -q '.holding-row>div:first-child' docs/index.html
