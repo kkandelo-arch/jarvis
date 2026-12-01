@@ -366,7 +366,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-12-01-08"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-12-02-01"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -813,11 +813,16 @@ async function loadDashboard() {
     const totalEval = pricedRows.reduce((s,it)=>s+it.evalAmount,0);
     const totalPnl = totalEval-totalCost;
     const totalPct = totalCost>0 ? Math.round(totalPnl/totalCost*10000)/100 : null;
-    const itemsHtml = rows.map(it => `
+    const actionByTicker = new Map((investmentActions?.actions || []).map(action => [String(action.ticker), action]));
+    const itemsHtml = rows.map(it => {
+      const judgement = actionByTicker.get(String(it.ticker));
+      const judgementLabel = judgement?.holding_action_label || (judgement?.holding_action || "판정 자료 미확보");
+      return `
       <div class="item-row stock-open-row" data-ticker="${it.ticker}" data-name="${it.name}" role="button" tabindex="0" aria-label="${it.name} 상세보기" style="cursor:pointer">
         <div>
           <div class="item-name">${it.name} <span style="color:var(--blue);font-size:10px">상세보기 ›</span></div>
           <div class="item-reason">${it.ticker} · ${it.quantity}주 · 평단 ${fmtNum(it.avg_price)}원</div>
+          <div class="item-reason">자비스 판정: <strong>${judgementLabel}</strong></div>
           <div class="item-reason">${it.currentPrice !== null ? `현재 ${fmtNum(it.currentPrice)}원${it.hasLive ? " (실시간)" : " (최근 저장값)"}` : "현재가 조회 대기 · 보유정보는 정상 등록됨"}</div>
         </div>
         <div style="text-align:right">
@@ -825,7 +830,8 @@ async function loadDashboard() {
           ${it.evalAmount !== null ? `<div class="item-reason">평가 ${fmtNum(it.evalAmount)}원</div>` : ""}
         </div>
       </div>
-    `).join("");
+    `;
+    }).join("");
     html += `<div class="card" id="portfolioSection">
       <p class="card-title">보유종목 (${rows.length}개) <span>${liveData ? liveBadge(liveData.fetched_at) : "🕐 현재가 확인 중"}</span></p>
       <button class="manage-add-btn" id="dashboardAddHoldingBtn" type="button" style="width:100%;margin:0 0 8px">＋ 보유종목 추가</button>
