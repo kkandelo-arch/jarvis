@@ -59,8 +59,17 @@ def main():
                 item["row_count"]=len(item["rows"]); item["status"]="TABLE_FOUND"
                 weight_index=next((i for i,h in enumerate(headers) if "비중" in h),None)
                 if weight_index is not None and item["rows"]:
-                    valid=sum(bool(re.search(r"\\d",row.get(headers[weight_index],""))) for row in item["rows"])
-                    item["weight_coverage_pct"]=round(valid/len(item["rows"])*100,2)
+                    weight_values=[]
+                    for row in item["rows"]:
+                        match=re.search(r"-?\\d+(?:\\.\\d+)?",row.get(headers[weight_index],""))
+                        if match: weight_values.append(float(match.group()))
+                    item["weight_coverage_pct"]=round(len(weight_values)/len(item["rows"])*100,2)
+                    item["weight_sum_pct"]=round(sum(weight_values),2)
+                    item["full_list"]=item["weight_coverage_pct"]==100 and 99.5 <= item["weight_sum_pct"] <= 100.5
+                if any("현금" in str(row.get("종목명","")) for row in item["rows"]):
+                    item["composition_type"]="CU_BASKET"
+                else:
+                    item["composition_type"]="ISSUER_OFFICIAL_COMPOSITION_PDF_UNVERIFIED"
             else: item["status"]="PAGE_OK_TABLE_NOT_FOUND"
             item["download_links"]=[urljoin(response.url,x) for x in re.findall(r'''href=["']([^"']+)''',html,re.I) if any(k in x.lower() for k in ("xls","xlsx","pdf","download"))][:30]
         except Exception as exc: item["error"]=f"{type(exc).__name__}: {str(exc)[:300]}"
