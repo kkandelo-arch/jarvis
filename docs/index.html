@@ -366,7 +366,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-12-01-06"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-12-01-07"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -628,7 +628,7 @@ async function loadDashboard() {
       const s = a.constituent_signals || {};
       if (!s.verified) return (s.status || "실제 편입기업 분석 대기") + " · " + (s.reason || "원천 검증 전에는 기업 실적을 판정에 반영하지 않습니다.");
       if (s.not_applicable) return "기업 실적 분석 비적용 · 기초자산 유형에 맞는 별도 지표 필요";
-      return (s.status || "실적 신호 미분류") + " · 실적 위험 " + (s.risk_weight_pct ?? "-") + "% · 실적 개선 " + (s.opportunity_weight_pct ?? "-") + "% · 분석 커버리지 " + (s.analyzed_weight_pct ?? "-") + "% · DART 기업코드 연결 " + (s.dart_mapping_coverage_pct ?? "-") + "% · 공시 " + (s.disclosure_status || "수집 대기");
+      return (s.status || "실적 신호 미분류") + " · 실적 위험 " + (s.risk_weight_pct ?? "-") + "% · 실적 개선 " + (s.opportunity_weight_pct ?? "-") + "% · 분석 커버리지 " + (s.analyzed_weight_pct ?? "-") + "% · DART 기업코드 연결 " + (s.dart_mapping_coverage_pct ?? "-") + "% · 공시감시 커버리지 " + (s.disclosure_coverage_pct ?? "-") + "% · 공시 " + (s.disclosure_status || "수집 대기");
     };
     const constituentDetails = (a) => {
       const s = a.constituent_signals || {};

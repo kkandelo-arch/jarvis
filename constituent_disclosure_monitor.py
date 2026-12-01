@@ -284,7 +284,9 @@ def main():
         "disclosure_count": sum(len(x.get("disclosures", [])) for x in output),
         "category_counts": category_counts,
         "failures": failures,
-        "status": "waiting_for_verified_holdings" if not queue else ("success_with_warnings" if failures else "success"),
+        "status": ("waiting_for_verified_holdings" if mapping_stats["verified_etf_count"] == 0
+                   else "waiting_for_dart_company_mapping" if not full_queue
+                   else "success_with_warnings" if failures else "success"),
         "companies": output,
     }
     _save(OUTPUT_PATH, report)
