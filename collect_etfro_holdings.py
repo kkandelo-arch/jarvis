@@ -17,7 +17,7 @@ MASTER = Path("data/etf_master_list.json")
 OUTPUT = Path("data/etfro_holdings.json")
 BASE = "https://etfro.com/etf/{}.json"
 USER_AGENT = "DC-Jarvis-ETF-Research/1.0 (+https://github.com/kkandelo-arch/jarvis)"
-WORKERS = 8
+WORKERS = 8  # conservative parallelism for the public provider endpoint
 TIMEOUT = 15
 
 
