@@ -100,3 +100,9 @@ DC 적격 여부는 분석대상 편입 필터일 뿐이며 투자점수·판단
 - 전체 KRX ETF 1,191개를 DC 적격으로 간주하지 않는다.
 - 사용자 설계 전제인 시장 공통 유니버스 범위를 유지하며 특정 증권사별 목록으로 축소하지 않는다.
 - 1단계가 끝나기 전 2단계 ETF 투자자별 수급 수집이나 3단계 투자판정 고도화로 넘어가지 않는다.
+
+
+### CI 확인 메모
+- 코드·테스트 변경 커밋 `19b9cd3d7e887cdc49c40303a74812dfe1e5d465`의 `Jarvis data pipeline regression tests`는 성공으로 확인했다. 신규 DC 유니버스 검증 테스트, 수집 테스트, 투자판정 테스트와 모듈 컴파일이 포함된 job 전체가 성공했다.
+- 문서 변경만 포함한 후속 PR head `fadab3647dea7b0127c2213f66d775b3d88e12bd`에 대한 PR CI는 확인 시점에 data pipeline, risk score, investment decision job이 진행 중이며, UI validation과 company-level signal tests는 성공했다.
+- 따라서 코드 변경 SHA의 data pipeline tests 성공은 확인했지만, 최신 PR head 전체 CI 완료로 보고하지 않는다.
