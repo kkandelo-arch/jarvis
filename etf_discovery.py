@@ -32,23 +32,23 @@ TO = TODAY.strftime("%Y%m%d")
 
 
 def load_universe():
-    """미래에셋증권 DC에서 거래 가능 상태가 확인된 ETF만 분석 유니버스로 반환한다."""
-    path = "data/miraeasset_dc_etf_universe.json"
+    """특정 금융회사와 무관한 DC형 공통 거래 가능 ETF 유니버스를 반환한다."""
+    path = "data/dc_etf_universe.json"
     try:
         with open(path, "r", encoding="utf-8") as f:
             payload = json.load(f)
     except FileNotFoundError:
-        print(f"[중단] 미래에셋 DC 거래 가능 ETF 목록이 없습니다: {path}")
+        print(f"[중단] DC 공통 거래 가능 ETF 목록이 없습니다: {path}")
         return []
     except Exception as exc:
-        print(f"[중단] 미래에셋 DC ETF 목록을 읽을 수 없습니다: {exc}")
+        print(f"[중단] DC ETF 유니버스를 읽을 수 없습니다: {exc}")
         return []
 
-    if payload.get("provider") != "miraeasset" or payload.get("account_type") != "DC":
-        print("[중단] ETF 목록의 금융회사/계좌 유형 메타데이터가 미래에셋 DC와 일치하지 않습니다.")
+    if payload.get("scope") != "market_wide_dc_eligible" or payload.get("account_type") != "DC":
+        print("[중단] ETF 목록이 금융회사 공통 DC 유니버스 형식이 아닙니다.")
         return []
     if payload.get("status") != "confirmed" or not payload.get("as_of") or not payload.get("source"):
-        print("[중단] 미래에셋 DC 거래 가능 ETF 목록의 기준일·공식 출처가 확인되지 않았습니다.")
+        print("[중단] DC 공통 거래 가능 ETF 목록의 기준일·출처가 확인되지 않았습니다.")
         return []
 
     universe, seen = [], set()
@@ -60,11 +60,11 @@ def load_universe():
         if not ticker or ticker in seen:
             continue
         seen.add(ticker)
-        universe.append((ticker, name, "미래에셋 DC 거래가능 ETF"))
+        universe.append((ticker, name, "DC 공통 거래가능 ETF"))
     if not universe:
-        print("[중단] 공식 확인된 미래에셋 DC 거래 가능 ETF가 0개입니다.")
+        print("[중단] 공식 확인된 DC 공통 거래 가능 ETF가 0개입니다.")
         return []
-    print(f"[정보] 미래에셋 DC 거래 가능 ETF {len(universe)}개 로드 (목록 기준일: {payload.get('as_of')})")
+    print(f"[정보] DC 공통 거래 가능 ETF {len(universe)}개 로드 (목록 기준일: {payload.get('as_of')})")
     return universe
 
 
@@ -423,7 +423,7 @@ def main():
     smart_score_map = load_smart_scores()
     universe = load_universe()
     try:
-        with open("data/miraeasset_dc_etf_universe.json", "r", encoding="utf-8") as f:
+        with open("data/dc_etf_universe.json", "r", encoding="utf-8") as f:
             universe_meta = json.load(f)
     except Exception:
         universe_meta = {}
@@ -434,7 +434,7 @@ def main():
         blocked_output = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "universe_status": "unconfirmed",
-            "universe_provider": "miraeasset",
+            "universe_scope": "market_wide_dc_eligible",
             "universe_account_type": "DC",
             "universe_as_of": universe_meta.get("as_of"),
             "universe_source": universe_meta.get("source"),
@@ -443,12 +443,12 @@ def main():
             "eligible_count": 0,
             "top5": [],
             "all_results": [],
-            "note": "미래에셋 DC 거래 가능 ETF의 최신 공식 목록이 확인되지 않아 분석을 중단했습니다. KRX 전체 ETF나 과거 결과를 대체 표시하지 않습니다.",
+            "note": "DC 공통 거래 가능 ETF 목록이 아직 확인되지 않아 분석을 중단했습니다. KRX 전체 ETF를 적격 목록으로 간주하지 않습니다.",
         }
         os.makedirs("data", exist_ok=True)
         with open("data/etf_discovery.json", "w", encoding="utf-8") as f:
             json.dump(blocked_output, f, ensure_ascii=False, indent=2)
-        raise SystemExit("[중단] 미래에셋 DC 거래 가능 ETF 유니버스가 미확정입니다.")
+        raise SystemExit("[중단] DC 공통 거래 가능 ETF 유니버스가 미확정입니다.")
     print(f"[디버그] 총 스캔 대상 {len(universe)}개")
 
     market_history = load_etf_market_history([ticker for ticker, _, _ in universe])
