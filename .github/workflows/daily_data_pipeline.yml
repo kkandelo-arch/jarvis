@@ -84,7 +84,7 @@ jobs:
 
           git commit -m "Daily latest-market data, analysis and investment decisions"
 
-          # Retry if another workflow or a documentation update advances main
+          # Retry if another workflow or a documentation update advances the selected branch
           # between fetch and push. Keep this run's generated data on conflicts.
           push_ok=false
           for attempt in 1 2 3; do
@@ -94,7 +94,7 @@ jobs:
               push_ok=true
               break
             fi
-            echo "Push race detected (attempt $attempt/3); fetching latest main and retrying."
+            echo "Push race detected (attempt $attempt/3); fetching latest $TARGET_BRANCH and retrying."
           done
           if [ "$push_ok" != "true" ]; then
             echo "Could not publish daily data to $TARGET_BRANCH after 3 attempts."
