@@ -120,6 +120,9 @@ jobs:
           grep -q '"유니버스 미확정"].includes' docs/index.html
           grep -q 'pipelineWarnings' docs/index.html
           grep -q 'id="discoveryDataStatus"' docs/index.html
+          grep -q 'id="krxEtfListScope"' docs/index.html
+          grep -q '현재 KRX 일별매매자료에 포함된 ETF' docs/index.html
+          grep -q '전체 상장 ETF 모집단으로 간주하지 않습니다' docs/index.html
           grep -q '공식 DC 공통 유니버스' docs/index.html
           grep -q 'id="todayDecision" class="decision-dashboard"' docs/index.html
           grep -q 'function setActiveTab' docs/index.html
