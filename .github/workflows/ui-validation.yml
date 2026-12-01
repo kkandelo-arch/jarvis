@@ -101,6 +101,12 @@ jobs:
           grep -q 'data-tab="watch"' docs/index.html
           grep -q 'data-tab="data"' docs/index.html
           grep -q 'function organizeDashboardScreens' docs/index.html
+          grep -q 'className = "tab-screen-heading"' docs/index.html
+          grep -q 'id="rebalanceSection"' docs/index.html
+          grep -q 'id="marketIndicesSection"' docs/index.html
+          grep -q 'id="marketRiskSection"' docs/index.html
+          grep -q '["discoverySection", "marketIndicesSection", "marketRiskSection"]' docs/index.html
+          grep -q '["watchlistSection", "riskSection", "rebalanceSection"]' docs/index.html
           grep -q 'id="todayDecision" class="decision-dashboard"' docs/index.html
           grep -q 'function setActiveTab' docs/index.html
           grep -q 'history.pushState' docs/index.html
