@@ -1,5 +1,6 @@
 """
-DC Jarvis - complete ETF universe collector using the approved KRX Open API.
+DC Jarvis - KRX ETF daily-trading snapshot collector.
+The etf_bydd_trd endpoint is not a complete listing master and does not supply listing/delisting status.
 Brand classification is derived from the KRX name; no issuer-specific ticker list.
 """
 import json
@@ -24,7 +25,7 @@ def find_recent_trading_date():
             print(f"[경고] {candidate} KRX API 조회 실패: {exc}")
             continue
         if frame is not None and not frame.empty:
-            print(f"[정보] {candidate} 기준 전체 ETF {len(frame)}개 확인")
+            print(f"[정보] {candidate} 기준 KRX ETF 일별매매정보 응답 {len(frame)}개 확인")
             return candidate, frame
     return None, None
 
@@ -50,6 +51,9 @@ def main():
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "date_used": date_used,
         "count": len(etfs),
+        "count_semantics": "KRX ETF daily-trading response rows for date_used; not the full listed ETF population",
+        "coverage_scope": "daily_trading_records_only",
+        "listing_status_included": False,
         "source": "KRX Open API etf_bydd_trd",
         "brand_classification_source": "KRX ETF name prefix",
         "brand_counts": brand_counts,
@@ -63,7 +67,7 @@ def main():
         json.dump(result, f, ensure_ascii=False, indent=2)
     os.replace(temp, filepath)
 
-    print(f"[완료] KRX Open API 기준 ETF {len(etfs)}개 저장 (기준일: {date_used})")
+    print(f"[완료] KRX ETF 일별매매정보 응답 {len(etfs)}개 저장 (기준일: {date_used}); 전체 상장 마스터가 아님")
     print("[브랜드별 ETF 수] " + ", ".join(f"{brand}: {count}" for brand, count in brand_counts.items()))
 
 
