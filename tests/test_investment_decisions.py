@@ -190,6 +190,27 @@ class InvestmentDecisionTests(unittest.TestCase):
         self.assertEqual(summary["risk_weight_pct"], 30)
         self.assertEqual(summary["opportunity_weight_pct"], 70)
 
+    def test_stock_market_signals_attach_only_after_verified_holdings_gate(self):
+        entry = {
+            "holdings_composition_type": "FUND_HOLDINGS", "holdings_full_list": True,
+            "holdings_source": "운용사 공식 실제 보유내역", "holdings_as_of": "2026-11-30",
+            "holdings_weight_source": "ISSUER_WEIGHT", "holdings_weight_coverage_pct": 100,
+            "holdings": []
+        }
+        market = {"status": "편입기업 하락·거래량 급증", "risk_weight_pct": 25,
+                  "opportunity_weight_pct": 0, "coverage_pct": 100}
+        summary = build_constituent_signal_summary(entry, market_signal=market)
+        self.assertTrue(summary["verified"])
+        self.assertEqual(summary["stock_market_signals"], market)
+
+    def test_unverified_holdings_do_not_attach_stock_market_signals(self):
+        summary = build_constituent_signal_summary(
+            {"holdings_composition_type": "CU_BASKET", "holdings_full_list": True},
+            market_signal={"status": "편입기업 하락·거래량 급증", "risk_weight_pct": 80}
+        )
+        self.assertFalse(summary["verified"])
+        self.assertNotEqual(summary["stock_market_signals"].get("risk_weight_pct"), 80)
+
     def test_verified_constituent_disclosures_are_weighted_and_attached_to_companies(self):
         entry = {
             "holdings_composition_type": "FUND_HOLDINGS", "holdings_full_list": True,
