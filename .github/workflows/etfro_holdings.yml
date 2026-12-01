@@ -1,6 +1,13 @@
 name: ETFro full-universe holdings refresh
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "collect_etfro_holdings.py"
+      - "tests/test_etfro_holdings.py"
+      - ".github/workflows/etfro_holdings.yml"
+      - "data/etf_master_list.json"
   schedule:
     - cron: "0 8 * * 1-5" # 17:00 KST, after provider's 16:15 refresh
   workflow_dispatch:
@@ -33,7 +40,7 @@ jobs:
       - name: Validate collector
         run: |
           python -m py_compile collect_etfro_holdings.py
-          python -m unittest tests.test_etfro_holdings -v
+          python -m unittest discover -s tests -p "test_etfro_holdings.py" -v
       - name: Collect ETFro holdings for KRX ETF master
         run: |
           python collect_etfro_holdings.py --workers 8 --limit "${{ inputs.limit || '0' }}" --tickers "${{ inputs.tickers || '' }}"
