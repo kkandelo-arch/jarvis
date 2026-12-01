@@ -16,7 +16,9 @@ LOOKBACK_DAYS = 380
 
 def build_manifest(master, histories, now=None):
     etfs = master.get("etfs") or []
-    target_date = str(master.get("date_used") or "")
+    target_date = str(master.get("date_used") or "").strip()
+    if len(target_date) == 8 and target_date.isdigit():
+        target_date = f"{target_date[:4]}-{target_date[4:6]}-{target_date[6:]}"
     latest_dates = {}
     for ticker, frame in histories.items():
         if frame is not None and not frame.empty:
