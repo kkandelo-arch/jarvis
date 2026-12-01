@@ -1,9 +1,7 @@
 name: DC 자비스 포트폴리오 분석
 
 on:
-  schedule:
-    - cron: "0 1,5,7 * * 1-5"
-  workflow_dispatch: {}
+Remove overlapping portfolio schedules in favor of ordered daily pipeline  workflow_dispatch: {}
 
 permissions:
   contents: write
