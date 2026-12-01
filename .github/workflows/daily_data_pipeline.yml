@@ -78,5 +78,20 @@ jobs:
           fi
 
           git commit -m "Daily latest-market data, analysis and investment decisions"
-          git pull --no-rebase -X ours origin main
-          git push origin HEAD:main
+
+          # Retry if another workflow or a documentation update advances main
+          # between fetch and push. Keep this run's generated data on conflicts.
+          push_ok=false
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git merge --no-edit -X ours origin/main
+            if git push origin HEAD:main; then
+              push_ok=true
+              break
+            fi
+            echo "Push race detected (attempt $attempt/3); fetching latest main and retrying."
+          done
+          if [ "$push_ok" != "true" ]; then
+            echo "Could not publish daily data after 3 attempts."
+            exit 1
+          fi
