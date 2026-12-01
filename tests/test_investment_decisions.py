@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime, timezone
-from investment_decisions import calculate_opportunity, classify_action, classify_opportunity_action, classify_holding_action, build_investment_actions, apply_dart_scores
+from investment_decisions import calculate_opportunity, classify_action, classify_opportunity_action, classify_holding_action, build_investment_actions, apply_dart_scores, action_display_label
 
 
 class InvestmentDecisionTests(unittest.TestCase):
@@ -16,6 +16,12 @@ class InvestmentDecisionTests(unittest.TestCase):
             }
         }
 
+
+    def test_action_labels_are_plain_language_without_changing_internal_actions(self):
+        self.assertEqual(action_display_label("매수 검토"), "신규 매수 후보")
+        self.assertEqual(action_display_label("매수 대기"), "지금은 매수 대기")
+        self.assertEqual(action_display_label("보유 유지"), "계속 보유")
+        self.assertEqual(action_display_label("판단보류"), "자료 부족 · 판단 보류")
 
     def test_missing_52_week_history_is_not_scored_as_zero(self):
         item = {
