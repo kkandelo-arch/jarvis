@@ -30,7 +30,7 @@ def load_json(path, default):
 
 def fetch_one(meta):
     ticker = str(meta.get("ticker", "")).strip()
-    if len(ticker) != 6 or not ticker.isdigit():
+    if len(ticker) != 6 or not ticker.isascii() or not ticker.isalnum() or ticker.upper() != ticker:
         return ticker, {"status": "INVALID_TICKER", "ticker": ticker}
     request = Request(BASE.format(ticker), headers={
         "User-Agent": USER_AGENT,
@@ -50,12 +50,14 @@ def fetch_one(meta):
             disclosed = disclosure.get("disclosed")
             policy = disclosure.get("policy")
             limit = disclosure.get("limit")
+            # ETFro count/disclosed count securities; unranked derivative rows are additional.
+            security_items = [item for item in items if item.get("rank") is not None]
             full = (
                 policy == "all"
                 and limit is None
                 and isinstance(count, int)
                 and isinstance(disclosed, int)
-                and count == disclosed == len(items)
+                and count == disclosed == len(security_items)
             )
             rows = []
             for index, item in enumerate(items, 1):
