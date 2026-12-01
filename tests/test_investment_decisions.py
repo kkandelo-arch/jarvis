@@ -61,6 +61,27 @@ class InvestmentDecisionTests(unittest.TestCase):
         self.assertIsNone(result["score"])
         self.assertEqual(result["status"], "판단보류")
 
+    def test_large_nav_premium_blocks_new_buy_even_when_opportunity_score_is_high(self):
+        item = self.item(momentum=8, supply=100, momentum_score=95, band_score=90)
+        item["components"]["premium_discount_pct"] = 3.5
+        result = classify_opportunity_action(item, 20)
+        self.assertEqual(result["action"], "매수 대기")
+        self.assertIn("프리미엄", result["reason"])
+
+    def test_moderate_nav_premium_changes_buy_to_staged_entry(self):
+        item = self.item(momentum=8, supply=100, momentum_score=95, band_score=90)
+        item["components"]["premium_discount_pct"] = 1.5
+        result = classify_opportunity_action(item, 20)
+        self.assertEqual(result["action"], "분할 매수 검토")
+
+    def test_large_nav_premium_prevents_holding_expansion(self):
+        item = self.item(momentum=8, supply=100, momentum_score=95, band_score=90)
+        item["components"]["premium_discount_pct"] = 5.0
+        opportunity = classify_opportunity_action(item, 20)
+        result = classify_holding_action(item, opportunity)
+        self.assertEqual(result["action"], "보유 유지")
+        self.assertIn("추가매수", result["reason"])
+
     def test_holding_loss_alone_does_not_trigger_sell(self):
         item = self.item(momentum=-2, supply=100, momentum_score=40, band_score=40)
         result = classify_action(item, True, 55)
