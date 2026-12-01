@@ -584,7 +584,7 @@ async function loadDashboard() {
     const marketChecks = (health.checks || []).filter(item => item.date_field);
     const healthOutdated = Boolean(pipelineStatus?.completed_at && health.timestamp
       && new Date(pipelineStatus.completed_at).getTime() > new Date(health.timestamp).getTime());
-    const stale = healthOutdated || marketChecks.some(item => !["normal", "ok", "fresh", "정상"].includes(String(item.status || "").toLowerCase()));
+    const stale = healthOutdated || marketChecks.some(item => !["normal", "ok", "fresh", "정상", "유니버스 미확정"].includes(String(item.status || "").toLowerCase()));
     const displayDate = value => {
       const raw = String(value ?? "-").trim();
       // 숫자형/문자형 YYYYMMDD 모두 YYYY-MM-DD로 통일한다.
