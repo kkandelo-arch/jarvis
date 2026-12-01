@@ -93,6 +93,23 @@ def main():
         status["data_dates"]["etf_master"] = target_date
         _save_status(status)
 
+        universe = _load("data/dc_etf_universe.json") if Path("data/dc_etf_universe.json").exists() else {}
+        if universe.get("status") != "confirmed":
+            _run_step("전체 KRX 상장 ETF 가격·NAV 이력 사전수집 (적격 여부 판정과 분리)",
+                      "collect_etf_market_history.py", status)
+            history_manifest = _load("data/etf_market_history_manifest.json")
+            status["data_dates"]["market_history_master"] = history_manifest.get("master_as_of")
+            status["warnings"].append(
+                "DC 공통 적격 ETF 목록이 미확정입니다. 전체 KRX ETF 시장데이터만 수집하고 DC 적격 판정·투자판단은 실행하지 않았습니다."
+            )
+            status["status"] = "success_with_warnings"
+            status["current_step"] = None
+            status["completed_at"] = _now()
+            status["updated_at"] = status["completed_at"]
+            _save_status(status)
+            print(json.dumps(status, ensure_ascii=False, indent=2))
+            return
+
         _run_step("시장 위험지표 수집", "risk_score.py", status)
 
         matched = False
