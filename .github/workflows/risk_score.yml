@@ -6,7 +6,6 @@ on:
       - main
     paths:
       - "risk_score.py"
-      - ".github/workflows/risk_score.yml"
 Remove overlapping risk score schedule in favor of daily pipeline  workflow_dispatch: {}         # "Run workflow" 버튼으로 수동 실행도 가능
 
 permissions:
