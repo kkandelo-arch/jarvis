@@ -230,6 +230,7 @@ def build_company_market_signals(queue, history):
             "name": company.get("name") or ticker,
             "isin": company.get("isin"),
             "market": company.get("market"),
+            "price_data_as_of": max((x.get("date") for x in (history or {}).get(ticker, [])), default=None),
             "investigation_priority": priority_label,
             "signal_source": "KRX 일별 가격·거래량·거래대금",
             "etf_exposures": exposures,
