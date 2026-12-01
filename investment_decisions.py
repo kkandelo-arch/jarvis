@@ -122,6 +122,8 @@ def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=
     top = lambda rows: sorted(rows, key=lambda x: x["weight_pct"], reverse=True)[:5]
     company_weights = {str(x.get("corp_code")): (_number(x.get("weight")) or 0) * (100 if (_number(x.get("weight")) or 0) <= 1.000001 else 1)
         for x in companies if x.get("corp_code")}
+    mapped_company_count = sum(1 for x in companies if x.get("corp_code"))
+    mapping_coverage_pct = round(mapped_company_count / len(companies) * 100, 1) if companies else None
     disclosure_risk = sum(company_weights.get(code, 0) for code in risk_codes)
     financing_watch = sum(company_weights.get(code, 0) for code in financing_codes)
     disclosure_opportunity = sum(company_weights.get(code, 0) for code in opportunity_codes)
@@ -150,6 +152,9 @@ def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=
         "disclosure_risk_weight_pct": round(disclosure_risk, 2),
         "financing_watch_weight_pct": round(financing_watch, 2),
         "disclosure_opportunity_weight_pct": round(disclosure_opportunity, 2),
+        "dart_mapping_coverage_pct": mapping_coverage_pct,
+        "dart_mapped_company_count": mapped_company_count,
+        "constituent_company_count": len(companies),
         "disclosure_items": sorted(disclosure_items, key=lambda x: (x.get("rcept_dt") or "", x["weight_pct"]), reverse=True)[:10],
         "disclosure_status": disclosure_status}
 
