@@ -489,7 +489,7 @@ function showToast(msg, isError) {
 }
 
 async function pollUntilFresh(requestedAt) {
-  const maxWaitMs = 9 * 60 * 1000;
+  const maxWaitMs = 45 * 60 * 1000;
   const intervalMs = 20000;
   const start = Date.now();
 
@@ -504,13 +504,13 @@ async function pollUntilFresh(requestedAt) {
     const statusEl = document.getElementById("triggerStatus");
     if (statusEl) {
       const elapsedSec = Math.round((Date.now() - start) / 1000);
-      statusEl.textContent = `⏳ 갱신 진행 중... (${elapsedSec}초 경과, 최대 8~9분 소요될 수 있어요)`;
+      statusEl.textContent = `⏳ 갱신 진행 중... (${elapsedSec}초 경과, 최대 45분 소요될 수 있어요)`;
     }
   }
 
   const btn = document.getElementById("triggerBtn");
   if (btn) btn.disabled = false;
-  showToast("⏱️ 시간이 오래 걸리고 있어요. 잠시 후 수동으로 새로고침 해주세요.", true);
+  showToast("⏱️ 갱신 시간이 길어지고 있습니다. 완료 여부는 데이터 기준일 상태에서 확인해 주세요.", true);
 }
 
 async function loadDashboard() {
@@ -541,8 +541,11 @@ async function loadDashboard() {
   // 상단 상태줄 + 전체갱신 트리거
   if (health) {
     const stale = health.any_stale;
+    const marketChecks = (health.checks || []).filter(item => item.date_field);
+    const marketStatus = marketChecks.map(item => `${item.file.replace("data/", "")}: ${item.data_as_of || "-"} (${item.status})`).join(" · ");
     html += `<div class="freshness ${stale ? 'stale' : ''}">
-      ${stale ? '⚠️ 배치 데이터 일부 오래됨' : '✅ 배치 데이터 최신'} (발굴·경보·리밸런싱) · 최종 ${timeAgo(health.timestamp)}
+      ${stale ? '⚠️ 일부 원천 데이터 기준일 확인 필요' : '✅ 원천 데이터 기준일 확인 완료'} · 기대 거래일 ${health.expected_trading_day || "-"} · 검증 ${timeAgo(health.timestamp)}
+      ${marketStatus ? `<div style="font-size:10px;line-height:1.5;margin-top:4px">${marketStatus}</div>` : ""}
     </div>`;
   }
   // KRX CU 바스켓 구성수량 추적: 실제 펀드 보유량·비중·투자자 자금흐름과 구분
@@ -571,7 +574,7 @@ async function loadDashboard() {
 
   html += `<div style="text-align:center;margin-bottom:12px">
     <button id="triggerBtn" style="font-size:11px;padding:6px 14px;border:1px solid var(--border);border-radius:999px;background:white;color:var(--blue);cursor:pointer">
-      🔄 배치 데이터 전체 갱신 요청 (1~2분 소요)
+      🔄 최신 거래일 기준 전체 데이터 갱신 요청 (최대 45분)
     </button>
     <div id="triggerStatus" style="font-size:11px;color:var(--text-sub);margin-top:4px"></div>
   </div>`;
