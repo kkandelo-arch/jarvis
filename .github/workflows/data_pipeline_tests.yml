@@ -38,7 +38,7 @@ jobs:
           python-version: "3.11"
           cache: pip
       - name: Install test dependencies
-        run: python -m pip install pandas requests
+        run: python -m pip install pandas requests pywebpush
       - name: Compile collection and decision modules
         run: python -m py_compile daily_data_pipeline.py collect_etf_market_history.py etf_discovery.py investment_decisions.py
       - name: Run collection and ETF decision regression tests
