@@ -36,6 +36,14 @@ ETF 종목별로 어떤 제한이 적용되는지는 상품의 법적 유형과 
 공지 및 첨부파일 링크:
 https://securities.koreainvestment.com/pension/nwEtcinfo/Notice.jsp?cmd=A_NW_33030View&num=47729&subFlag=1
 
+### 2.4 KRX ETF 기본정보 화면과 Open API 범위
+
+KRX Data Marketplace는 ETF 메뉴에 '전종목 기본정보', '개별종목 종합정보', 'ETF 상세검색'을 제공한다. 이는 종목코드별 상품구조를 확인할 후보 원천이다. 다만 현재 확인한 KRX Open API 서비스 목록에는 ETF 일별매매정보는 명시되어 있으나 ETF 전종목 기본정보 또는 ETF 상세검색에 대응하는 별도 Open API가 확인되지 않았다. 따라서 화면에서 제공되는 기본정보를 API로 자동 수집할 수 있다고 가정하지 않는다.
+
+- KRX Data Marketplace 메뉴 및 통계 목록: https://data.krx.co.kr/
+- KRX Open API 서비스 목록: https://openapi.krx.co.kr/contents/OPP/INFO/service/OPPINFO004.cmd
+- 공공데이터포털 금융위원회 증권상품시세정보 API는 ETF 종목별 시세정보 제공 설명이며, DC 적격성 판단에 필요한 법적 상품구조 전체 필드 제공으로 간주하지 않는다: https://www.data.go.kr/data/15094806/openapi.do
+
 ## 3. 현재 판정 정책
 
 | 상태 | 의미 | 유니버스 편입 |
@@ -78,3 +86,4 @@ https://securities.koreainvestment.com/pension/nwEtcinfo/Notice.jsp?cmd=A_NW_330
 - 국가법령정보센터 퇴직연금감독규정시행세칙: [시행 2026.4.1.] 확인.
 - 한국투자증권 퇴직연금 매매가능 ETF 목록: 2026-09-30 기준 1,030개 및 첨부 XLSX 링크 확인.
 - 첨부 XLSX 원본 파일은 현재 자동 다운로드·파싱을 완료하지 못했다. 따라서 1,030개 코드를 확보·대조한 것으로 기록하지 않는다.
+- KRX Data Marketplace 메뉴에는 ETF 전종목 기본정보·개별종목 종합정보·ETF 상세검색이 존재한다. 다만 이를 제공하는 별도 KRX Open API는 현재 서비스 목록에서 확인하지 못했다.
