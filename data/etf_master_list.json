@@ -5990,5 +5990,8 @@
       "name": "TIGER CD금리플러스액티브(합성)",
       "brand": "TIGER"
     }
-  ]
+  ],
+  "coverage_scope": "daily_trading_records_only",
+  "listing_status_included": false,
+  "count_semantics": "KRX ETF daily-trading response rows; not full listed ETF count"
 }
