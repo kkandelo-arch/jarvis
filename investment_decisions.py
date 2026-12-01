@@ -281,7 +281,7 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
             "fund_flow_score": item.get("components", {}).get("fund_flow_score", item.get("components", {}).get("supply_score")),
             "premium_discount_pct": item.get("components", {}).get("premium_discount_pct"),
             "nav": item.get("components", {}).get("nav"),
-            "action": result["action"], "reason": result["reason"],
+            "action": result["action"], "action_label": action_display_label(result["action"]), "reason": result["reason"],
         })
 
     snapshot_items = (portfolio or {}).get("items") or []
