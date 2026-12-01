@@ -361,9 +361,9 @@ def apply_dart_scores(discovery, dart_data, now=None, disclosure_data=None, hold
         "matched_etf_count": sum(1 for x in results if x.get("components", {}).get("smart_score_available"))}
 
 
-def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dart_data=None, disclosure_data=None):
+def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dart_data=None, disclosure_data=None, holdings_cache=None, corp_map=None):
     results = discovery.get("all_results") or discovery.get("top5") or []
-    results, dart_status = apply_dart_scores(discovery, dart_data or {}, now=now, disclosure_data=disclosure_data)
+    results, dart_status = apply_dart_scores(discovery, dart_data or {}, now=now, disclosure_data=disclosure_data, holdings_cache=holdings_cache, corp_map=corp_map)
     by_ticker = {str(x.get("ticker")): x for x in results if x.get("ticker")}
     held = {str(x.get("ticker")): x for x in (holdings or []) if x.get("ticker")}
     risk_score = _number((risk or {}).get("composite_score"))
@@ -532,9 +532,11 @@ def main():
     risk = load("data/risk_score.json", {})
     dart_data = load("data/dart_smart_scores.json", {})
     disclosure_data = load("data/constituent_disclosures.json", {})
+    holdings_cache = load("data/etf_holdings_cache.json", {"holdings": {}})
+    corp_map = load("data/dart_corp_map.json", {"mapping": {}})
     if not discovery:
         raise SystemExit("ETF 발굴 자료가 없어 투자 의견 생성을 중단합니다.")
-    result = build_investment_actions(discovery, portfolio, holdings, risk, dart_data=dart_data, disclosure_data=disclosure_data)
+    result = build_investment_actions(discovery, portfolio, holdings, risk, dart_data=dart_data, disclosure_data=disclosure_data, holdings_cache=holdings_cache, corp_map=corp_map)
     os.makedirs("data", exist_ok=True)
     tmp = "data/investment_actions.json.tmp"
     with open(tmp, "w", encoding="utf-8") as f:
