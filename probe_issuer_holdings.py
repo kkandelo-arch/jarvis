@@ -61,7 +61,7 @@ def main():
                 if weight_index is not None and item["rows"]:
                     weight_values=[]
                     for row in item["rows"]:
-                        match=re.search(r"-?\\d+(?:\\.\\d+)?",row.get(headers[weight_index],""))
+                        match=re.search(r"-?\d+(?:\.\d+)?",row.get(headers[weight_index],""))
                         if match: weight_values.append(float(match.group()))
                     item["weight_coverage_pct"]=round(len(weight_values)/len(item["rows"])*100,2)
                     item["weight_sum_pct"]=round(sum(weight_values),2)
