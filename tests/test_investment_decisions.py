@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime, timezone
-from investment_decisions import calculate_opportunity, classify_action, classify_opportunity_action, classify_holding_action, build_investment_actions, apply_dart_scores, action_display_label, build_constituent_signal_summary
+from investment_decisions import calculate_opportunity, classify_action, classify_opportunity_action, classify_holding_action, build_investment_actions, apply_dart_scores, action_display_label, build_constituent_signal_summary, build_company_signal_universe
 
 
 class InvestmentDecisionTests(unittest.TestCase):
@@ -19,6 +19,54 @@ class InvestmentDecisionTests(unittest.TestCase):
             }
         }
 
+
+    def test_company_signal_universe_deduplicates_across_etfs_and_prioritizes_evidence_not_weight(self):
+        low_weight_risk = {
+            "stock_code": "000001", "corp_name": "위험기업", "weight_pct": 1,
+            "signal": "실적 악화", "revenue_growth_pct": -20,
+            "operating_profit_growth_pct": -40, "net_income_growth_pct": -30,
+            "filing_date": "20261120", "source_period": "2026 3분기 누적",
+        }
+        high_weight_opportunity = {
+            "stock_code": "000002", "corp_name": "기회기업", "weight_pct": 95,
+            "signal": "실적 개선", "revenue_growth_pct": 35,
+            "operating_profit_growth_pct": 50, "net_income_growth_pct": 45,
+            "filing_date": "20261120", "source_period": "2026 3분기 누적",
+        }
+        results = [
+            {"ticker": "ETF001", "components": {"constituent_signals": {
+                "verified": True, "risk_companies": [low_weight_risk],
+                "opportunity_companies": [], "disclosure_items": [{
+                    "stock_code": "000001", "corp_name": "위험기업", "weight_pct": 1,
+                    "category": "위험 점검", "report_nm": "중요한 소송 등의 제기",
+                    "rcept_dt": "20261201", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=1"
+                }],
+                "stock_market_signals": {"companies": [{
+                    "ticker": "000001", "name": "위험기업", "weight_pct": 1,
+                    "signal": "하락·거래량 급증 점검", "return_20d_pct": -20,
+                    "volume_ratio_20d": 2.0, "status": "분석 가능", "date": "2026-12-01"
+                }]}
+            }}},
+            {"ticker": "ETF002", "components": {"constituent_signals": {
+                "verified": True, "risk_companies": [dict(low_weight_risk)],
+                "opportunity_companies": [high_weight_opportunity],
+                "disclosure_items": [],
+                "stock_market_signals": {"companies": [{
+                    "ticker": "000002", "name": "기회기업", "weight_pct": 95,
+                    "signal": "상승·거래량 급증 관찰", "return_20d_pct": 20,
+                    "volume_ratio_20d": 1.8, "status": "분석 가능", "date": "2026-12-01"
+                }]}
+            }}},
+        ]
+        rows = build_company_signal_universe(results)
+        self.assertEqual([x["ticker"] for x in rows], ["000001", "000002"])
+        self.assertEqual(rows[0]["investigation_priority"], "위기 우선확인")
+        self.assertEqual(rows[0]["evidence_count"], 3)
+        self.assertEqual(len(rows[0]["etf_exposures"]), 2)
+        self.assertEqual(rows[0]["etf_exposures"][0]["weight_pct"], 1)
+        self.assertEqual(rows[1]["investigation_priority"], "기회 후보 확인")
+        self.assertEqual(rows[1]["etf_exposures"][0]["weight_pct"], 95)
+        self.assertIn("자동 매수·축소·매도", rows[0]["decision_effect"])
 
     def test_action_labels_are_plain_language_without_changing_internal_actions(self):
         self.assertEqual(action_display_label("매수 검토"), "신규 매수 후보")
@@ -127,6 +175,8 @@ class InvestmentDecisionTests(unittest.TestCase):
         self.assertTrue(output["rules"]["portfolio_weight_is_context_only"])
         self.assertEqual(output["portfolio"]["items"][0]["status"], "평가 완료")
         self.assertIn("참고용", output["portfolio"]["rebalance_status"])
+        self.assertIn("company_signals", output)
+        self.assertEqual(output["company_signals"], [])
 
     def test_dart_score_is_used_only_with_sufficient_coverage_and_freshness(self):
         item = self.item(dart=False)
