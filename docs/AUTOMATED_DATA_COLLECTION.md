@@ -72,6 +72,8 @@
 
 ## 5. 현재 자동화 구현 상태
 
+- DC 공통 적격 목록이 미확정인 동안에도 `collect_etf_market_history.py`가 KRX 전체 상장 ETF의 380일 구간 시장 이력을 사전 수집한다. 이 데이터는 DC 적격 판정에 사용하지 않으며, 목록 확정 뒤 ETF 분석에 재사용한다.
+
 - `krx_openapi.py`: KRX ETF 일별매매정보 호출 및 필드 정규화
 - `build_etf_master_list.py`: KRX 전체 ETF 목록 갱신
 - `etf_discovery.py`: ETF 일별 이력 캐시와 ETF 자체 지표 계산
