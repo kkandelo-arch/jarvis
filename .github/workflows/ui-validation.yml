@@ -76,6 +76,11 @@ jobs:
           grep -q 'constituentDetails' docs/index.html
           grep -q '보유 ETF 위기·기회 점검' docs/index.html
           grep -q '보유 현황 (참고정보)' docs/index.html
+          grep -q 'holding_action_label' docs/index.html
+          grep -q '자비스 판정:' docs/index.html
+          grep -q '보유 ETF 판정' docs/index.html
+          grep -q '추가매수 기록' docs/index.html
+          grep -q '매도 기록' docs/index.html
           grep -q '비중이 높다는 이유만으로 축소·매도하지 않으며' docs/index.html
           ! grep -q 'saveTargetWeightsBtn' docs/index.html
           ! grep -q 'saveInvestorProfileBtn' docs/index.html
