@@ -1,0 +1,43 @@
+name: Company-level crisis and opportunity signal tests
+
+on:
+  pull_request:
+    paths:
+      - "constituent_market_monitor.py"
+      - "constituent_disclosure_monitor.py"
+      - "krx_openapi.py"
+      - "tests/test_constituent_market_monitor.py"
+      - "tests/test_constituent_disclosure_monitor.py"
+      - ".github/workflows/company_signal_tests.yml"
+  push:
+    branches:
+      - main
+      - "feat/**"
+    paths:
+      - "constituent_market_monitor.py"
+      - "constituent_disclosure_monitor.py"
+      - "krx_openapi.py"
+      - "tests/test_constituent_market_monitor.py"
+      - "tests/test_constituent_disclosure_monitor.py"
+      - ".github/workflows/company_signal_tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  company-signal-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install minimal test dependencies
+        run: python -m pip install pandas requests
+      - name: Compile company monitoring modules
+        run: |
+          python -m py_compile constituent_market_monitor.py constituent_disclosure_monitor.py krx_openapi.py
+      - name: Run company-level regression tests
+        run: |
+          python -m unittest discover -s tests -p "test_constituent_*monitor.py" -v
