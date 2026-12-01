@@ -21,6 +21,7 @@ class IssuerProbeParserTests(unittest.TestCase):
         # A cash row alone is not a universal classifier. The known SOL
         # sample was manually reviewed as a CU basket; RISE/PLUS remain
         # unverified official composition until source semantics are proven.
+        self.assertEqual(TARGETS["0183J0"]["composition_type"], "ISSUER_OFFICIAL_COMPOSITION_PDF_UNVERIFIED")
         self.assertEqual(TARGETS["0207G0"]["composition_type"], "CU_BASKET")
         self.assertEqual(TARGETS["0218J0"]["composition_type"], "ISSUER_OFFICIAL_COMPOSITION_PDF_UNVERIFIED")
         self.assertEqual(TARGETS["421320"]["composition_type"], "ISSUER_OFFICIAL_COMPOSITION_PDF_UNVERIFIED")
