@@ -37,6 +37,53 @@ class ETFDiscoveryMetricTests(unittest.TestCase):
             finally:
                 etf_discovery.MARKET_HISTORY_CACHE_DIR = old_dir
 
+    def test_recent_empty_market_cache_is_retried(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from datetime import datetime
+        import etf_discovery
+
+        with tempfile.TemporaryDirectory() as tmp:
+            old_dir, old_today = etf_discovery.MARKET_HISTORY_CACHE_DIR, etf_discovery.TODAY
+            try:
+                etf_discovery.MARKET_HISTORY_CACHE_DIR = tmp
+                etf_discovery.TODAY = datetime(2026, 12, 1)
+                path = Path(tmp) / "20261201.json"
+                path.write_text(json.dumps({"success": False, "rows": {}}), encoding="utf-8")
+                frame = pd.DataFrame({"종가": [100], "NAV": [99]}, index=["123456"])
+                with patch("etf_discovery.fetch_etf_daily_trade", return_value=frame) as fetch:
+                    rows, success = _load_or_fetch_market_day("20261201", {"123456"})
+                fetch.assert_called_once()
+                self.assertTrue(success)
+                self.assertEqual(rows["123456"]["종가"], 100)
+            finally:
+                etf_discovery.MARKET_HISTORY_CACHE_DIR = old_dir
+                etf_discovery.TODAY = old_today
+
+    def test_old_empty_market_cache_is_treated_as_non_trading_day(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from datetime import datetime
+        import etf_discovery
+
+        with tempfile.TemporaryDirectory() as tmp:
+            old_dir, old_today = etf_discovery.MARKET_HISTORY_CACHE_DIR, etf_discovery.TODAY
+            try:
+                etf_discovery.MARKET_HISTORY_CACHE_DIR = tmp
+                etf_discovery.TODAY = datetime(2026, 12, 1)
+                path = Path(tmp) / "20261120.json"
+                path.write_text(json.dumps({"success": False, "rows": {}}), encoding="utf-8")
+                with patch("etf_discovery.fetch_etf_daily_trade") as fetch:
+                    rows, success = _load_or_fetch_market_day("20261120", {"123456"})
+                fetch.assert_not_called()
+                self.assertFalse(success)
+                self.assertEqual(rows, {})
+            finally:
+                etf_discovery.MARKET_HISTORY_CACHE_DIR = old_dir
+                etf_discovery.TODAY = old_today
+
     def test_60d_trend_is_available_for_etfs_without_252_sessions(self):
         frame = pd.DataFrame({"종가": [100 + i * 0.2 for i in range(61)]})
         ret, score = score_60d_trend(frame)
