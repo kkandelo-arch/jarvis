@@ -4,7 +4,15 @@ from etf_discovery import validate_universe_payload
 
 
 def valid_payload():
-    record = {"ticker": "123456", "eligibility_status": "eligible"}
+    record = {
+        "ticker": "123456",
+        "eligibility_status": "eligible",
+        "eligibility_evidence": {
+            "legal_source_url": "https://law.go.kr/example",
+            "product_structure_source_url": "https://issuer.example/fund",
+            "checked_at": "2026-12-02T00:00:00Z",
+        },
+    }
     etf = {
         "ticker": "123456",
         "name": "테스트 ETF",
@@ -23,6 +31,7 @@ def valid_payload():
         "as_of": "2026-12-02",
         "source": "verified common DC ETF universe",
         "audit": {
+            "krx_master_as_of": "2026-12-02",
             "krx_master_count": 1,
             "classified_count": 1,
             "eligible_count": 1,
@@ -58,6 +67,11 @@ class DcEtfUniverseTests(unittest.TestCase):
         payload["classification_records"].append({
             "ticker": "654321", "eligibility_status": "review_required"
         })
+        self.assertEqual(validate_universe_payload(payload), [])
+
+    def test_rejects_mismatched_audit_counts(self):
+        payload = valid_payload()
+        payload["audit"]["eligible_count"] = 2
         self.assertEqual(validate_universe_payload(payload), [])
 
     def test_rejects_missing_per_etf_official_evidence(self):
