@@ -5,6 +5,8 @@ on:
     paths:
       - "daily_data_pipeline.py"
       - "collect_etf_market_history.py"
+      - "etf_discovery.py"
+      - "tests/test_dc_etf_universe.py"
       - "investment_decisions.py"
       - "tests/test_daily_data_pipeline.py"
       - "tests/test_collect_etf_market_history.py"
@@ -41,4 +43,5 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_daily_data_pipeline.py" -v
           python -m unittest discover -s tests -p "test_collect_etf_market_history.py" -v
+          python -m unittest discover -s tests -p "test_dc_etf_universe.py" -v
           python -m unittest discover -s tests -p "test_investment_decisions.py" -v
