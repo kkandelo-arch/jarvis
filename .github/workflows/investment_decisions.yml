@@ -5,11 +5,7 @@ on:
     branches:
       - main
     paths:
-      - "data/portfolio_snapshot.json"
-      - "data/risk_score.json"
-      - "data/holdings.json"
-  schedule:
-    - cron: "30 8 * * 1-5" # 평일 KST 17:30, 장마감 이후 자료 반영
+      - "investment_decisions.py"
   workflow_dispatch: {}
 
 concurrency:
