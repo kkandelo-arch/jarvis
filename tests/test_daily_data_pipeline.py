@@ -27,7 +27,8 @@ class DailyDataPipelineTests(unittest.TestCase):
     def test_unconfirmed_universe_path_refreshes_health_report(self):
         from pathlib import Path
         source = Path("daily_data_pipeline.py").read_text(encoding="utf-8")
-        self.assertIn('_run_step("최종 데이터 기준일 자가검증", "system_health.py", status)', source)
+        self.assertIn('subprocess.run([sys.executable, "system_health.py"], check=True, env=health_env)', source)
+        self.assertIn('"CHECK_ONLY": "true"', source)
         self.assertIn('health = _load("data/system_health.json")', source)
 
     def test_krx_authentication_is_not_assumed_from_secret_presence(self):
