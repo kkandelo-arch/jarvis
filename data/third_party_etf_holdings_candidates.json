@@ -1,0 +1,306 @@
+{
+  "generated_at": "2026-12-01",
+  "source_policy": "Third-party public snapshots kept separate from issuer-official records. Do not promote to FUND_HOLDINGS until independently reconciled with issuer/official exchange data and definition/date.",
+  "provider": "KG제로인 ETFro",
+  "api_pattern": "https://etfro.com/etf/{6-digit-ticker}.json",
+  "provider_documentation": "https://etfro.com/about",
+  "update_schedule": "Provider states full-page refresh at 16:15 on business days after confirmed close; pre-market refresh at 08:10 for product master changes.",
+  "records": [
+    {
+      "ticker": "421320",
+      "name": "PLUS 우주항공",
+      "as_of": "2026-12-01",
+      "publisher": "KG제로인 ETFro",
+      "source_url": "https://etfro.com/etf/421320.json",
+      "source_page": "https://etfro.com/etf/421320",
+      "composition_type": "THIRD_PARTY_PDR_SECURITY_BASKET",
+      "disclosure": "all",
+      "full_list": true,
+      "row_count": 15,
+      "weight_basis": "공개 JSON의 items 전체. 현금 제외 전 종목. 주식/증권 구성 비중 합계 100%; 현금 항목은 별도 제외",
+      "weight_sum_pct": 100,
+      "rows": [
+        {
+          "rank": 1,
+          "name": "쎄트렉아이",
+          "code": "099320",
+          "weight_pct": 13.443007559603227,
+          "unit1_cu_stocks": 2022
+        },
+        {
+          "rank": 2,
+          "name": "RFHIC",
+          "code": "218410",
+          "weight_pct": 12.757289108512937,
+          "unit1_cu_stocks": 2221
+        },
+        {
+          "rank": 3,
+          "name": "스피어",
+          "code": "347700",
+          "weight_pct": 11.065960804231151,
+          "unit1_cu_stocks": 5546
+        },
+        {
+          "rank": 4,
+          "name": "인텔리안테크",
+          "code": "189300",
+          "weight_pct": 9.3686346849153,
+          "unit1_cu_stocks": 2029
+        },
+        {
+          "rank": 5,
+          "name": "LIG디펜스앤에어로스페이스",
+          "code": "079550",
+          "weight_pct": 9.336876412982283,
+          "unit1_cu_stocks": 269
+        },
+        {
+          "rank": 6,
+          "name": "에이치브이엠",
+          "code": "295310",
+          "weight_pct": 8.52738559106337,
+          "unit1_cu_stocks": 1717
+        },
+        {
+          "rank": 7,
+          "name": "한화시스템",
+          "code": "272210",
+          "weight_pct": 8.195268483978705,
+          "unit1_cu_stocks": 1781
+        },
+        {
+          "rank": 8,
+          "name": "한화에어로스페이스",
+          "code": "012450",
+          "weight_pct": 8.134258963327971,
+          "unit1_cu_stocks": 151
+        },
+        {
+          "rank": 9,
+          "name": "파이버프로",
+          "code": "368770",
+          "weight_pct": 5.600990547086494,
+          "unit1_cu_stocks": 6123
+        },
+        {
+          "rank": 10,
+          "name": "이노스페이스",
+          "code": "462350",
+          "weight_pct": 3.795874329939535,
+          "unit1_cu_stocks": 8082
+        },
+        {
+          "rank": 11,
+          "name": "컨텍",
+          "code": "451760",
+          "weight_pct": 2.8148079166810827,
+          "unit1_cu_stocks": 3379
+        },
+        {
+          "rank": 12,
+          "name": "AP위성",
+          "code": "211270",
+          "weight_pct": 2.495400465263841,
+          "unit1_cu_stocks": 3226
+        },
+        {
+          "rank": 13,
+          "name": "켄코아에어로스페이스",
+          "code": "274090",
+          "weight_pct": 2.295849350943987,
+          "unit1_cu_stocks": 3072
+        },
+        {
+          "rank": 14,
+          "name": "루미르",
+          "code": "474170",
+          "weight_pct": 1.1099956356375287,
+          "unit1_cu_stocks": 2776
+        },
+        {
+          "rank": 15,
+          "name": "제노코",
+          "code": "361390",
+          "weight_pct": 1.0584001458325885,
+          "unit1_cu_stocks": 1458
+        }
+      ],
+      "note": "ETFro 공개 JSON에서 holdings.count=15, disclosure.policy=all, disclosed=15, limit=null. items 전체가 현금을 제외한 전 종목임을 명시. ETF 발행사 공식자료가 아닌 KG제로인 집계자료이며, ETF 실제 NAV 전체 비중으로 혼동하지 않고 PDR/CU 바스켓 후보로만 사용."
+    },
+    {
+      "ticker": "0218J0",
+      "name": "RISE 미국우주&로봇TOP2미국채혼합50",
+      "as_of": "2026-11-30",
+      "publisher": "KG제로인 ETFro",
+      "source_url": "https://etfro.com/etf/0218J0.json",
+      "source_page": "https://etfro.com/etf/0218J0",
+      "composition_type": "THIRD_PARTY_PDR_SECURITY_BASKET",
+      "disclosure": "all",
+      "full_list": true,
+      "row_count": 10,
+      "weight_basis": "공개 JSON의 items 전체. 현금 제외 전 종목. 혼합형 ETF 내 주식 및 미국 단기채 ETF 포함. 비중 합계 100%; 현금은 별도 제외",
+      "weight_sum_pct": 100,
+      "rows": [
+        {
+          "rank": 1,
+          "name": "TESLA INC",
+          "code": "TSLA",
+          "weight_pct": 25.72615413781571,
+          "unit1_cu_stocks": 214.3523
+        },
+        {
+          "rank": 2,
+          "name": "SPACE EXPLORATION TECHN-CL A",
+          "code": "SPCX",
+          "weight_pct": 23.63486989174208,
+          "unit1_cu_stocks": 589.6476
+        },
+        {
+          "rank": 3,
+          "name": "SS SPDR BB 1-3M T-BILL ETF",
+          "code": "BIL",
+          "weight_pct": 12.661534683760195,
+          "unit1_cu_stocks": 460.3333
+        },
+        {
+          "rank": 4,
+          "name": "ISHARES 0-3 MONTH TREASURY B",
+          "code": "SGOV",
+          "weight_pct": 12.660578470766609,
+          "unit1_cu_stocks": 418.9809
+        },
+        {
+          "rank": 5,
+          "name": "ISHARES 0-1 YEAR TREASURY BO",
+          "code": "SHV",
+          "weight_pct": 12.658105271834833,
+          "unit1_cu_stocks": 382.3047
+        },
+        {
+          "rank": 6,
+          "name": "VANGUARD 0-3M T-BILL ETF",
+          "code": "VBIL",
+          "weight_pct": 2.5329287243296306,
+          "unit1_cu_stocks": 111.4285
+        },
+        {
+          "rank": 7,
+          "name": "GOLDMAN SACHS ACCESS TREASUR",
+          "code": "GBIL",
+          "weight_pct": 2.53213897664876,
+          "unit1_cu_stocks": 84.2571
+        },
+        {
+          "rank": 8,
+          "name": "SS SPDRB B 3-12M T-BILL ETF",
+          "code": "BILS",
+          "weight_pct": 2.531818502611355,
+          "unit1_cu_stocks": 84.9333
+        },
+        {
+          "rank": 9,
+          "name": "INVESCO SHORT TERM TREASURY",
+          "code": "TBLL",
+          "weight_pct": 2.531043249869279,
+          "unit1_cu_stocks": 79.9047
+        },
+        {
+          "rank": 10,
+          "name": "F/M US TREASURY 3 MONTH BILL",
+          "code": "TBIL",
+          "weight_pct": 2.5308280906215512,
+          "unit1_cu_stocks": 169.238
+        }
+      ],
+      "note": "ETFro 공개 JSON에서 holdings.count=10, disclosure.policy=all, disclosed=10, limit=null. 주식(테슬라·SpaceX)과 미국 단기채 ETF 8종으로 구성. 현금 제외 전 종목이며 발행사 공식자료가 아닌 KG제로인 집계자료. CU/PDR 바스켓 후보로만 사용."
+    },
+    {
+      "ticker": "0207G0",
+      "name": "SOL 우주항공밸류체인",
+      "as_of": "2026-11-27",
+      "publisher": "KG제로인 ETFro",
+      "source_url": "https://etfro.com/etf/0207G0.json",
+      "source_page": "https://etfro.com/etf/0207G0",
+      "composition_type": "THIRD_PARTY_PDR_SECURITY_BASKET",
+      "disclosure": "all",
+      "full_list": true,
+      "row_count": 10,
+      "weight_basis": "공개 JSON의 items 전체. 현금 제외 전 종목. 실물주식 10종목 비중 합계 100%; 파생상품 없음",
+      "weight_sum_pct": 100,
+      "rows": [
+        {
+          "rank": 1,
+          "name": "에이치브이엠",
+          "code": "295310",
+          "weight_pct": 16.782259388970832,
+          "unit1_cu_stocks": 916
+        },
+        {
+          "rank": 2,
+          "name": "스피어",
+          "code": "347700",
+          "weight_pct": 16.1371884702279,
+          "unit1_cu_stocks": 2266
+        },
+        {
+          "rank": 3,
+          "name": "쎄트렉아이",
+          "code": "099320",
+          "weight_pct": 12.860666156035196,
+          "unit1_cu_stocks": 567
+        },
+        {
+          "rank": 4,
+          "name": "인텔리안테크",
+          "code": "189300",
+          "weight_pct": 11.902628235766175,
+          "unit1_cu_stocks": 823
+        },
+        {
+          "rank": 5,
+          "name": "대주전자재료",
+          "code": "078600",
+          "weight_pct": 11.597347372509319,
+          "unit1_cu_stocks": 422
+        },
+        {
+          "rank": 6,
+          "name": "RFHIC",
+          "code": "218410",
+          "weight_pct": 10.898630345846419,
+          "unit1_cu_stocks": 579
+        },
+        {
+          "rank": 7,
+          "name": "한화시스템",
+          "code": "272210",
+          "weight_pct": 8.694198832240307,
+          "unit1_cu_stocks": 565
+        },
+        {
+          "rank": 8,
+          "name": "알멕",
+          "code": "354320",
+          "weight_pct": 6.23899529310304,
+          "unit1_cu_stocks": 591
+        },
+        {
+          "rank": 9,
+          "name": "세아베스틸지주",
+          "code": "001430",
+          "weight_pct": 3.4300725336162667,
+          "unit1_cu_stocks": 323
+        },
+        {
+          "rank": 10,
+          "name": "RF머트리얼즈",
+          "code": "327260",
+          "weight_pct": 1.458013371684549,
+          "unit1_cu_stocks": 169
+        }
+      ],
+      "note": "ETFro 공개 JSON에서 holdings.count=10, disclosure.policy=all, disclosed=10, limit=null. 현금 제외 전 10개 실물주식. 1CU당 수량 및 비중 제공. 발행사 공식자료가 아닌 KG제로인 집계자료이며 CU/PDR 바스켓 후보로만 사용."
+    }
+  ]
+}
