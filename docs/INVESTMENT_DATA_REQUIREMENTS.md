@@ -359,7 +359,11 @@ ETF별로 최소한 다음 상태를 기록하고, 이 매트릭스가 보완 �
 - 중요 정정: 기존 메모의 '평일 16:15 갱신'은 현재 확인한 공식 데이터 안내 페이지의 고정 갱신시각으로 확인되지 않았다. 공식 안내는 마감 동시호가 중 장중 상태를 유지하고, 15:30 종가 체결 반영 후 약 15:32 무렵 확정 종가로 바뀐다고 설명한다. 따라서 자동 수집 스케줄은 17:00 KST로 두되, 고정 갱신시각을 공식 보장으로 간주하지 않는다. 각 ETF JSON의 `as_of`를 기준으로 실제 기준일을 검증한다.
 - 실물 구현: `collect_etfro_holdings.py`를 추가했다. 입력은 KRX ETF 마스터 `data/etf_master_list.json`의 6자리 코드 전체이며, 각 코드의 ETFro JSON을 병렬 8개로 조회한다. 전체 universe 기본 실행, 선택 코드 및 테스트용 limit 실행을 지원한다. 최대 3회 재시도, HTTP 404/오류 기록, 마지막 정상 스냅샷 보존을 구현했다.
 - 저장 구조: `data/etfro_holdings.json`에 ETF별 기준일, 종목 수, disclosure policy/count/limit, 전체 공개 여부, 종목별 비중·평가금액·1CU 수량·시장, 파생상품 여부를 저장한다. `items`는 현금 제외 전체 종목이며 rank/비중이 null인 선물 행도 누락하지 않고 별도 식별한다. 이 데이터는 `THIRD_PARTY_PDR_SECURITY_BASKET`으로만 보관하고 FUND_HOLDINGS로 승격하지 않는다.
-- 전체성 검증: `policy=all`, `limit=null`, `count=disclosed=len(items)`를 모두 만족할 때만 `full_list=true`. 미충족 시 PARTIAL로 남긴다. 비중합계는 원자료 그대로 계산·저장하고 100%로 정규화하지 않는다. 현금 제외 분모라는 점을 유지한다.
+- 전체성 검증: `policy=all`, `limit=null`, `count=disclosed=rank가 있는 증권 행 수`를 모두 만족할 때만 `full_list=true`. 선물 등 rank=null인 파생 행은 items에 추가되지만 holdings.count/disclosed에는 포함되지 않으므로 전체성 검증에서 별도 처리한다. 미충족 시 PARTIAL로 남긴다. 비중합계는 원자료 그대로 계산·저장하고 100%로 정규화하지 않는다. 현금 제외 분모라는 점을 유지한다.
 - 자동 실행: `.github/workflows/etfro_holdings.yml` 추가. 평일 17:00 KST(UTC 08:00) 실행 및 수동 실행 지원. 전체 ETF 마스터를 대상으로 수집하고 결과를 저장소에 커밋한다. 기존 KRX PDF 수집 워크플로와 분리한다.
 - 회귀 테스트: `tests/test_etfro_holdings.py`에서 전체 공개, TOP-N 부분 공개, 종목 수 불일치, 비중 없는 파생상품 행 보존, ETF 코드 불일치를 검사한다.
 - 최신 Actions 확인: ETFro 수집 workflow run `46607777246`은 수집 단계 실행 중이며, 투자판정 회귀테스트 run `46607777245`는 성공했다. 전체 수집 결과와 배포 여부는 run 종료 후 확인한다.
+
+- 1차 전수 실행 결과 및 검증 정정: 2026-12-01 KRX ETF 마스터 1,191개를 조회했다. 첫 실행은 숫자만 있는 종목코드로 제한하는 검증 오류 때문에 영문 접미 코드 337개를 INVALID_TICKER로 분류했고, 숫자 코드 854개 중 577개는 OK, 277개는 PARTIAL로 표기했다. PARTIAL 277개를 원본과 대조한 결과 전부 disclosure.policy=all, limit=null, count=disclosed였으며, items에는 count에 포함되지 않는 rank=null 선물 행이 추가되어 row_count가 더 컸다. 즉 이 277건은 실제 누락이 아니라 파생 행을 포함한 전체 공개였다.
+- 위 두 검증 오류를 수정했다. KRX ETF 단축코드는 숫자만이 아니라 영문 접미 문자를 포함한 6자리 영숫자 코드(예: 0000D0)를 허용한다. 전체성 검증은 rank가 있는 증권 행 수와 count/disclosed를 비교하고, rank=null 파생 행은 별도로 보존한다. 이에 대한 회귀테스트 2건을 추가했고 전체 투자판정 테스트가 성공했다.
+- 수정 후 전체 1,191개 재수집 run `46608138155` 실행 중이며, 이 실행 결과를 기준으로 최종 커버리지를 다시 계산한다. 최초 결과를 최종 커버리지로 사용하지 않는다.
