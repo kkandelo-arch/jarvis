@@ -44,7 +44,7 @@ def main():
         try:
             response=session.get(meta["url"],timeout=(4,8)); response.raise_for_status()
             html=response.text; item["final_url"]=response.url; item["http_status"]=response.status_code
-            dates=re.findall(r"(?:기준일|기준일자)\\s*[:：]?\\s*(20\\d{2}[-./]\\d{1,2}[.\\-/]\\d{1,2})",html)
+            dates=re.findall(r"(?:기준일|기준일자)\s*[:：]?\s*(20\d{2}[-./]\d{1,2}[-./]\d{1,2})",html)
             if dates: item["as_of"]=dates[0].replace(".","-").replace("/","-")
             parser=Tables(); parser.feed(html)
             selected=[]
