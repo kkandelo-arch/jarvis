@@ -106,3 +106,9 @@ DC 적격 여부는 분석대상 편입 필터일 뿐이며 투자점수·판단
 - 코드·테스트 변경 커밋 `19b9cd3d7e887cdc49c40303a74812dfe1e5d465`의 `Jarvis data pipeline regression tests`는 성공으로 확인했다. 신규 DC 유니버스 검증 테스트, 수집 테스트, 투자판정 테스트와 모듈 컴파일이 포함된 job 전체가 성공했다.
 - 문서 변경만 포함한 후속 PR head `fadab3647dea7b0127c2213f66d775b3d88e12bd`에 대한 PR CI는 확인 시점에 data pipeline, risk score, investment decision job이 진행 중이며, UI validation과 company-level signal tests는 성공했다.
 - 따라서 코드 변경 SHA의 data pipeline tests 성공은 확인했지만, 최신 PR head 전체 CI 완료로 보고하지 않는다.
+
+
+### 1단계 진행상 막힌 항목
+- 한국투자증권 공식 공지의 첨부 XLSX 링크와 파일명은 확인했으나, 현재 자동 수집 경로에서 XLSX 원본 바이너리를 확보하지 못했다. 따라서 1,030개 코드 목록을 추출하거나 KRX 1,191개와 대조하지 않았다.
+- 이 파일은 단 한 번의 원본 확보가 필요하다. 사용자가 공지의 첨부파일 `ETF_REITs_LIST_RP_260930.xlsx`를 내려받아 이 대화에 첨부하면, 이후 파싱·종목코드 대조·분류기록·테스트·저장소 반영은 직접 진행한다.
+- 파일 확보 전에도 법령·KRX 상품정보 원천 조사와 유니버스 검증 구조 개발은 계속하되, 적격 ETF 목록은 확정하지 않는다.
