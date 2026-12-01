@@ -104,7 +104,7 @@ def main():
             history_manifest = _load("data/etf_market_history_manifest.json")
             status["data_dates"]["market_history_master"] = history_manifest.get("master_as_of")
             status["warnings"].append(
-                "DC 공통 적격 ETF 목록이 미확정입니다. 전체 KRX ETF 시장데이터만 수집하고 DC 적격 판정·투자판단은 실행하지 않았습니다."
+                "DC 공통 적격 ETF 목록이 미확정입니다. KRX ETF 일별매매정보만 수집하고 전체 상장 마스터 확정·DC 적격 판정·투자판단은 실행하지 않았습니다."
             )
             status["skipped_steps"].extend([
                 "시장 위험지표 및 DC 적격 ETF별 분석 (유니버스 미확정)",
