@@ -7,7 +7,10 @@ on:
       - "daily_data_pipeline.py"
       - "constituent_disclosure_monitor.py"
       - "investment_decisions.py"
+      - "constituent_market_monitor.py"
+      - "krx_openapi.py"
       - "dart_smart_score.py"
+      - ".github/workflows/daily_data_pipeline.yml"
   schedule:
     - cron: "30 0 * * 1-5" # 평일 한국시간 09:30, 직전 완료 거래일 기준
   workflow_dispatch: {}
