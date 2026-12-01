@@ -635,17 +635,17 @@ async function loadDashboard() {
       if (!s.verified) return "";
       const companyRows = [...(s.risk_companies || []), ...(s.opportunity_companies || [])]
         .sort((x,y) => Number(y.weight_pct || 0) - Number(x.weight_pct || 0))
-        .map(x => \`<div class="decision-meta">\${escapeHtml(x.corp_name || x.stock_code || "")} · \${x.signal} · 편입비중 \${x.weight_pct}% · 매출 \${x.revenue_growth_pct ?? "-"}% · 영업이익 \${x.operating_profit_growth_pct ?? "-"}% · 순이익 \${x.net_income_growth_pct ?? "-"}% · \${escapeHtml(x.source_period || "")} · 접수 \${x.filing_date || "-"}</div>\`)
+        .map(x => `<div class="decision-meta">${escapeHtml(x.corp_name || x.stock_code || "")} · ${x.signal} · 편입비중 ${x.weight_pct}% · 매출 ${x.revenue_growth_pct ?? "-"}% · 영업이익 ${x.operating_profit_growth_pct ?? "-"}% · 순이익 ${x.net_income_growth_pct ?? "-"}% · ${escapeHtml(x.source_period || "")} · 접수 ${x.filing_date || "-"}</div>`)
         .join("");
       const disclosureRows = (s.disclosure_items || []).map(x => {
-        const safeUrl = /^https:\\/\\/dart\\.fss\\.or\\.kr\\//.test(x.url || "");
+        const safeUrl = /^https:\/\/dart\.fss\.or\.kr\//.test(x.url || "");
         const title = escapeHtml(x.report_nm || "DART 원문");
-        const link = safeUrl ? \`<a href="\${escapeHtml(x.url)}" target="_blank" rel="noopener">\${title}</a>\` : title;
-        return \`<div class="decision-meta">\${escapeHtml(x.corp_name || "")} · \${x.category} · 편입비중 \${x.weight_pct}% · \${x.rcept_dt || "-"} · \${link} · 원문 확인 필요</div>\`;
+        const link = safeUrl ? `<a href="${escapeHtml(x.url)}" target="_blank" rel="noopener">${title}</a>` : title;
+        return `<div class="decision-meta">${escapeHtml(x.corp_name || "")} · ${x.category} · 편입비중 ${x.weight_pct}% · ${x.rcept_dt || "-"} · ${link} · 원문 확인 필요</div>`;
       }).join("");
       const exposure = "공시 관련 편입비중: 위험 " + (s.disclosure_risk_weight_pct ?? 0) + "% · 자금조달/희석 " + (s.financing_watch_weight_pct ?? 0) + "% · 사업기회 후보 " + (s.disclosure_opportunity_weight_pct ?? 0) + "%";
       return (companyRows || '<div class="decision-meta">검증된 기업별 실적 신호가 아직 없습니다.</div>') +
-        \`<div class="decision-meta">\${exposure}</div>\` +
+        `<div class="decision-meta">${exposure}</div>` +
         (disclosureRows || '<div class="decision-meta">최근 주요공시 신호가 없거나 수집 대기 중입니다.</div>');
     };
     const actionRow = (a) => `<div class="decision-row">
@@ -669,11 +669,11 @@ async function loadDashboard() {
       <span class="badge ${actionBadge(a.action)}">${a.action_label || a.action}</span>
     </div>`;
     const pf = investmentActions.portfolio || {};
-    const allocationRows = (pf.items || []).map(x => \`<div class="allocation-row">
-      <div class="allocation-head"><strong>\${escapeHtml(x.name || x.ticker)}</strong><span>\${x.current_weight_pct == null ? "비중 미확정" : x.current_weight_pct + "%"} </span></div>
-      <div class="allocation-track"><span style="width:\${Math.max(0,Math.min(100,Number(x.current_weight_pct)||0))}%"></span></div>
-      <div class="decision-meta">평가 \${x.eval_amount == null ? "자료 없음" : fmtNum(x.eval_amount)+"원"} · \${x.status}</div>
-    </div>\`).join("");
+    const allocationRows = (pf.items || []).map(x => `<div class="allocation-row">
+      <div class="allocation-head"><strong>${escapeHtml(x.name || x.ticker)}</strong><span>${x.current_weight_pct == null ? "비중 미확정" : x.current_weight_pct + "%"} </span></div>
+      <div class="allocation-track"><span style="width:${Math.max(0,Math.min(100,Number(x.current_weight_pct)||0))}%"></span></div>
+      <div class="decision-meta">평가 ${x.eval_amount == null ? "자료 없음" : fmtNum(x.eval_amount)+"원"} · ${x.status}</div>
+    </div>`).join("");
     const riskLabel = investmentActions.market_risk_score == null ? "위험도 자료 미확보" : "시장 위험도 " + investmentActions.market_risk_score + "점";
     html += `<section id="todayDecision" class="decision-dashboard">
       <div class="decision-heading">
@@ -697,9 +697,9 @@ async function loadDashboard() {
       <details class="decision-details">
         <summary>보유 현황 (참고정보)</summary>
         <div class="decision-details-body">
-          <div class="decision-status">\${pf.rebalance_status || "보유 평가자료 없음"}</div>
+          <div class="decision-status">${pf.rebalance_status || "보유 평가자료 없음"}</div>
           <div class="decision-note">현재 비중은 보유 현황을 이해하기 위한 참고정보입니다. 비중이 높다는 이유만으로 축소·매도하지 않으며, 실제 편입기업 실적·주요공시와 ETF 수급·가격 흐름으로 판단합니다.</div>
-          \${allocationRows || '<div class="decision-empty">평가 가능한 보유종목이 없습니다.</div>'}
+          ${allocationRows || '<div class="decision-empty">평가 가능한 보유종목이 없습니다.</div>'}
         </div>
       </details>
       <details class="decision-details">
