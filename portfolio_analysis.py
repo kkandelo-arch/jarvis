@@ -28,7 +28,7 @@ def get_current_price(ticker):
             start = (datetime.now() - timedelta(days=7)).strftime("%Y%m%d")
             ohlcv = stock.get_etf_ohlcv_by_date(start, today, ticker)
             if ohlcv.empty:
-                return None
+                return None, None
         valid_close = ohlcv["종가"].dropna()
         if valid_close.empty:
             return None, None
@@ -37,7 +37,7 @@ def get_current_price(ticker):
         return float(valid_close.iloc[-1]), price_as_of
     except Exception as e:
         print(f"[경고] {ticker} 현재가 조회 실패: {e}")
-        return None
+        return None, None
 
 
 def main():
