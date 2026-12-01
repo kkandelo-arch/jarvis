@@ -16,7 +16,6 @@ CHECK_ONLY = os.environ.get("CHECK_ONLY", "false").lower() == "true"
 
 CHECKS = [
     {"file": "data/etf_master_list.json", "date_field": "date_used"},
-    {"file": "data/etf_top30.json", "date_field": "data_as_of"},
     {"file": "data/etf_discovery.json", "date_field": "market_data_as_of"},
     {"file": "data/portfolio_snapshot.json", "date_field": "market_data_as_of"},
     {"file": "data/risk_score.json", "date_field": "market_data_as_of"},
@@ -37,7 +36,7 @@ def _to_date(x):
 
 
 def get_latest_trading_day():
-    """오늘(KST) 기준, 오늘을 포함해 가장 최근의 실제 거래일을 반환한다."""
+    """현재 시각 기준 가장 최근에 완료된 KRX 거래일을 반환한다."""
     now = datetime.now(KST)
     today = now.date()
     cutoff = today if now.hour >= MARKET_CLOSE_HOUR_KST else today - timedelta(days=1)
@@ -52,7 +51,7 @@ def get_latest_trading_day():
             return max(past_or_today)
         print("[경고] 검색 범위 내 완료 거래일을 찾지 못함, 기준일 대체")
     except Exception as e:
-        print(f"[경고] 거래일 조회 실패, 오늘 날짜로 대체: {e}")
+        print(f"[경고] 거래일 조회 실패, 완료 기준일로 대체: {e}")
     return cutoff
 
 
