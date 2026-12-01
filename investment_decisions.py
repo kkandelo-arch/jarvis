@@ -111,6 +111,8 @@ def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=
             "stock_code": company.get("stock_code"), "weight_pct": round(weight_pct, 2),
             "revenue_growth_pct": revenue, "operating_profit_growth_pct": operating,
             "net_income_growth_pct": net_income, "operating_margin_pct": op_margin,
+            "debt_ratio_pct": debt_ratio, "current_ratio_pct": current_ratio,
+            "financial_quality_score": _number(company.get("financial_quality_score")),
             "filing_date": company.get("filing_date"), "source_period": company.get("source_period")}
         if negative or balance_stress:
             risk_weight += weight_pct
@@ -121,7 +123,26 @@ def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=
             row["signal"] = "실적 개선"
             opportunity_companies.append(row)
 
-    top = lambda rows: sorted(rows, key=lambda x: x["weight_pct"], reverse=True)[:5]
+    def company_signal_strength(row):
+        values = [_number(row.get(key)) for key in (
+            "revenue_growth_pct", "operating_profit_growth_pct", "net_income_growth_pct"
+        )]
+        values = [value for value in values if value is not None]
+        if row.get("signal") == "재무 부담":
+            debt = _number(row.get("debt_ratio_pct")) or 0
+            current = _number(row.get("current_ratio_pct"))
+            return max(0, debt - 500) + max(0, 100 - (current if current is not None else 100))
+        if row.get("signal") == "실적 개선":
+            return sum(max(0, value) for value in values)
+        return sum(max(0, -value) for value in values)
+
+    # 개별 종목은 실적 악화/개선의 강도로 정렬한다. ETF 편입비중으로
+    # 상위 종목을 자르거나 위험·기회 조사 순위를 결정하지 않는다.
+    top = lambda rows: sorted(
+        rows,
+        key=lambda x: (company_signal_strength(x), str(x.get("stock_code") or "")),
+        reverse=True,
+    )
     company_weights = {str(x.get("corp_code")): (_number(x.get("weight")) or 0) * (100 if (_number(x.get("weight")) or 0) <= 1.000001 else 1)
         for x in companies if x.get("corp_code")}
     mapped_company_count = sum(1 for x in companies if x.get("corp_code")) if full_holdings is not None else None
@@ -167,7 +188,15 @@ def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=
         "dart_mapped_company_count": mapped_company_count,
         "constituent_company_count": len(companies) if full_holdings is not None else entry.get("holdings_count"),
         "disclosure_coverage_pct": disclosure_coverage_pct,
-        "disclosure_items": sorted(disclosure_items, key=lambda x: (x.get("rcept_dt") or "", x["weight_pct"]), reverse=True)[:10],
+        "disclosure_items": sorted(
+            disclosure_items,
+            key=lambda x: (
+                x.get("rcept_dt") or "",
+                {"위험 점검": 3, "자금조달·희석 점검": 2, "사업기회 후보": 1}.get(x.get("category"), 0),
+                x.get("corp_name") or "",
+            ),
+            reverse=True,
+        )[:50],
         "disclosure_status": disclosure_status,
         "stock_market_signals": market_signal or {"status": "국내 편입기업 주가·거래활동 자료 수집 대기",
             "investor_net_buy_status": "외국인·기관 순매수 원천 미연결"}}
@@ -394,6 +423,173 @@ def apply_dart_scores(discovery, dart_data, now=None, disclosure_data=None, hold
         "matched_etf_count": sum(1 for x in results if x.get("components", {}).get("smart_score_available"))}
 
 
+def build_company_signal_universe(results):
+    """Deduplicate verified constituent evidence into a stock-first investigation list.
+
+    ETF weights are kept only as exposure context. Company priority is based on
+    the presence and convergence of financial, disclosure, and price/volume signals.
+    """
+    companies = {}
+
+    def get_company(stock_code, name=None):
+        ticker = str(stock_code or "").strip().zfill(6)
+        if not ticker or ticker == "000000":
+            return None
+        return companies.setdefault(ticker, {
+            "ticker": ticker,
+            "name": name or ticker,
+            "etf_exposures": {},
+            "financial_signals": [],
+            "disclosures": [],
+            "market_signal": None,
+            "risk_reasons": [],
+            "opportunity_reasons": [],
+            "evidence_sources": [],
+        })
+
+    def add_exposure(row, etf_ticker, weight_pct):
+        if row is None:
+            return
+        key = str(etf_ticker or "")
+        if not key:
+            return
+        value = _number(weight_pct)
+        if value is None:
+            return
+        row["etf_exposures"][key] = round(value, 2)
+
+    for etf in results or []:
+        etf_ticker = str(etf.get("ticker") or "")
+        etf_name = etf.get("name") or etf_ticker
+        components = etf.get("components") or {}
+        signals = components.get("constituent_signals") or {}
+        if not signals.get("verified"):
+            continue
+
+        for key, reason in (("risk_companies", "위기"), ("opportunity_companies", "기회")):
+            for item in signals.get(key) or []:
+                stock_code = item.get("stock_code")
+                row = get_company(stock_code, item.get("corp_name"))
+                if row is None:
+                    continue
+                add_exposure(row, etf_ticker, item.get("weight_pct"))
+                signature = (
+                    item.get("signal"), item.get("filing_date"), item.get("source_period"),
+                    item.get("revenue_growth_pct"), item.get("operating_profit_growth_pct"),
+                    item.get("net_income_growth_pct"),
+                )
+                if not any((
+                    x.get("_signature") == signature
+                    for x in row["financial_signals"]
+                )):
+                    row["financial_signals"].append({
+                        "signal": item.get("signal"),
+                        "revenue_growth_pct": item.get("revenue_growth_pct"),
+                        "operating_profit_growth_pct": item.get("operating_profit_growth_pct"),
+                        "net_income_growth_pct": item.get("net_income_growth_pct"),
+                        "operating_margin_pct": item.get("operating_margin_pct"),
+                        "debt_ratio_pct": item.get("debt_ratio_pct"),
+                        "current_ratio_pct": item.get("current_ratio_pct"),
+                        "financial_quality_score": item.get("financial_quality_score"),
+                        "filing_date": item.get("filing_date"),
+                        "source_period": item.get("source_period"),
+                        "_signature": signature,
+                    })
+                row["evidence_sources"].append("재무실적")
+                if reason == "위기":
+                    row["risk_reasons"].append(item.get("signal") or "실적 위험")
+                else:
+                    row["opportunity_reasons"].append(item.get("signal") or "실적 개선")
+
+        for item in signals.get("disclosure_items") or []:
+            stock_code = item.get("stock_code")
+            row = get_company(stock_code, item.get("corp_name"))
+            if row is None:
+                continue
+            add_exposure(row, etf_ticker, item.get("weight_pct"))
+            signature = (item.get("rcept_dt"), item.get("url"), item.get("report_nm"))
+            if not any(x.get("_signature") == signature for x in row["disclosures"]):
+                row["disclosures"].append({
+                    "category": item.get("category"),
+                    "report_nm": item.get("report_nm"),
+                    "rcept_dt": item.get("rcept_dt"),
+                    "url": item.get("url"),
+                    "review_status": item.get("review_status", "원문 확인 필요"),
+                    "_signature": signature,
+                })
+            row["evidence_sources"].append("공시")
+            if item.get("category") == "위험 점검":
+                row["risk_reasons"].append("위험 공시 원문 확인 필요")
+            elif item.get("category") == "자금조달·희석 점검":
+                row["risk_reasons"].append("자금조달·희석 공시 확인 필요")
+            elif item.get("category") == "사업기회 후보":
+                row["opportunity_reasons"].append("사업기회 공시 원문 확인 필요")
+
+        market = signals.get("stock_market_signals") or {}
+        for item in market.get("companies") or []:
+            stock_code = item.get("ticker")
+            row = get_company(stock_code, item.get("name"))
+            if row is None:
+                continue
+            add_exposure(row, etf_ticker, item.get("weight_pct"))
+            signature = (item.get("signal"), item.get("return_20d_pct"), item.get("volume_ratio_20d"))
+            current = row.get("market_signal")
+            if current is None or str(item.get("date") or "") >= str(current.get("date") or ""):
+                row["market_signal"] = {
+                    "signal": item.get("signal"),
+                    "return_5d_pct": item.get("return_5d_pct"),
+                    "return_20d_pct": item.get("return_20d_pct"),
+                    "volume_ratio_20d": item.get("volume_ratio_20d"),
+                    "turnover_ratio_20d": item.get("turnover_ratio_20d"),
+                    "date": item.get("date") or market.get("as_of"),
+                    "status": item.get("status"),
+                }
+            if item.get("signal") == "하락·거래량 급증 점검":
+                row["risk_reasons"].append("주가 하락·거래량 급증")
+                row["evidence_sources"].append("가격·거래활동")
+            elif item.get("signal") == "상승·거래량 급증 관찰":
+                row["opportunity_reasons"].append("주가 상승·거래량 급증")
+                row["evidence_sources"].append("가격·거래활동")
+            elif item.get("status") == "분석 가능":
+                row["evidence_sources"].append("가격·거래활동")
+
+    output = []
+    for row in companies.values():
+        for field in ("risk_reasons", "opportunity_reasons", "evidence_sources"):
+            row[field] = list(dict.fromkeys(x for x in row[field] if x))
+        for item in row["financial_signals"]:
+            item.pop("_signature", None)
+        for item in row["disclosures"]:
+            item.pop("_signature", None)
+        row["etf_exposures"] = [
+            {"etf_ticker": ticker, "weight_pct": weight}
+            for ticker, weight in sorted(row["etf_exposures"].items())
+        ]
+        risk = bool(row["risk_reasons"])
+        opportunity = bool(row["opportunity_reasons"])
+        if risk and opportunity:
+            priority = "위기·기회 혼재"
+        elif risk:
+            priority = "위기 우선확인"
+        elif opportunity:
+            priority = "기회 후보 확인"
+        else:
+            priority = "일반 관찰"
+        row["investigation_priority"] = priority
+        row["evidence_count"] = len(row["evidence_sources"])
+        row["investor_net_buy_status"] = "개별 종목 외국인·기관 순매수 미확보; ETF 자금흐름으로 대체하지 않음"
+        row["decision_effect"] = "종목 조사 우선순위 전용; 자동 매수·축소·매도 지시 없음"
+        output.append(row)
+
+    priority_order = {"위기 우선확인": 0, "위기·기회 혼재": 1, "기회 후보 확인": 2, "일반 관찰": 3}
+    output.sort(key=lambda x: (
+        priority_order.get(x["investigation_priority"], 9),
+        -x["evidence_count"],
+        x["ticker"],
+    ))
+    return output
+
+
 def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dart_data=None, disclosure_data=None, holdings_cache=None, corp_map=None, market_data=None):
     results = discovery.get("all_results") or discovery.get("top5") or []
     results, dart_status = apply_dart_scores(discovery, dart_data or {}, now=now, disclosure_data=disclosure_data, holdings_cache=holdings_cache, corp_map=corp_map, market_data=market_data)
@@ -540,6 +736,7 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
         },
         "portfolio": concentration,
         "dart_status": dart_status,
+        "company_signals": build_company_signal_universe(results),
         "actions": actions,
         "source_timestamps": {
             "discovery": discovery.get("timestamp"),
