@@ -8,7 +8,6 @@ on:
       - "dart_smart_score.py"
       - "investment_decisions.py"
       - "data/holdings.json"
-      - "data/etf_discovery.json"
       - "build_dart_corp_map.py"
       - "sec_company_facts.py"
       - "krx_etf_holdings.py"
