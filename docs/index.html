@@ -374,7 +374,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-12-02-06"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-12-02-07"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -821,19 +821,26 @@ async function loadDashboard() {
     const rows = holdingSource.map(h => {
       const snap = snapshotByTicker.get(h.ticker) || {};
       const lq = liveData?.quotes?.[h.ticker];
-      const livePrice = lq && lq.price !== undefined && lq.price !== null ? Number(lq.price) : null;
-      const batchPrice = snap.current_price !== undefined && snap.current_price !== null ? Number(snap.current_price) : null;
+      const livePriceValue = lq && lq.price !== undefined && lq.price !== null ? Number(lq.price) : null;
+      const batchPriceValue = snap.current_price !== undefined && snap.current_price !== null ? Number(snap.current_price) : null;
+      const livePrice = Number.isFinite(livePriceValue) && livePriceValue > 0 ? livePriceValue : null;
+      const batchPrice = Number.isFinite(batchPriceValue) && batchPriceValue > 0 ? batchPriceValue : null;
       const currentPrice = livePrice ?? batchPrice;
-      const cost = Number(h.quantity || 0) * Number(h.avg_price || 0);
-      const evalAmount = currentPrice !== null ? Math.round(Number(h.quantity || 0) * currentPrice) : null;
-      const pnlAmount = evalAmount !== null ? evalAmount - cost : null;
+      const quantityValue = Number(h.quantity);
+      const avgPriceValue = Number(h.avg_price);
+      const hasQuantity = Number.isFinite(quantityValue) && quantityValue > 0;
+      const hasAvgPrice = Number.isFinite(avgPriceValue) && avgPriceValue > 0;
+      const cost = hasQuantity && hasAvgPrice ? quantityValue * avgPriceValue : null;
+      const evalAmount = hasQuantity && currentPrice !== null ? Math.round(quantityValue * currentPrice) : null;
+      const pnlAmount = evalAmount !== null && cost !== null ? evalAmount - cost : null;
       const pnlPct = cost > 0 && pnlAmount !== null ? Math.round((pnlAmount / cost) * 10000) / 100 : null;
-      return { ...h, currentPrice, cost, evalAmount, pnlAmount, pnlPct, hasLive: livePrice !== null };
+      return { ...h, quantityValue: hasQuantity ? quantityValue : null, avgPriceValue: hasAvgPrice ? avgPriceValue : null, currentPrice, cost, evalAmount, pnlAmount, pnlPct, hasLive: livePrice !== null };
     });
     const pricedRows = rows.filter(it => it.evalAmount !== null);
-    const totalCost = pricedRows.reduce((s,it)=>s+it.cost,0);
+    const pnlRows = rows.filter(it => it.pnlAmount !== null);
+    const totalCost = pnlRows.reduce((s,it)=>s+it.cost,0);
     const totalEval = pricedRows.reduce((s,it)=>s+it.evalAmount,0);
-    const totalPnl = totalEval-totalCost;
+    const totalPnl = pnlRows.reduce((s,it)=>s+it.pnlAmount,0);
     const totalPct = totalCost>0 ? Math.round(totalPnl/totalCost*10000)/100 : null;
     const actionByTicker = new Map((investmentActions?.actions || []).map(action => [String(action.ticker), action]));
     const itemsHtml = rows.map(it => {
@@ -843,8 +850,8 @@ async function loadDashboard() {
       <div class="item-row stock-open-row holding-row" data-ticker="${it.ticker}" data-name="${it.name}" role="button" tabindex="0" aria-label="${it.name} 상세보기" style="cursor:pointer">
         <div>
           <div class="item-name">${it.name} <span style="color:var(--blue);font-size:10px">상세보기 ›</span></div>
-          <div class="item-reason">${it.ticker} · ${it.quantity}주 · 평단 ${fmtNum(it.avg_price)}원</div>
-          <div class="item-reason">매수금액 ${fmtNum(it.cost)}원</div>
+          <div class="item-reason">${it.ticker} · ${it.quantityValue !== null ? it.quantityValue + "주" : "수량 자료 없음"} · 평단 ${it.avgPriceValue !== null ? fmtNum(it.avgPriceValue) + "원" : "자료 없음"}</div>
+          <div class="item-reason">매수금액 ${it.cost !== null ? fmtNum(it.cost) + "원" : "자료 없음"}</div>
           <div class="item-reason">자비스 판정: <strong>${judgementLabel}</strong></div>
           <div class="item-reason">판정 근거: ${escapeHtml(judgement?.holding_reason || judgement?.reason || "판정 사유 자료 미확보")}</div>
           <div class="item-reason">${it.currentPrice !== null ? `현재가 ${fmtNum(it.currentPrice)}원${it.hasLive ? " (실시간)" : " (최근 저장값)"}` : "현재가 조회 대기 · 보유정보는 정상 등록됨"}</div>
@@ -863,7 +870,7 @@ async function loadDashboard() {
     html += `<div class="card" id="portfolioSection">
       <p class="card-title">보유종목 (${rows.length}개) <span>${liveData ? liveBadge(liveData.fetched_at) : "🕐 현재가 확인 중"}</span></p>
       <button class="manage-add-btn" id="dashboardAddHoldingBtn" type="button" style="width:100%;margin:0 0 8px">＋ 보유종목 추가</button>
-      ${pricedRows.length ? `<div class="risk-score"><span class="num ${totalPct !== null ? pnlClass(totalPct) : ""}">${totalPct !== null ? pnlSign(totalPct) : "-"}</span><span style="color:var(--text-sub);font-size:13px">${totalPct !== null ? (totalPnl>=0?"+":"")+fmtNum(Math.round(totalPnl))+"원" : "평가 미확정"}</span></div><div style="font-size:12px;color:var(--text-sub);margin-top:2px">확인된 ${pricedRows.length}/${rows.length}개 종목 기준 평가금액 ${fmtNum(totalEval)}원</div>` : ""}
+      ${pricedRows.length ? `<div class="risk-score"><span class="num ${totalPct !== null ? pnlClass(totalPct) : ""}">${totalPct !== null ? pnlSign(totalPct) : "-"}</span><span style="color:var(--text-sub);font-size:13px">${totalPct !== null ? (totalPnl>=0?"+":"")+fmtNum(Math.round(totalPnl))+"원" : "평가 미확정"}</span></div><div style="font-size:12px;color:var(--text-sub);margin-top:2px">현재가 확인 ${pricedRows.length}/${rows.length}개 · 손익 계산 가능 ${pnlRows.length}/${rows.length}개 · 평가금액 ${fmtNum(totalEval)}원</div>` : ""}
       ${itemsHtml}
     </div>`;
   } else {
