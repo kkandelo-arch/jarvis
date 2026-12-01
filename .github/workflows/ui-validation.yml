@@ -107,6 +107,10 @@ jobs:
           grep -q 'id="marketRiskSection"' docs/index.html
           grep -q '["discoverySection", "marketIndicesSection", "marketRiskSection"]' docs/index.html
           grep -q '["watchlistSection", "riskSection", "rebalanceSection"]' docs/index.html
+          grep -q 'healthOutdated' docs/index.html
+          grep -q 'pipelineWarnings' docs/index.html
+          grep -q 'id="discoveryDataStatus"' docs/index.html
+          grep -q '공식 DC 공통 유니버스' docs/index.html
           grep -q 'id="todayDecision" class="decision-dashboard"' docs/index.html
           grep -q 'function setActiveTab' docs/index.html
           grep -q 'history.pushState' docs/index.html
