@@ -5,6 +5,7 @@ and does not produce investment decisions.
 """
 import json
 import os
+import statistics
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -44,7 +45,7 @@ def build_manifest(master, histories, now=None):
         "history_start_date_earliest": min(start_values) if start_values else None,
         "history_start_date_latest": max(start_values) if start_values else None,
         "history_row_count_min": min(row_values) if row_values else 0,
-        "history_row_count_median": sorted(row_values)[len(row_values) // 2] if row_values else 0,
+        "history_row_count_median": statistics.median(row_values) if row_values else 0,
         "history_row_count_max": max(row_values) if row_values else 0,
         "latest_market_date_coverage_pct": coverage,
         "latest_market_date_matched_count": matched,
