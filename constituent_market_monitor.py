@@ -253,7 +253,7 @@ def build_etf_market_signals(holdings_cache, stock_master, history):
             company = company_by_ticker.get(ticker, {"ticker": ticker, "name": ticker})
             signal = {k: company.get(k) for k in (
                 "status", "return_5d_pct", "return_20d_pct", "volume_ratio_20d",
-                "turnover_ratio_20d", "signal", "investigation_priority"
+                "turnover_ratio_20d", "signal", "investigation_priority", "price_data_as_of"
             )}
             if signal.get("status") == "분석 가능":
                 analyzed_weight += weight
