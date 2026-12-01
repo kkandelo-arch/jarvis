@@ -26,23 +26,6 @@ VALID_HOLDINGS_TYPES = {
     "OFFICIAL_FUND_HOLDINGS", "ISSUER_HOLDINGS",
 }
 
-RISK_TERMS = (
-    "횡령", "배임", "회생절차", "파산", "부도", "영업정지",
-    "감사의견 거절", "감사의견 한정", "상장폐지", "관리종목",
-    "불성실공시", "공급계약 해지", "계약 해지", "소송 등의 제기",
-    "중요한 소송", "채무불이행",
-)
-FINANCING_TERMS = (
-    "유상증자", "제3자배정", "전환사채", "신주인수권부사채",
-    "교환사채", "주식관련사채", "단기차입금 증가", "담보제공",
-    "최대주주 변경",
-)
-OPPORTUNITY_TERMS = (
-    "단일판매", "공급계약 체결", "신규시설투자", "시설투자",
-    "자사주 취득", "자기주식 취득", "자기주식 소각",
-    "임상시험", "품목허가", "기술이전",
-)
-
 
 def classify_disclosure_title(title):
     text = str(title or "").strip()
@@ -61,48 +44,61 @@ def classify_disclosure_title(title):
 
 
 def verified_etf_holdings(entry):
-    source = str(entry.get("holdings_source") or "")
+    source = str(entry.get("holdings_source") or entry.get("source") or "")
+    composition = entry.get("holdings_composition_type") or entry.get("composition_type")
+    full_list = entry.get("holdings_full_list") if "holdings_full_list" in entry else entry.get("full_list")
+    as_of = entry.get("holdings_as_of") or entry.get("as_of")
+    coverage = entry.get("holdings_weight_coverage_pct")
+    if coverage is None:
+        coverage = entry.get("weight_coverage_pct")
+    weight_source = entry.get("holdings_weight_source") or entry.get("weight_source")
+    try:
+        coverage = float(coverage or 0)
+    except (TypeError, ValueError):
+        coverage = 0
     return bool(
-        str(entry.get("holdings_composition_type") or "").upper() in VALID_HOLDINGS_TYPES
-        and entry.get("holdings_full_list") is True
-        and entry.get("holdings_as_of")
-        and source
-        and "원천 미기록" not in source
-        and float(entry.get("holdings_weight_coverage_pct") or 0) >= 99
-        and entry.get("holdings_weight_source") in {"COMPST_RTO", "VALU_AMT", "ISSUER_WEIGHT"}
+        str(composition or "").upper() in VALID_HOLDINGS_TYPES
+        and full_list is True and as_of and source
+        and "원천 미기록" not in source and coverage >= 99
+        and weight_source in {"COMPST_RTO", "VALU_AMT", "ISSUER_WEIGHT"}
     )
 
 
-def build_company_queue(scores, portfolio_tickers=None, limit=MAX_COMPANIES):
+def build_company_queue(holdings_cache, corp_map, portfolio_tickers=None, limit=MAX_COMPANIES):
+    """Build the disclosure queue from complete, source-verified holdings, not DART-scored subsets."""
     portfolio_tickers = {str(x) for x in (portfolio_tickers or [])}
+    mapping = (corp_map or {}).get("mapping", corp_map or {})
+    holdings = (holdings_cache or {}).get("holdings", holdings_cache or {})
     companies = {}
-    for etf in (scores or {}).get("results", []):
-        if not verified_etf_holdings(etf):
+    for etf_ticker, entry in holdings.items():
+        if not verified_etf_holdings(entry):
             continue
-        etf_ticker = str(etf.get("ticker") or "")
-        for holding in etf.get("holdings") or []:
-            corp_code = str(holding.get("corp_code") or "").zfill(8)
-            if len(corp_code) != 8 or not corp_code.isdigit():
+        for item in entry.get("items") or []:
+            if not isinstance(item, (list, tuple)) or len(item) < 2:
                 continue
-            weight = float(holding.get("weight") or 0)
-            if weight <= 0:
+            stock_code = str(item[0] or "").strip().zfill(6)
+            try:
+                weight = float(item[1] or 0)
+            except (TypeError, ValueError):
+                continue
+            info = mapping.get(stock_code) or {}
+            corp_code = str(info.get("corp_code") or "").strip().zfill(8)
+            if len(corp_code) != 8 or not corp_code.isdigit() or weight <= 0:
                 continue
             row = companies.setdefault(corp_code, {
-                "corp_code": corp_code,
-                "stock_code": str(holding.get("stock_code") or "").zfill(6),
-                "corp_name": holding.get("corp_name") or corp_code,
-                "aggregate_weight": 0.0,
-                "etf_tickers": [],
-                "priority_holding": False,
+                "corp_code": corp_code, "stock_code": stock_code,
+                "corp_name": info.get("corp_name") or (entry.get("names") or {}).get(stock_code) or stock_code,
+                "aggregate_weight": 0.0, "etf_tickers": [], "priority_holding": False,
             })
             row["aggregate_weight"] += weight
-            if etf_ticker and etf_ticker not in row["etf_tickers"]:
-                row["etf_tickers"].append(etf_ticker)
-            if etf_ticker in portfolio_tickers:
+            if str(etf_ticker) not in row["etf_tickers"]:
+                row["etf_tickers"].append(str(etf_ticker))
+            if str(etf_ticker) in portfolio_tickers:
                 row["priority_holding"] = True
     rows = list(companies.values())
     rows.sort(key=lambda x: (x["priority_holding"], x["aggregate_weight"]), reverse=True)
     return rows[:max(0, int(limit))]
+
 
 
 def _cache_fresh(entry, today):
@@ -177,10 +173,11 @@ def main():
     api_key = os.environ.get("DART_API_KEY")
     if not api_key:
         raise SystemExit("DART_API_KEY is required")
-    scores = _load(SCORES_PATH, {})
-    holdings = _load(Path("data/holdings.json"), [])
-    portfolio_tickers = [x.get("ticker") for x in holdings if x.get("ticker")]
-    queue = build_company_queue(scores, portfolio_tickers)
+    holdings_cache = _load(Path("data/etf_holdings_cache.json"), {"holdings": {}})
+    corp_map = _load(Path("data/dart_corp_map.json"), {"mapping": {}})
+    portfolio = _load(Path("data/holdings.json"), [])
+    portfolio_tickers = [x.get("ticker") for x in portfolio if x.get("ticker")]
+    queue = build_company_queue(holdings_cache, corp_map, portfolio_tickers)
     cache = _load(CACHE_PATH, {"companies": {}}).get("companies", {})
     today = date.today()
     output = []
