@@ -226,7 +226,8 @@ def main():
     corp_map = _load(Path("data/dart_corp_map.json"), {"mapping": {}})
     portfolio = _load(Path("data/holdings.json"), [])
     portfolio_tickers = [x.get("ticker") for x in portfolio if x.get("ticker")]
-    queue = build_company_queue(holdings_cache, corp_map, portfolio_tickers)
+    full_queue = build_company_queue(holdings_cache, corp_map, portfolio_tickers, limit=1000000)
+    queue = full_queue[:MAX_COMPANIES]
     mapping_stats = holdings_mapping_coverage(holdings_cache, corp_map)
     cache = _load(CACHE_PATH, {"companies": {}}).get("companies", {})
     today = date.today()
@@ -274,7 +275,9 @@ def main():
         "source": "OpenDART 공시검색 API list.json",
         "lookback_days": LOOKBACK_DAYS,
         "max_companies": MAX_COMPANIES,
-        "verified_company_universe": len(queue),
+        "verified_company_universe": len(full_queue),
+        "selected_company_count": len(queue),
+        "monitored_corp_codes": [x["corp_code"] for x in queue],
         **mapping_stats,
         "queried_count": queried,
         "company_count": len(output),
