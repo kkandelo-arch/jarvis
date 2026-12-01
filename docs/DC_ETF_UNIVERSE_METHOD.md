@@ -35,7 +35,8 @@ Jarvis의 분석 대상은 **DC형 퇴직연금에서 거래 가능한 국내 �
 4. **공식 공시 원문**: 상품 구조·투자대상·운용전략이 변경된 경우 변경 사실과 효력 발생일 확인.
 
 공식 원천 확인 경로:
-- KRX Data Marketplace: https://data.krx.co.kr/ — 통계 → 기본 통계 → 증권상품 → ETF → 전종목 기본정보.
+- KRX Data Marketplace ETF 전종목 기본정보: https://data.krx.co.kr/?scrnId=02080511 — 메뉴 경로 통계 → 기본 통계 → 증권상품 → ETF → 전종목 기본정보.
+- KRX ETF 종목 Finder: https://data.krx.co.kr/comm/finder/finder_dataetfisu.jsp — '상장폐지종목포함' 선택이 가능하고 종목코드·종목명·상장폐지일 항목을 제공한다. 전체 목록 수집 시 상장폐지 포함/제외 옵션과 기준일을 명시적으로 기록한다.
 - KRX Open API 서비스 목록: https://openapi.krx.co.kr/contents/OPP/INFO/service/OPPINFO004.cmd — 현재 서비스 목록에는 ETF 일별매매정보가 확인되지만 ETF 전종목 기본정보 API는 확인되지 않았다. 별도 공식 API가 확인되기 전까지 존재하지 않는 endpoint를 추정해 호출하지 않는다.
 
 증권사 자료는 기준 원천·교차검증 원천 모두에서 제외한다. 특정 증권사 공지·첨부파일을 유니버스 확정·코드 대조·누락 보정에 사용하지 않는다.
