@@ -666,9 +666,23 @@ async function loadDashboard() {
       if (action === "판단보류") return "판단보류";
       return "관망";
     };
-    const heldActions = investmentActions.actions.filter(a => a.holding).sort((a,b)=>(actionOrder[a.action]??99)-(actionOrder[b.action]??99));
-    const newActions = investmentActions.actions.filter(a => !a.holding && ["매수 검토","분할 매수 검토","매수 대기"].includes(a.action)).sort((a,b)=>(actionOrder[a.action]??99)-(actionOrder[b.action]??99));
-    const pendingActions = investmentActions.actions.filter(a => a.action === "판단보류");
+    // 보유 목록은 사용자가 직접 관리하는 목록을 기준으로 연결한다.
+    // 투자판정 결과는 보유수량·평단·손익을 읽지 않고 ETF 자체 지표로 산출된다.
+    const heldTickers = new Set(holdingSource.map(h => String(h.ticker)));
+    const heldActions = investmentActions.actions
+      .filter(a => heldTickers.has(String(a.ticker)))
+      .map(a => ({ ...a, holding: true,
+        action: a.holding_action || (a.holding ? a.action : "판단보류"),
+        action_label: a.holding_action_label || (a.holding ? a.action_label : "자료 부족 · 판단 보류"),
+        reason: a.holding_reason || (a.holding ? a.reason : "보유 ETF 판정 자료가 아직 연결되지 않았습니다.")
+      }))
+      .sort((a,b)=>(actionOrder[a.action]??99)-(actionOrder[b.action]??99));
+    const newActions = investmentActions.actions
+      .filter(a => !heldTickers.has(String(a.ticker)) && ["매수 검토","분할 매수 검토","매수 대기"].includes(a.action))
+      .sort((a,b)=>(actionOrder[a.action]??99)-(actionOrder[b.action]??99));
+    const pendingActions = investmentActions.actions.filter(a =>
+      (heldTickers.has(String(a.ticker)) ? (a.holding_action || (a.holding ? a.action : null)) : a.action) === "판단보류"
+    );
     const constituentSummary = (a) => {
       const s = a.constituent_signals || {};
       if (!s.verified) return (s.status || "실제 편입기업 분석 대기") + " · " + (s.reason || "원천 검증 전에는 기업 실적을 판정에 반영하지 않습니다.");
@@ -1125,7 +1139,9 @@ async function loadDashboard() {
     top30Timestamp: top30Config?.timestamp || null,
     top30DataAsOf: top30Config?.data_as_of || null,
     ranking: rankingConfig || {},
-    alerts: Array.isArray(alerts?.alerts) ? alerts.alerts : []
+    alerts: Array.isArray(alerts?.alerts) ? alerts.alerts : [],
+    actions: Array.isArray(investmentActions?.actions) ? investmentActions.actions : [],
+    investmentActionsTimestamp: investmentActions?.timestamp || null
   };
 
   const toggleBtn = document.getElementById("toggleAllBtn");
@@ -1205,6 +1221,7 @@ function openStockDetail(ticker, name) {
   const analysis = records.find((item) => String(item.ticker) === String(ticker));
   const holding = (index.holdings || []).find((item) => String(item.ticker) === String(ticker));
   const alert = (index.alerts || []).find((item) => String(item.ticker) === String(ticker));
+  const actionRecord = (index.actions || []).find((item) => String(item.ticker) === String(ticker));
   const overlay = document.getElementById("stockDetailOverlay");
   const content = document.getElementById("stockDetailContent");
   const top30Item = (index.top30 || []).find((item) => String(item.ticker) === String(ticker));
@@ -1227,6 +1244,26 @@ function openStockDetail(ticker, name) {
     content.appendChild(row);
   };
   addLine("종목코드", ticker);
+  if (actionRecord) {
+    const heldDecision = Boolean(holding);
+    const selectedAction = heldDecision
+      ? (actionRecord.holding_action || (actionRecord.holding ? actionRecord.action : "판단보류"))
+      : actionRecord.action;
+    const selectedReason = heldDecision
+      ? (actionRecord.holding_reason || (actionRecord.holding ? actionRecord.reason : "보유 ETF 판정 자료가 아직 연결되지 않았습니다."))
+      : actionRecord.reason;
+    addLine(heldDecision ? "보유 ETF 판정" : "신규 진입 판정", actionRecord.holding_action_label && heldDecision
+      ? actionRecord.holding_action_label : (selectedAction || "판정 자료 없음"));
+    addLine("ETF 기회점수", actionRecord.score == null ? "산출 불가" : `${actionRecord.score}점`);
+    addLine("ETF 데이터 충족률", actionRecord.coverage_pct == null ? "자료 미확보" : `${actionRecord.coverage_pct}%`);
+    addLine("판정 근거", selectedReason || "판정 근거 미제공");
+    if (heldDecision && actionRecord.opportunity_action) {
+      addLine("신규 진입 관점", actionRecord.opportunity_action);
+      addLine("신규 진입 근거", actionRecord.opportunity_reason);
+    }
+  } else {
+    addLine("투자판정", "판정 자료 미확보");
+  }
   if (holding) {
     addLine("보유 수량", `${holding.quantity ?? "-"}주`);
     addLine("평균 매수가", holding.avg_price == null ? null : `${fmtNum(Number(holding.avg_price))}원`);
@@ -1250,11 +1287,18 @@ function openStockDetail(ticker, name) {
     const components = analysis.components || {};
     addLine("20일 모멘텀", components.momentum_20d_pct == null ? null : `${components.momentum_20d_pct}%`);
     addLine("60일 추세", components.trend_60d_pct == null ? null : `${components.trend_60d_pct}%`);
-    addLine("기관 순매수", components.institution_net_buy_value == null ? null : `${fmtNum(Number(components.institution_net_buy_value))}원`);
-    addLine("외국인 순매수", components.foreign_net_buy_value == null ? null : `${fmtNum(Number(components.foreign_net_buy_value))}원`);
+    addLine("52주 고점 대비 위치", components.band_position_pct == null ? null : `${components.band_position_pct}%`);
+    addLine("ETF 설정·환매 추정", components.fund_flow_net_eok == null && components.supply_net_eok == null ? "자료 미확보" : `${fmtNum(Number(components.fund_flow_net_eok ?? components.supply_net_eok))}억원`);
+    addLine("NAV 괴리율", components.premium_discount_pct == null ? "자료 미확보" : `${components.premium_discount_pct}%`);
+    addLine("NAV", components.nav == null ? "자료 미확보" : `${fmtNum(Number(components.nav))}원`);
+    addLine("ETF 자체 기관 순매수", components.etf_institution_net_buy == null ? "자료 미확보" : `${fmtNum(Number(components.etf_institution_net_buy))}원`);
+    addLine("ETF 자체 외국인 순매수", components.etf_foreign_net_buy == null ? "자료 미확보" : `${fmtNum(Number(components.etf_foreign_net_buy))}원`);
     addLine("DART 분석 상태", components.dart_analysis_status);
     addLine("DART 자료 기준일", components.dart_financial_data_as_of);
     addLine("판정 사유", analysis.reason);
+    const constituent = components.constituent_signals || {};
+    addLine("구성 종목 보조자료", constituent.status || "보조자료 미확보");
+    addLine("구성 종목 자료 기준일", constituent.as_of || "기준일 미제공");
   }
   if (alert) addLine("최근 경보", alert.message || alert.level);
   const analysisAsOf = index.discovery?.timestamp || null;
@@ -1270,6 +1314,28 @@ function openStockDetail(ticker, name) {
       ? "근거: ETF 거래대금 순위·감시목록(etf_top30.json / etf_ranking.json). 이 자료는 매수 추천이나 개별 종목 분석 결과가 아닙니다."
       : "저장된 분석 근거가 없습니다. 확인되지 않은 데이터로 투자 판단을 내리지 않습니다.";
   content.appendChild(note);
+  if (holding) {
+    const tradeActions = document.createElement("div");
+    tradeActions.style.cssText = "display:flex;gap:8px;margin-top:12px";
+    const addTradeButton = (label, formId, color) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.className = "manage-btn" + (color ? " primary" : "");
+      button.style.cssText = "flex:1;padding:10px";
+      button.addEventListener("click", async () => {
+        closeStockDetail();
+        const manage = document.getElementById("manageOverlay");
+        manage.classList.add("open");
+        await renderManagePanel();
+        document.getElementById(formId)?.classList.add("open");
+      });
+      tradeActions.appendChild(button);
+    };
+    addTradeButton("추가매수 기록", `buy-form-${ticker}`, true);
+    addTradeButton("매도 기록", `sell-form-${ticker}`, false);
+    content.appendChild(tradeActions);
+  }
   overlay.style.display = "flex";
   overlay.setAttribute("aria-hidden", "false");
   document.body.style.overflow = "hidden";
