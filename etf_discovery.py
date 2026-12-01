@@ -48,8 +48,11 @@ def validate_universe_payload(payload):
     master_count = audit.get("krx_master_count")
     classified_count = audit.get("classified_count")
     review_count = audit.get("review_required_count")
+    eligible_count = audit.get("eligible_count")
+    ineligible_count = audit.get("ineligible_count")
     records = payload.get("classification_records")
     if (not isinstance(master_count, int) or master_count <= 0
+            or audit.get("krx_master_as_of") != payload.get("as_of")
             or classified_count != master_count or review_count != 0
             or not isinstance(records, list) or len(records) != master_count):
         return []
@@ -61,8 +64,12 @@ def validate_universe_payload(payload):
             return []
         ticker = str(item.get("ticker") or "").strip()
         status = item.get("eligibility_status")
+        evidence = item.get("eligibility_evidence") or {}
         if (len(ticker) != 6 or not ticker.isdigit() or status not in statuses
-                or ticker in record_by_ticker):
+                or ticker in record_by_ticker
+                or not evidence.get("legal_source_url")
+                or not evidence.get("product_structure_source_url")
+                or not evidence.get("checked_at")):
             return []
         record_by_ticker[ticker] = item
     if any(x.get("eligibility_status") == "review_required" for x in records):
@@ -70,7 +77,10 @@ def validate_universe_payload(payload):
 
     eligible = {ticker for ticker, item in record_by_ticker.items()
                 if item.get("eligibility_status") == "eligible"}
-    if not eligible:
+    actual_ineligible = sum(1 for x in records if x.get("eligibility_status") == "ineligible")
+    if (not eligible or eligible_count != len(eligible)
+            or ineligible_count != actual_ineligible
+            or len(eligible) + actual_ineligible != master_count):
         return []
     listed = payload.get("etfs")
     if not isinstance(listed, list):
