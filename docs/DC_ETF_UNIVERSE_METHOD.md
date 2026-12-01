@@ -66,13 +66,13 @@ Jarvis의 분석 대상은 **DC형 퇴직연금에서 거래 가능한 국내 �
 - `source`: 공식 원천 및 목록 설명
 - `etfs`: 적격성이 확인된 ETF만 포함
 
-전체 KRX ETF를 대상으로 하는 `classification_records`에는 종목별 `eligibility_status`, `is_reit_etf`, 근거 원천·확인일을 기록한다. 리츠 ETF는 `is_reit_etf=true`, `eligibility_status=ineligible`로 기록하고 `etfs`에는 넣지 않는다.
+전체 KRX ETF를 대상으로 하는 `classification_records`에는 종목별 법령상 `eligibility_status`와 사용자 정책상 `universe_inclusion_status`, `is_reit_etf`, 근거 원천·확인일을 각각 기록한다. 리츠 ETF는 `is_reit_etf=true`, `universe_inclusion_status=excluded_reit_policy`로 기록하고 `etfs`에는 넣는다. 법령상 적격성은 별도로 판정하며 리츠 제외 정책만으로 `eligibility_status=ineligible`로 덮어쓰지 않는다.
 
 증권사명, 개인 계좌번호, 계좌 잔액, 위험자산 투자한도, 주문 가능 금액은 유니버스 스키마에 넣지 않는다.
 
 ## 6. 적용 원칙
 
-1. KRX 전체 ETF 마스터를 원본 모집단으로 보존한다.
+1. KRX Data Marketplace ETF 전종목 기본정보로 확인된 전체 상장 ETF 마스터를 원본 모집단으로 보존한다. 일별매매정보 응답 목록은 이를 대체하지 않는다.
 2. DC 공통 적격성은 법령·감독기관 공식 기준과 ETF별 공식 상품자료를 연결해 확인한다.
 3. 증권사별 유니버스를 만들거나 증권사별 차이를 전제로 분석 범위를 분리하지 않는다.
 4. ETF 이름 키워드만으로 DC 적격 여부나 리츠 ETF 여부를 확정하지 않는다.
