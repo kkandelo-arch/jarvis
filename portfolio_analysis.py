@@ -29,7 +29,12 @@ def get_current_price(ticker):
             ohlcv = stock.get_etf_ohlcv_by_date(start, today, ticker)
             if ohlcv.empty:
                 return None
-        return float(ohlcv["종가"].dropna().iloc[-1])
+        valid_close = ohlcv["종가"].dropna()
+        if valid_close.empty:
+            return None, None
+        price_date = valid_close.index[-1]
+        price_as_of = price_date.date().isoformat() if hasattr(price_date, "date") else str(price_date)[:10]
+        return float(valid_close.iloc[-1]), price_as_of
     except Exception as e:
         print(f"[경고] {ticker} 현재가 조회 실패: {e}")
         return None
@@ -52,7 +57,7 @@ def main():
         avg_price = h["avg_price"]
         cost = qty * avg_price
 
-        current_price = get_current_price(ticker)
+        current_price, price_as_of = get_current_price(ticker)
         if current_price is None:
             # 현재가 조회 실패를 보유종목 부재로 취급하지 않는다.
             # 종목/수량/매입가는 유지하고 평가 관련 값만 미확정으로 둔다.
@@ -62,6 +67,7 @@ def main():
                 "quantity": qty,
                 "avg_price": avg_price,
                 "current_price": None,
+                "price_as_of": None,
                 "purchase_date": h.get("purchase_date"),
                 "eval_amount": None,
                 "pnl_amount": None,
@@ -86,6 +92,7 @@ def main():
             "quantity": qty,
             "avg_price": avg_price,
             "current_price": current_price,
+            "price_as_of": price_as_of,
             "purchase_date": h.get("purchase_date"),
             "eval_amount": round(value),
             "pnl_amount": round(pnl),
@@ -97,9 +104,13 @@ def main():
     total_pnl = total_value - total_cost
     total_pnl_pct = round((total_pnl / total_cost) * 100, 2) if total_cost > 0 else 0
     valuation_complete = priced_count == len(holdings)
+    price_dates = [x["price_as_of"] for x in items if x.get("price_as_of")]
+    market_data_as_of = min(price_dates) if valuation_complete and price_dates else None
 
     snapshot = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
+        "market_data_as_of": market_data_as_of,
+        "market_data_source": "KRX ETF OHLCV via pykrx",
         "holdings_count": len(items),
         "priced_holdings_count": priced_count,
         "valuation_complete": valuation_complete,
