@@ -119,9 +119,20 @@ def main():
             # Even when the DC universe is unconfirmed, refresh the health report.
             # Its discovery status is recorded as informational, not as a stale feed.
             try:
-                _run_step("최종 데이터 기준일 자가검증", "system_health.py", status)
+                status["current_step"] = "최종 데이터 기준일 자가검증"
+                status["updated_at"] = _now()
+                _save_status(status)
+                health_env = {**os.environ, "CHECK_ONLY": "true"}
+                subprocess.run([sys.executable, "system_health.py"], check=True, env=health_env)
+                status["completed_steps"].append("최종 데이터 기준일 자가검증")
                 health = _load("data/system_health.json")
                 status["data_dates"]["health_expected_trading_day"] = health.get("expected_trading_day")
+                stale_checks = [
+                    item["file"] for item in health.get("checks", [])
+                    if item.get("status") not in ("정상", "유니버스 미확정")
+                ]
+                if stale_checks:
+                    status["warnings"].append("최종 자가검증에서 최신성 미충족: " + ", ".join(stale_checks))
             except Exception as health_error:
                 status["warnings"].append(f"최종 자가검증 실패: {type(health_error).__name__}: {str(health_error)[:250]}")
             status["current_step"] = None
