@@ -212,6 +212,32 @@ class InvestmentDecisionTests(unittest.TestCase):
         self.assertEqual(summary["disclosure_items"][0]["corp_name"], "테스트기업")
         self.assertIn("원문 확인 필요", summary["disclosure_status"])
 
+    def test_full_verified_holdings_cache_adds_unscored_companies_to_disclosure_signals(self):
+        discovery = {"all_results": [self.item()]}
+        holdings_cache = {"holdings": {"123456": {
+            "composition_type": "FUND_HOLDINGS", "full_list": True,
+            "source": "운용사 공식 보유내역", "as_of": "2026-11-30",
+            "weight_source": "ISSUER_WEIGHT", "weight_coverage_pct": 100,
+            "items": [["005930", 0.30]], "names": {"005930": "삼성전자"}
+        }}}
+        corp_map = {"mapping": {"005930": {"corp_code": "00123456", "corp_name": "삼성전자"}}}
+        disclosure_data = {"status": "success", "companies": [{
+            "corp_code": "00123456", "disclosures": [{
+                "category": "위험 점검", "report_nm": "중요한 소송 등의 제기",
+                "rcept_dt": "20261201", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000001"
+            }]
+        }]}
+        enriched, _ = apply_dart_scores(
+            discovery, {"timestamp": "2026-11-30T10:00:00+00:00", "results": []},
+            now=datetime.fromisoformat("2026-11-30T11:00:00+00:00"),
+            disclosure_data=disclosure_data, holdings_cache=holdings_cache, corp_map=corp_map
+        )
+        signals = enriched[0]["components"]["constituent_signals"]
+        self.assertTrue(signals["verified"])
+        self.assertEqual(signals["disclosure_risk_weight_pct"], 30)
+        self.assertEqual(signals["disclosure_items"][0]["corp_name"], "삼성전자")
+        self.assertFalse(enriched[0]["components"]["smart_score_available"])
+
     def test_disclosure_title_alone_does_not_trigger_automatic_sell(self):
         item = self.item(momentum=-12, supply=-100, momentum_score=20, band_score=30)
         item["components"]["constituent_signals"] = {
