@@ -573,8 +573,11 @@ async function loadDashboard() {
     const marketChecks = (health.checks || []).filter(item => item.date_field);
     const stale = marketChecks.some(item => !["normal", "ok", "fresh", "정상"].includes(String(item.status || "").toLowerCase()));
     const displayDate = value => {
-      const raw = String(value || "-");
-      return /^\\d{8}$/.test(raw) ? raw.slice(0,4) + "-" + raw.slice(4,6) + "-" + raw.slice(6,8) : raw;
+      const raw = String(value ?? "-").trim();
+      // 숫자형/문자형 YYYYMMDD 모두 YYYY-MM-DD로 통일한다.
+      return /^(\d{4})(\d{2})(\d{2})$/.test(raw)
+        ? raw.replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3")
+        : raw;
     };
     const marketStatus = marketChecks.map(item => `${item.file.replace("data/", "")}: ${displayDate(item.data_as_of)} (${item.status || "상태 미확인"})`).join(" · ");
     html += `<div id="dataStatus" class="freshness ${stale ? 'stale' : ''}">
@@ -1076,7 +1079,7 @@ async function loadDashboard() {
       ${sortNote}
       ${topHtml}
       <div style="font-size:10px;color:var(--text-sub);margin-top:8px">
-        미래에셋증권 DC 거래 가능 목록에서 확인된 ETF를 대상으로 산출한 결과입니다. TOP5는 데이터 커버리지와 ETF 자체 기회점수 기준 상위 항목이며, 매수추천 목록과 동일하지 않습니다.
+        현재 연결된 ETF 데이터 기준의 참고 결과입니다. 시장 공통 DC 적격 유니버스가 공식 근거로 확정되기 전까지 최종 대상 목록으로 간주하지 않습니다. TOP5는 데이터 커버리지와 ETF 자체 기회점수 기준 상위 항목이며, 매수추천 목록과 동일하지 않습니다.
       </div>
       <button class="expand-btn" id="toggleAllBtn">감시대상 전체보기 (탭하면 근거 펼쳐짐) ▾</button>
       <div id="allResultsBox" style="display:none;margin-top:6px">${allHtml}</div>
