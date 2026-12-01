@@ -802,7 +802,7 @@ async function loadDashboard() {
       <div class="decision-disclaimer">${investmentActions.disclaimer || ""}</div>
     </section>`;
   } else {
-    html += `<section class="decision-dashboard"><div class="decision-heading"><div><div class="eyebrow">TODAY'S INVESTMENT PLAN</div><h2>오늘의 투자 판단</h2><p>투자 행동 분석 결과를 기다리고 있습니다.</p></div></div><div class="decision-empty">투자 의견 데이터가 아직 생성되지 않았습니다. 데이터 갱신 후 다시 확인하세요.</div></section>`;
+    html += `<section id="todayDecision" class="decision-dashboard"><div class="decision-heading"><div><div class="eyebrow">TODAY'S INVESTMENT PLAN</div><h2>오늘의 투자 판단</h2><p>투자 행동 분석 결과를 기다리고 있습니다.</p></div></div><div class="decision-empty">투자 의견 데이터가 아직 생성되지 않았습니다. 데이터 갱신 후 다시 확인하세요.</div></section>`;
   }
 
   html += `<section class="card" id="companySignalsSection">
