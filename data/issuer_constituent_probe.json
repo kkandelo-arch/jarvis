@@ -8,12 +8,12 @@
       "brand": "SOL",
       "source_url": "https://www.soletf.co.kr/ko/fund/etf/211116?tabIndex=3",
       "source_type": "ISSUER_OFFICIAL",
-      "composition_type": "ISSUER_OFFICIAL_COMPOSITION_PDF",
+      "composition_type": "CU_BASKET",
       "as_of": null,
-      "full_list": false,
-      "row_count": 10,
+      "full_list": true,
+      "row_count": 11,
       "weight_coverage_pct": 100,
-      "status": "OFFICIAL_TABLE_VISIBLE_DATE_AND_FULLNESS_UNVERIFIED",
+      "status": "OFFICIAL_CU_BASKET_TABLE_CAPTURED_DATE_UNVERIFIED",
       "rows": [
         {
           "rank": 1,
@@ -84,9 +84,16 @@
           "quantity": 169,
           "evaluation_amount_krw": 5340400,
           "weight_pct": 1.44
+        },
+        {
+          "rank": 11,
+          "name": "현금성자산",
+          "quantity": 924584,
+          "evaluation_amount_krw": 924584,
+          "weight_pct": 0.25
         }
       ],
-      "note": "공식 구성종목(PDF) 탭에서 확인한 표. 기준일이 페이지 텍스트에 노출되지 않았고 전체보기 확장 가능성이 있어 전체 목록/최신 기준일 검증 전까지 완전 데이터로 사용하지 않음."
+      "note": "공식 구성종목(PDF) 탭에서 10개 주식과 설정현금액 1개를 확인. 비중 합계 100.00%. 설정현금액이 포함된 납부자산구성내역이므로 CU_BASKET으로 분류. 페이지에 기준일이 노출되지 않아 as_of=null로 유지."
     }
   ]
 }
