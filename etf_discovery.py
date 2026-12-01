@@ -46,7 +46,8 @@ def validate_universe_payload(payload):
     policy = payload.get("eligibility_policy") or {}
     if (policy.get("inclusion_only") is not True
             or policy.get("affects_investment_score") is not False
-            or policy.get("provider_specific_universes") is not False):
+            or policy.get("provider_specific_universes") is not False
+            or policy.get("exclude_reit_etfs") is not True):
         return []
 
     audit = payload.get("audit") or {}
@@ -70,7 +71,10 @@ def validate_universe_payload(payload):
         ticker = str(item.get("ticker") or "").strip()
         status = item.get("eligibility_status")
         evidence = item.get("eligibility_evidence") or {}
+        is_reit_etf = item.get("is_reit_etf")
         if (len(ticker) != 6 or not ticker.isdigit() or status not in statuses
+                or is_reit_etf is not True and is_reit_etf is not False
+                or (is_reit_etf is True and status != "ineligible")
                 or ticker in record_by_ticker
                 or not evidence.get("legal_source_url")
                 or not evidence.get("product_structure_source_url")
@@ -98,6 +102,7 @@ def validate_universe_payload(payload):
         evidence = item.get("eligibility_evidence") or {}
         if (ticker in listed_by_ticker or ticker not in eligible
                 or item.get("eligibility_status") != "eligible"
+                or item.get("is_reit_etf") is not False
                 or item.get("tradable") is not True
                 or not evidence.get("legal_source_url")
                 or not evidence.get("product_structure_source_url")
