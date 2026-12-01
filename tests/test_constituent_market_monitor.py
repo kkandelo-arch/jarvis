@@ -2,7 +2,7 @@ import unittest
 from datetime import date, timedelta
 
 from constituent_market_monitor import (
-    build_constituent_queue, build_etf_market_signals, calculate_stock_signal,
+    build_company_market_signals, build_constituent_queue, build_etf_market_signals, calculate_stock_signal,
 )
 
 
@@ -44,6 +44,35 @@ class ConstituentMarketMonitorTests(unittest.TestCase):
     def test_price_volume_signal_requires_21_observations(self):
         rows = [{"date": str(i), "close": 100, "volume": 100, "turnover_krw": 1000} for i in range(20)]
         self.assertEqual(calculate_stock_signal(rows)["status"], "20거래일 자료 축적 중")
+
+    def test_global_company_list_prioritizes_observed_signals_not_etf_weight(self):
+        start = date(2026, 11, 2)
+        risk_history, opportunity_history = [], []
+        for i in range(21):
+            day = (start + timedelta(days=i)).isoformat()
+            risk_close = 100 if i < 16 else 90 if i < 20 else 80
+            opp_close = 100 if i < 16 else 115 if i < 20 else 120
+            risk_history.append({"date": day, "close": risk_close, "volume": 100 if i < 20 else 200,
+                                 "turnover_krw": 10000 if i < 20 else 20000})
+            opportunity_history.append({"date": day, "close": opp_close, "volume": 100 if i < 20 else 200,
+                                        "turnover_krw": 10000 if i < 20 else 20000})
+        entry = self.valid_entry()
+        entry["items"] = [["000660", 0.05], ["005930", 0.95]]
+        entry["names"] = {"000660": "SK하이닉스", "005930": "삼성전자"}
+        queue, _ = build_constituent_queue(
+            {"holdings": {"0183J0": entry}},
+            {"stocks": [
+                {"ticker": "005930", "isin": "KR7005930003", "market": "KOSPI", "name": "삼성전자"},
+                {"ticker": "000660", "isin": "KR7000660001", "market": "KOSPI", "name": "SK하이닉스"},
+            ]},
+        )
+        rows = build_company_market_signals(
+            queue, {"005930": risk_history, "000660": opportunity_history}
+        )
+        self.assertEqual([x["ticker"] for x in rows], ["005930", "000660"])
+        self.assertEqual(rows[0]["investigation_priority"], "위기 우선확인")
+        self.assertTrue(rows[0]["etf_exposure_is_context_only"])
+        self.assertEqual(rows[1]["etf_exposures"][0]["weight_pct"], 5.0)
 
     def test_price_volume_risk_and_opportunity_are_separate_from_investor_flows(self):
         start = date(2026, 11, 2)
