@@ -12,6 +12,7 @@ on:
       - "build_dart_corp_map.py"
       - "sec_company_facts.py"
       - "krx_etf_holdings.py"
+      - "holdings_source_audit.py"
       - "requirements.txt"
       - "data/priority_holdings_refresh.json"
       - ".github/workflows/dart_smart_score.yml"
@@ -47,6 +48,8 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt
+      - name: ETF 실제 보유내역 출처 커버리지 감사
+        run: python holdings_source_audit.py
       - name: DART 스마트발굴 실행
         id: dart
         env:
@@ -68,7 +71,7 @@ jobs:
           git config user.email "actions@github.com"
 
           # 실행 중 생성된 캐시는 성공/실패와 관계없이 체크포인트로 보존
-          git add -A -- data/company_financial_cache.json data/etf_holdings_cache.json
+          git add -A -- data/company_financial_cache.json data/etf_holdings_cache.json data/etf_holdings_coverage.json
 
           # 분석과 투자 의견 생성이 모두 성공한 경우에만 결과 파일도 함께 저장
           if [ "$DART_OUTCOME" = "success" ] && [ "$DECISIONS_OUTCOME" = "success" ]; then
