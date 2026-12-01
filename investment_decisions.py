@@ -20,6 +20,8 @@ DART_MAX_AGE_DAYS = 14
 DART_MIN_HOLDING_COVERAGE_PCT = 60
 DART_MIN_SCORED_HOLDINGS = 2
 CONCENTRATION_REVIEW_PCT = 50
+NAV_PREMIUM_CAUTION_PCT = 1.0
+NAV_PREMIUM_BLOCK_PCT = 3.0
 
 
 def _number(value):
@@ -74,13 +76,19 @@ def classify_opportunity_action(item, market_risk_score):
     supply = _number(c.get("fund_flow_net_eok") if c.get("fund_flow_net_eok") is not None else c.get("supply_net_eok"))
     risk = _number(market_risk_score)
 
+    premium = _number(c.get("premium_discount_pct"))
     if risk is not None and risk >= 80:
         action = "매수 대기"
         reason = "종목 기회점수와 별개로 시장 위험도가 높아 신규 진입은 대기합니다."
+        if premium is not None and premium >= NAV_PREMIUM_BLOCK_PCT:
+            reason += f" NAV 대비 프리미엄도 {premium:.2f}%로 높습니다."
+    elif premium is not None and premium >= NAV_PREMIUM_BLOCK_PCT:
+        action = "매수 대기"
+        reason = f"NAV 대비 프리미엄이 {premium:.2f}%로 높아 현재 가격의 추격매수를 보류합니다. 괴리 정상화와 원인을 확인한 뒤 재평가합니다."
     elif score >= 75 and (mom is None or mom >= 0) and (supply is None or supply > 0):
-        if risk is not None and risk >= 55:
+        if (risk is not None and risk >= 55) or (premium is not None and premium >= NAV_PREMIUM_CAUTION_PCT):
             action = "분할 매수 검토"
-            reason = "종목 기회 신호는 양호하지만 시장 위험이 높아 분할 접근을 검토합니다."
+            reason = "종목 기회 신호는 양호하지만 시장 위험 또는 NAV 괴리가 있어 분할 접근을 검토합니다."
         else:
             action = "매수 검토"
             reason = "기회점수와 가격 추세·ETF 순설정 흐름이 함께 양호합니다."
@@ -114,11 +122,19 @@ def classify_holding_action(item, opportunity):
     if score < 45 and mom is not None and mom < -5 and supply is not None and supply < 0:
         return {**opportunity, "action": "비중 축소 검토",
                 "reason": "종목 기회점수와 가격 추세·ETF 순환매 흐름이 함께 약화됐습니다. 악화 지속성과 회복 가능성을 확인합니다."}
+    premium = _number(c.get("premium_discount_pct"))
+    if premium is not None and premium >= NAV_PREMIUM_BLOCK_PCT:
+        return {**opportunity, "action": "보유 유지",
+                "reason": f"보유자산의 투자 논리 훼손 신호는 매도 기준에 미달하지만 NAV 대비 프리미엄이 {premium:.2f}%로 높습니다. 보유는 유지하되 추가매수는 괴리 정상화 전까지 보류합니다."}
     if score >= 75 and (mom is None or mom >= 0) and (supply is None or supply > 0):
+        note = (f" NAV 프리미엄 {premium:.2f}%를 고려해 추가매수는 분할 접근이 적절합니다."
+                if premium is not None and premium >= NAV_PREMIUM_CAUTION_PCT else "")
         return {**opportunity, "action": "비중 확대 검토",
-                "reason": "종목 자체의 기회 신호가 강하고 추세·ETF 순설정 흐름도 양호합니다. 추가 매수는 별도 위험한도 확인 후 검토합니다."}
-    return {**opportunity, "action": "보유 유지",
-            "reason": "현재 종목 자체의 투자 논리가 훼손됐다는 복합 신호가 확인되지 않았습니다. 보유 비중만으로 축소하지 않습니다."}
+                "reason": "종목 자체의 기회 신호가 강하고 추세·ETF 순설정 흐름도 양호합니다. 추가 매수는 별도 위험한도 확인 후 검토합니다." + note}
+    base_reason = "현재 종목 자체의 투자 논리가 훼손됐다는 복합 신호가 확인되지 않았습니다. 보유 비중만으로 축소하지 않습니다."
+    if premium is not None and premium >= NAV_PREMIUM_CAUTION_PCT:
+        base_reason += f" 다만 NAV 프리미엄 {premium:.2f}%로 추가매수 가격은 주의가 필요합니다."
+    return {**opportunity, "action": "보유 유지", "reason": base_reason}
 
 
 def classify_action(item, is_holding, market_risk_score):
@@ -292,7 +308,7 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
     holding_actions = [x for x in actions if x["holding"]]
     return {
         "timestamp": (now or datetime.now(timezone.utc)).isoformat(),
-        "engine_version": "1.3",
+        "engine_version": "1.4",
         "market_risk_score": risk_score,
         "market_risk_is_separate_from_opportunity": True,
         "dart_is_included_when_reliable": True,
@@ -308,6 +324,8 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
             "market_risk_buy_caution_threshold": 55,
             "market_risk_buy_block_threshold": 80,
             "concentration_review_threshold_pct": CONCENTRATION_REVIEW_PCT,
+            "nav_premium_caution_threshold_pct": NAV_PREMIUM_CAUTION_PCT,
+            "nav_premium_new_buy_block_threshold_pct": NAV_PREMIUM_BLOCK_PCT,
             "no_sell_based_on_unrealized_loss_alone": True,
         },
         "summary": {
