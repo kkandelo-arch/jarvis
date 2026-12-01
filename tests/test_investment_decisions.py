@@ -240,6 +240,30 @@ class InvestmentDecisionTests(unittest.TestCase):
         self.assertEqual(summary["risk_weight_pct"], 30)
         self.assertEqual(summary["opportunity_weight_pct"], 70)
 
+    def test_company_financial_signal_list_keeps_more_than_five_and_ranks_by_severity_not_weight(self):
+        holdings = []
+        for i in range(6):
+            holdings.append({
+                "stock_code": f"{i + 1:06d}", "corp_name": f"기업{i + 1}",
+                "weight": 0.01 if i == 0 else 0.2,
+                "fresh_for_scoring": True, "data_quality_status": "검증 통과",
+                "metrics": {
+                    "revenue_growth_pct": -50 if i == 0 else -10,
+                    "operating_profit_growth_pct": -60 if i == 0 else -10,
+                    "net_income_growth_pct": -70 if i == 0 else -10,
+                },
+            })
+        summary = build_constituent_signal_summary({
+            "holdings_composition_type": "FUND_HOLDINGS", "holdings_full_list": True,
+            "holdings_source": "운용사 공식 실제 보유내역", "holdings_as_of": "2026-11-30",
+            "holdings_weight_source": "ISSUER_WEIGHT", "holdings_weight_coverage_pct": 100,
+            "holdings": holdings,
+        })
+        self.assertEqual(len(summary["risk_companies"]), 6)
+        self.assertEqual(summary["risk_companies"][0]["stock_code"], "000001")
+        self.assertEqual(summary["risk_companies"][0]["weight_pct"], 1.0)
+        self.assertTrue(summary["weight_is_context_only"])
+
     def test_stock_market_signals_attach_only_after_verified_holdings_gate(self):
         entry = {
             "holdings_composition_type": "FUND_HOLDINGS", "holdings_full_list": True,
