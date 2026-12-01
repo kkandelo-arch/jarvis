@@ -301,6 +301,152 @@
         }
       ],
       "note": "ETFro 공개 JSON에서 holdings.count=10, disclosure.policy=all, disclosed=10, limit=null. 현금 제외 전 10개 실물주식. 1CU당 수량 및 비중 제공. 발행사 공식자료가 아닌 KG제로인 집계자료이며 CU/PDR 바스켓 후보로만 사용."
+    },
+    {
+      "ticker": "0183J0",
+      "name": "TIGER 미국우주테크",
+      "as_of": "2026-11-27",
+      "publisher": "KG제로인 ETFro",
+      "source_url": "https://etfro.com/etf/0183J0.json",
+      "source_page": "https://etfro.com/etf/0183J0",
+      "composition_type": "THIRD_PARTY_PDR_SECURITY_BASKET",
+      "disclosure": "all",
+      "full_list": true,
+      "row_count": 10,
+      "weight_basis": "공개 JSON의 items 전체. 현금 제외 전 종목. 실물주식 10종목 비중 합계 100%; 파생상품 없음",
+      "weight_sum_pct": 100,
+      "rows": [
+        {
+          "rank": 1,
+          "name": "SPACE EXPLORATION TECHN-CL A",
+          "code": "SPCX",
+          "weight_pct": 24.291227828315655,
+          "unit1_cu_stocks": 365.33
+        },
+        {
+          "rank": 2,
+          "name": "ROCKET LAB CORP",
+          "code": "RKLB",
+          "weight_pct": 15.48930070315361,
+          "unit1_cu_stocks": 631.38
+        },
+        {
+          "rank": 3,
+          "name": "INTUITIVE MACHINES INC",
+          "code": "LUNR",
+          "weight_pct": 14.733005799274215,
+          "unit1_cu_stocks": 3089.49
+        },
+        {
+          "rank": 4,
+          "name": "REDWIRE CORP",
+          "code": "RDW",
+          "weight_pct": 12.950014321663788,
+          "unit1_cu_stocks": 4214.02
+        },
+        {
+          "rank": 5,
+          "name": "ECHOSTAR CORP-A",
+          "code": "ECHO",
+          "weight_pct": 10.271918177313385,
+          "unit1_cu_stocks": 229.62
+        },
+        {
+          "rank": 6,
+          "name": "PLANET LABS PBC",
+          "code": "PL",
+          "weight_pct": 6.934202876881529,
+          "unit1_cu_stocks": 1252.63
+        },
+        {
+          "rank": 7,
+          "name": "AST SPACEMOBILE INC",
+          "code": "ASTS",
+          "weight_pct": 4.735377025216212,
+          "unit1_cu_stocks": 348.81
+        },
+        {
+          "rank": 8,
+          "name": "MDA SPACE LTD",
+          "code": "MDA",
+          "weight_pct": 4.220495016836995,
+          "unit1_cu_stocks": 296.96
+        },
+        {
+          "rank": 9,
+          "name": "FIREFLY AEROSPACE INC",
+          "code": "FLY",
+          "weight_pct": 3.597250357126491,
+          "unit1_cu_stocks": 380.08
+        },
+        {
+          "rank": 10,
+          "name": "VOYAGER TECHNOLOGIES INC-A",
+          "code": "VOYG",
+          "weight_pct": 2.7772078942181198,
+          "unit1_cu_stocks": 290.87
+        }
+      ],
+      "latest_visible_summary": {
+        "as_of": "2026-12-01",
+        "source_url": "https://etfro.com/etf/0183J0",
+        "row_count": 10,
+        "full_list": true,
+        "weight_sum_pct": 100,
+        "rows": [
+          {
+            "name": "스페이스X",
+            "code": "SPCX",
+            "weight_pct": 23.88
+          },
+          {
+            "name": "로켓랩",
+            "code": "RKLB",
+            "weight_pct": 15.72
+          },
+          {
+            "name": "INTUITIVE MACHINES INC",
+            "code": "LUNR",
+            "weight_pct": 15.12
+          },
+          {
+            "name": "레드와이어",
+            "code": "RDW",
+            "weight_pct": 13.26
+          },
+          {
+            "name": "ECHOSTAR CORP-A",
+            "code": "ECHO",
+            "weight_pct": 9.97
+          },
+          {
+            "name": "플래닛 랩스",
+            "code": "PL",
+            "weight_pct": 6.86
+          },
+          {
+            "name": "AST SPACEMOBILE INC",
+            "code": "ASTS",
+            "weight_pct": 4.58
+          },
+          {
+            "name": "MDA SPACE LTD",
+            "code": "MDA",
+            "weight_pct": 4.24
+          },
+          {
+            "name": "파이어플라이 에어로스페이스",
+            "code": "FLY",
+            "weight_pct": 3.61
+          },
+          {
+            "name": "VOYAGER TECHNOLOGIES INC-A",
+            "code": "VOYG",
+            "weight_pct": 2.76
+          }
+        ]
+      },
+      "note": "JSON 스냅샷은 2026-11-27 기준이며 전체 10종목과 1CU 수량 제공. 동일 상품의 ETFro 화면은 2026-12-01 기준으로 갱신되어 10개 전 종목과 비중(합계 100%)을 표시하지만, 화면 텍스트에서 1CU 수량은 확인되지 않는다. 두 기준일의 자료를 혼합하지 않고 각각 보존. 발행사 공식 원본이 아닌 KG제로인 집계자료."
     }
   ]
 }
