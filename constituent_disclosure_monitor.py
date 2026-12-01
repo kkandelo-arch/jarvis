@@ -1,0 +1,244 @@
+"""Monitor recent DART material disclosures for verified ETF constituent companies.
+
+Only companies mapped from complete, source-verified FUND_HOLDINGS are queried.
+The filing title is a triage signal, never an automatic buy/sell instruction.
+"""
+import json
+import os
+import time
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+import requests
+
+API_URL = "https://opendart.fss.or.kr/api/list.json"
+SCORES_PATH = Path("data/dart_smart_scores.json")
+CACHE_PATH = Path("data/constituent_disclosures_cache.json")
+OUTPUT_PATH = Path("data/constituent_disclosures.json")
+MAX_COMPANIES = 100
+LOOKBACK_DAYS = 90
+CACHE_DAYS = 1
+REQUEST_DELAY = 0.15
+TIMEOUT = 15
+
+VALID_HOLDINGS_TYPES = {
+    "FUND_HOLDINGS", "ACTUAL_FUND_HOLDINGS",
+    "OFFICIAL_FUND_HOLDINGS", "ISSUER_HOLDINGS",
+}
+
+RISK_TERMS = (
+    "횡령", "배임", "회생절차", "파산", "부도", "영업정지",
+    "감사의견 거절", "감사의견 한정", "상장폐지", "관리종목",
+    "불성실공시", "공급계약 해지", "계약 해지", "소송 등의 제기",
+    "중요한 소송", "채무불이행",
+)
+FINANCING_TERMS = (
+    "유상증자", "제3자배정", "전환사채", "신주인수권부사채",
+    "교환사채", "주식관련사채", "단기차입금 증가", "담보제공",
+    "최대주주 변경",
+)
+OPPORTUNITY_TERMS = (
+    "단일판매", "공급계약 체결", "신규시설투자", "시설투자",
+    "자사주 취득", "자기주식 취득", "자기주식 소각",
+    "임상시험", "품목허가", "기술이전",
+)
+
+
+def classify_disclosure_title(title):
+    text = str(title or "").strip()
+    if not text:
+        return {"category": "기타", "matched_terms": []}
+    risk = [term for term in RISK_TERMS if term in text]
+    if risk:
+        return {"category": "위험 점검", "matched_terms": risk}
+    financing = [term for term in FINANCING_TERMS if term in text]
+    if financing:
+        return {"category": "자금조달·희석 점검", "matched_terms": financing}
+    opportunity = [term for term in OPPORTUNITY_TERMS if term in text]
+    if opportunity:
+        return {"category": "사업기회 후보", "matched_terms": opportunity}
+    return {"category": "일반 공시", "matched_terms": []}
+
+
+def verified_etf_holdings(entry):
+    source = str(entry.get("holdings_source") or "")
+    return bool(
+        str(entry.get("holdings_composition_type") or "").upper() in VALID_HOLDINGS_TYPES
+        and entry.get("holdings_full_list") is True
+        and entry.get("holdings_as_of")
+        and source
+        and "원천 미기록" not in source
+        and float(entry.get("holdings_weight_coverage_pct") or 0) >= 99
+        and entry.get("holdings_weight_source") in {"COMPST_RTO", "VALU_AMT", "ISSUER_WEIGHT"}
+    )
+
+
+def build_company_queue(scores, portfolio_tickers=None, limit=MAX_COMPANIES):
+    portfolio_tickers = {str(x) for x in (portfolio_tickers or [])}
+    companies = {}
+    for etf in (scores or {}).get("results", []):
+        if not verified_etf_holdings(etf):
+            continue
+        etf_ticker = str(etf.get("ticker") or "")
+        for holding in etf.get("holdings") or []:
+            corp_code = str(holding.get("corp_code") or "").zfill(8)
+            if len(corp_code) != 8 or not corp_code.isdigit():
+                continue
+            weight = float(holding.get("weight") or 0)
+            if weight <= 0:
+                continue
+            row = companies.setdefault(corp_code, {
+                "corp_code": corp_code,
+                "stock_code": str(holding.get("stock_code") or "").zfill(6),
+                "corp_name": holding.get("corp_name") or corp_code,
+                "aggregate_weight": 0.0,
+                "etf_tickers": [],
+                "priority_holding": False,
+            })
+            row["aggregate_weight"] += weight
+            if etf_ticker and etf_ticker not in row["etf_tickers"]:
+                row["etf_tickers"].append(etf_ticker)
+            if etf_ticker in portfolio_tickers:
+                row["priority_holding"] = True
+    rows = list(companies.values())
+    rows.sort(key=lambda x: (x["priority_holding"], x["aggregate_weight"]), reverse=True)
+    return rows[:max(0, int(limit))]
+
+
+def _cache_fresh(entry, today):
+    try:
+        checked = date.fromisoformat(str(entry.get("checked_at"))[:10])
+        return 0 <= (today - checked).days < CACHE_DAYS
+    except (TypeError, ValueError):
+        return False
+
+
+def _load(path, default):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        return default
+
+
+def _save(path, payload):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(path)
+
+
+def fetch_company_disclosures(corp_code, corp_name, api_key, today=None, session=requests):
+    today = today or date.today()
+    start = today - timedelta(days=LOOKBACK_DAYS)
+    params = {
+        "crtfc_key": api_key,
+        "corp_code": corp_code,
+        "bgn_de": start.strftime("%Y%m%d"),
+        "end_de": today.strftime("%Y%m%d"),
+        "last_reprt_at": "Y",
+        "sort": "date",
+        "sort_mth": "desc",
+        "page_no": "1",
+        "page_count": "100",
+    }
+    response = session.get(API_URL, params=params, timeout=TIMEOUT)
+    payload = response.json()
+    status = str(payload.get("status") or "")
+    if status == "013":
+        return {"corp_code": corp_code, "corp_name": corp_name, "status": "정상·공시 없음", "disclosures": []}
+    if status != "000":
+        raise RuntimeError(f"DART {status}: {payload.get('message', '')}")
+    disclosures = []
+    for item in payload.get("list", []):
+        title = str(item.get("report_nm") or "")
+        classified = classify_disclosure_title(title)
+        if classified["category"] == "일반 공시":
+            continue
+        receipt = str(item.get("rcept_no") or "")
+        disclosures.append({
+            "corp_code": corp_code,
+            "corp_name": item.get("corp_name") or corp_name,
+            "stock_code": str(item.get("stock_code") or "").zfill(6),
+            "report_nm": title,
+            "rcept_dt": item.get("rcept_dt"),
+            "rcept_no": receipt,
+            "category": classified["category"],
+            "matched_terms": classified["matched_terms"],
+            "url": f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={receipt}" if receipt else None,
+            "review_status": "원문 확인 필요",
+        })
+    return {
+        "corp_code": corp_code, "corp_name": corp_name,
+        "status": "정상", "disclosures": disclosures,
+    }
+
+
+def main():
+    api_key = os.environ.get("DART_API_KEY")
+    if not api_key:
+        raise SystemExit("DART_API_KEY is required")
+    scores = _load(SCORES_PATH, {})
+    holdings = _load(Path("data/holdings.json"), [])
+    portfolio_tickers = [x.get("ticker") for x in holdings if x.get("ticker")]
+    queue = build_company_queue(scores, portfolio_tickers)
+    cache = _load(CACHE_PATH, {"companies": {}}).get("companies", {})
+    today = date.today()
+    output = []
+    queried = 0
+    failures = []
+    for company in queue:
+        corp_code = company["corp_code"]
+        cached = cache.get(corp_code)
+        if cached and _cache_fresh(cached, today):
+            result = dict(cached)
+            result["cache_used"] = True
+        else:
+            try:
+                result = fetch_company_disclosures(corp_code, company["corp_name"], api_key, today=today)
+                result["checked_at"] = datetime.now(timezone.utc).isoformat()
+                result["cache_used"] = False
+                cache[corp_code] = result
+                queried += 1
+                time.sleep(REQUEST_DELAY)
+            except Exception as exc:
+                failures.append({"corp_code": corp_code, "error": f"{type(exc).__name__}: {str(exc)[:200]}"})
+                if cached:
+                    result = dict(cached)
+                    result["cache_used"] = True
+                    result["status"] = "이전 자료 사용 · 최신 조회 실패"
+                else:
+                    result = {"corp_code": corp_code, "corp_name": company["corp_name"],
+                              "status": "조회 실패", "disclosures": [], "cache_used": False}
+        result.update({
+            "stock_code": company["stock_code"],
+            "aggregate_weight": round(company["aggregate_weight"], 6),
+            "etf_tickers": company["etf_tickers"],
+            "priority_holding": company["priority_holding"],
+        })
+        output.append(result)
+    _save(CACHE_PATH, {"updated_at": datetime.now(timezone.utc).isoformat(), "companies": cache})
+    category_counts = {}
+    for company in output:
+        for disclosure in company.get("disclosures", []):
+            category = disclosure["category"]
+            category_counts[category] = category_counts.get(category, 0) + 1
+    report = {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "source": "OpenDART 공시검색 API list.json",
+        "lookback_days": LOOKBACK_DAYS,
+        "max_companies": MAX_COMPANIES,
+        "verified_company_universe": len(queue),
+        "queried_count": queried,
+        "company_count": len(output),
+        "disclosure_count": sum(len(x.get("disclosures", [])) for x in output),
+        "category_counts": category_counts,
+        "failures": failures,
+        "status": "waiting_for_verified_holdings" if not queue else ("success_with_warnings" if failures else "success"),
+        "companies": output,
+    }
+    _save(OUTPUT_PATH, report)
+    print(json.dumps({k: report[k] for k in ("status", "verified_company_universe", "queried_count", "disclosure_count", "category_counts", "failures")}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
