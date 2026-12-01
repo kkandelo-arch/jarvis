@@ -366,7 +366,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-12-01-04"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-12-01-05"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -624,11 +624,36 @@ async function loadDashboard() {
     const heldActions = investmentActions.actions.filter(a => a.holding).sort((a,b)=>(actionOrder[a.action]??99)-(actionOrder[b.action]??99));
     const newActions = investmentActions.actions.filter(a => !a.holding && ["매수 검토","분할 매수 검토","매수 대기"].includes(a.action)).sort((a,b)=>(actionOrder[a.action]??99)-(actionOrder[b.action]??99));
     const pendingActions = investmentActions.actions.filter(a => a.action === "판단보류");
+    const constituentSummary = (a) => {
+      const s = a.constituent_signals || {};
+      if (!s.verified) return (s.status || "실제 편입기업 분석 대기") + " · " + (s.reason || "원천 검증 전에는 기업 실적을 판정에 반영하지 않습니다.");
+      if (s.not_applicable) return "기업 실적 분석 비적용 · 기초자산 유형에 맞는 별도 지표 필요";
+      return (s.status || "실적 신호 미분류") + " · 실적 위험 " + (s.risk_weight_pct ?? "-") + "% · 실적 개선 " + (s.opportunity_weight_pct ?? "-") + "% · 분석 커버리지 " + (s.analyzed_weight_pct ?? "-") + "% · 공시 " + (s.disclosure_status || "수집 대기");
+    };
+    const constituentDetails = (a) => {
+      const s = a.constituent_signals || {};
+      if (!s.verified) return "";
+      const companyRows = [...(s.risk_companies || []), ...(s.opportunity_companies || [])]
+        .sort((x,y) => Number(y.weight_pct || 0) - Number(x.weight_pct || 0))
+        .map(x => \`<div class="decision-meta">\${escapeHtml(x.corp_name || x.stock_code || "")} · \${x.signal} · 편입비중 \${x.weight_pct}% · 매출 \${x.revenue_growth_pct ?? "-"}% · 영업이익 \${x.operating_profit_growth_pct ?? "-"}% · 순이익 \${x.net_income_growth_pct ?? "-"}% · \${escapeHtml(x.source_period || "")} · 접수 \${x.filing_date || "-"}</div>\`)
+        .join("");
+      const disclosureRows = (s.disclosure_items || []).map(x => {
+        const safeUrl = /^https:\\/\\/dart\\.fss\\.or\\.kr\\//.test(x.url || "");
+        const title = escapeHtml(x.report_nm || "DART 원문");
+        const link = safeUrl ? \`<a href="\${escapeHtml(x.url)}" target="_blank" rel="noopener">\${title}</a>\` : title;
+        return \`<div class="decision-meta">\${escapeHtml(x.corp_name || "")} · \${x.category} · 편입비중 \${x.weight_pct}% · \${x.rcept_dt || "-"} · \${link} · 원문 확인 필요</div>\`;
+      }).join("");
+      const exposure = "공시 관련 편입비중: 위험 " + (s.disclosure_risk_weight_pct ?? 0) + "% · 자금조달/희석 " + (s.financing_watch_weight_pct ?? 0) + "% · 사업기회 후보 " + (s.disclosure_opportunity_weight_pct ?? 0) + "%";
+      return (companyRows || '<div class="decision-meta">검증된 기업별 실적 신호가 아직 없습니다.</div>') +
+        \`<div class="decision-meta">\${exposure}</div>\` +
+        (disclosureRows || '<div class="decision-meta">최근 주요공시 신호가 없거나 수집 대기 중입니다.</div>');
+    };
     const actionRow = (a) => `<div class="decision-row">
       <div class="decision-main">
         <div class="decision-name">${a.name || a.ticker} <span class="tag">${a.holding ? "보유 중" : "신규 후보"}</span></div>
         <div class="decision-meta">${a.ticker} · ${a.score == null ? "평가 점수 산출 불가" : "기회 평가 " + a.score + "점"} · 자료 확보율 ${a.coverage_pct ?? 0}%</div>
         <div class="decision-reason">${a.reason || "판정 근거가 아직 없습니다."}</div>
+        <div class="decision-meta">기초기업 실적·공시: ${constituentSummary(a)}</div>
         <details class="decision-evidence">
           <summary>수치와 세부 근거 보기</summary>
           <div class="decision-evidence-body">
@@ -637,20 +662,18 @@ async function loadDashboard() {
             <div class="decision-meta">${a.dart_score != null ? "DART 재무품질 " + a.dart_score + "점 · 구성종목 " + (a.dart_coverage_pct ?? 0) + "% · 공시 신선도 " + (a.dart_freshness_coverage_pct ?? 0) + "% · 분석 " + (a.dart_scored_holdings_count ?? 0) + "개" : "DART 재무점수는 신뢰도 기준 미충족으로 미반영"}</div>
             ${a.dart_holdings_definition ? `<div class="decision-meta">재무 분석에 사용한 편입자료: ${a.dart_holdings_definition} · 비중 자료 ${a.dart_holdings_weight_coverage_pct ?? "-"}% (${a.dart_holdings_weight_source || "출처 미확인"})</div>` : ""}
             ${a.dart_score != null ? `<div class="decision-meta">재무 기준기간: ${(a.dart_report_periods || []).join(", ") || "확인 불가"} · 가장 오래된 공시 접수일: ${a.dart_oldest_filing_date || "확인 불가"}</div>` : ""}
+            ${constituentDetails(a)}
           </div>
         </details>
       </div>
       <span class="badge ${actionBadge(a.action)}">${a.action_label || a.action}</span>
     </div>`;
     const pf = investmentActions.portfolio || {};
-    let savedTargets = {};
-    try { savedTargets = JSON.parse(localStorage.getItem("jarvisTargetWeights") || "{}"); } catch (_) { savedTargets = {}; }
-    const concentrationRows = (pf.items || []).map(x => `<div class="allocation-row">
-      <div class="allocation-head"><strong>${x.name || x.ticker}</strong><span>${x.current_weight_pct == null ? "비중 미확정" : x.current_weight_pct + "%"} </span></div>
-      <div class="allocation-track"><span style="width:${Math.max(0,Math.min(100,Number(x.current_weight_pct)||0))}%"></span></div>
-      <div class="decision-meta">평가 ${x.eval_amount == null ? "자료 없음" : fmtNum(x.eval_amount)+"원"} · ${x.status}</div>
-    </div>`).join("");
-    const targetInputs = (pf.items || []).map(x => `<label class="target-weight-row"><span>${x.name || x.ticker}<small>현재 ${x.current_weight_pct == null ? "-" : x.current_weight_pct + "%"}</small></span><input type="number" inputmode="decimal" min="0" max="100" step="0.5" data-target-ticker="${x.ticker}" data-eval="${x.eval_amount ?? ""}" data-price="${x.current_price ?? ""}" value="${savedTargets[x.ticker] ?? ""}" placeholder="목표 %" /></label>`).join("");
+    const allocationRows = (pf.items || []).map(x => \`<div class="allocation-row">
+      <div class="allocation-head"><strong>\${escapeHtml(x.name || x.ticker)}</strong><span>\${x.current_weight_pct == null ? "비중 미확정" : x.current_weight_pct + "%"} </span></div>
+      <div class="allocation-track"><span style="width:\${Math.max(0,Math.min(100,Number(x.current_weight_pct)||0))}%"></span></div>
+      <div class="decision-meta">평가 \${x.eval_amount == null ? "자료 없음" : fmtNum(x.eval_amount)+"원"} · \${x.status}</div>
+    </div>\`).join("");
     const riskLabel = investmentActions.market_risk_score == null ? "위험도 자료 미확보" : "시장 위험도 " + investmentActions.market_risk_score + "점";
     html += `<section id="todayDecision" class="decision-dashboard">
       <div class="decision-heading">
@@ -660,7 +683,7 @@ async function loadDashboard() {
       <div class="decision-stats">
         <div><strong>${investmentActions.summary?.new_buy_review_count ?? 0}</strong><span>새로 살펴볼 후보</span></div>
         <div><strong>${investmentActions.summary?.holding_review_count ?? 0}</strong><span>내 보유종목</span></div>
-        <div><strong>${investmentActions.summary?.holdings_trim_or_sell_review_count ?? 0}</strong><span>줄이기·매도 점검</span></div>
+        <div><strong>${investmentActions.summary?.holdings_trim_or_sell_review_count ?? 0}</strong><span>투자논리 훼손 점검</span></div>
         <div><strong>${investmentActions.summary?.judgement_pending_count ?? 0}</strong><span>자료 부족</span></div>
       </div>
       <div class="decision-section">
@@ -668,33 +691,15 @@ async function loadDashboard() {
         ${newActions.length ? newActions.slice(0,5).map(actionRow).join("") : '<div class="decision-empty">현재 신규 매수 확정 검토 대상이 없습니다.</div>'}
       </div>
       <div class="decision-section">
-        <div class="decision-section-title"><span>보유 ETF 점검</span><small>계속 보유 · 추가 매수 · 축소 · 매도 점검</small></div>
+        <div class="decision-section-title"><span>보유 ETF 위기·기회 점검</span><small>편입기업 실적 · 주요공시 · ETF 수급</small></div>
         ${heldActions.length ? heldActions.map(actionRow).join("") : '<div class="decision-empty">등록된 보유종목이 없습니다.</div>'}
       </div>
       <details class="decision-details">
-        <summary>포트폴리오 비중 및 리밸런싱 점검</summary>
+        <summary>보유 현황 (참고정보)</summary>
         <div class="decision-details-body">
-          <div class="decision-status">${pf.rebalance_status || "비중 분석 자료 없음"}</div>
-          ${concentrationRows || '<div class="decision-empty">평가 가능한 보유종목이 없습니다.</div>'}
-          <div class="decision-note">${pf.target_weight_note || "목표 비중 자료 없음"}</div>
-          <div class="investor-profile">
-            <div class="decision-section-title"><span>투자 운용 프로필</span><small>판정·배분 시 참고할 제약조건</small></div>
-            <div class="profile-grid">
-              <label>투자기간<select id="profileHorizon"><option value="short">6개월 이내</option><option value="medium">6개월~2년</option><option value="long">2년 이상</option></select></label>
-              <label>손실 감내도<select id="profileRisk"><option value="low">낮음 · 원금 변동 최소화</option><option value="moderate">보통 · 제한적 손실 허용</option><option value="high">높음 · 큰 변동 감내</option></select></label>
-              <label>최대 단일종목 비중(%)<input id="profileMaxPosition" type="number" min="5" max="100" step="1" inputmode="numeric" /></label>
-              <label>현금 확보 목표(%)<input id="profileCashReserve" type="number" min="0" max="100" step="1" inputmode="numeric" /></label>
-            </div>
-            <button type="button" class="target-save-btn" id="saveInvestorProfileBtn">운용 프로필 저장</button>
-            <div id="investorProfileStatus" class="decision-note">저장한 운용 프로필은 이 기기에 보관됩니다. 프로필은 자동 주문이나 수익 보장을 의미하지 않습니다.</div>
-          </div>
-          <div class="target-editor">
-            <div class="decision-section-title"><span>나의 목표 비중 설정</span><small>보유 ETF 기준 합계 100%</small></div>
-            ${pf.valuation_complete ? (targetInputs || '<div class="decision-empty">목표 비중을 설정할 보유종목이 없습니다.</div>') : '<div class="decision-empty">보유종목 평가자료가 완전하지 않아 목표 비중과 조정 금액을 계산하지 않습니다.</div>'}
-            <button type="button" class="target-save-btn" id="saveTargetWeightsBtn" ${pf.valuation_complete && (pf.items || []).length ? "" : "disabled"}>목표 비중 저장 및 조정안 계산</button>
-            <div id="targetWeightPreview" class="target-preview">목표 비중을 입력하면 현재 평가금액 기준 조정안을 계산합니다. 입력값은 이 기기에만 저장됩니다.</div>
-            <div class="decision-note">목표 비중 합계가 100%일 때만 계산합니다. 계산 결과는 참고용이며 거래비용·세금·호가 차이와 현금 보유액은 반영하지 않습니다.</div>
-          </div>
+          <div class="decision-status">\${pf.rebalance_status || "보유 평가자료 없음"}</div>
+          <div class="decision-note">현재 비중은 보유 현황을 이해하기 위한 참고정보입니다. 비중이 높다는 이유만으로 축소·매도하지 않으며, 실제 편입기업 실적·주요공시와 ETF 수급·가격 흐름으로 판단합니다.</div>
+          \${allocationRows || '<div class="decision-empty">평가 가능한 보유종목이 없습니다.</div>'}
         </div>
       </details>
       <details class="decision-details">
@@ -1059,85 +1064,6 @@ async function loadDashboard() {
     ranking: rankingConfig || {},
     alerts: Array.isArray(alerts?.alerts) ? alerts.alerts : []
   };
-
-  const profileKey = "jarvisInvestorProfile";
-  const profileDefaults = {horizon:"medium",risk:"moderate",maxPosition:30,cashReserve:10};
-  let investorProfile = {...profileDefaults};
-  try { investorProfile = {...profileDefaults, ...JSON.parse(localStorage.getItem(profileKey) || "{}")}; } catch (_) {}
-  const profileHorizon = document.getElementById("profileHorizon");
-  const profileRisk = document.getElementById("profileRisk");
-  const profileMaxPosition = document.getElementById("profileMaxPosition");
-  const profileCashReserve = document.getElementById("profileCashReserve");
-  const profileStatus = document.getElementById("investorProfileStatus");
-  if (profileHorizon) profileHorizon.value = investorProfile.horizon;
-  if (profileRisk) profileRisk.value = investorProfile.risk;
-  if (profileMaxPosition) profileMaxPosition.value = investorProfile.maxPosition;
-  if (profileCashReserve) profileCashReserve.value = investorProfile.cashReserve;
-  const saveProfileBtn = document.getElementById("saveInvestorProfileBtn");
-  if (saveProfileBtn) saveProfileBtn.addEventListener("click", () => {
-    const maxPosition = Number(profileMaxPosition?.value);
-    const cashReserve = Number(profileCashReserve?.value);
-    if (!Number.isFinite(maxPosition) || maxPosition < 5 || maxPosition > 100 || !Number.isFinite(cashReserve) || cashReserve < 0 || cashReserve > 100) {
-      if (profileStatus) profileStatus.textContent = "최대 단일종목 비중은 5~100%, 현금 확보 목표는 0~100%로 입력하세요.";
-      return;
-    }
-    investorProfile = {horizon:profileHorizon.value,risk:profileRisk.value,maxPosition,cashReserve};
-    localStorage.setItem(profileKey, JSON.stringify(investorProfile));
-    if (profileStatus) profileStatus.textContent = "운용 프로필을 이 기기에 저장했습니다. 현재 점수·매수/매도 판정은 아직 이 설정으로 자동 변경되지 않습니다.";
-    if (targetPreview) calculateTargetPreview();
-    showToast("투자 운용 프로필 저장 완료");
-  });
-
-  const targetSaveBtn = document.getElementById("saveTargetWeightsBtn");
-  const targetInputs = [...document.querySelectorAll("[data-target-ticker]")];
-  const targetPreview = document.getElementById("targetWeightPreview");
-  const calculateTargetPreview = () => {
-    if (!targetPreview || !targetInputs.length) return;
-    const vals = targetInputs.map(input => ({input, value: input.value.trim() === "" ? null : Number(input.value)}));
-    if (vals.some(x => x.value === null || !Number.isFinite(x.value) || x.value < 0 || x.value > 100)) {
-      targetPreview.textContent = "모든 종목의 목표 비중을 0~100% 범위로 입력하세요.";
-      return;
-    }
-    const total = vals.reduce((sum,x)=>sum+x.value,0);
-    const profileLimit = Number(investorProfile?.maxPosition || 100);
-    const overLimit = vals.filter(x => x.value > profileLimit);
-    if (overLimit.length) {
-      targetPreview.textContent = `저장한 최대 단일종목 비중 ${profileLimit}%를 초과했습니다: ${overLimit.map(x=>x.input.dataset.targetTicker).join(", ")}. 목표 비중을 낮추세요.`;
-      return;
-    }
-    if (Math.abs(total-100) > 0.01) {
-      targetPreview.textContent = `목표 비중 합계 ${total.toFixed(1)}% · 100%가 되도록 조정해야 매매 조정안을 계산할 수 있습니다.`;
-      return;
-    }
-    const totalValue = Number(investmentActions?.portfolio?.total_eval_amount || 0);
-    if (!totalValue) {
-      targetPreview.textContent = "총 평가금액이 없어 조정 금액을 계산할 수 없습니다.";
-      return;
-    }
-    const lines = vals.map(({input,value}) => {
-      const current = Number(input.dataset.eval);
-      const price = Number(input.dataset.price);
-      if (!Number.isFinite(current) || !Number.isFinite(price) || price <= 0) return `${input.dataset.targetTicker}: 현재 평가금액 또는 현재가 자료 부족`;
-      const delta = Math.round(totalValue * value / 100 - current);
-      if (Math.abs(delta) < price) return `${input.dataset.targetTicker}: 목표 범위 근접 (1주 미만 차이)`;
-      const shares = Math.floor(Math.abs(delta) / price);
-      return `${input.dataset.targetTicker}: ${delta > 0 ? "매수 검토" : "매도 검토"} 약 ${fmtNum(Math.abs(delta))}원 · 약 ${shares}주`;
-    });
-    targetPreview.textContent = `목표 비중 합계 100% 확인\n${lines.join("\n")}\n※ 정수 주식 기준 단순 계산이며 실제 주문 전 가격과 잔여 현금을 확인하세요.`;
-  };
-  targetInputs.forEach(input => input.addEventListener("input", calculateTargetPreview));
-  if (targetSaveBtn) targetSaveBtn.addEventListener("click", () => {
-    const vals = targetInputs.map(input => ({ticker: input.dataset.targetTicker, value: input.value.trim() === "" ? null : Number(input.value)}));
-    if (vals.some(x => x.value === null || !Number.isFinite(x.value) || x.value < 0 || x.value > 100) || Math.abs(vals.reduce((sum,x)=>sum+x.value,0)-100) > 0.01) {
-      if (targetPreview) targetPreview.textContent = "저장할 수 없습니다. 모든 종목의 목표 비중 합계를 정확히 100%로 입력하세요.";
-      return;
-    }
-    const targets = Object.fromEntries(vals.map(x=>[x.ticker,x.value]));
-    localStorage.setItem("jarvisTargetWeights", JSON.stringify(targets));
-    calculateTargetPreview();
-    showToast("목표 비중을 이 기기에 저장했습니다.");
-  });
-  if (targetInputs.length && targetInputs.every(input => input.value.trim() !== "")) calculateTargetPreview();
 
   const toggleBtn = document.getElementById("toggleAllBtn");
   if (toggleBtn) {
