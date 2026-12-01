@@ -20,6 +20,20 @@ class MarketDataFreshnessTests(unittest.TestCase):
     def test_missing_market_date_is_not_assumed_fresh(self):
         self.assertEqual(evaluate_market_freshness(None, date(2026, 12, 1)), "확인불가(시장 기준일 없음)")
 
+    def test_unconfirmed_discovery_universe_is_informational_not_stale(self):
+        from system_health import evaluate_discovery_freshness
+        self.assertEqual(
+            evaluate_discovery_freshness({"universe_status": "unconfirmed"}, date(2026, 12, 1)),
+            "유니버스 미확정",
+        )
+
+    def test_confirmed_discovery_requires_market_data_date(self):
+        from system_health import evaluate_discovery_freshness
+        self.assertEqual(
+            evaluate_discovery_freshness({"universe_status": "confirmed"}, date(2026, 12, 1)),
+            "확인불가(시장 기준일 없음)",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
