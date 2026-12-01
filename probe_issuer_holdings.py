@@ -15,6 +15,8 @@ TARGETS = {
 }
 HEADERS={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36","Accept-Language":"ko-KR,ko;q=0.9"}
 OUT=Path("data/issuer_constituent_probe.json")
+PROBE_VERSION="2"
+SOURCE_POLICY="Official issuer product pages only. Reported composition is not automatically equivalent to legally verified actual fund holdings; KRX CU baskets remain a separate source type."
 
 
 class Tables(HTMLParser):
@@ -40,7 +42,13 @@ class Tables(HTMLParser):
 def main():
     session=requests.Session(); session.headers.update(HEADERS); results=[]
     for ticker, meta in TARGETS.items():
-        item={"ticker":ticker,**meta,"collected_at":datetime.now(timezone.utc).isoformat(),"status":"FAILED","as_of":None,"row_count":0,"full_list":False,"weight_coverage_pct":None,"rows":[],"download_links":[]}
+        item={"ticker":ticker,**meta,"probe_version":PROBE_VERSION,
+              "source_type":"ISSUER_OFFICIAL_PAGE",
+              "composition_type":"ISSUER_REPORTED_COMPOSITION",
+              "is_actual_fund_holdings_verified":False,
+              "collected_at":datetime.now(timezone.utc).isoformat(),
+              "status":"FAILED","as_of":None,"row_count":0,"full_list":False,
+              "weight_coverage_pct":None,"rows":[],"download_links":[]}
         try:
             response=session.get(meta["url"],timeout=(4,8)); response.raise_for_status()
             html=response.text; item["final_url"]=response.url; item["http_status"]=response.status_code
@@ -66,16 +74,38 @@ def main():
                     item["weight_coverage_pct"]=round(len(weight_values)/len(item["rows"])*100,2)
                     item["weight_sum_pct"]=round(sum(weight_values),2)
                     item["full_list"]=item["weight_coverage_pct"]==100 and 99.5 <= item["weight_sum_pct"] <= 100.5
-                if any("현금" in str(row.get("종목명","")) for row in item["rows"]):
-                    item["composition_type"]="CU_BASKET"
-                else:
-                    item["composition_type"]="ISSUER_OFFICIAL_COMPOSITION_PDF_UNVERIFIED"
+                # Cash is a normal portfolio asset and does not make an issuer
+                # disclosure a CU basket. Keep source provenance separate from
+                # the legal/operational meaning of the disclosed composition.
+                item["composition_type"]="ISSUER_REPORTED_COMPOSITION"
+                item["source_type"]="ISSUER_OFFICIAL_PAGE"
+                item["is_actual_fund_holdings_verified"]=False
+                item["cash_included"]=any(
+                    any(token in str(value) for token in ("현금", "예금", "예치금"))
+                    for row in item["rows"] for value in row.values()
+                )
+                item["full_list_candidate"]=bool(
+                    item["weight_coverage_pct"]==100
+                    and item.get("weight_sum_pct") is not None
+                    and 99.5 <= item["weight_sum_pct"] <= 100.5
+                )
+                # An HTML table's visible rows alone do not prove pagination
+                # is complete. Keep full_list false until a source-specific
+                # pagination/count rule is independently validated.
+                item["full_list"]=False
+                item["status"]="TABLE_FOUND_REVIEW_REQUIRED"
             else: item["status"]="PAGE_OK_TABLE_NOT_FOUND"
             item["download_links"]=[urljoin(response.url,x) for x in re.findall(r'''href=["']([^"']+)''',html,re.I) if any(k in x.lower() for k in ("xls","xlsx","pdf","download"))][:30]
         except Exception as exc: item["error"]=f"{type(exc).__name__}: {str(exc)[:300]}"
         results.append(item); print(json.dumps(item,ensure_ascii=False),flush=True)
     OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(json.dumps({"generated_at":datetime.now(timezone.utc).isoformat(),"source_policy":"official issuer fallback only; no blanket issuer crawling","results":results},ensure_ascii=False,indent=2),encoding="utf-8")
+    OUT.write_text(json.dumps({
+        "generated_at":datetime.now(timezone.utc).isoformat(),
+        "probe_version":PROBE_VERSION,
+        "source_policy":SOURCE_POLICY,
+        "actual_fund_holdings_verified_count":0,
+        "results":results
+    },ensure_ascii=False,indent=2),encoding="utf-8")
 
 
 if __name__=="__main__": main()
