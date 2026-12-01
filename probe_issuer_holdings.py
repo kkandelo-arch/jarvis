@@ -10,7 +10,7 @@ import requests
 
 TARGETS = {
     "0218J0": {"name":"RISE 미국우주&로봇TOP2미국채혼합50","brand":"RISE","url":"https://riseetf.co.kr/prod/finderDetail/44K7","definition":"ISSUER_OFFICIAL_COMPOSITION_PDF"},
-    "0207G0": {"name":"SOL 우주항공밸류체인","brand":"SOL","url":"https://www.soletf.co.kr/ko/fund/etf/211116","definition":"ISSUER_OFFICIAL_COMPOSITION_PDF"},
+    "0207G0": {"name":"SOL 우주항공밸류체인","brand":"SOL","url":"https://www.soletf.co.kr/ko/fund/etf/211116?tabIndex=3","definition":"ISSUER_OFFICIAL_COMPOSITION_PDF"},
     "421320": {"name":"PLUS 우주항공","brand":"PLUS","url":"https://plusetf.co.kr/product/detail?n=006344","definition":"ISSUER_OFFICIAL_COMPOSITION_PDF"},
 }
 HEADERS={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36","Accept-Language":"ko-KR,ko;q=0.9"}
@@ -44,7 +44,7 @@ def main():
         try:
             response=session.get(meta["url"],timeout=(4,8)); response.raise_for_status()
             html=response.text; item["final_url"]=response.url; item["http_status"]=response.status_code
-            dates=re.findall(r"(?:기준일|기준일자)\\s*[:：]?\\s*(20\\d{2}[.\\-/]\\d{1,2}[.\\-/]\\d{1,2})",html)
+            dates=re.findall(r"(?:기준일|기준일자)\\s*[:：]?\\s*(20\\d{2}[-./]\\d{1,2}[.\\-/]\\d{1,2})",html)
             if dates: item["as_of"]=dates[0].replace(".","-").replace("/","-")
             parser=Tables(); parser.feed(html)
             selected=[]
