@@ -132,7 +132,14 @@ def build_constituent_signal_summary(entry, disclosure_data=None):
     else: status = "뚜렷한 실적 신호 없음"
     disclosure_status = "DART 주요공시 수집 대기"
     if disclosure_data:
-        disclosure_status = "DART 주요공시 신호 없음" if not disclosure_items else f"DART 주요공시 {len(disclosure_items)}건 · 원문 확인 필요"
+        if disclosure_data.get("status") == "waiting_for_verified_holdings":
+            disclosure_status = "실제 편입자료 검증 후 공시 수집"
+        elif disclosure_items:
+            disclosure_status = f"DART 주요공시 {len(disclosure_items)}건 · 원문 확인 필요"
+        elif disclosure_data.get("failures"):
+            disclosure_status = "공시 일부 조회 실패 · 확인 필요"
+        else:
+            disclosure_status = "최근 주요공시 신호 없음"
     return {"verified": True, "not_applicable": False, "status": status,
         "reason": "실제 펀드 보유내역 기준으로 기업별 실적을 편입비중 가중 집계했습니다.",
         "as_of": as_of, "risk_weight_pct": risk_pct, "opportunity_weight_pct": opportunity_pct,
@@ -238,6 +245,9 @@ def classify_holding_action(item, opportunity):
     signals = c.get("constituent_signals") or {}
     constituent_risk = _number(signals.get("risk_weight_pct")) if signals.get("verified") else None
     constituent_opportunity = _number(signals.get("opportunity_weight_pct")) if signals.get("verified") else None
+    disclosure_risk = _number(signals.get("disclosure_risk_weight_pct")) or 0
+    financing_watch = _number(signals.get("financing_watch_weight_pct")) or 0
+    disclosure_opportunity = _number(signals.get("disclosure_opportunity_weight_pct")) or 0
     if premium is not None and premium >= NAV_PREMIUM_BLOCK_PCT:
         return {**opportunity, "action": "보유 유지", "reason": f"NAV 프리미엄이 {premium:.2f}%로 높습니다. 매도 신호로 보지 않고 추가매수만 보류합니다."}
     if constituent_risk is not None and constituent_risk >= 30 and score < 35 and mom is not None and mom <= -10 and supply is not None and supply < 0:
@@ -254,6 +264,12 @@ def classify_holding_action(item, opportunity):
         reason += f" 편입비중 기준 실적 위험 신호 {constituent_risk:.1f}%가 확인돼 해당 기업의 최신 공시를 우선 점검해야 합니다."
     elif signals.get("status") == "기업 실적 커버리지 부족":
         reason += " 편입기업 실적 자료의 분석 커버리지가 부족합니다."
+    if disclosure_risk > 0:
+        reason += f" DART 위험 공시가 있는 기업의 편입비중이 {disclosure_risk:.1f}%입니다. 해당 공시 원문을 우선 확인해야 하며, 제목만으로 매도 판정하지 않습니다."
+    if financing_watch > 0:
+        reason += f" 자금조달·희석 관련 공시가 있는 기업의 편입비중은 {financing_watch:.1f}%입니다."
+    if disclosure_opportunity > 0:
+        reason += f" 사업기회 후보 공시가 있는 기업의 편입비중은 {disclosure_opportunity:.1f}%입니다. 계약 규모·기간·상대방·취소 조건을 확인해야 합니다."
     if premium is not None and premium >= NAV_PREMIUM_CAUTION_PCT:
         reason += f" NAV 프리미엄 {premium:.2f}%로 추가매수 가격은 주의가 필요합니다."
     return {**opportunity, "action": "보유 유지", "reason": reason}
