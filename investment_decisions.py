@@ -33,7 +33,7 @@ def _number(value):
 
 
 def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=None, market_signal=None):
-    """검증된 실제 펀드 보유내역과 기업별 DART 실적·주요공시를 편입비중 가중 집계."""
+    """검증된 실제 보유종목의 기업별 실적·공시 근거를 보존하고 ETF 노출 통계를 참고용으로 집계."""
     entry = entry or {}
     valid_types = {"FUND_HOLDINGS", "ACTUAL_FUND_HOLDINGS", "OFFICIAL_FUND_HOLDINGS", "ISSUER_HOLDINGS"}
     as_of = entry.get("holdings_as_of")
@@ -178,7 +178,8 @@ def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=
         else:
             disclosure_status = "최근 주요공시 신호 없음"
     return {"verified": True, "not_applicable": False, "status": status,
-        "reason": "실제 펀드 보유내역 기준으로 기업별 실적을 편입비중 가중 집계했습니다.",
+        "reason": "기업별 실적·공시 근거를 보존했습니다. 편입비중 가중치는 ETF 노출 참고값이며 개별 종목 조사 우선순위의 기준이 아닙니다.",
+        "weight_is_context_only": True,
         "as_of": as_of, "risk_weight_pct": risk_pct, "opportunity_weight_pct": opportunity_pct,
         "analyzed_weight_pct": analyzed_pct,
         "scored_company_count": sum(1 for x in companies if x.get("fresh_for_scoring") and x.get("data_quality_status") == "검증 통과"),
@@ -583,6 +584,7 @@ def build_company_signal_universe(results):
         row["evidence_count"] = len(row["evidence_sources"])
         row["investor_net_buy_status"] = "개별 종목 외국인·기관 순매수 미확보; ETF 자금흐름으로 대체하지 않음"
         row["decision_effect"] = "종목 조사 우선순위 전용; 자동 매수·축소·매도 지시 없음"
+        row["priority_basis"] = "실적·공시·가격/거래활동 근거의 존재와 방향; ETF 편입비중 미사용"
         output.append(row)
 
     priority_order = {"위기 우선확인": 0, "위기·기회 혼재": 1, "기회 후보 확인": 2, "일반 관찰": 3}
@@ -696,6 +698,14 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
 
     valued_total_pct = sum(x["current_weight_pct"] for x in valued if x["current_weight_pct"] is not None)
 
+    company_signals = build_company_signal_universe(results)
+    company_signal_summary = {
+        "company_count": len(company_signals),
+        "risk_count": sum(1 for x in company_signals if x["investigation_priority"] in ("위기 우선확인", "위기·기회 혼재")),
+        "opportunity_count": sum(1 for x in company_signals if x["investigation_priority"] in ("기회 후보 확인", "위기·기회 혼재")),
+        "mixed_count": sum(1 for x in company_signals if x["investigation_priority"] == "위기·기회 혼재"),
+    }
+
     concentration = {
         "valuation_complete": valuation_complete,
         "total_eval_amount": round(total_value) if valuation_complete else None,
@@ -740,7 +750,8 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
         },
         "portfolio": concentration,
         "dart_status": dart_status,
-        "company_signals": build_company_signal_universe(results),
+        "company_signals": company_signals,
+        "company_signal_summary": company_signal_summary,
         "actions": actions,
         "source_timestamps": {
             "discovery": discovery.get("timestamp"),
