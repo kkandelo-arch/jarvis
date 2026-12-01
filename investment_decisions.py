@@ -716,6 +716,8 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
         "dart_max_age_days": DART_MAX_AGE_DAYS,
         "holding_status_does_not_change_opportunity_score": True,
         "portfolio_weight_never_changes_asset_action": True,
+        "account_specific_data_used": False,
+        "account_level_allocation_in_scope": False,
         "holding_trim_sell_requires_multiple_etf_level_weak_signals": True,
         "rules": {
             "opportunity_weights": OPPORTUNITY_WEIGHTS,
@@ -755,8 +757,10 @@ def main():
             return default
 
     discovery = load("data/etf_discovery.json", {})
-    portfolio = load("data/portfolio_snapshot.json", {})
-    holdings = load("data/holdings.json", [])
+    # Jarvis covers the market-wide DC-eligible ETF universe, not a personal account.
+    # Never read account balances, holdings quantities, purchase prices, or allocations here.
+    portfolio = {}
+    holdings = []
     risk = load("data/risk_score.json", {})
     dart_data = load("data/dart_smart_scores.json", {})
     disclosure_data = load("data/constituent_disclosures.json", {})
