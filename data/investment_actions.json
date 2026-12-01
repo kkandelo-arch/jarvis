@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-01T13:00:11.291411+00:00",
+  "timestamp": "2026-12-01T13:01:56.838851+00:00",
   "engine_version": "1.4",
   "market_risk_score": 50.0,
   "market_risk_is_separate_from_opportunity": true,
@@ -62,7 +62,7 @@
     "valued_weight_total_pct": 100.0
   },
   "dart_status": {
-    "timestamp": "2026-12-01T13:00:11.020514+00:00",
+    "timestamp": "2026-12-01T13:01:56.613631+00:00",
     "fresh": true,
     "scoring_model": "financial_quality_v3_all_holdings_multi_market",
     "matched_etf_count": 2
@@ -2418,7 +2418,7 @@
       "dart_holdings_unweighted_count": 0,
       "dart_holdings_unweighted_items": [],
       "dart_holdings_definition": null,
-      "dart_as_of": "2026-12-01T13:00:11.020514+00:00",
+      "dart_as_of": "2026-12-01T13:01:56.613631+00:00",
       "fund_flow_net_eok": 181.22,
       "fund_flow_pct_20d": 4.1709,
       "fund_flow_score": 87,
@@ -15584,7 +15584,7 @@
       "dart_holdings_unweighted_count": 0,
       "dart_holdings_unweighted_items": [],
       "dart_holdings_definition": null,
-      "dart_as_of": "2026-12-01T13:00:11.020514+00:00",
+      "dart_as_of": "2026-12-01T13:01:56.613631+00:00",
       "fund_flow_net_eok": -459.81,
       "fund_flow_pct_20d": -2.3021,
       "fund_flow_score": 21,
@@ -25650,7 +25650,7 @@
     "discovery": "2026-12-01T12:59:30.805498+00:00",
     "portfolio": "2026-11-30T09:16:25.640040+00:00",
     "risk": "2026-11-30T21:00:25.356113+00:00",
-    "dart": "2026-12-01T13:00:11.020514+00:00"
+    "dart": "2026-12-01T13:01:56.613631+00:00"
   },
   "disclaimer": "의견은 공개 데이터 기반의 규칙형 검토 신호이며 자동 주문·개인화 투자자문이 아닙니다. 목표 비중과 거래 수량은 투자자 제약조건 입력 전 산출하지 않습니다."
 }
