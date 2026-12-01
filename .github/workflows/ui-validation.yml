@@ -80,6 +80,8 @@ jobs:
           grep -q 'holding_action_label' docs/index.html
           grep -q '자비스 판정:' docs/index.html
           grep -q '판정 근거:' docs/index.html
+          grep -q 'const cost = hasQuantity && hasAvgPrice ?' docs/index.html
+          grep -q '손익 계산 가능' docs/index.html
           grep -q '매수금액 ${fmtNum(it.cost)}원' docs/index.html
           grep -q '손익금액</div>' docs/index.html
           grep -q '손익률</div>' docs/index.html
