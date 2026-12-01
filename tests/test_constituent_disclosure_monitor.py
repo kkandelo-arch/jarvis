@@ -16,21 +16,24 @@ class ConstituentDisclosureTests(unittest.TestCase):
             "holdings_as_of": "2026-11-30",
             "holdings_weight_source": "ISSUER_WEIGHT",
             "holdings_weight_coverage_pct": 100,
-            "holdings": [
-                {"corp_code": "00123456", "stock_code": "005930", "corp_name": "삼성전자", "weight": 0.3}
-            ],
+            "items": [["005930", 0.3]],
+            "names": {"005930": "삼성전자"},
         }
 
     def test_cu_basket_or_unknown_source_is_not_queried(self):
         row = self.valid_etf()
         row["holdings_composition_type"] = "CU_BASKET"
         self.assertFalse(verified_etf_holdings(row))
-        self.assertEqual(build_company_queue({"results": [row]}), [])
+        self.assertEqual(build_company_queue({"holdings": {"123456": row}}, {"mapping": {"005930": {"corp_code": "00123456", "corp_name": "삼성전자"}}}), [])
 
     def test_only_complete_verified_holdings_enter_queue(self):
         valid = self.valid_etf()
         invalid = dict(valid, ticker="654321", holdings_composition_type="CU_BASKET")
-        queue = build_company_queue({"results": [valid, invalid]}, portfolio_tickers=["123456"])
+        queue = build_company_queue(
+            {"holdings": {"123456": valid, "654321": invalid}},
+            {"mapping": {"005930": {"corp_code": "00123456", "corp_name": "삼성전자"}}},
+            portfolio_tickers=["123456"]
+        )
         self.assertEqual(len(queue), 1)
         self.assertEqual(queue[0]["corp_code"], "00123456")
         self.assertTrue(queue[0]["priority_holding"])
