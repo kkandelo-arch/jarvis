@@ -50,7 +50,7 @@ def source_availability(env=None):
     """Report optional data-source availability without making it a core ETF gate."""
     env = os.environ if env is None else env
     return {
-        "krx_etf_daily": "required",
+        "krx_etf_daily": "enabled" if env.get("KRX_OPEN_API_KEY") else "missing_api_key",
         "dart_fundamentals_and_disclosures": "enabled" if env.get("DART_API_KEY") else "skipped_no_key",
         "issuer_holdings_pdf": "enabled" if env.get("KRX_ID") and env.get("KRX_PW") else "skipped_no_credentials",
         "fred_macro": "enabled" if env.get("FRED_API_KEY") else "fallback_or_partial",
