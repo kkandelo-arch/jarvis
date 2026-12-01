@@ -112,3 +112,31 @@ DC 적격 여부는 분석대상 편입 필터일 뿐이며 투자점수·판단
 - 한국투자증권 공식 공지의 첨부 XLSX 링크와 파일명은 확인했으나, 현재 자동 수집 경로에서 XLSX 원본 바이너리를 확보하지 못했다. 따라서 1,030개 코드 목록을 추출하거나 KRX 1,191개와 대조하지 않았다.
 - 이 파일은 단 한 번의 원본 확보가 필요하다. 사용자가 공지의 첨부파일 `ETF_REITs_LIST_RP_260930.xlsx`를 내려받아 이 대화에 첨부하면, 이후 파싱·종목코드 대조·분류기록·테스트·저장소 반영은 직접 진행한다.
 - 파일 확보 전에도 법령·KRX 상품정보 원천 조사와 유니버스 검증 구조 개발은 계속하되, 적격 ETF 목록은 확정하지 않는다.
+
+
+### 2026-12-02 추가 작업 기록 — 리츠 ETF 제외 및 CI 점검
+
+사용자 결정:
+- 리츠 ETF는 자비스 분석대상 유니버스에서 제외한다.
+- 리츠 ETF 제외는 투자점수나 매도판정이 아니라 분석대상 편입 단계의 필터다.
+- 상품명 키워드만으로 분류하지 않는다. 공식 상품분류·투자설명서·집합투자규약·기초지수 등으로 리츠 ETF 여부를 확인한다.
+- 부동산 일반 ETF, 인프라 ETF, 분산형 ETF의 일부 리츠 편입은 리츠 ETF 제외 대상으로 자동 간주하지 않는다.
+
+실행 및 저장소 반영:
+- `etf_discovery.py`: `exclude_reit_etfs=true` 정책과 종목별 `is_reit_etf` 필수 검증을 추가했다. 리츠 ETF가 eligible 또는 분석목록에 들어오면 유니버스 로드를 거부한다.
+- `data/dc_etf_universe.json`: 리츠 ETF 제외정책과 분류 필드, 감사 집계 필드를 기록했다. 유니버스 상태는 계속 `unconfirmed`이며 실제 종목목록을 임의 생성하지 않았다.
+- `tests/test_dc_etf_universe.py`: 리츠 ETF 정상 제외, eligible 오분류 차단, 분류누락 차단 및 loader 결과 검증을 추가했다.
+- `tests/test_etf_discovery_universe.py`: 과거 단순목록 테스트를 최신 감사완료 스키마에 맞게 수정했다.
+- `docs/DC_ETF_ELIGIBILITY.md`: 제외 기준과 판정 범위를 문서화했다.
+
+기존 최신 PR head `2ac65412c7ab112e9300e80ef3a0ef9b225ee5ff`의 CI 확인:
+- `Jarvis data pipeline regression tests`: 성공 (run 46746722333).
+- `Jarvis production UI validation`: 성공 (run 46746723011).
+- `Risk score regression tests`: 성공 (run 46746722307).
+- `Company-level crisis and opportunity signal tests`: 성공 (run 46746722209).
+- `Investment decision regression tests`: 실패 (run 46746722272). 로그상 `tests/test_etf_discovery_universe.py::test_loads_only_confirmed_market_wide_dc_tradable_etfs`가 구형 단순 유니버스 fixture를 사용해 빈 목록을 기대와 다르게 반환한 것이 원인이다. 141개 테스트 중 이 1건이 실패했다.
+- 위 구형 테스트를 새 스키마로 갱신하고 리츠 ETF 테스트를 추가했다. 이 수정 후 최신 커밋에 대한 CI 재실행 결과를 확인하기 전까지 테스트 전체 통과로 기록하지 않는다.
+
+현재 단계:
+- 1단계 DC 공통 ETF 유니버스 확정은 계속 진행 중이다.
+- 한국투자증권 첨부 XLSX 원본 파싱과 KRX 전체 종목별 상품구조 분류가 미완료이므로 유니버스 확정 및 2단계 진입은 보류한다.
