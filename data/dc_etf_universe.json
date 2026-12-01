@@ -23,6 +23,7 @@
     "required_classification_fields": [
       "eligibility_status",
       "eligibility_reason",
+      "universe_inclusion_status",
       "product_fund_type",
       "is_reit_etf",
       "listing_status",
@@ -33,7 +34,13 @@
       "as_of",
       "checked_at"
     ],
-    "legal_reit_separation": "is_reit_etf는 사용자 정책상 분석대상 제외 여부이며, 자본시장법상 부동산집합투자기구 분류 및 퇴직연금감독규정 적격성은 별도 product_fund_type/eligibility_status로 판정한다."
+    "legal_reit_separation": "eligibility_status는 법령상 DC 적격성만 나타낸다. is_reit_etf=true이면 별도 universe_inclusion_status=excluded_reit_policy로 분석대상에서 제외하며, 법령상 적격성 여부를 임의로 ineligible로 바꾸지 않는다.",
+    "universe_inclusion_statuses": [
+      "included",
+      "excluded_reit_policy",
+      "excluded_other",
+      "review_required"
+    ]
   },
   "legal_sources": [
     {
