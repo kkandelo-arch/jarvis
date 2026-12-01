@@ -208,7 +208,7 @@ def build_etf_market_signals(holdings_cache, stock_master, history):
             status = "뚜렷한 가격·거래활동 신호 없음"
         results[etf_ticker] = {
             "status": status,
-            "as_of": max((x.get("date") for x in history.values() for x in x), default=None) if history else None,
+            "as_of": max((row.get("date") for ticker in weights for row in (history or {}).get(ticker, [])), default=None),
             "domestic_weight_pct": round(domestic_weight, 2),
             "analyzed_weight_pct": round(analyzed_weight, 2),
             "coverage_pct": round(analyzed_weight / domestic_weight * 100, 2) if domestic_weight else None,
