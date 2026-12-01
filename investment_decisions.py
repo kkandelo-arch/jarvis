@@ -32,7 +32,7 @@ def _number(value):
         return None
 
 
-def build_constituent_signal_summary(entry, disclosure_data=None):
+def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=None):
     """검증된 실제 펀드 보유내역과 기업별 DART 실적·주요공시를 편입비중 가중 집계."""
     entry = entry or {}
     valid_types = {"FUND_HOLDINGS", "ACTUAL_FUND_HOLDINGS", "OFFICIAL_FUND_HOLDINGS", "ISSUER_HOLDINGS"}
@@ -64,7 +64,8 @@ def build_constituent_signal_summary(entry, disclosure_data=None):
     risk_weight = opportunity_weight = analyzed_weight = 0.0
     risk_companies, opportunity_companies, disclosure_items = [], [], []
     risk_codes, financing_codes, opportunity_codes = set(), set(), set()
-    for company in entry.get("holdings") or []:
+    companies = full_holdings if full_holdings is not None else (entry.get("holdings") or [])
+    for company in companies:
         weight = _number(company.get("weight"))
         if weight is None or weight <= 0:
             continue
@@ -120,7 +121,7 @@ def build_constituent_signal_summary(entry, disclosure_data=None):
 
     top = lambda rows: sorted(rows, key=lambda x: x["weight_pct"], reverse=True)[:5]
     company_weights = {str(x.get("corp_code")): (_number(x.get("weight")) or 0) * (100 if (_number(x.get("weight")) or 0) <= 1.000001 else 1)
-        for x in entry.get("holdings") or [] if x.get("corp_code")}
+        for x in companies if x.get("corp_code")}
     disclosure_risk = sum(company_weights.get(code, 0) for code in risk_codes)
     financing_watch = sum(company_weights.get(code, 0) for code in financing_codes)
     disclosure_opportunity = sum(company_weights.get(code, 0) for code in opportunity_codes)
@@ -144,7 +145,7 @@ def build_constituent_signal_summary(entry, disclosure_data=None):
         "reason": "실제 펀드 보유내역 기준으로 기업별 실적을 편입비중 가중 집계했습니다.",
         "as_of": as_of, "risk_weight_pct": risk_pct, "opportunity_weight_pct": opportunity_pct,
         "analyzed_weight_pct": analyzed_pct,
-        "scored_company_count": sum(1 for x in entry.get("holdings") or [] if x.get("fresh_for_scoring") and x.get("data_quality_status") == "검증 통과"),
+        "scored_company_count": sum(1 for x in companies if x.get("fresh_for_scoring") and x.get("data_quality_status") == "검증 통과"),
         "risk_companies": top(risk_companies), "opportunity_companies": top(opportunity_companies),
         "disclosure_risk_weight_pct": round(disclosure_risk, 2),
         "financing_watch_weight_pct": round(financing_watch, 2),
@@ -284,7 +285,7 @@ def classify_action(item, is_holding, market_risk_score):
     return {**holding, "opportunity_action": opportunity["action"],
             "opportunity_reason": opportunity["reason"]}
 
-def apply_dart_scores(discovery, dart_data, now=None, disclosure_data=None):
+def apply_dart_scores(discovery, dart_data, now=None, disclosure_data=None, holdings_cache=None, corp_map=None):
     """DART 점수를 구성종목 커버리지와 자료 신선도 검증 후 ETF에 결합."""
     results = discovery.get("all_results") or discovery.get("top5") or []
     stamp = (dart_data or {}).get("timestamp")
@@ -303,8 +304,42 @@ def apply_dart_scores(discovery, dart_data, now=None, disclosure_data=None):
     for item in results:
         entry = score_map.get(str(item.get("ticker")))
         c = item.setdefault("components", {})
+        cache_entry = ((holdings_cache or {}).get("holdings") or {}).get(str(item.get("ticker")))
+        if entry is None and cache_entry:
+            entry = {
+                "ticker": str(item.get("ticker")),
+                "holdings_composition_type": cache_entry.get("composition_type"),
+                "holdings_full_list": cache_entry.get("full_list") is True,
+                "holdings_source": cache_entry.get("source"),
+                "holdings_as_of": cache_entry.get("as_of"),
+                "holdings_weight_source": cache_entry.get("weight_source"),
+                "holdings_weight_coverage_pct": cache_entry.get("weight_coverage_pct"),
+                "holdings": [],
+                "dart_applicable": True,
+            }
         signals = build_constituent_signal_summary(entry or {}, disclosure_data=disclosure_data)
         verified_holdings = bool(signals.get("verified"))
+        if verified_holdings and cache_entry:
+            mapping = (corp_map or {}).get("mapping", corp_map or {})
+            metric_map = {}
+            for metric in entry.get("holdings") or []:
+                if metric.get("corp_code"):
+                    metric_map[str(metric.get("corp_code"))] = metric
+                if metric.get("stock_code"):
+                    metric_map[str(metric.get("stock_code"))] = metric
+            full_holdings = []
+            for pair in cache_entry.get("items") or []:
+                if not isinstance(pair, (list, tuple)) or len(pair) < 2:
+                    continue
+                stock_code = str(pair[0]).zfill(6)
+                corp_info = mapping.get(stock_code) or {}
+                corp_code = str(corp_info.get("corp_code") or "")
+                metric = metric_map.get(corp_code) or metric_map.get(stock_code) or {}
+                full_holdings.append({**metric, "stock_code": stock_code,
+                    "corp_code": corp_code or None,
+                    "corp_name": metric.get("corp_name") or corp_info.get("corp_name") or (cache_entry.get("names") or {}).get(stock_code) or stock_code,
+                    "weight": pair[1]})
+            signals = build_constituent_signal_summary(entry or {}, disclosure_data=disclosure_data, full_holdings=full_holdings)
         valid = bool(fresh and entry and verified_holdings and entry.get("dart_applicable") is True
             and float(entry.get("dart_applicable_weight_pct") or 0) >= 30
             and _number(entry.get("coverage_pct")) is not None
@@ -338,9 +373,9 @@ def apply_dart_scores(discovery, dart_data, now=None, disclosure_data=None):
         "matched_etf_count": sum(1 for x in results if x.get("components", {}).get("smart_score_available"))}
 
 
-def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dart_data=None, disclosure_data=None):
+def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dart_data=None, disclosure_data=None, holdings_cache=None, corp_map=None):
     results = discovery.get("all_results") or discovery.get("top5") or []
-    results, dart_status = apply_dart_scores(discovery, dart_data or {}, now=now, disclosure_data=disclosure_data)
+    results, dart_status = apply_dart_scores(discovery, dart_data or {}, now=now, disclosure_data=disclosure_data, holdings_cache=holdings_cache, corp_map=corp_map)
     by_ticker = {str(x.get("ticker")): x for x in results if x.get("ticker")}
     held = {str(x.get("ticker")): x for x in (holdings or []) if x.get("ticker")}
     risk_score = _number((risk or {}).get("composite_score"))
@@ -509,9 +544,11 @@ def main():
     risk = load("data/risk_score.json", {})
     dart_data = load("data/dart_smart_scores.json", {})
     disclosure_data = load("data/constituent_disclosures.json", {})
+    holdings_cache = load("data/etf_holdings_cache.json", {"holdings": {}})
+    corp_map = load("data/dart_corp_map.json", {"mapping": {}})
     if not discovery:
         raise SystemExit("ETF 발굴 자료가 없어 투자 의견 생성을 중단합니다.")
-    result = build_investment_actions(discovery, portfolio, holdings, risk, dart_data=dart_data, disclosure_data=disclosure_data)
+    result = build_investment_actions(discovery, portfolio, holdings, risk, dart_data=dart_data, disclosure_data=disclosure_data, holdings_cache=holdings_cache, corp_map=corp_map)
     os.makedirs("data", exist_ok=True)
     tmp = "data/investment_actions.json.tmp"
     with open(tmp, "w", encoding="utf-8") as f:
