@@ -1,0 +1,74 @@
+name: DC Jarvis Daily Investment Data Pipeline
+
+on:
+  schedule:
+    - cron: "30 0 * * 1-5" # 평일 한국시간 09:30, 직전 완료 거래일 기준
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-investment-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+
+      - name: 파이썬 설치
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: ETF 일별 시세 캐시 복원
+        uses: actions/cache@v4
+        with:
+          path: .cache/etf_market_history
+          key: etf-market-history-v2-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            etf-market-history-v2-${{ runner.os }}-
+
+      - name: 패키지 설치
+        run: pip install -r requirements.txt
+
+      - name: 최신 거래일 데이터 수집·분석·판정
+        id: pipeline
+        env:
+          KRX_OPEN_API_KEY: ${{ secrets.KRX_OPEN_API_KEY }}
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+        run: python daily_data_pipeline.py
+
+      - name: 수집 결과 및 캐시 저장
+        if: always()
+        env:
+          PIPELINE_OUTCOME: ${{ steps.pipeline.outcome }}
+        run: |
+          git config user.name "dc-jarvis-bot"
+          git config user.email "actions@github.com"
+
+          if [ "$PIPELINE_OUTCOME" = "success" ]; then
+            git add -A -- data
+          else
+            for file in data/daily_data_pipeline.json data/etf_holdings_cache.json data/company_financial_cache.json data/holdings_refresh_state.json; do
+              if [ -f "$file" ]; then git add -A -- "$file"; fi
+            done
+          fi
+
+          if git diff --cached --quiet; then
+            echo "저장할 변경사항 없음"
+            exit 0
+          fi
+
+          git commit -m "Daily latest-market data, analysis and investment decisions"
+          git pull --no-rebase -X ours origin main
+          git push origin HEAD:main
