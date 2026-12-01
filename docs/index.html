@@ -369,7 +369,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-12-02-01"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-12-02-02"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -1437,6 +1437,17 @@ bottomNav?.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-tab]");
   if (!button) return;
   setActiveTab(button.dataset.tab, { pushHistory: true });
+});
+
+bottomNav?.addEventListener("keydown", (event) => {
+  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+  const buttons = [...bottomNav.querySelectorAll("button[data-tab]")];
+  const current = buttons.findIndex((button) => button.dataset.tab === document.querySelector("[data-tab-screen].active")?.dataset.tabScreen);
+  const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1
+    : (current + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
+  event.preventDefault();
+  buttons[next]?.focus();
+  if (buttons[next]) setActiveTab(buttons[next].dataset.tab, { pushHistory: true });
 });
 
 window.addEventListener("popstate", (event) => {
