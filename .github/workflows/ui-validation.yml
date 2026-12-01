@@ -79,6 +79,7 @@ jobs:
           grep -q '보유 현황 (참고정보)' docs/index.html
           grep -q 'holding_action_label' docs/index.html
           grep -q '자비스 판정:' docs/index.html
+          grep -q '매수금액 ${fmtNum(it.cost)}원' docs/index.html
           grep -q 'raw.replace(/^(\\d{4})(\\d{2})(\\d{2})$/' docs/index.html
           grep -q '시장 공통 DC 적격 유니버스' docs/index.html
           ! grep -q '미래에셋증권 DC 거래 가능 목록' docs/index.html
