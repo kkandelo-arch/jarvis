@@ -43,6 +43,11 @@ def validate_universe_payload(payload):
         return []
     if payload.get("status") != "confirmed" or not payload.get("as_of") or not payload.get("source"):
         return []
+    policy = payload.get("eligibility_policy") or {}
+    if (policy.get("inclusion_only") is not True
+            or policy.get("affects_investment_score") is not False
+            or policy.get("provider_specific_universes") is not False):
+        return []
 
     audit = payload.get("audit") or {}
     master_count = audit.get("krx_master_count")
