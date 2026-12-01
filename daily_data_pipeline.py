@@ -84,7 +84,7 @@ def main():
         if not os.environ.get("KRX_OPEN_API_KEY"):
             raise RuntimeError("KRX_OPEN_API_KEY secret is required for official KRX ETF data.")
         # DART is an optional secondary source; core ETF collection must run without it.
-        _run_step("ETF 전체목록 공식 기준일 갱신", "build_etf_master_list.py", status)
+        _run_step("KRX ETF 일별매매자료 기준일 갱신", "build_etf_master_list.py", status)
         # A configured secret is not proof of valid authentication. Mark it verified
         # only after the official KRX ETF endpoint returns a usable market snapshot.
         status["source_availability"]["krx_etf_daily"] = "authenticated"
