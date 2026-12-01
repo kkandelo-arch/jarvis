@@ -4,9 +4,9 @@
   "status": "unconfirmed",
   "as_of": null,
   "source": null,
-  "source_method": "KRX listed ETF master + current retirement-pension supervisory rules + product-structure verification; a public pension-ETF list is cross-check evidence only",
+  "source_method": "KRX Data Marketplace ETF 전종목 기본정보 + 현행 퇴직연금 법령·감독규정 + 운용사 공식 상품자료·공시 원문. KRX ETF 일별매매정보는 시세 보조자료이며 전체 상장 마스터로 사용하지 않음.",
   "etfs": [],
-  "note": "시장 공통 DC 적격 ETF 유니버스. KRX 전체 상장 ETF를 적격 목록으로 간주하지 않는다. 공개된 단일 사업자 목록은 교차검증 자료일 뿐이며 단독으로 공통 유니버스를 확정하지 않는다. 종목별 상품구조와 공식 근거 검증 완료 전까지 미확정 유지. 적격 여부는 투자점수·행동판정에 반영하지 않는다. 전체 KRX 마스터 종목의 분류기록과 종목별 법령·상품구조 근거가 모두 검증되기 전에는 분석 엔진이 유니버스를 로드하지 않는다. 리츠 ETF는 분석 유니버스에서 명시적으로 제외하며, 상품명 키워드가 아니라 공식 상품유형·기초지수·운용자료로 확인한 is_reit_etf 분류값을 사용한다.",
+  "note": "시장 공통 DC 적격 ETF 유니버스. KRX 전체 상장 ETF를 적격 목록으로 간주하지 않는다. 특정 증권사별 목록은 기준 원천·교차검증 원천으로 모두 사용하지 않는다. KRX 전종목 기본정보와 전체 모집단의 종목별 법령·상품구조 근거 검증 완료 전까지 미확정 유지. 적격 여부는 투자점수·행동판정에 반영하지 않는다. 리츠 ETF는 별도 사용자 정책으로 분석 유니버스에서 제외하며, 일부 리츠 편입만으로 일반 부동산·인프라·분산형 ETF를 리츠 ETF로 분류하지 않는다.",
   "eligibility_policy": {
     "inclusion_only": true,
     "affects_investment_score": false,
@@ -21,35 +21,47 @@
     "exclude_reit_etfs": true,
     "reit_etf_definition": "공식 상품분류·투자설명서·집합투자규약·기초지수 정보를 통해 리츠를 주된 투자대상으로 하는 ETF로 확인된 상품. 부동산 일반 ETF, 인프라 ETF 또는 분산형 ETF의 일부 리츠 편입만으로 리츠 ETF로 단정하지 않음.",
     "required_classification_fields": [
-      "is_reit_etf"
-    ]
+      "eligibility_status",
+      "eligibility_reason",
+      "product_fund_type",
+      "is_reit_etf",
+      "listing_status",
+      "listing_date",
+      "delisting_date",
+      "legal_sources",
+      "issuer_documents",
+      "as_of",
+      "checked_at"
+    ],
+    "legal_reit_separation": "is_reit_etf는 사용자 정책상 분석대상 제외 여부이며, 자본시장법상 부동산집합투자기구 분류 및 퇴직연금감독규정 적격성은 별도 product_fund_type/eligibility_status로 판정한다."
   },
   "legal_sources": [
     {
-      "title": "퇴직연금감독규정",
-      "effective_date": "2023-11-16",
-      "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000231486",
-      "note": "제11조 제2항의 DC/IRP 운용방법 제한을 ETF 상품구조와 대조"
+      "title": "근로자퇴직급여 보장법 시행령 제26조",
+      "effective_date": "2026-03-24",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=284693",
+      "note": "DC 적립금 운용방법 및 투자위험 관련 기준의 상위 근거"
     },
     {
-      "title": "퇴직연금감독규정시행세칙",
+      "title": "퇴직연금감독규정 제11조",
+      "effective_date": "2023-11-16",
+      "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000231486",
+      "note": "DC·IRP 투자 불가 운용방법 및 예외 요건을 ETF 법적 상품유형과 대조"
+    },
+    {
+      "title": "자본시장과 금융투자업에 관한 법률 제229조·제234조",
+      "effective_date": "2026-11-13",
+      "url": "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1026827187",
+      "note": "집합투자기구의 법적 유형 및 ETF(상장지수집합투자기구) 구조 확인"
+    },
+    {
+      "title": "퇴직연금감독규정시행세칙 제5조의2",
       "effective_date": "2026-04-01",
       "url": "https://www.law.go.kr/admRulLsInfoP.do?admRulSeq=2200000108661",
-      "note": "제5조의2 등 적격 집합투자증권 기준 확인"
+      "note": "해당 상품에 적용되는 경우 적격 집합투자증권 인정기준 확인"
     }
   ],
-  "cross_check_sources": [
-    {
-      "title": "한국투자증권 퇴직연금 매매가능 ETF/상장REITs 리스트",
-      "as_of": "2026-09-30",
-      "published_at": "2026-10-07",
-      "url": "https://securities.koreainvestment.com/pension/nwEtcinfo/Notice.jsp?cmd=A_NW_33030View&num=47729&subFlag=1",
-      "listed_etf_count": 1030,
-      "role": "single-provider public list used only as cross-check; not accepted as sole proof of common universe",
-      "attachment": "ETF_REITs_LIST_RP_260930.xlsx",
-      "attachment_parsed": false
-    }
-  ],
+  "cross_check_sources": [],
   "audit": {
     "krx_master_as_of": null,
     "krx_master_count": 0,
