@@ -10,9 +10,7 @@ on:
       - ".github/workflows/refresh_priority_etf_holdings.yml"
       - "data/holdings.json"
       - "data/holdings_refresh_state.json"
-  schedule:
-    - cron: "0 0 * * 1-5" # 평일 한국시간 09:00
-  workflow_dispatch: {}
+Remove overlapping priority holdings schedule in favor of daily pipeline  workflow_dispatch: {}
 
 permissions:
   contents: write
