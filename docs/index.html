@@ -1220,10 +1220,11 @@ async function loadDashboard() {
   }
  } catch (err) {
    document.getElementById("main").innerHTML = `
-     <div class="empty">
+     <div class="empty" id="portfolioSection">
        ⚠️ 데이터를 불러오지 못했습니다.<br>${err.message}<br><br>
        <button class="expand-btn" onclick="loadDashboard()">다시 시도</button>
      </div>`;
+   organizeDashboardScreens();
  }
 }
 
@@ -1396,6 +1397,7 @@ function setActiveTab(tabKey, options = {}) {
 function organizeDashboardScreens() {
   const main = document.getElementById("main");
   if (!main) return;
+  const selectedTab = document.querySelector("#bottomNav button.active[data-tab]")?.dataset.tab || "holdings";
   const definitions = [
     ["holdings", "보유현황"],
     ["decisions", "판단"],
@@ -1427,7 +1429,8 @@ function organizeDashboardScreens() {
     screens.get(key).appendChild(node);
   });
   main.replaceChildren(...definitions.map(([key]) => screens.get(key)));
-  setActiveTab("holdings", { scroll: false });
+  setActiveTab(selectedTab, { scroll: false });
+  history.replaceState({ jarvisTab: selectedTab }, "", `#tab=${selectedTab}`);
 }
 
 bottomNav?.addEventListener("click", (event) => {
