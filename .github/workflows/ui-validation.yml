@@ -93,6 +93,12 @@ jobs:
           grep -q '보유 ETF 판정' docs/index.html
           grep -q '추가매수 기록' docs/index.html
           grep -q '매도 기록' docs/index.html
+          grep -q 'return workerResult.value;' docs/index.html
+          grep -q 'waitForHoldingRemoval' docs/index.html
+          grep -q 'const saved = await waitForHolding(stock.ticker, qty);' docs/index.html
+          grep -q '추가매수 수량은 1 이상의 정수' docs/index.html
+          grep -q '매도 수량이 현재 보유수량' docs/index.html
+          grep -q '추가매수 후 보유수량 반영을 확인하지 못했습니다' docs/index.html
           grep -q '비중이 높다는 이유만으로 축소·매도하지 않으며' docs/index.html
           ! grep -q 'saveTargetWeightsBtn' docs/index.html
           ! grep -q 'saveInvestorProfileBtn' docs/index.html
