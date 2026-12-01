@@ -37,6 +37,12 @@ class TestDCEtfUniversePolicy(unittest.TestCase):
         self.assertFalse(self.master["listing_status_included"])
         self.assertIn("not the full listed ETF population", self.master["count_semantics"])
 
+    def test_official_krx_basic_info_and_delisted_finder_sources_are_recorded(self):
+        sources = {item["title"]: item for item in self.policy["krx_sources"]}
+        self.assertIn("KRX Data Marketplace - ETF 전종목 기본정보", sources)
+        self.assertIn("KRX ETF instrument finder", sources)
+        self.assertIn("finder_dataetfisu.jsp", sources["KRX ETF instrument finder"]["url"])
+
 
 if __name__ == "__main__":
     unittest.main()
