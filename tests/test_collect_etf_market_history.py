@@ -6,9 +6,13 @@ from collect_etf_market_history import build_manifest
 
 class CollectEtfMarketHistoryTests(unittest.TestCase):
     def test_manifest_is_all_krx_market_data_not_dc_eligibility(self):
+        class Index:
+            def max(self):
+                return datetime(2026, 12, 1)
+
         class Frame:
             empty = False
-            index = [datetime(2026, 12, 1)]
+            index = Index()
         master = {
             "date_used": "20261201",
             "etfs": [{"ticker": "111111"}, {"ticker": "222222"}],
