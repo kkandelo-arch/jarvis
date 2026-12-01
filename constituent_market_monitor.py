@@ -66,6 +66,17 @@ def verified_fund_holdings(entry):
     )
 
 
+def _normalize_market(value):
+    raw = str(value or "").upper()
+    if "KOSPI" in raw or "유가증권" in raw:
+        return "KOSPI"
+    if "KOSDAQ" in raw or "코스닥" in raw:
+        return "KOSDAQ"
+    if "KONEX" in raw or "코넥스" in raw:
+        return "KONEX"
+    return raw
+
+
 def build_constituent_queue(holdings_cache, stock_master):
     holdings = (holdings_cache or {}).get("holdings", holdings_cache or {})
     stocks = (stock_master or {}).get("stocks", [])
@@ -92,7 +103,7 @@ def build_constituent_queue(holdings_cache, stock_master):
                 "ticker": ticker,
                 "name": info.get("name") or names.get(ticker) or ticker,
                 "isin": str(info.get("isin") or "").strip(),
-                "market": str(info.get("market") or "").upper(),
+                "market": _normalize_market(info.get("market")),
                 "etf_weights": {},
             })
             row["etf_weights"][str(etf_ticker)] = weight_pct
@@ -252,7 +263,7 @@ def main():
     results = build_etf_market_signals(holdings_cache, stock_master, history)
     report = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "source_unavailable" if errors and not current else "success_with_warnings" if errors else "success",
+        "status": "source_unavailable" if errors and not current else "source_unavailable" if not current else "success_with_warnings" if errors else "success",
         "target_date": target_date, "verified_stock_count": len(queue),
         "current_quote_count": len(current), "errors": errors, "results": results,
         "investor_net_buy_status": "KRX 일별 시세 API에 외국인·기관 순매수 필드가 없어 별도 공식 수급원천 연결 전까지 미확보",
