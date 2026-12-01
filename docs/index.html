@@ -189,6 +189,9 @@
   .tab-screen{display:none;min-height:45vh}
   .tab-screen.active{display:block}
   .tab-screen:focus{outline:none}
+  .tab-screen-heading{padding:4px 2px 12px;margin-bottom:4px}
+  .tab-screen-heading h1{font-size:21px;line-height:1.25;margin:0 0 4px;font-weight:800;color:var(--text)}
+  .tab-screen-heading p{font-size:12px;line-height:1.45;margin:0;color:var(--text-sub)}
   #main{min-height:calc(100dvh - 150px)}
 
 
@@ -374,7 +377,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-12-02-07"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-12-02-08"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -903,7 +906,7 @@ async function loadDashboard() {
           </div>
         </div>
       `).join("");
-      html += `<div class="card">
+      html += `<div class="card" id="rebalanceSection">
         <p class="card-title">리밸런싱 검토 (${rebal.length}건) <span>${batchBadge(alerts.timestamp)}</span></p>
         ${rebalHtml}
       </div>`;
@@ -1126,7 +1129,7 @@ async function loadDashboard() {
       </div>`;
     }).join("");
 
-    html += `<div class="card">
+    html += `<div class="card" id="marketIndicesSection">
       <p class="card-title">시장 지수 &amp; 환율 (참고) <span>${batchBadge(risk.timestamp)}</span></p>
       <div style="font-size:11px;color:var(--text-sub);margin-bottom:4px">전일 종가 대비 등락률 (원달러환율은 상승=원화약세)</div>
       ${idxHtml}
@@ -1142,7 +1145,7 @@ async function loadDashboard() {
     const kospi = macroStatus("kospi", c.kospi_drawdown_pct?.raw);
     const asOf = (comp, fallback) => `<span style="font-size:10px;color:var(--text-sub);font-weight:400">(${comp?.as_of || fallback})</span>`;
 
-    html += `<div class="card">
+    html += `<div class="card" id="marketRiskSection">
       <p class="card-title">시장 위험도 (참고) <span>${batchBadge(risk.timestamp)}</span></p>
       <div class="risk-score">
         <span class="num">${risk.composite_score ?? "-"}</span>
@@ -1417,14 +1420,14 @@ function organizeDashboardScreens() {
   if (!main) return;
   const selectedTab = document.querySelector("#bottomNav button.active[data-tab]")?.dataset.tab || "holdings";
   const definitions = [
-    ["holdings", "보유현황"],
-    ["decisions", "판단"],
-    ["discovery", "발굴"],
-    ["watch", "감시"],
-    ["data", "데이터"],
+    ["holdings", "보유현황", "직접 관리하는 ETF 보유상태와 종목별 최신 판정"],
+    ["decisions", "판단", "보유 여부와 관계없이 ETF별 다섯 가지 행동판정과 근거"],
+    ["discovery", "발굴", "새로운 ETF 기회와 시장 환경을 함께 검토"],
+    ["watch", "감시", "보유·관심 ETF의 위기 신호와 확인이 필요한 변화"],
+    ["data", "데이터", "수집 기준일·자료 상태·최신성·누락 및 오류 확인"],
   ];
   const screens = new Map();
-  definitions.forEach(([key, label]) => {
+  definitions.forEach(([key, label, description]) => {
     const screen = document.createElement("section");
     screen.className = "tab-screen";
     screen.id = `screen-${key}`;
@@ -1432,6 +1435,10 @@ function organizeDashboardScreens() {
     screen.setAttribute("role", "tabpanel");
     screen.setAttribute("aria-label", label);
     screen.tabIndex = -1;
+    const heading = document.createElement("header");
+    heading.className = "tab-screen-heading";
+    heading.innerHTML = `<h1>${label}</h1><p>${description}</p>`;
+    screen.appendChild(heading);
     screens.set(key, screen);
   });
 
@@ -1441,8 +1448,8 @@ function organizeDashboardScreens() {
     let key = "data";
     if (id === "portfolioSection") key = "holdings";
     else if (["todayDecision", "companySignalsSection"].includes(id)) key = "decisions";
-    else if (id === "discoverySection" || content.includes("시장 지수 & 환율") || content.includes("시장 위험도 (참고)")) key = "discovery";
-    else if (["watchlistSection", "riskSection"].includes(id) || content.includes("리밸런싱 검토")) key = "watch";
+    else if (["discoverySection", "marketIndicesSection", "marketRiskSection"].includes(id)) key = "discovery";
+    else if (["watchlistSection", "riskSection", "rebalanceSection"].includes(id)) key = "watch";
     else if (id === "dataStatus" || content.includes("자동 수집 파이프라인") || content.includes("KRX CU 바스켓 구성수량 추적")) key = "data";
     screens.get(key).appendChild(node);
   });
