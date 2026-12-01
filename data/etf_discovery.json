@@ -1,7 +1,7 @@
 {
   "timestamp": "2026-12-02T00:00:00+09:00",
   "universe_status": "unconfirmed",
-  "universe_provider": "miraeasset",
+  "universe_scope": "market_wide_dc_eligible",
   "universe_account_type": "DC",
   "universe_as_of": null,
   "universe_source": null,
@@ -10,5 +10,5 @@
   "eligible_count": 0,
   "top5": [],
   "all_results": [],
-  "note": "미래에셋 DC 거래 가능 ETF의 최신 공식 목록이 확인되지 않아 분석 대상이 미확정입니다. KRX 전체 ETF나 과거 결과를 대체 표시하지 않습니다."
+  "note": "DC 공통 거래 가능 ETF의 최신 전체 목록이 아직 확인되지 않아 분석 대상이 미확정입니다. KRX 전체 상장 ETF를 적격 목록으로 간주하지 않습니다."
 }
