@@ -135,6 +135,11 @@ def main():
             _save_status(status)
 
         _run_step("편입자산 출처·커버리지 감사", "holdings_source_audit.py", status)
+        _run_step("검증된 국내 편입기업 주가·거래활동 분석", "constituent_market_monitor.py", status)
+        stock_market = _load("data/constituent_market_signals.json")
+        if stock_market.get("status") in {"source_unavailable", "stock_master_missing"} and stock_market.get("verified_stock_count", 0):
+            status["warnings"].append("검증된 편입기업의 국내 주가·거래활동 자료를 최신 기준일로 확보하지 못했습니다.")
+            _save_status(status)
         _run_step("DART·SEC 기업 재무 및 공시 기반 분석", "dart_smart_score.py", status)
         _run_step("실제 편입기업 주요공시 감시", "constituent_disclosure_monitor.py", status)
         _run_step("최종 투자 행동 의견 재생성", "investment_decisions.py", status)
