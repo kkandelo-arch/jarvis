@@ -1,0 +1,92 @@
+{
+  "generated_at": "2026-12-01",
+  "policy": "Only issuer-official source records; unknown as-of dates and partial visibility remain explicitly marked.",
+  "results": [
+    {
+      "ticker": "0207G0",
+      "name": "SOL 우주항공밸류체인",
+      "brand": "SOL",
+      "source_url": "https://www.soletf.co.kr/ko/fund/etf/211116?tabIndex=3",
+      "source_type": "ISSUER_OFFICIAL",
+      "composition_type": "ISSUER_OFFICIAL_COMPOSITION_PDF",
+      "as_of": null,
+      "full_list": false,
+      "row_count": 10,
+      "weight_coverage_pct": 100,
+      "status": "OFFICIAL_TABLE_VISIBLE_DATE_AND_FULLNESS_UNVERIFIED",
+      "rows": [
+        {
+          "rank": 1,
+          "name": "에이치브이엠",
+          "quantity": 916,
+          "evaluation_amount_krw": 57341600,
+          "weight_pct": 15.47
+        },
+        {
+          "rank": 2,
+          "name": "스피어",
+          "quantity": 2266,
+          "evaluation_amount_krw": 56989900,
+          "weight_pct": 15.38
+        },
+        {
+          "rank": 3,
+          "name": "인텔리안테크",
+          "quantity": 823,
+          "evaluation_amount_krw": 47898600,
+          "weight_pct": 12.92
+        },
+        {
+          "rank": 4,
+          "name": "쎄트렉아이",
+          "quantity": 567,
+          "evaluation_amount_krw": 47514600,
+          "weight_pct": 12.82
+        },
+        {
+          "rank": 5,
+          "name": "대주전자재료",
+          "quantity": 422,
+          "evaluation_amount_krw": 44352200,
+          "weight_pct": 11.97
+        },
+        {
+          "rank": 6,
+          "name": "RFHIC",
+          "quantity": 579,
+          "evaluation_amount_krw": 41919600,
+          "weight_pct": 11.31
+        },
+        {
+          "rank": 7,
+          "name": "한화시스템",
+          "quantity": 565,
+          "evaluation_amount_krw": 32770000,
+          "weight_pct": 8.84
+        },
+        {
+          "rank": 8,
+          "name": "알멕",
+          "quantity": 591,
+          "evaluation_amount_krw": 23758200,
+          "weight_pct": 6.41
+        },
+        {
+          "rank": 9,
+          "name": "세아베스틸지주",
+          "quantity": 323,
+          "evaluation_amount_krw": 11805650,
+          "weight_pct": 3.19
+        },
+        {
+          "rank": 10,
+          "name": "RF머티리얼즈",
+          "quantity": 169,
+          "evaluation_amount_krw": 5340400,
+          "weight_pct": 1.44
+        }
+      ],
+      "note": "공식 구성종목(PDF) 탭에서 확인한 표. 기준일이 페이지 텍스트에 노출되지 않았고 전체보기 확장 가능성이 있어 전체 목록/최신 기준일 검증 전까지 완전 데이터로 사용하지 않음."
+    }
+  ]
+}
