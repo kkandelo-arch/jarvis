@@ -92,14 +92,20 @@
   "krx_sources": [
     {
       "title": "KRX Data Marketplace - ETF 전종목 기본정보",
-      "url": "https://data.krx.co.kr/",
-      "role": "official full listed ETF population; obtain official export and listing/delisting fields",
+      "url": "https://data.krx.co.kr/?scrnId=02080511",
+      "role": "official ETF basic-information population; export and verify all available identity and listing fields",
+      "status": "identified_export_required"
+    },
+    {
+      "title": "KRX ETF instrument finder",
+      "url": "https://data.krx.co.kr/comm/finder/finder_dataetfisu.jsp",
+      "role": "official code/name finder with include-delisted option and delisting-date field",
       "status": "identified_export_required"
     },
     {
       "title": "KRX Open API - service list",
       "url": "https://openapi.krx.co.kr/contents/OPP/INFO/service/OPPINFO004.cmd",
-      "role": "currently confirms ETF daily trading information; ETF basic-information API not identified in service catalog",
+      "role": "currently confirms ETF daily trading information; not a replacement for ETF basic-information master",
       "status": "daily_trade_api_only"
     }
   ]
