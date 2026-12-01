@@ -377,7 +377,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-12-02-09"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-12-02-10"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -582,8 +582,10 @@ async function loadDashboard() {
   // 상단 상태줄 + 전체갱신 트리거
   if (health) {
     const marketChecks = (health.checks || []).filter(item => item.date_field);
+    const pipelineCompletedMs = pipelineStatus?.completed_at ? Date.parse(pipelineStatus.completed_at) : NaN;
+    const healthCheckedMs = health.timestamp ? Date.parse(health.timestamp) : NaN;
     const healthOutdated = Boolean(pipelineStatus?.completed_at && health.timestamp
-      && new Date(pipelineStatus.completed_at).getTime() > new Date(health.timestamp).getTime());
+      && (!Number.isFinite(pipelineCompletedMs) || !Number.isFinite(healthCheckedMs) || pipelineCompletedMs > healthCheckedMs));
     const stale = healthOutdated || marketChecks.some(item => !["normal", "ok", "fresh", "정상", "유니버스 미확정"].includes(String(item.status || "").toLowerCase()));
     const displayDate = value => {
       const raw = String(value ?? "-").trim();
