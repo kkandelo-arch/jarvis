@@ -9,7 +9,7 @@ on:
       - "requirements.txt"
       - "data/holdings.json"
       - "data/holdings_refresh_state.json"
-Remove overlapping priority holdings schedule in favor of daily pipeline  workflow_dispatch: {}
+  workflow_dispatch: {}
 
 permissions:
   contents: write
