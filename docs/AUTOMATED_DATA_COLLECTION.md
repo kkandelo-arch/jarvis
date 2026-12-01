@@ -94,3 +94,15 @@
 ## 7. 운영 원칙
 
 자동화는 데이터를 모으고 검증해 판단 근거를 갱신하는 역할이다. 데이터가 확보되지 않았다는 사실도 유효한 결과로 기록한다. 수집 편의 때문에 출처가 불분명한 크롤링, 비공식 엔드포인트, 임의 보간을 사용하지 않는다.
+
+
+### KRX 투자자별 거래실적 추가 확인 (2026-12-02)
+
+- KRX Data Marketplace의 증권상품 데이터 상품 목록은 ETF·ETN·ELW의 투자자 유형별 거래실적을 1분·10분·일별로 제공한다고 명시한다. 이는 ETF 일별매매정보와 별도 상품이다.
+- KRX 통계 화면에는 ETF 메뉴 아래 '투자자별 거래실적'과 '투자자별 거래실적(개별종목)'이 별도로 존재한다. 개별종목 화면에는 종목 선택, 기간별 조회, 투자자 유형별 매도·매수·순매수의 거래량·거래대금 항목이 표시된다.
+- 현재 공개된 KRX Open API 서비스 목록에서 확인되는 ETF API는 ETF 일별매매정보이며, 위 투자자별 거래실적 데이터 상품의 동일한 Open API 엔드포인트·인증·자동 다운로드 계약은 확인되지 않았다.
+- 따라서 현 단계에서는 화면/데이터 상품의 존재와 실제 자동 수집 가능성을 분리한다. 가격표, 과거 데이터 제공기간, 이용신청·승인, API 또는 파일 전달 방식, 개인 비상업적 분석의 저장·재사용 조건이 확인되기 전까지 수집 어댑터를 구현하거나 유료 구매하지 않는다.
+- 공식 확인 경로:
+  - https://data.krx.co.kr/contents/MDC/DATA/datasale/index.cmd?prodType=EP&viewNm=dataProdList
+  - https://data.krx.co.kr/contents/MDC/MDI/outerLoader/index.cmd?screenId=MDCSTAT023
+  - https://openapi.krx.co.kr/contents/OPP/INFO/service/OPPINFO004.cmd
