@@ -102,6 +102,11 @@ def main():
             status["warnings"].append(
                 "DC 공통 적격 ETF 목록이 미확정입니다. 전체 KRX ETF 시장데이터만 수집하고 DC 적격 판정·투자판단은 실행하지 않았습니다."
             )
+            status["skipped_steps"].extend([
+                "시장 위험지표 및 DC 적격 ETF별 분석 (유니버스 미확정)",
+                "구성기업 보조자료·DART 분석 (DC 적격 ETF 분석 대기)",
+                "ETF별 투자 행동 의견 생성 (유니버스 미확정)",
+            ])
             status["status"] = "success_with_warnings"
             status["current_step"] = None
             status["completed_at"] = _now()
