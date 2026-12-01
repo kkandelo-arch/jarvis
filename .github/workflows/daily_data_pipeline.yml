@@ -32,6 +32,7 @@ jobs:
           key: etf-market-history-v2-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
             etf-market-history-v2-${{ runner.os }}-
+            etf-market-history-v1-
 
       - name: 패키지 설치
         run: pip install -r requirements.txt
