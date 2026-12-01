@@ -116,6 +116,17 @@ def main():
             status["completed_at"] = _now()
             status["updated_at"] = status["completed_at"]
             _save_status(status)
+            # Even when the DC universe is unconfirmed, refresh the health report.
+            # Its discovery status is recorded as informational, not as a stale feed.
+            try:
+                _run_step("최종 데이터 기준일 자가검증", "system_health.py", status)
+                health = _load("data/system_health.json")
+                status["data_dates"]["health_expected_trading_day"] = health.get("expected_trading_day")
+            except Exception as health_error:
+                status["warnings"].append(f"최종 자가검증 실패: {type(health_error).__name__}: {str(health_error)[:250]}")
+            status["current_step"] = None
+            status["updated_at"] = _now()
+            _save_status(status)
             print(json.dumps(status, ensure_ascii=False, indent=2))
             return
 
