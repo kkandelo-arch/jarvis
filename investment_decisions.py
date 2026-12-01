@@ -32,7 +32,7 @@ def _number(value):
         return None
 
 
-def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=None):
+def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=None, market_signal=None):
     """검증된 실제 펀드 보유내역과 기업별 DART 실적·주요공시를 편입비중 가중 집계."""
     entry = entry or {}
     valid_types = {"FUND_HOLDINGS", "ACTUAL_FUND_HOLDINGS", "OFFICIAL_FUND_HOLDINGS", "ISSUER_HOLDINGS"}
@@ -50,14 +50,16 @@ def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=
             "as_of": as_of, "risk_weight_pct": None, "opportunity_weight_pct": None,
             "analyzed_weight_pct": 0, "scored_company_count": 0, "risk_companies": [],
             "opportunity_companies": [], "disclosure_items": [],
-            "disclosure_status": "실제 편입자료 검증 후 공시 수집"}
+            "disclosure_status": "실제 편입자료 검증 후 공시 수집",
+            "stock_market_signals": {"status": "실제 편입자료 검증 후 수집"}}
     if entry.get("dart_applicable") is False:
         return {"verified": True, "not_applicable": True, "status": "기업 실적 분석 비적용",
             "reason": "검증된 기초자산은 확인됐으나 기업 재무분석 대상 자산이 아닙니다.",
             "as_of": as_of, "risk_weight_pct": 0, "opportunity_weight_pct": 0,
             "analyzed_weight_pct": 0, "scored_company_count": 0, "risk_companies": [],
             "opportunity_companies": [], "disclosure_items": [],
-            "disclosure_status": "기업 공시 분석 비적용"}
+            "disclosure_status": "기업 공시 분석 비적용",
+            "stock_market_signals": {"status": "기초자산 유형별 별도 지표 필요"}}
 
     disclosure_map = {str(x.get("corp_code")): x.get("disclosures", [])
         for x in (disclosure_data or {}).get("companies", []) if x.get("corp_code")}
@@ -166,7 +168,9 @@ def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=
         "constituent_company_count": len(companies) if full_holdings is not None else entry.get("holdings_count"),
         "disclosure_coverage_pct": disclosure_coverage_pct,
         "disclosure_items": sorted(disclosure_items, key=lambda x: (x.get("rcept_dt") or "", x["weight_pct"]), reverse=True)[:10],
-        "disclosure_status": disclosure_status}
+        "disclosure_status": disclosure_status,
+        "stock_market_signals": market_signal or {"status": "국내 편입기업 주가·거래활동 자료 수집 대기",
+            "investor_net_buy_status": "외국인·기관 순매수 원천 미연결"}}
 
 
 def calculate_opportunity(item):
@@ -300,7 +304,7 @@ def classify_action(item, is_holding, market_risk_score):
     return {**holding, "opportunity_action": opportunity["action"],
             "opportunity_reason": opportunity["reason"]}
 
-def apply_dart_scores(discovery, dart_data, now=None, disclosure_data=None, holdings_cache=None, corp_map=None):
+def apply_dart_scores(discovery, dart_data, now=None, disclosure_data=None, holdings_cache=None, corp_map=None, market_data=None):
     """DART 점수를 구성종목 커버리지와 자료 신선도 검증 후 ETF에 결합."""
     results = discovery.get("all_results") or discovery.get("top5") or []
     stamp = (dart_data or {}).get("timestamp")
@@ -316,6 +320,7 @@ def apply_dart_scores(discovery, dart_data, now=None, disclosure_data=None, hold
     except (TypeError, ValueError):
         fresh = False
     score_map = {str(x.get("ticker")): x for x in (dart_data or {}).get("results", []) if x.get("ticker")}
+    market_map = (market_data or {}).get("results", {})
     for item in results:
         entry = score_map.get(str(item.get("ticker")))
         c = item.setdefault("components", {})
@@ -332,7 +337,8 @@ def apply_dart_scores(discovery, dart_data, now=None, disclosure_data=None, hold
                 "holdings": [],
                 "dart_applicable": True,
             }
-        signals = build_constituent_signal_summary(entry or {}, disclosure_data=disclosure_data)
+        market_signal = market_map.get(str(item.get("ticker")))
+        signals = build_constituent_signal_summary(entry or {}, disclosure_data=disclosure_data, market_signal=market_signal)
         verified_holdings = bool(signals.get("verified"))
         if verified_holdings and cache_entry:
             mapping = (corp_map or {}).get("mapping", corp_map or {})
@@ -354,7 +360,7 @@ def apply_dart_scores(discovery, dart_data, now=None, disclosure_data=None, hold
                     "corp_code": corp_code or None,
                     "corp_name": metric.get("corp_name") or corp_info.get("corp_name") or (cache_entry.get("names") or {}).get(stock_code) or stock_code,
                     "weight": pair[1]})
-            signals = build_constituent_signal_summary(entry or {}, disclosure_data=disclosure_data, full_holdings=full_holdings)
+            signals = build_constituent_signal_summary(entry or {}, disclosure_data=disclosure_data, full_holdings=full_holdings, market_signal=market_signal)
         valid = bool(fresh and entry and verified_holdings and entry.get("dart_applicable") is True
             and float(entry.get("dart_applicable_weight_pct") or 0) >= 30
             and _number(entry.get("coverage_pct")) is not None
@@ -388,9 +394,9 @@ def apply_dart_scores(discovery, dart_data, now=None, disclosure_data=None, hold
         "matched_etf_count": sum(1 for x in results if x.get("components", {}).get("smart_score_available"))}
 
 
-def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dart_data=None, disclosure_data=None, holdings_cache=None, corp_map=None):
+def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dart_data=None, disclosure_data=None, holdings_cache=None, corp_map=None, market_data=None):
     results = discovery.get("all_results") or discovery.get("top5") or []
-    results, dart_status = apply_dart_scores(discovery, dart_data or {}, now=now, disclosure_data=disclosure_data, holdings_cache=holdings_cache, corp_map=corp_map)
+    results, dart_status = apply_dart_scores(discovery, dart_data or {}, now=now, disclosure_data=disclosure_data, holdings_cache=holdings_cache, corp_map=corp_map, market_data=market_data)
     by_ticker = {str(x.get("ticker")): x for x in results if x.get("ticker")}
     held = {str(x.get("ticker")): x for x in (holdings or []) if x.get("ticker")}
     risk_score = _number((risk or {}).get("composite_score"))
@@ -559,11 +565,12 @@ def main():
     risk = load("data/risk_score.json", {})
     dart_data = load("data/dart_smart_scores.json", {})
     disclosure_data = load("data/constituent_disclosures.json", {})
+    market_data = load("data/constituent_market_signals.json", {})
     holdings_cache = load("data/etf_holdings_cache.json", {"holdings": {}})
     corp_map = load("data/dart_corp_map.json", {"mapping": {}})
     if not discovery:
         raise SystemExit("ETF 발굴 자료가 없어 투자 의견 생성을 중단합니다.")
-    result = build_investment_actions(discovery, portfolio, holdings, risk, dart_data=dart_data, disclosure_data=disclosure_data, holdings_cache=holdings_cache, corp_map=corp_map)
+    result = build_investment_actions(discovery, portfolio, holdings, risk, dart_data=dart_data, disclosure_data=disclosure_data, holdings_cache=holdings_cache, corp_map=corp_map, market_data=market_data)
     os.makedirs("data", exist_ok=True)
     tmp = "data/investment_actions.json.tmp"
     with open(tmp, "w", encoding="utf-8") as f:
