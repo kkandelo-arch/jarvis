@@ -7,9 +7,7 @@ on:
     paths:
       - "risk_score.py"
       - ".github/workflows/risk_score.yml"
-  schedule:
-    - cron: "0 0,4,8 * * *"   # 하루 3회 (UTC 기준, 한국시간 09:00 / 13:00 / 17:00)
-  workflow_dispatch: {}         # "Run workflow" 버튼으로 수동 실행도 가능
+Remove overlapping risk score schedule in favor of daily pipeline  workflow_dispatch: {}         # "Run workflow" 버튼으로 수동 실행도 가능
 
 permissions:
   contents: write
