@@ -54,7 +54,16 @@ KRX Data Marketplace는 ETF 메뉴에 '전종목 기본정보', '개별종목 �
 - 공식 목록: https://www.data.go.kr/data/15094775/openapi.do
 - 서비스 URL: https://apis.data.go.kr/1160100/GetKrxListedInfoService_V2
 
-## 3. 현재 판정 정책
+## 3. 리츠 ETF 제외 정책 (2026-12-02 사용자 결정)
+
+- 리츠 ETF는 DC 공통 분석 유니버스에서 제외한다. 이는 투자점수 감점이나 매도 신호가 아니라 분석대상 편입 단계의 제외다.
+- 종목명에 '리츠' 또는 'REIT'가 포함되는지 여부만으로 자동 분류하지 않는다. 공식 상품분류, 투자설명서·집합투자규약, 기초지수 및 운용사의 상품 설명을 근거로 `is_reit_etf`를 종목별 `true/false`로 기록한다.
+- `is_reit_etf=true`인 종목은 반드시 `ineligible`로 분류하고 `etfs` 분석목록에 포함하지 않는다. 이 규칙을 어긴 유니버스는 fail-closed로 로드를 거부한다.
+- 부동산 일반 ETF, 인프라 ETF, 또는 분산형 ETF가 일부 리츠를 보유한다는 이유만으로 리츠 ETF로 분류하지 않는다. 리츠가 주된 투자대상인 상품인지 공식 자료로 판단한다.
+- 전체 분류 감사에는 `excluded_reit_etf_count`를 별도 집계한다. 리츠 ETF 제외 수를 전체 KRX ETF 수와 eligible/ineligible 집계에서 누락하지 않는다.
+- 이 제외정책은 계좌별 한도·증권사별 거래 가능 여부와 무관하며, DC 적격 점수 또는 ETF 투자판정 점수에 영향을 주지 않는다.
+
+## 4. 현재 판정 정책
 
 | 상태 | 의미 | 유니버스 편입 |
 |---|---|---|
@@ -72,7 +81,7 @@ KRX Data Marketplace는 ETF 메뉴에 '전종목 기본정보', '개별종목 �
 - 종목별 `eligibility_evidence`: legal_source_url, legal_article, legal_effective_date, product_structure_source_url, product_structure_as_of, checked_at
 - 교차검증: cross_check_source, cross_check_as_of, confidence, unresolved_questions
 
-## 4. 자동 판정 금지 규칙
+## 5. 자동 판정 금지 규칙
 
 - KRX 전체 상장 ETF라는 사실만으로 DC 적격으로 판정하지 않는다.
 - ETF 이름·브랜드·기초지수명 키워드만으로 적격 또는 부적격을 확정하지 않는다.
@@ -81,7 +90,7 @@ KRX Data Marketplace는 ETF 메뉴에 '전종목 기본정보', '개별종목 �
 - 해외상장 ETF는 현재 KRX 국내 상장 ETF 마스터의 범위 밖이다. 국내 상장 ETF가 해외자산을 편입한다는 이유로 해외상장 ETF로 오분류하지 않는다.
 - 70% 위험자산 한도, 안전자산 편입, 계좌별 주문가능 여부는 ETF 유니버스 적격성 또는 투자판단 점수로 취급하지 않는다.
 
-## 5. 다음 기술 작업
+## 6. 다음 기술 작업
 
 1. KRX 공식 ETF 기본정보/API에서 ETF별 상품구조를 설명할 필드를 확인한다.
 2. KRX 전체 상장 ETF 1,191개와 공개 교차검증 목록의 종목코드를 정규화해 차이를 계산한다.
@@ -89,7 +98,7 @@ KRX Data Marketplace는 ETF 메뉴에 '전종목 기본정보', '개별종목 �
 4. 법령 제한유형별로 공식 상품정보를 연결하고, 불명확한 종목은 review_required로 둔다.
 5. 전체 종목코드 커버리지와 차이 원인을 문서화한 뒤에만 유니버스를 확정한다.
 
-## 6. 출처 확인 메모
+## 7. 출처 확인 메모
 
 2026-12-02 웹 확인 결과:
 - 국가법령정보센터 퇴직연금감독규정: [시행 2023.11.16.] 본문이 현재 노출됨.
@@ -99,7 +108,7 @@ KRX Data Marketplace는 ETF 메뉴에 '전종목 기본정보', '개별종목 �
 - KRX Data Marketplace 메뉴에는 ETF 전종목 기본정보·개별종목 종합정보·ETF 상세검색이 존재한다. 다만 이를 제공하는 별도 KRX Open API는 현재 서비스 목록에서 확인하지 못했다. KRX ETP 모바일 화면은 현재 웹 자동열람에서 403으로 차단되어, 개별 종목 데이터의 필드 전체와 일괄 다운로드 가능 여부는 아직 검증하지 못했다.
 
 
-## 7. 분석엔진 유니버스 fail-closed 검증
+## 8. 분석엔진 유니버스 fail-closed 검증
 
 2026-12-02 코드 변경:
 - `etf_discovery.load_universe()`가 단순 `tradable=true`만으로 유니버스를 받아들이지 않도록 강화했다.
@@ -126,3 +135,13 @@ KRX Data Marketplace는 ETF 메뉴에 '전종목 기본정보', '개별종목 �
 - 목록 ID 15094775에서 단축코드·ISIN·시장구분·종목명·법인명 등의 식별 필드와 무료 REST API, 개발단계 자동승인, 개발계정 10,000회 트래픽 안내를 확인했다.
 - ETF 상품구조나 DC 적격성 판정 필드가 아니므로 적격성 원천으로는 불충분하다.
 - 공공누리 제4유형(출처표시·비상업적 이용·변경금지) 및 별도 serviceKey 필요 조건 때문에, 별도 키 등록이나 가공 데이터 저장·재배포 조건 확인 전까지 연결하지 않는다.
+
+
+## 9. 2026-12-02 추가 구현 및 테스트 기록
+
+- `etf_discovery.validate_universe_payload()`에 `exclude_reit_etfs=true` 정책 확인을 추가했다.
+- 모든 KRX ETF 분류기록에 `is_reit_etf` 명시를 요구하고, 리츠 ETF가 eligible로 분류되면 전체 유니버스 로드를 거부한다.
+- 분석목록(`etfs`)에 리츠 ETF가 포함되거나 리츠 여부가 누락된 경우에도 로드를 거부한다.
+- `tests/test_dc_etf_universe.py`에 정상 제외, 리츠 ETF의 eligible 오분류 차단, 리츠 분류 누락 차단, 실제 loader 반환 목록 검증을 추가했다.
+- 기존 `tests/test_etf_discovery_universe.py`는 과거의 단순 tradable 목록 구조를 사용해 최신 fail-closed 스키마와 충돌했으므로, 감사 완료 스키마 기반으로 갱신했다.
+- 리츠 ETF 여부는 이름 키워드 자동판정이 아니라 공식 상품자료를 근거로 한 명시적 분류다. 현재 유니버스는 여전히 `unconfirmed`이며, 종목별 리츠 여부를 포함한 전체 분류는 XLSX 및 KRX 상품자료 확보 후 수행한다.
