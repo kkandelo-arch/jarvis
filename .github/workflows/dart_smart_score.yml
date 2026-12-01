@@ -13,7 +13,7 @@ on:
       - "krx_etf_holdings.py"
       - "holdings_source_audit.py"
       - "requirements.txt"
-Remove standalone DART schedule; central daily pipeline owns refresh  workflow_dispatch: {}
+  workflow_dispatch: {}
   workflow_run:
     workflows:
       - "DC 자비스 ETF 발굴"
