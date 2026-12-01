@@ -1,0 +1,48 @@
+name: ETFro full-universe holdings refresh
+
+on:
+  schedule:
+    - cron: "0 8 * * 1-5" # 17:00 KST, after provider's 16:15 refresh
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Limit number of ETFs for a controlled test (0 = all)"
+        required: false
+        default: "0"
+      tickers:
+        description: "Optional comma-separated ETF codes"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: etfro-holdings-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate collector
+        run: |
+          python -m py_compile collect_etfro_holdings.py
+          python -m unittest tests.test_etfro_holdings -v
+      - name: Collect ETFro holdings for KRX ETF master
+        run: |
+          python collect_etfro_holdings.py --workers 8 --limit "${{ inputs.limit || '0' }}" --tickers "${{ inputs.tickers || '' }}"
+      - name: Save full-universe snapshot
+        run: |
+          git config user.name "dc-jarvis-bot"
+          git config user.email "actions@github.com"
+          git add data/etfro_holdings.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh ETFro full-universe holdings"
+          git pull --no-rebase -X ours origin main
+          git push origin HEAD:main
