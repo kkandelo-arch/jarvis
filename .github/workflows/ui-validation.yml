@@ -11,6 +11,10 @@ on:
     paths:
       - "docs/index.html"
       - "docs/sw.js"
+      - "data/dc_etf_universe.json"
+      - "data/etf_master_list.json"
+      - "docs/DC_ETF_UNIVERSE_METHOD.md"
+      - "build_etf_master_list.py"
       - ".github/workflows/ui-validation.yml"
   pull_request:
     branches:
