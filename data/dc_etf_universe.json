@@ -6,7 +6,7 @@
   "source": null,
   "source_method": "KRX listed ETF master + current retirement-pension supervisory rules + product-structure verification; a public pension-ETF list is cross-check evidence only",
   "etfs": [],
-  "note": "시장 공통 DC 적격 ETF 유니버스. KRX 전체 상장 ETF를 적격 목록으로 간주하지 않는다. 공개된 단일 사업자 목록은 교차검증 자료일 뿐이며 단독으로 공통 유니버스를 확정하지 않는다. 종목별 상품구조와 공식 근거 검증 완료 전까지 미확정 유지. 적격 여부는 투자점수·행동판정에 반영하지 않는다.",
+  "note": "시장 공통 DC 적격 ETF 유니버스. KRX 전체 상장 ETF를 적격 목록으로 간주하지 않는다. 공개된 단일 사업자 목록은 교차검증 자료일 뿐이며 단독으로 공통 유니버스를 확정하지 않는다. 종목별 상품구조와 공식 근거 검증 완료 전까지 미확정 유지. 적격 여부는 투자점수·행동판정에 반영하지 않는다. 전체 KRX 마스터 종목의 분류기록과 종목별 법령·상품구조 근거가 모두 검증되기 전에는 분석 엔진이 유니버스를 로드하지 않는다.",
   "eligibility_policy": {
     "inclusion_only": true,
     "affects_investment_score": false,
@@ -44,5 +44,14 @@
       "attachment": "ETF_REITs_LIST_RP_260930.xlsx",
       "attachment_parsed": false
     }
-  ]
+  ],
+  "audit": {
+    "krx_master_as_of": null,
+    "krx_master_count": 0,
+    "classified_count": 0,
+    "eligible_count": 0,
+    "ineligible_count": 0,
+    "review_required_count": 0
+  },
+  "classification_records": []
 }
