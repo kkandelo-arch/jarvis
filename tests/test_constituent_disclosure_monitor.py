@@ -2,7 +2,7 @@ import unittest
 from datetime import date
 from constituent_disclosure_monitor import (
     build_company_queue, classify_disclosure_title, fetch_company_disclosures,
-    verified_etf_holdings,
+    verified_etf_holdings, holdings_mapping_coverage,
 )
 
 
@@ -37,6 +37,16 @@ class ConstituentDisclosureTests(unittest.TestCase):
         self.assertEqual(len(queue), 1)
         self.assertEqual(queue[0]["corp_code"], "00123456")
         self.assertTrue(queue[0]["priority_holding"])
+
+    def test_dart_company_mapping_coverage_is_reported(self):
+        valid = self.valid_etf()
+        stats = holdings_mapping_coverage(
+            {"holdings": {"123456": valid}},
+            {"mapping": {"005930": {"corp_code": "00123456", "corp_name": "삼성전자"}}}
+        )
+        self.assertEqual(stats["verified_etf_count"], 1)
+        self.assertEqual(stats["verified_constituent_rows"], 1)
+        self.assertEqual(stats["dart_mapping_coverage_pct"], 100)
 
     def test_risk_disclosure_titles_are_triaged(self):
         result = classify_disclosure_title("횡령·배임 혐의 발생")
