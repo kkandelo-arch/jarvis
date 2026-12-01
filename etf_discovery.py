@@ -422,8 +422,33 @@ def main():
     confidence_map = load_backtest_confidence()
     smart_score_map = load_smart_scores()
     universe = load_universe()
+    try:
+        with open("data/miraeasset_dc_etf_universe.json", "r", encoding="utf-8") as f:
+            universe_meta = json.load(f)
+    except Exception:
+        universe_meta = {}
+
     if not universe:
-        raise SystemExit("[중단] ETF 발굴 대상이 없습니다. 기존 발굴 결과는 보존합니다.")
+        # 거래 가능 유니버스가 미확정이면 과거 KRX 전체 ETF 결과를 남겨
+        # DC 거래 가능 ETF 결과처럼 보이게 하지 않는다.
+        blocked_output = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "universe_status": "unconfirmed",
+            "universe_provider": "miraeasset",
+            "universe_account_type": "DC",
+            "universe_as_of": universe_meta.get("as_of"),
+            "universe_source": universe_meta.get("source"),
+            "universe_count": 0,
+            "scanned_count": 0,
+            "eligible_count": 0,
+            "top5": [],
+            "all_results": [],
+            "note": "미래에셋 DC 거래 가능 ETF의 최신 공식 목록이 확인되지 않아 분석을 중단했습니다. KRX 전체 ETF나 과거 결과를 대체 표시하지 않습니다.",
+        }
+        os.makedirs("data", exist_ok=True)
+        with open("data/etf_discovery.json", "w", encoding="utf-8") as f:
+            json.dump(blocked_output, f, ensure_ascii=False, indent=2)
+        raise SystemExit("[중단] 미래에셋 DC 거래 가능 ETF 유니버스가 미확정입니다.")
     print(f"[디버그] 총 스캔 대상 {len(universe)}개")
 
     market_history = load_etf_market_history([ticker for ticker, _, _ in universe])
@@ -571,6 +596,12 @@ def main():
 
     output = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
+        "universe_status": "confirmed",
+        "universe_provider": "miraeasset",
+        "universe_account_type": "DC",
+        "universe_as_of": universe_meta.get("as_of"),
+        "universe_source": universe_meta.get("source"),
+        "universe_count": len(universe),
         "market_data_as_of": market_data_as_of,
         "market_data_source": "KRX Open API etf_bydd_trd",
         "market_data_latest_date_ticker_count": latest_date_ticker_count,
