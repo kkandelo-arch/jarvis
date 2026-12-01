@@ -20,11 +20,18 @@ def build_manifest(master, histories, now=None):
     if len(target_date) == 8 and target_date.isdigit():
         target_date = f"{target_date[:4]}-{target_date[4:6]}-{target_date[6:]}"
     latest_dates = {}
+    start_dates = {}
+    row_counts = {}
     for ticker, frame in histories.items():
         if frame is not None and not frame.empty:
-            latest_dates[str(ticker)] = str(frame.index.max().date())
+            key = str(ticker)
+            latest_dates[key] = str(frame.index.max().date())
+            start_dates[key] = str(frame.index.min().date())
+            row_counts[key] = int(len(frame))
     matched = sum(1 for value in latest_dates.values() if value == target_date)
     coverage = round(matched / len(etfs) * 100, 2) if etfs else 0.0
+    row_values = list(row_counts.values())
+    start_values = list(start_dates.values())
     return {
         "timestamp": (now or datetime.now(timezone.utc)).isoformat(),
         "source": "KRX Open API etf_bydd_trd",
@@ -34,11 +41,18 @@ def build_manifest(master, histories, now=None):
         "listed_etf_count": len(etfs),
         "history_lookback_calendar_days": LOOKBACK_DAYS,
         "history_ticker_count": len(latest_dates),
+        "history_start_date_earliest": min(start_values) if start_values else None,
+        "history_start_date_latest": max(start_values) if start_values else None,
+        "history_row_count_min": min(row_values) if row_values else 0,
+        "history_row_count_median": sorted(row_values)[len(row_values) // 2] if row_values else 0,
+        "history_row_count_max": max(row_values) if row_values else 0,
         "latest_market_date_coverage_pct": coverage,
         "latest_market_date_matched_count": matched,
         "latest_market_date_missing_count": max(0, len(etfs) - matched),
         "status": "normal" if coverage >= 95 else "partial",
         "latest_date_by_ticker": latest_dates,
+        "history_start_date_by_ticker": start_dates,
+        "history_row_count_by_ticker": row_counts,
         "note": "전체 상장 ETF의 원시 시장데이터 사전수집 결과이며 DC 거래 적격 여부를 의미하지 않습니다.",
     }
 
@@ -60,7 +74,8 @@ def main():
     tmp = MANIFEST_PATH.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(tmp, MANIFEST_PATH)
-    print(json.dumps({k: v for k, v in manifest.items() if k != "latest_date_by_ticker"},
+    print(json.dumps({k: v for k, v in manifest.items()
+                      if k not in {"latest_date_by_ticker", "history_start_date_by_ticker", "history_row_count_by_ticker"}},
                      ensure_ascii=False, indent=2))
 
 
