@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-01T13:10:28.267923+00:00",
+  "timestamp": "2026-12-01T13:30:52.856304+00:00",
   "engine_version": "1.4",
   "market_risk_score": 44.0,
   "market_risk_is_separate_from_opportunity": true,
@@ -95,6 +95,7 @@
       "opportunity_action": "신규 투자 제외",
       "opportunity_reason": "현재 지표 조합에서 신규 투자 매력이 낮습니다.",
       "action": "보유 유지",
+      "action_label": "계속 보유",
       "reason": "현재 종목 자체의 투자 논리가 훼손됐다는 복합 신호가 확인되지 않았습니다. 보유 비중만으로 축소하지 않습니다. 다만 NAV 프리미엄 2.76%로 추가매수 가격은 주의가 필요합니다."
     },
     {
@@ -124,6 +125,7 @@
       "opportunity_action": "매수 대기",
       "opportunity_reason": "관심을 유지하되 추세·ETF 설정/환매 흐름의 추가 확인이 필요합니다.",
       "action": "보유 유지",
+      "action_label": "계속 보유",
       "reason": "현재 종목 자체의 투자 논리가 훼손됐다는 복합 신호가 확인되지 않았습니다. 보유 비중만으로 축소하지 않습니다."
     },
     {
