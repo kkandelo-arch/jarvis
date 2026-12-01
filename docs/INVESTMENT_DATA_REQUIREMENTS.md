@@ -522,3 +522,9 @@ ETF별로 최소한 다음 상태를 기록하고, 이 매트릭스가 보완 �
 - 일일 파이프라인은 출처 감사 후 개별 편입기업 가격·거래활동 감시를 실행하고, ETF별 결과를 DART 실적·공시 신호와 함께 투자판정 카드에 연결한다. 이력 부족 또는 종목마스터 미확보 시 자료 축적/수집 대기 상태를 명시한다.
 
 - 투자자별 수급 원천 조사 결과: KRX Data Marketplace의 '투자자별 거래실적(개별종목)' 화면은 개별 주식의 기관·기타법인·개인·외국인 매수·매도·순매수 거래량/거래대금을 조회할 수 있다. 그러나 KRX 홈페이지 이용약관 제10조는 자동화 수단을 이용한 무단 정보 수집·복제·배포를 금지하고, 제12조는 사전 허락 없는 복사·복제·전송을 금지한다. 따라서 이 웹 화면을 스크래핑해 자동 수집하지 않는다. KRX가 별도 공식 API를 제공하거나 자동 이용에 대한 명시적 허가를 확인한 경우에만 연결한다. 그 전까지 투자자별 순매수는 미확보로 표시하고, KRX Open API의 가격·거래량·거래대금과 혼동하지 않는다. 근거: KRX 개별종목 투자자별 거래실적(https://data.krx.co.kr/contents/MDC/MDI/outerLoader/index.cmd?screenId=MDCSTAT023), KRX 홈페이지 이용약관(https://data.krx.co.kr/contents/MDC/INFO/informationController/MDCINFO003.cmd).
+
+
+### 개별 종목 투자자별 순매수 API 후보
+- KRX Data Marketplace 웹 조회는 약관상 자동 수집 대상에서 제외한다. 자동화가 필요하면 증권사가 공식 제공하는 사용자 인증 API를 우선 검토한다.
+- KB증권 Open API의 IVU10430은 개별 종목의 투자자별 매매동향(금액/수량, 순매수/매수/매도, 일자별/누적)을 제공하는 공식 API 예제가 확인됐다. 사용하려면 KB증권 계좌, Open API 사용 신청, appKey/appSecret 발급이 필요하다. 주문 기능은 사용하지 않고 조회 전용으로 제한할 수 있다.
+- 계좌 및 API 사용 신청은 사용자가 직접 해야 하며, 인증정보는 GitHub 저장소 파일에 넣지 않는다. KB증권 계좌 사용 여부를 확인하기 전에는 어댑터를 활성화하지 않는다. 근거: KB증권 Open API 이용 안내(https://openapi.kbsec.com/howto_b2c), 공식 KB증권 GitHub 예제(https://github.com/kbsecurities/kb-openapi).
