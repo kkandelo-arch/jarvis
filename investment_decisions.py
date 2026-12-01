@@ -304,9 +304,21 @@ def apply_dart_scores(discovery, dart_data, now=None, disclosure_data=None, hold
     for item in results:
         entry = score_map.get(str(item.get("ticker")))
         c = item.setdefault("components", {})
+        cache_entry = ((holdings_cache or {}).get("holdings") or {}).get(str(item.get("ticker")))
+        if entry is None and cache_entry:
+            entry = {
+                "ticker": str(item.get("ticker")),
+                "holdings_composition_type": cache_entry.get("composition_type"),
+                "holdings_full_list": cache_entry.get("full_list") is True,
+                "holdings_source": cache_entry.get("source"),
+                "holdings_as_of": cache_entry.get("as_of"),
+                "holdings_weight_source": cache_entry.get("weight_source"),
+                "holdings_weight_coverage_pct": cache_entry.get("weight_coverage_pct"),
+                "holdings": [],
+                "dart_applicable": True,
+            }
         signals = build_constituent_signal_summary(entry or {}, disclosure_data=disclosure_data)
         verified_holdings = bool(signals.get("verified"))
-        cache_entry = ((holdings_cache or {}).get("holdings") or {}).get(str(item.get("ticker")))
         if verified_holdings and cache_entry:
             mapping = (corp_map or {}).get("mapping", corp_map or {})
             metric_map = {}
