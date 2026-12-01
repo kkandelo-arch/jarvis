@@ -295,14 +295,53 @@ def classify_holding_action(item, opportunity):
     return {**opportunity, "action": "보유 유지", "reason": reason}
 
 
+def attach_constituent_market_attention(result, item, min_coverage_pct=50, min_weight_pct=20):
+    """Verified constituent price/volume signals create attention notes, never standalone trade actions."""
+    components = (item or {}).get("components") or {}
+    signals = components.get("constituent_signals") or {}
+    market = signals.get("stock_market_signals") or {}
+    if not signals.get("verified") or signals.get("not_applicable"):
+        return result
+    coverage = _number(market.get("coverage_pct"))
+    if coverage is None or coverage < min_coverage_pct:
+        return result
+    risk_weight = _number(market.get("risk_weight_pct")) or 0
+    opportunity_weight = _number(market.get("opportunity_weight_pct")) or 0
+    if risk_weight < min_weight_pct and opportunity_weight < min_weight_pct:
+        return result
+
+    companies = market.get("companies") or []
+    def names_for(signal):
+        return [str(x.get("name") or x.get("ticker")) for x in companies
+                if x.get("signal") == signal and (x.get("name") or x.get("ticker"))][:3]
+
+    attention = {"as_of": market.get("as_of"), "coverage_pct": coverage,
+                 "risk_weight_pct": risk_weight, "opportunity_weight_pct": opportunity_weight,
+                 "risk_companies": names_for("하락·거래량 급증 점검"),
+                 "opportunity_companies": names_for("상승·거래량 급증 관찰"),
+                 "effect_on_trade_action": "참고·우선확인 전용"}
+    parts = []
+    if risk_weight >= min_weight_pct:
+        names = ", ".join(attention["risk_companies"]) or "개별 기업"
+        parts.append(f"편입기업 {names}에서 하락·거래량 급증 신호가 편입비중 {risk_weight:.1f}%만큼 관찰됩니다. 해당 기업의 실적·공시·수급 원인을 우선 확인해야 합니다.")
+    if opportunity_weight >= min_weight_pct:
+        names = ", ".join(attention["opportunity_companies"]) or "개별 기업"
+        parts.append(f"편입기업 {names}에서 상승·거래량 급증 신호가 편입비중 {opportunity_weight:.1f}%만큼 관찰됩니다. 상승 지속성, 실적·공시와 실제 수급을 확인할 필요가 있습니다.")
+    if parts:
+        result = {**result, "reason": (result.get("reason", "") + " " + " ".join(parts)).strip(),
+                  "constituent_market_attention": attention}
+    return result
+
+
 def classify_action(item, is_holding, market_risk_score):
     """하위 호환용 래퍼. 신규/보유 구분은 최종 행동에만 적용한다."""
     opportunity = classify_opportunity_action(item, market_risk_score)
     if not is_holding:
-        return opportunity
+        return attach_constituent_market_attention(opportunity, item)
     holding = classify_holding_action(item, opportunity)
-    return {**holding, "opportunity_action": opportunity["action"],
-            "opportunity_reason": opportunity["reason"]}
+    result = {**holding, "opportunity_action": opportunity["action"],
+              "opportunity_reason": opportunity["reason"]}
+    return attach_constituent_market_attention(result, item)
 
 def apply_dart_scores(discovery, dart_data, now=None, disclosure_data=None, holdings_cache=None, corp_map=None, market_data=None):
     """DART 점수를 구성종목 커버리지와 자료 신선도 검증 후 ETF에 결합."""
@@ -414,6 +453,7 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
             continue
         opportunity = classify_opportunity_action(source, risk_score)
         result = classify_holding_action(source, opportunity)
+        result = attach_constituent_market_attention(result, source)
         actions.append({
             "ticker": ticker, "name": h.get("name") or source.get("name", ticker),
             "holding": True, "score": result["score"], "coverage_pct": result["coverage_pct"],
@@ -430,6 +470,7 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
             "dart_holdings_unweighted_items": source.get("components", {}).get("dart_holdings_unweighted_items", []),
             "dart_holdings_definition": source.get("components", {}).get("dart_holdings_definition"),
             "constituent_signals": source.get("components", {}).get("constituent_signals"),
+            "constituent_market_attention": result.get("constituent_market_attention"),
             "dart_holdings_verified": source.get("components", {}).get("dart_holdings_verified", False),
             "dart_as_of": source.get("components", {}).get("dart_as_of"),
             "fund_flow_net_eok": source.get("components", {}).get("fund_flow_net_eok", source.get("components", {}).get("supply_net_eok")),
@@ -462,6 +503,7 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
             "dart_holdings_unweighted_items": item.get("components", {}).get("dart_holdings_unweighted_items", []),
             "dart_holdings_definition": item.get("components", {}).get("dart_holdings_definition"),
             "constituent_signals": item.get("components", {}).get("constituent_signals"),
+            "constituent_market_attention": result.get("constituent_market_attention"),
             "dart_holdings_verified": item.get("components", {}).get("dart_holdings_verified", False),
             "dart_as_of": item.get("components", {}).get("dart_as_of"),
             "fund_flow_net_eok": item.get("components", {}).get("fund_flow_net_eok", item.get("components", {}).get("supply_net_eok")),
