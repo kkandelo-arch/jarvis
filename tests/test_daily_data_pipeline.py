@@ -24,6 +24,12 @@ class DailyDataPipelineTests(unittest.TestCase):
         self.assertEqual(sources["issuer_holdings_pdf"], "enabled")
         self.assertEqual(sources["fred_macro"], "enabled")
 
+    def test_unconfirmed_universe_path_refreshes_health_report(self):
+        from pathlib import Path
+        source = Path("daily_data_pipeline.py").read_text(encoding="utf-8")
+        self.assertIn('_run_step("최종 데이터 기준일 자가검증", "system_health.py", status)', source)
+        self.assertIn('health = _load("data/system_health.json")', source)
+
     def test_krx_authentication_is_not_assumed_from_secret_presence(self):
         sources = source_availability({"KRX_OPEN_API_KEY": "configured"})
         self.assertEqual(sources["krx_etf_daily"], "configured_unverified")
