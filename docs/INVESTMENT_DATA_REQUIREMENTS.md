@@ -548,3 +548,10 @@ ETF별로 최소한 다음 상태를 기록하고, 이 매트릭스가 보완 �
 - SOL 0207G0 공식 페이지는 HTTP 200으로 HTML 표 11행을 수집했다. 비중 필드 커버리지 100%, 합계 100.00%, 현금성자산 행 포함을 확인했다. 페이지 HTML에서 기준일 및 전체 행 수는 확인하지 못했으므로 `as_of=null`, `full_list=false`, `full_list_candidate=false`로 유지했다. 구성표는 CU 바스켓으로 취급하며 실제 펀드 보유내역으로 승격하지 않는다.
 - 신규 기준 검증 테스트 6개 통과. 종합 투자판정 CI run `46670134352`에서 기존 114개 테스트 및 py_compile 통과, 위험점수 CI run `46670134450` 통과, 대시보드 UI 검사 run `46670136002` 통과.
 - 결론: HTML 표의 행·비중 파싱은 동작하지만, 주요 운용사 페이지의 자동화 접근성과 다운로드 파일 검증이 남아 있다. 다음 단계는 페이지 HTML을 무리하게 재시도하는 대신 공개 다운로드/API 경로를 개별 운용사별로 식별하고, 접근 가능한 원본 파일을 수집한 뒤 원본 파일 해시·기준일·전체 행 수·비중 합계를 검증하는 방식으로 전환한다. 인증 우회, CAPTCHA/Cloudflare 우회, 제3자 TOP10 대체는 구현하지 않는다.
+
+
+### 운용사 문서 아카이브 경로 조사 추가 — 2026-12-01
+- RISE 공식 문서 아카이브 `/prod/document/pdf`와 검색용 `/prod/document/file/listJquery` 경로를 확인했다. 아카이브 목록에 0218J0 상품이 표시되며 구성종목 PDF 카테고리를 제공한다. 다만 이번 조사에서 ETF 코드별 최신 PDF의 직접 다운로드 URL과 다운로드 파라미터는 확인하지 못했으므로 자동 수집 경로로 확정하지 않는다. 참고: https://www.riseetf.co.kr/prod/document/pdf, https://riseetf.co.kr/prod/document/file/listJquery.
+- RISE 상품 페이지의 구성종목(PDF) 예시에는 설정현금액과 개별 자산이 함께 표시된다. 운용사 안내의 CU 정의는 ETF 설정·환매를 위한 납입자산구성내역을 뜻하므로, PDF 표를 실제 펀드 보유내역으로 자동 간주하지 않는다. 참고: https://www.riseetf.co.kr/prod/finderDetail/44K7, https://www.riseetf.co.kr/prod/document/file.
+- TIGER는 `develop.investments.miraeasset.com` 및 `prod.investments.miraeasset.com` 호스트에서 상품별 자료조회/상품 상세 페이지가 검색 인덱싱되는 것을 확인했다. 기존 investments 호스트의 Actions 수집은 403이므로 대체 호스트의 공식 페이지와 실제 PDF 응답을 별도 검증한다. 참고: https://develop.investments.miraeasset.com/tigeretf/ko/reference/list.do, https://prod.investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do.
+- 다음 구현 후보는 (1) RISE 문서 아카이브에서 상품코드와 문서유형을 기준으로 PDF 링크를 확인하는 어댑터, (2) TIGER 대체 공식 호스트에서 PDF 링크를 확인하는 어댑터다. 각 어댑터는 실제 다운로드 응답과 파일 해시를 확보하기 전에는 holdings cache에 쓰지 않는다.
