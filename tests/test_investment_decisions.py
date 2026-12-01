@@ -86,13 +86,13 @@ class InvestmentDecisionTests(unittest.TestCase):
             }
         }
         result = calculate_opportunity(item)
-        self.assertEqual(result["coverage_pct"], 83)
-        self.assertEqual(result["score"], 71)
+        self.assertEqual(result["coverage_pct"], 80)
+        self.assertEqual(result["score"], 70)
         self.assertIn("band_52w", result["missing"])
 
     def test_market_risk_and_backtest_are_not_in_opportunity_score(self):
         result = calculate_opportunity(self.item())
-        self.assertEqual(result["coverage_pct"], 78)
+        self.assertEqual(result["coverage_pct"], 100)
         self.assertEqual(result["score"], 86)
 
     def test_60d_trend_substitutes_for_missing_52_week_band(self):
@@ -106,7 +106,7 @@ class InvestmentDecisionTests(unittest.TestCase):
             }
         }
         result = calculate_opportunity(item)
-        self.assertEqual(result["coverage_pct"], 78)
+        self.assertEqual(result["coverage_pct"], 100)
         self.assertEqual(result["score"], 70)
         self.assertEqual(result["trend_basis"], "60거래일 추세 대체")
         self.assertNotIn("band_52w", result["missing"])
@@ -145,23 +145,30 @@ class InvestmentDecisionTests(unittest.TestCase):
         result = classify_action(item, True, 55)
         self.assertEqual(result["action"], "보유 유지")
 
-    def test_price_and_flow_weakness_without_verified_constituent_risk_does_not_trigger_sell(self):
+    def test_etf_own_weakness_can_trigger_sell_without_constituent_data(self):
         item = self.item(momentum=-12, supply=-100, momentum_score=20, band_score=30)
         item["components"]["constituent_signals"] = {"verified": False}
         item["components"]["dart_holdings_verified"] = False
         result = classify_action(item, True, 55)
-        self.assertEqual(result["action"], "보유 유지")
-        self.assertIn("기업 기반 위험판정은 보류", result["reason"])
-
-    def test_verified_constituent_earnings_risk_plus_etf_weakness_can_trigger_sell(self):
-        item = self.item(momentum=-12, supply=-100, momentum_score=20, band_score=30)
-        item["components"]["constituent_signals"] = {
-            "verified": True, "risk_weight_pct": 35, "opportunity_weight_pct": 0,
-            "analyzed_weight_pct": 85, "status": "편입기업 실적 위험"
-        }
-        result = classify_action(item, True, 55)
         self.assertEqual(result["action"], "매도 검토")
-        self.assertIn("실적·재무 위험 비중", result["reason"])
+        self.assertIn("ETF 자체", result["reason"])
+
+    def test_constituent_signals_do_not_change_etf_holding_action(self):
+        item = self.item(momentum=-12, supply=-100, momentum_score=20, band_score=30)
+        without_constituents = classify_action(item, True, 55)
+        item["components"]["constituent_signals"] = {
+            "verified": True, "risk_weight_pct": 0, "opportunity_weight_pct": 100,
+            "analyzed_weight_pct": 100, "status": "편입기업 실적 개선"
+        }
+        with_constituents = classify_action(item, True, 55)
+        self.assertEqual(without_constituents["action"], "매도 검토")
+        self.assertEqual(with_constituents["action"], without_constituents["action"])
+
+    def test_market_risk_and_constituent_support_do_not_gate_etf_buy_signal(self):
+        item = self.item(momentum=8, supply=100, momentum_score=85, band_score=80)
+        item["components"]["constituent_signals"] = {"verified": False}
+        result = classify_opportunity_action(item, 100)
+        self.assertEqual(result["action"], "매수 검토")
 
     def test_no_arbitrary_target_weights(self):
         discovery = {"timestamp": "2026-11-30", "all_results": [self.item()]}
@@ -204,7 +211,7 @@ class InvestmentDecisionTests(unittest.TestCase):
         self.assertTrue(enriched[0]["components"]["smart_score_available"])
         result = calculate_opportunity(enriched[0])
         self.assertEqual(result["coverage_pct"], 100)
-        self.assertEqual(result["score"], 87)
+        self.assertEqual(result["score"], 86)
         self.assertTrue(enriched[0]["components"]["dart_holdings_verified"])
         self.assertEqual(enriched[0]["components"]["constituent_signals"]["opportunity_weight_pct"], 100)
 
