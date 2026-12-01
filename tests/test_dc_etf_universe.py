@@ -43,6 +43,7 @@ def valid_payload():
         "eligibility_policy": {
             "inclusion_only": True,
             "affects_investment_score": False,
+            "provider_specific_universes": False,
         },
     }
 
@@ -53,6 +54,16 @@ class DcEtfUniverseTests(unittest.TestCase):
             validate_universe_payload(valid_payload()),
             [("123456", "테스트 ETF", "DC 공통 거래가능 ETF")],
         )
+
+    def test_rejects_universe_that_uses_eligibility_as_a_score(self):
+        payload = valid_payload()
+        payload["eligibility_policy"]["affects_investment_score"] = True
+        self.assertEqual(validate_universe_payload(payload), [])
+
+    def test_rejects_provider_specific_universe(self):
+        payload = valid_payload()
+        payload["eligibility_policy"]["provider_specific_universes"] = True
+        self.assertEqual(validate_universe_payload(payload), [])
 
     def test_rejects_unconfirmed_universe(self):
         payload = valid_payload()
