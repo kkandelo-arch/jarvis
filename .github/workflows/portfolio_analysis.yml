@@ -1,7 +1,7 @@
 name: DC 자비스 포트폴리오 분석
 
 on:
-Remove overlapping portfolio schedules in favor of ordered daily pipeline  workflow_dispatch: {}
+  workflow_dispatch: {}
 
 permissions:
   contents: write
