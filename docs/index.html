@@ -750,7 +750,7 @@ async function loadDashboard() {
         <summary>보유 현황 (참고정보)</summary>
         <div class="decision-details-body">
           <div class="decision-status">${pf.rebalance_status || "보유 평가자료 없음"}</div>
-          <div class="decision-note">현재 비중은 보유 현황 표시일 뿐 ETF 위기·기회 점수나 축소·매도 조건에 사용하지 않습니다. 판단은 ETF 자체 데이터가 기준이며 구성종목 분석은 보조 근거입니다.</div>
+          <div class="decision-note">현재 비중은 보유 현황 표시일 뿐입니다. 비중이 높다는 이유만으로 축소·매도하지 않으며, 현재 비중은 ETF 위기·기회 점수나 축소·매도 조건에 사용하지 않습니다. 판단은 ETF 자체 데이터가 기준이며 구성종목 분석은 보조 근거입니다.</div>
           ${allocationRows || '<div class="decision-empty">평가 가능한 보유종목이 없습니다.</div>'}
         </div>
       </details>
