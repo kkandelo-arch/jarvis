@@ -1,32 +1,32 @@
 {
-  "pipeline_version": "1.1",
-  "timestamp": "2026-12-01T14:17:05.739893+00:00",
-  "updated_at": "2026-12-01T14:18:00.241734+00:00",
-  "status": "success",
+  "pipeline_version": "1.2",
+  "timestamp": "2026-12-01T20:59:59.645735+00:00",
+  "updated_at": "2026-12-01T21:00:07.923789+00:00",
+  "status": "success_with_warnings",
   "current_step": null,
   "completed_steps": [
     "ETF 전체목록 공식 기준일 갱신",
-    "시장 위험지표 수집",
-    "전 ETF 일별 시세·NAV·수급 추정 수집 (1/3)",
-    "보유 ETF 최신 평가",
-    "최신 발굴·포트폴리오 기반 우선순위 생성",
-    "보유·매수검토 ETF 구성자료 갱신 (회당 최대 20개)",
-    "편입자산 출처·커버리지 감사",
-    "검증된 국내 편입기업 주가·거래활동 분석",
-    "DART·SEC 기업 재무 및 공시 기반 분석",
-    "실제 편입기업 주요공시 감시",
-    "최종 투자 행동 의견 재생성",
-    "최종 데이터 기준일 자가검증"
+    "전체 KRX 상장 ETF 가격·NAV 이력 사전수집 (적격 여부 판정과 분리)"
   ],
   "target_market_date": "2026-11-30",
   "data_dates": {
     "etf_master": "2026-11-30",
-    "etf_discovery": "2026-11-30",
-    "portfolio": "2026-12-01",
-    "health_expected_trading_day": "2026-11-30"
+    "market_history_master": "2026-11-30"
   },
-  "warnings": [],
+  "warnings": [
+    "DC 공통 적격 ETF 목록이 미확정입니다. 전체 KRX ETF 시장데이터만 수집하고 DC 적격 판정·투자판단은 실행하지 않았습니다."
+  ],
   "error": null,
-  "discovery_attempts": 1,
-  "completed_at": "2026-12-01T14:18:00.241734+00:00"
+  "source_availability": {
+    "krx_etf_daily": "authenticated",
+    "dart_fundamentals_and_disclosures": "enabled",
+    "issuer_holdings_pdf": "enabled",
+    "fred_macro": "enabled"
+  },
+  "skipped_steps": [
+    "시장 위험지표 및 DC 적격 ETF별 분석 (유니버스 미확정)",
+    "구성기업 보조자료·DART 분석 (DC 적격 ETF 분석 대기)",
+    "ETF별 투자 행동 의견 생성 (유니버스 미확정)"
+  ],
+  "completed_at": "2026-12-01T21:00:07.923789+00:00"
 }
