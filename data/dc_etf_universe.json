@@ -32,7 +32,14 @@
       "legal_sources",
       "issuer_documents",
       "as_of",
-      "checked_at"
+      "checked_at",
+      "legal_security_type",
+      "risk_assessment_ratio",
+      "index_leverage_multiple",
+      "is_inverse",
+      "otc_derivative_important",
+      "derivative_exposure_type",
+      "real_estate_fund_exception_review"
     ],
     "legal_reit_separation": "eligibility_status는 법령상 DC 적격성만 나타낸다. is_reit_etf=true이면 별도 universe_inclusion_status=excluded_reit_policy로 분석대상에서 제외하며, 법령상 적격성 여부를 임의로 ineligible로 바꾸지 않는다.",
     "universe_inclusion_statuses": [
@@ -40,7 +47,10 @@
       "excluded_reit_policy",
       "excluded_other",
       "review_required"
-    ]
+    ],
+    "leverage_inverse_rule": "퇴직연금감독규정 제9조 제1항 제2호 마목·제3호 가목에 따라 국내 상장 ETF 예외에서 목표지수 변화에 1배 초과 또는 음의 배율로 연동하는 ETF는 제외한다.",
+    "derivative_rule": "장외파생상품을 중요한 운용수단으로 하는 ETF는 위험평가액 100% 초과 간주 규정을 검토한다. 합성·스왑 구조 및 장외파생상품 중요성이 공식 상품자료로 확인되지 않으면 review_required.",
+    "account_level_risk_cap_scope": "계좌 전체 위험자산 70% 한도·안전자산 비율·개인별 자산배분은 유니버스 적격성 및 투자점수 범위에서 제외. 개별 ETF 집합투자증권의 위험평가액 기준은 상품 적격성에 포함."
   },
   "legal_sources": [
     {
@@ -50,10 +60,10 @@
       "note": "DC 적립금 운용방법 및 투자위험 관련 기준의 상위 근거"
     },
     {
-      "title": "퇴직연금감독규정 제11조",
+      "title": "퇴직연금감독규정 제9조·제11조",
       "effective_date": "2023-11-16",
       "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000231486",
-      "note": "DC·IRP 투자 불가 운용방법 및 예외 요건을 ETF 법적 상품유형과 대조"
+      "note": "제9조 제1항 제2호·제3호의 집합투자증권 위험평가액 40% 및 레버리지·인버스·장외파생상품 제한, 제11조 제2항의 DC·IRP 금지 운용방법을 대조"
     },
     {
       "title": "자본시장과 금융투자업에 관한 법률 제229조·제234조",
