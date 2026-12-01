@@ -268,7 +268,7 @@ def classify_action(item, is_holding, market_risk_score):
     return {**holding, "opportunity_action": opportunity["action"],
             "opportunity_reason": opportunity["reason"]}
 
-def apply_dart_scores(discovery, dart_data, now=None):
+def apply_dart_scores(discovery, dart_data, now=None, disclosure_data=None):
     """DART 점수를 구성종목 커버리지와 자료 신선도 검증 후 ETF에 결합."""
     results = discovery.get("all_results") or discovery.get("top5") or []
     stamp = (dart_data or {}).get("timestamp")
@@ -287,7 +287,7 @@ def apply_dart_scores(discovery, dart_data, now=None):
     for item in results:
         entry = score_map.get(str(item.get("ticker")))
         c = item.setdefault("components", {})
-        signals = build_constituent_signal_summary(entry or {})
+        signals = build_constituent_signal_summary(entry or {}, disclosure_data=disclosure_data)
         verified_holdings = bool(signals.get("verified"))
         valid = bool(fresh and entry and verified_holdings and entry.get("dart_applicable") is True
             and float(entry.get("dart_applicable_weight_pct") or 0) >= 30
@@ -322,9 +322,9 @@ def apply_dart_scores(discovery, dart_data, now=None):
         "matched_etf_count": sum(1 for x in results if x.get("components", {}).get("smart_score_available"))}
 
 
-def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dart_data=None):
+def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dart_data=None, disclosure_data=None):
     results = discovery.get("all_results") or discovery.get("top5") or []
-    results, dart_status = apply_dart_scores(discovery, dart_data or {}, now=now)
+    results, dart_status = apply_dart_scores(discovery, dart_data or {}, now=now, disclosure_data=disclosure_data)
     by_ticker = {str(x.get("ticker")): x for x in results if x.get("ticker")}
     held = {str(x.get("ticker")): x for x in (holdings or []) if x.get("ticker")}
     risk_score = _number((risk or {}).get("composite_score"))
@@ -492,9 +492,10 @@ def main():
     holdings = load("data/holdings.json", [])
     risk = load("data/risk_score.json", {})
     dart_data = load("data/dart_smart_scores.json", {})
+    disclosure_data = load("data/constituent_disclosures.json", {})
     if not discovery:
         raise SystemExit("ETF 발굴 자료가 없어 투자 의견 생성을 중단합니다.")
-    result = build_investment_actions(discovery, portfolio, holdings, risk, dart_data=dart_data)
+    result = build_investment_actions(discovery, portfolio, holdings, risk, dart_data=dart_data, disclosure_data=disclosure_data)
     os.makedirs("data", exist_ok=True)
     tmp = "data/investment_actions.json.tmp"
     with open(tmp, "w", encoding="utf-8") as f:
