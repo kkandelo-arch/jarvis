@@ -410,3 +410,5 @@ ETF별로 최소한 다음 상태를 기록하고, 이 매트릭스가 보완 �
 - 관련 코드: `daily_data_pipeline.py`, `etf_discovery.py`, `portfolio_analysis.py`, `risk_score.py`, `system_health.py`, `build_etf_ranking.py`.
 - 관련 검증: 최근 빈 KRX 응답 재시도, 오래된 빈 캐시 유지, 실제 시장 기준일 파싱/비교 테스트를 추가했다. CI Actions 결과 확인 후 이 기록을 갱신한다.
 - 공식 원천: KRX Open API ETF 일별매매정보(`etf_bydd_trd`)는 ETF 전종목 일별매매정보를 제공한다. 제공 항목·신청/승인 범위는 [KRX 공식 서비스 목록](https://openapi.krx.co.kr/contents/OPP/INFO/service/OPPINFO004.cmd)을 기준으로 한다.
+
+- 자동화 인증정보: 필수 저장소 시크릿은 `KRX_OPEN_API_KEY`(KRX ETF 일별 API), `DART_API_KEY`(기업 재무·공시 수집)다. `KRX_ID`와 `KRX_PW`는 KRX PDF 우선순위 구성자료 갱신에 필요하며 미설정 시 해당 단계는 경고와 함께 건너뛴다. `FRED_API_KEY`는 거시지표 수집용 선택 항목이며 미설정/실패 시 가용 지표만으로 위험도를 산출한다. VAPID 시크릿은 푸시 알림을 사용할 때만 필요하다. 키 값 자체는 코드·로그·문서에 기록하지 않는다.
