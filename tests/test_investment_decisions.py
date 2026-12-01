@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime, timezone
-from investment_decisions import calculate_opportunity, classify_action, classify_opportunity_action, classify_holding_action, build_investment_actions, apply_dart_scores, action_display_label
+from investment_decisions import calculate_opportunity, classify_action, classify_opportunity_action, classify_holding_action, build_investment_actions, apply_dart_scores, action_display_label, build_constituent_signal_summary
 
 
 class InvestmentDecisionTests(unittest.TestCase):
@@ -12,7 +12,10 @@ class InvestmentDecisionTests(unittest.TestCase):
                 "momentum_score": momentum_score, "band_score": band_score,
                 "supply_score": 90 if supply > 0 else 10, "supply_net_eok": supply,
                 "momentum_20d_pct": momentum, "band_position_pct": 50, "smart_score_available": dart,
-                "smart_score": dart_score,
+                "smart_score": dart_score, "dart_holdings_verified": True,
+                "constituent_signals": {"verified": True, "not_applicable": False,
+                    "status": "편입기업 실적 개선", "risk_weight_pct": 0,
+                    "opportunity_weight_pct": 30, "analyzed_weight_pct": 80},
             }
         }
 
@@ -31,6 +34,7 @@ class InvestmentDecisionTests(unittest.TestCase):
                 "supply_score": 70, "supply_net_eok": 1.0,
                 "smart_score": 75, "smart_score_available": True,
                 "dart_coverage_pct": 80, "dart_scored_holdings_count": 3,
+                "dart_holdings_verified": True,
             }
         }
         result = calculate_opportunity(item)
@@ -93,10 +97,23 @@ class InvestmentDecisionTests(unittest.TestCase):
         result = classify_action(item, True, 55)
         self.assertEqual(result["action"], "보유 유지")
 
-    def test_holdings_can_be_reviewed_for_trim_when_multiple_signals_weak(self):
+    def test_price_and_flow_weakness_without_verified_constituent_risk_does_not_trigger_sell(self):
         item = self.item(momentum=-12, supply=-100, momentum_score=20, band_score=30)
+        item["components"]["constituent_signals"] = {"verified": False}
+        item["components"]["dart_holdings_verified"] = False
+        result = classify_action(item, True, 55)
+        self.assertEqual(result["action"], "보유 유지")
+        self.assertIn("기업 기반 위험판정은 보류", result["reason"])
+
+    def test_verified_constituent_earnings_risk_plus_etf_weakness_can_trigger_sell(self):
+        item = self.item(momentum=-12, supply=-100, momentum_score=20, band_score=30)
+        item["components"]["constituent_signals"] = {
+            "verified": True, "risk_weight_pct": 35, "opportunity_weight_pct": 0,
+            "analyzed_weight_pct": 85, "status": "편입기업 실적 위험"
+        }
         result = classify_action(item, True, 55)
         self.assertEqual(result["action"], "매도 검토")
+        self.assertIn("실적·재무 위험 비중", result["reason"])
 
     def test_no_arbitrary_target_weights(self):
         discovery = {"timestamp": "2026-11-30", "all_results": [self.item()]}
@@ -107,6 +124,9 @@ class InvestmentDecisionTests(unittest.TestCase):
         self.assertIn("action_label", output["actions"][0])
         self.assertIsNone(output["portfolio"]["target_weights"])
         self.assertEqual(output["portfolio"]["target_weight_status"], "미설정")
+        self.assertTrue(output["rules"]["portfolio_weight_is_context_only"])
+        self.assertEqual(output["portfolio"]["items"][0]["status"], "평가 완료")
+        self.assertIn("참고용", output["portfolio"]["rebalance_status"])
 
     def test_dart_score_is_used_only_with_sufficient_coverage_and_freshness(self):
         item = self.item(dart=False)
@@ -115,13 +135,60 @@ class InvestmentDecisionTests(unittest.TestCase):
             "ticker": "123456", "smart_score": 90, "coverage_pct": 85,
             "scored_holdings_count": 4, "fresh_scored_holdings_count": 4,
             "freshness_coverage_pct": 80, "dart_applicable": True,
-            "dart_applicable_weight_pct": 85
+            "dart_applicable_weight_pct": 85, "holdings_composition_type": "FUND_HOLDINGS",
+            "holdings_full_list": True, "holdings_source": "운용사 공식 보유내역 파일",
+            "holdings_as_of": "2026-11-30", "holdings_weight_source": "ISSUER_WEIGHT",
+            "holdings_weight_coverage_pct": 100,
+            "holdings": [
+                {"stock_code": "000001", "corp_name": "A", "weight": 0.25, "fresh_for_scoring": True,
+                 "data_quality_status": "검증 통과", "metrics": {"revenue_growth_pct": 25, "operating_profit_growth_pct": 35, "net_income_growth_pct": 30}},
+                {"stock_code": "000002", "corp_name": "B", "weight": 0.25, "fresh_for_scoring": True,
+                 "data_quality_status": "검증 통과", "metrics": {"revenue_growth_pct": 20, "operating_profit_growth_pct": 30, "net_income_growth_pct": 25}},
+                {"stock_code": "000003", "corp_name": "C", "weight": 0.25, "fresh_for_scoring": True,
+                 "data_quality_status": "검증 통과", "metrics": {"revenue_growth_pct": 18, "operating_profit_growth_pct": 28, "net_income_growth_pct": 22}},
+                {"stock_code": "000004", "corp_name": "D", "weight": 0.25, "fresh_for_scoring": True,
+                 "data_quality_status": "검증 통과", "metrics": {"revenue_growth_pct": 22, "operating_profit_growth_pct": 33, "net_income_growth_pct": 24}}
+            ]
         }]}
         enriched, _ = apply_dart_scores(discovery, dart, now=datetime.fromisoformat("2026-11-30T11:00:00+00:00"))
         self.assertTrue(enriched[0]["components"]["smart_score_available"])
         result = calculate_opportunity(enriched[0])
         self.assertEqual(result["coverage_pct"], 100)
         self.assertEqual(result["score"], 87)
+        self.assertTrue(enriched[0]["components"]["dart_holdings_verified"])
+        self.assertEqual(enriched[0]["components"]["constituent_signals"]["opportunity_weight_pct"], 100)
+
+    def test_legacy_or_cu_basket_holdings_cannot_contribute_dart_scores(self):
+        item = self.item(dart=False)
+        discovery = {"all_results": [item]}
+        dart = {"timestamp": "2026-11-30T10:00:00+00:00", "results": [{
+            "ticker": "123456", "smart_score": 99, "coverage_pct": 90,
+            "scored_holdings_count": 5, "fresh_scored_holdings_count": 5,
+            "freshness_coverage_pct": 90, "dart_applicable": True,
+            "dart_applicable_weight_pct": 90, "holdings_composition_type": "CU_BASKET",
+            "holdings_full_list": True, "holdings_source": "KRX PDF",
+            "holdings_as_of": "2026-11-29", "holdings_weight_source": "COMPST_RTO",
+            "holdings_weight_coverage_pct": 100
+        }]}
+        enriched, _ = apply_dart_scores(discovery, dart, now=datetime.fromisoformat("2026-11-30T11:00:00+00:00"))
+        self.assertFalse(enriched[0]["components"]["smart_score_available"])
+        self.assertFalse(enriched[0]["components"]["dart_holdings_verified"])
+
+    def test_constituent_signals_require_complete_verified_fund_holdings(self):
+        summary = build_constituent_signal_summary({
+            "holdings_composition_type": "FUND_HOLDINGS", "holdings_full_list": True,
+            "holdings_source": "Issuer", "holdings_as_of": "2026-11-30",
+            "holdings_weight_source": "ISSUER_WEIGHT", "holdings_weight_coverage_pct": 99.5,
+            "holdings": [
+                {"weight": .3, "fresh_for_scoring": True, "data_quality_status": "검증 통과",
+                 "metrics": {"revenue_growth_pct": -10, "operating_profit_growth_pct": -35, "net_income_growth_pct": -40}},
+                {"weight": .7, "fresh_for_scoring": True, "data_quality_status": "검증 통과",
+                 "metrics": {"revenue_growth_pct": 20, "operating_profit_growth_pct": 30, "net_income_growth_pct": 25}}
+            ]
+        })
+        self.assertTrue(summary["verified"])
+        self.assertEqual(summary["risk_weight_pct"], 30)
+        self.assertEqual(summary["opportunity_weight_pct"], 70)
 
     def test_low_coverage_dart_is_not_used_as_neutral_or_zero(self):
         item = self.item(dart=False)
