@@ -5,6 +5,7 @@ Portfolio Deposit File (PDF) as actual fund holdings.
 """
 import json
 import re
+from io import StringIO
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urljoin
@@ -16,7 +17,7 @@ TARGETS = {
     "0218J0": {
         "name": "RISE 미국우주&로봇TOP2미국채혼합50",
         "brand": "RISE",
-        "url": "https://www.riseetf.co.kr/prod/finderDetail/44K7",
+        "url": "https://riseetf.co.kr/prod/finderDetail/44K7",
         "definition": "ISSUER_OFFICIAL_COMPOSITION_PDF",
     },
     "0207G0": {
@@ -28,7 +29,7 @@ TARGETS = {
     "421320": {
         "name": "PLUS 우주항공",
         "brand": "PLUS",
-        "url": "https://www.plusetf.co.kr/product/detail?n=006344",
+        "url": "https://plusetf.co.kr/product/detail?n=006344",
         "definition": "ISSUER_OFFICIAL_COMPOSITION_PDF",
     },
 }
@@ -56,7 +57,7 @@ def main():
             "weight_coverage_pct": None, "rows": [], "download_links": [],
         }
         try:
-            response = session.get(meta["url"], timeout=(8, 25))
+            response = session.get(meta["url"], timeout=(5, 12))
             response.raise_for_status()
             html = response.text
             item["final_url"] = response.url
@@ -65,7 +66,7 @@ def main():
             if dates:
                 item["as_of"] = dates[0].replace(".", "-").replace("/", "-")
             try:
-                tables = pd.read_html(response.text)
+                tables = pd.read_html(StringIO(response.text))
             except ValueError:
                 tables = []
             selected = []
@@ -96,11 +97,7 @@ def main():
         except Exception as exc:
             item["error"] = f"{type(exc).__name__}: {str(exc)[:400]}"
         results.append(item)
-        print(json.dumps({
-            "ticker": ticker, "status": item["status"], "http_status": item.get("http_status"),
-            "row_count": item["row_count"], "as_of": item["as_of"],
-            "weight_coverage_pct": item["weight_coverage_pct"], "error": item.get("error"),
-        }, ensure_ascii=False), flush=True)
+        print(json.dumps(item, ensure_ascii=False), flush=True)
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps({
         "generated_at": datetime.now(timezone.utc).isoformat(),
