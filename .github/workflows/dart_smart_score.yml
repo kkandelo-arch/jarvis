@@ -13,7 +13,6 @@ on:
       - "krx_etf_holdings.py"
       - "holdings_source_audit.py"
       - "requirements.txt"
-      - "data/priority_holdings_refresh.json"
       - ".github/workflows/dart_smart_score.yml"
   schedule:
     - cron: "0 8 * * 1-5"   # 평일 한국시간 17:00
