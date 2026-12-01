@@ -1153,7 +1153,8 @@ async function loadDashboard() {
   const holdingsPanel = document.getElementById("portfolioSection");
   const decisionPanel = document.getElementById("todayDecision");
   const dataPanel = document.getElementById("dataStatus");
-  if (holdingsPanel && decisionPanel) mainContent.insertBefore(holdingsPanel, decisionPanel);
+  if (holdingsPanel) mainContent.insertBefore(holdingsPanel, mainContent.firstChild);
+  if (decisionPanel && holdingsPanel) mainContent.insertBefore(decisionPanel, holdingsPanel.nextSibling);
   if (dataPanel) mainContent.appendChild(dataPanel);
   window.__dashboardDetailIndex = {
     discovery: discovery || {},
