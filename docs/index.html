@@ -669,14 +669,21 @@ async function loadDashboard() {
     // 보유 목록은 사용자가 직접 관리하는 목록을 기준으로 연결한다.
     // 투자판정 결과는 보유수량·평단·손익을 읽지 않고 ETF 자체 지표로 산출된다.
     const heldTickers = new Set(holdingSource.map(h => String(h.ticker)));
-    const heldActions = investmentActions.actions
-      .filter(a => heldTickers.has(String(a.ticker)))
-      .map(a => ({ ...a, holding: true,
+    const actionByTicker = new Map(investmentActions.actions.map(a => [String(a.ticker), a]));
+    const heldActions = holdingSource.map(h => {
+      const a = actionByTicker.get(String(h.ticker));
+      if (!a) return {
+        ticker: h.ticker, name: h.name || h.ticker, holding: true,
+        action: "판단보류", action_label: "자료 부족 · 판단 보류",
+        reason: "해당 ETF의 최신 분석 결과가 없어 판정을 보류합니다.",
+        score: null, coverage_pct: null
+      };
+      return { ...a, holding: true,
         action: a.holding_action || (a.holding ? a.action : "판단보류"),
         action_label: a.holding_action_label || (a.holding ? a.action_label : "자료 부족 · 판단 보류"),
         reason: a.holding_reason || (a.holding ? a.reason : "보유 ETF 판정 자료가 아직 연결되지 않았습니다.")
-      }))
-      .sort((a,b)=>(actionOrder[a.action]??99)-(actionOrder[b.action]??99));
+      };
+    }).sort((a,b)=>(actionOrder[a.action]??99)-(actionOrder[b.action]??99));
     const newActions = investmentActions.actions
       .filter(a => !heldTickers.has(String(a.ticker)) && ["매수 검토","분할 매수 검토","매수 대기"].includes(a.action))
       .sort((a,b)=>(actionOrder[a.action]??99)-(actionOrder[b.action]??99));
