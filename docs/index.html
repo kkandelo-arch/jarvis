@@ -185,7 +185,7 @@
 
 
   #chatFab {
-    position: fixed; right: 18px; bottom: 18px; z-index: 50;
+    position: fixed; right: 18px; bottom: calc(82px + env(safe-area-inset-bottom)); z-index: 50;
     width: 54px; height: 54px; border-radius: 50%; border: none;
     background: var(--blue); color: white; font-size: 22px;
     box-shadow: 0 4px 12px rgba(37,99,235,0.4); cursor: pointer;
@@ -318,11 +318,11 @@
 
 <nav id="bottomNav" class="bottom-nav" aria-label="주요 화면 바로가기">
   <div class="bottom-nav-inner">
-    <button type="button" class="active" data-target="todayDecision" aria-current="page"><strong>⌂</strong><span>판단</span></button>
-    <button type="button" data-target="portfolioSection"><strong>▣</strong><span>보유</span></button>
-    <button type="button" data-target="discoverySection"><strong>⌕</strong><span>발굴</span></button>
-    <button type="button" data-target="riskSection"><strong>◉</strong><span>감시</span></button>
-    <button type="button" data-target="dataStatus"><strong>▤</strong><span>데이터</span></button>
+    <button type="button" class="active" data-target="todayDecision" aria-current="page"><strong>📌</strong><span>판단</span></button>
+    <button type="button" data-target="portfolioSection"><strong>💼</strong><span>보유</span></button>
+    <button type="button" data-target="discoverySection"><strong>🔎</strong><span>발굴</span></button>
+    <button type="button" data-target="riskSection"><strong>⚠️</strong><span>감시</span></button>
+    <button type="button" data-target="dataStatus"><strong>🗂️</strong><span>데이터</span></button>
   </div>
 </nav>
 <button id="chatFab" title="DC 자비스에게 물어보기">💬</button>
