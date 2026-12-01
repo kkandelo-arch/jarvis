@@ -1470,7 +1470,7 @@ function organizeDashboardScreens() {
     else if (["todayDecision", "companySignalsSection"].includes(id)) key = "decisions";
     else if (["discoverySection", "marketIndicesSection", "marketRiskSection"].includes(id)) key = "discovery";
     else if (["watchlistSection", "riskSection", "rebalanceSection"].includes(id)) key = "watch";
-    else if (id === "dataStatus" || content.includes("자동 수집 파이프라인") || content.includes("KRX CU 바스켓 구성수량 추적")) key = "data";
+    else if (["dataStatus", "discoveryDataStatus"].includes(id) || content.includes("자동 수집 파이프라인") || content.includes("KRX CU 바스켓 구성수량 추적")) key = "data";
     screens.get(key).appendChild(node);
   });
   main.replaceChildren(...definitions.map(([key]) => screens.get(key)));
