@@ -57,7 +57,7 @@ class ConstituentMarketMonitorTests(unittest.TestCase):
             opportunity_history.append({"date": day, "close": opp_close, "volume": 100 if i < 20 else 200,
                                         "turnover_krw": 10000 if i < 20 else 20000})
         entry = self.valid_entry()
-        entry["items"] = [["000660", 0.05], ["005930", 0.95]]
+        entry["items"] = [["005930", 0.05], ["000660", 0.95]]
         entry["names"] = {"000660": "SK하이닉스", "005930": "삼성전자"}
         queue, _ = build_constituent_queue(
             {"holdings": {"0183J0": entry}},
@@ -72,7 +72,8 @@ class ConstituentMarketMonitorTests(unittest.TestCase):
         self.assertEqual([x["ticker"] for x in rows], ["005930", "000660"])
         self.assertEqual(rows[0]["investigation_priority"], "위기 우선확인")
         self.assertTrue(rows[0]["etf_exposure_is_context_only"])
-        self.assertEqual(rows[1]["etf_exposures"][0]["weight_pct"], 5.0)
+        self.assertEqual(rows[0]["etf_exposures"][0]["weight_pct"], 5.0)
+        self.assertEqual(rows[1]["etf_exposures"][0]["weight_pct"], 95.0)
 
     def test_price_volume_risk_and_opportunity_are_separate_from_investor_flows(self):
         start = date(2026, 11, 2)
