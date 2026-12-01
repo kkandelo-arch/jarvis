@@ -265,7 +265,7 @@ class KRXHoldingsSourceTests(unittest.TestCase):
         import tempfile, json
         import dart_smart_score as engine
         sample = pd.DataFrame({"금액": [600, 400], "구성종목명": ["삼성전자", "SK하이닉스"]}, index=["005930", "000660"])
-        sample.attrs.update({"source": "KRX PDF (pykrx)", "source_type": "KRX_PDF", "as_of": "2026-11-30", "full_list": True, "row_count": 2})
+        sample.attrs.update({"source": "운용사 공식 구성내역", "source_type": "ISSUER_OFFICIAL", "composition_type": "FUND_HOLDINGS", "as_of": "2026-11-30", "full_list": True, "row_count": 2})
         old = (engine.ETF_HOLDINGS_CACHE, engine.ETF_HOLDING_NAMES, engine.ETF_HOLDINGS_META, engine.HOLDINGS_CACHE_PATH)
         try:
             with tempfile.TemporaryDirectory() as tmp:
@@ -276,7 +276,8 @@ class KRXHoldingsSourceTests(unittest.TestCase):
                 with open(engine.HOLDINGS_CACHE_PATH, encoding="utf-8") as f: saved = json.load(f)
                 entry = saved["holdings"]["148020"]
                 self.assertEqual(len(result), 2)
-                self.assertEqual(entry["source_type"], "KRX_PDF")
+                self.assertEqual(entry["source_type"], "ISSUER_OFFICIAL")
+                self.assertEqual(entry["composition_type"], "FUND_HOLDINGS")
                 self.assertTrue(entry["full_list"])
                 self.assertEqual(entry["row_count"], 2)
                 self.assertEqual(entry["as_of"], "2026-11-30")
