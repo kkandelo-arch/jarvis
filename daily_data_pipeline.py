@@ -118,9 +118,9 @@ def main():
         status["data_dates"]["portfolio"] = _normalize_date(portfolio.get("market_data_as_of"))
         if portfolio.get("holdings_count", 0) and not portfolio.get("valuation_complete"):
             status["warnings"].append("일부 보유 ETF의 가격 조회가 누락되어 평가금액 합계를 확정하지 않았습니다.")
-        if portfolio.get("holdings_count", 0) and status["data_dates"]["portfolio"] != target_date:
+        if portfolio.get("holdings_count", 0) and (not status["data_dates"]["portfolio"] or status["data_dates"]["portfolio"] < target_date):
             status["warnings"].append(
-                f"포트폴리오 가격 기준일({status['data_dates']['portfolio']})이 최신 ETF 거래일({target_date})과 다릅니다."
+                f"포트폴리오 가격 기준일({status['data_dates']['portfolio']})이 최신 ETF 거래일({target_date})보다 오래됐거나 확인되지 않습니다."
             )
         _save_status(status)
 
