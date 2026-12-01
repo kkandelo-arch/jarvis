@@ -11,7 +11,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-PIPELINE_VERSION = "1.1"
+PIPELINE_VERSION = "1.2"
 DATA = Path("data")
 STATUS_PATH = DATA / "daily_data_pipeline.json"
 DISCOVERY_PATH = DATA / "etf_discovery.json"
@@ -46,6 +46,17 @@ def _run_step(name, script, status):
     _save_status(status)
 
 
+def source_availability(env=None):
+    """Report optional data-source availability without making it a core ETF gate."""
+    env = os.environ if env is None else env
+    return {
+        "krx_etf_daily": "required",
+        "dart_fundamentals_and_disclosures": "enabled" if env.get("DART_API_KEY") else "skipped_no_key",
+        "issuer_holdings_pdf": "enabled" if env.get("KRX_ID") and env.get("KRX_PW") else "skipped_no_credentials",
+        "fred_macro": "enabled" if env.get("FRED_API_KEY") else "fallback_or_partial",
+    }
+
+
 def _normalize_date(value):
     raw = str(value or "").strip()
     if len(raw) == 8 and raw.isdigit():
@@ -65,6 +76,8 @@ def main():
         "data_dates": {},
         "warnings": [],
         "error": None,
+        "source_availability": source_availability(),
+        "skipped_steps": [],
     }
     _save_status(status)
     try:
@@ -113,7 +126,7 @@ def main():
 
         # 계좌 보유내역·잔고·평가금액은 자비스의 수집·판정 범위에서 제외합니다.
 
-        if os.environ.get("KRX_ID") and os.environ.get("KRX_PW"):
+        if status["source_availability"]["issuer_holdings_pdf"] == "enabled":
             _run_step("보유·매수검토 ETF 구성자료 갱신 (회당 최대 20개)",
                       "refresh_priority_etf_holdings.py", status)
         else:
@@ -127,7 +140,7 @@ def main():
         if stock_market.get("status") in {"source_unavailable", "stock_master_missing"} and stock_market.get("verified_stock_count", 0):
             status["warnings"].append("검증된 편입기업의 국내 주가·거래활동 자료를 최신 기준일로 확보하지 못했습니다.")
             _save_status(status)
-        if os.environ.get("DART_API_KEY"):
+        if status["source_availability"]["dart_fundamentals_and_disclosures"] == "enabled":
             _run_step("DART·SEC 기업 재무 및 공시 기반 분석 (보조)", "dart_smart_score.py", status)
             _run_step("실제 편입기업 주요공시 감시 (보조)", "constituent_disclosure_monitor.py", status)
         else:
