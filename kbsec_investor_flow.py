@@ -19,8 +19,8 @@ import requests
 DEFAULT_BASE_URL = "https://developer.kbsec.com:32484"
 TOKEN_PATH = "/oauth2/token"
 INVESTOR_FLOW_PATH = "/api/v1/ivu10430"
-DATE_RE = re.compile(r"^\\d{8}$")
-TICKER_RE = re.compile(r"^\\d{6}$")
+DATE_RE = re.compile(r"^\d{8}$")
+TICKER_RE = re.compile(r"^\d{6}$")
 
 
 def _check_business_status(payload: dict[str, Any], context: str) -> None:
