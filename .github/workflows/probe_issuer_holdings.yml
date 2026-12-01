@@ -26,3 +26,12 @@ jobs:
           else
             echo NO_RESULT_FILE
           fi
+
+      - name: Preserve official issuer source probe results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: issuer-constituent-probe
+          path: data/issuer_constituent_probe.json
+          if-no-files-found: warn
+          retention-days: 14
