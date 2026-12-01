@@ -75,3 +75,5 @@ DC 유니버스 세부 기준: [DC_ETF_UNIVERSE_METHOD.md](./DC_ETF_UNIVERSE_MET
 - 2026-12-02: KRX 전체 ETF 마스터 1,191개와 DC 매매 가능 목록을 구분. 한국투자증권 공개 DC 가능 목록 1,030개(2026-09-30 기준)를 사업자별 공개 목록의 사례로 확인했으나 사용자 사업자 확인 전 사용자 유니버스로 채택하지 않음.
 - 2026-12-02: KRX Data Marketplace ETF 메뉴와 증권상품 데이터상품 카탈로그에서 ETF 투자자 유형별 거래실적 및 1분·10분·일별 제공 안내를 확인. 실제 데이터 표본·다운로드·이용조건은 미검증 상태로 유지.
 - 2026-12-02: DC 거래 가능 ETF 유니버스 설계 기준을 `DC_ETF_UNIVERSE_METHOD.md`에 별도 문서화.
+- 2026-12-02: 기존 구현 감사 결과를 `ETF_FIRST_ARCHITECTURE_AUDIT.md`에 기록. `etf_discovery.py`는 KRX 전체 ETF를 스캔하지만 DC 적격성 필터가 없고, `investment_decisions.py`의 일부 보유 ETF 판단은 구성 기업 신호에 의존한다. PWA는 개별 기업 신호 카드를 ETF 판단 대시보드보다 먼저 표시한다. 이 세 부분을 ETF 중심으로 재설계해야 한다고 판정.
+- 2026-12-02: README 및 `INVESTMENT_DATA_REQUIREMENTS.md`의 과거 종목 중심 최상위 문구를 정정하고, ETF 중심 최상위 목적과 문서 링크를 명시.
