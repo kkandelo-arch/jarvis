@@ -64,6 +64,22 @@ def calculate_opportunity(item):
     }
 
 
+def action_display_label(action):
+    """Translate internal rule codes into plain-language labels for the app."""
+    return {
+        "매수 검토": "신규 매수 후보",
+        "분할 매수 검토": "나눠서 진입 검토",
+        "매수 대기": "지금은 매수 대기",
+        "관망": "추가 관찰",
+        "신규 투자 제외": "현재 후보에서 제외",
+        "비중 확대 검토": "추가 매수 검토",
+        "보유 유지": "계속 보유",
+        "비중 축소 검토": "일부 축소 검토",
+        "매도 검토": "매도 여부 점검",
+        "판단보류": "자료 부족 · 판단 보류",
+    }.get(action, action or "판정 자료 없음")
+
+
 def classify_opportunity_action(item, market_risk_score):
     """보유 여부와 무관하게 모든 ETF에 동일하게 적용하는 종목 자체의 투자 기회 판정."""
     calc = calculate_opportunity(item)
@@ -207,7 +223,7 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
         if source is None:
             actions.append({
                 "ticker": ticker, "name": h.get("name", ticker), "holding": True,
-                "action": "판단보류", "score": None, "coverage_pct": 0,
+                "action": "판단보류", "action_label": action_display_label("판단보류"), "score": None, "coverage_pct": 0,
                 "reason": "보유종목의 최신 ETF 분석 결과가 없습니다. 자료 확보 전 비중 조정 의견을 내지 않습니다.",
                 "current_weight_pct": None,
             })
@@ -237,7 +253,7 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
             "nav": source.get("components", {}).get("nav"),
             "opportunity_action": opportunity["action"],
             "opportunity_reason": opportunity["reason"],
-            "action": result["action"], "reason": result["reason"],
+            "action": result["action"], "action_label": action_display_label(result["action"]), "reason": result["reason"],
         })
 
     for ticker, item in by_ticker.items():
