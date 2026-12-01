@@ -185,6 +185,28 @@ class InvestmentDecisionTests(unittest.TestCase):
         self.assertIn("company_signals", output)
         self.assertEqual(output["company_signals"], [])
 
+    def test_all_etfs_include_holding_view_decision_without_account_holdings(self):
+        discovery = {"timestamp": "2026-11-30", "all_results": [self.item()]}
+        output = build_investment_actions(discovery, {}, [], {"composite_score": 55})
+        action = output["actions"][0]
+        self.assertFalse(action["holding"])
+        self.assertIn(action["holding_action"], ("보유 유지", "비중 확대 검토", "비중 축소 검토", "매도 검토", "판단보류"))
+        self.assertTrue(action["holding_action_label"])
+        self.assertTrue(action["holding_reason"])
+        self.assertEqual(action["opportunity_action"], action["action"])
+
+    def test_manual_holding_presence_does_not_change_etf_only_holding_decision(self):
+        discovery = {"timestamp": "2026-11-30", "all_results": [self.item()]}
+        without_holding = build_investment_actions(discovery, {}, [], {"composite_score": 55})
+        with_holding = build_investment_actions(
+            discovery, {}, [{"ticker": "123456", "quantity": 999999, "avg_price": 1}], {"composite_score": 55}
+        )
+        a = without_holding["actions"][0]
+        b = with_holding["actions"][0]
+        self.assertEqual(a["score"], b["score"])
+        self.assertEqual(a["holding_action"], b["action"])
+        self.assertEqual(a["holding_reason"], b["reason"])
+
     def test_dart_score_is_used_only_with_sufficient_coverage_and_freshness(self):
         item = self.item(dart=False)
         discovery = {"all_results": [item]}
