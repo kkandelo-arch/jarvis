@@ -537,7 +537,9 @@ ETF별로 최소한 다음 상태를 기록하고, 이 매트릭스가 보완 �
 - ETF별 구성기업 목록도 편입비중순 상위 20개로 잘라내지 않고 전체 검증대상 종목을 표시한다. ETF 수준의 위험/기회 편입비중 합계는 노출 현황 참고값으로 남기되, 결과에 "비중축소·매도 지시가 아님" 및 "종목 조사 우선순위만 변경"을 명시했다.
 - `constituent_disclosure_monitor.py`의 공시 조회 대상 100개사 선정에서 ETF 합산비중을 정렬 기준으로 제거했다. 사용자 보유 ETF 편입기업을 우선하되, 나머지 기업은 기업코드 기준 순환 배치로 나눠 조회한다. `aggregate_weight`는 노출 참고값으로만 유지한다.
 - 회귀테스트는 높은 비중 종목보다 낮은 비중 종목에 명확한 위험/기회 신호가 있으면 해당 종목이 먼저 나오도록 검증하고, 공시 조회 배치가 합산비중과 무관하게 순환하는지 확인한다.
-- 변경 파일: `constituent_market_monitor.py`, `constituent_disclosure_monitor.py`, `tests/test_constituent_market_monitor.py`, `tests/test_constituent_disclosure_monitor.py`, 본 문서 및 README.
+- 변경 파일: `constituent_market_monitor.py`, `constituent_disclosure_monitor.py`, `tests/test_constituent_market_monitor.py`, `tests/test_constituent_disclosure_monitor.py`, `.github/workflows/company_signal_tests.yml`, `docs/index.html`, 본 문서 및 README.
+- PWA 첫 화면에 `constituent_market_signals.json`을 읽는 '편입기업 위기·기회 포착' 영역을 추가했다. 위험 우선확인과 기회 후보를 ETF 투자판단 카드와 별도로 표시하고, 실제 보유내역 검증 전에는 대기 사유를 표시한다. 기존 실적·공시 상세목록의 정렬도 ETF 편입비중 순위가 아니라 위험/기회 구분을 유지하도록 수정했다.
+- 전용 GitHub Actions `company_signal_tests.yml`을 추가했다. 종목 시장감시·공시감시의 컴파일과 회귀테스트를 PR/push에서 독립 실행하도록 구성했다. 이 기록 시점에는 해당 실행 결과가 아직 확인되지 않아 통과로 기록하지 않는다.
 - 현재 데이터 제약: 2026-12-01 저장소 산출물의 실제 펀드 보유내역 검증 건수는 0개다. 따라서 시장감시·공시감시가 실제 종목을 수집하지 못하고 `waiting_for_verified_holdings` 상태인 것은 그대로 유지한다. 이번 변경은 CU 바스켓·지수구성·불완전 표본을 실제 보유종목으로 승격하지 않는다.
 - 아직 연결되지 않은 핵심 데이터: 외국인·기관 실제 순매수, 종목별 최신 분기실적 변화의 통합 표시, 공시 본문 기반 중요도/실질 영향 검증. KRX 가격·거래량은 수급으로 오인하지 않으며, DART 공시 제목 분류도 원문 검토 전에는 확정 위험/기회 판정으로 사용하지 않는다.
 - 다음 단계: 실제 펀드 보유내역 원천을 검증해 최소 1개 보유 ETF의 종목 목록을 확보한 뒤, 해당 종목의 실적·공시·수급 데이터를 기업코드/종목코드로 결합하고, 서로 다른 근거가 같은 방향을 가리키는지 확인하는 종목 단위 통합 판단을 구현한다.
