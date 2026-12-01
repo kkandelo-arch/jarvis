@@ -17,12 +17,6 @@ from krx_openapi import fetch_etf_daily_trade
 
 from send_push import send_notification
 
-EXCLUDE_KEYWORDS = [
-    "레버리지", "인버스", "곱버스",
-    "국고채", "회사채", "단기채", "머니마켓", "금리",
-    "(H)",
-]
-
 CONFIDENCE_MULTIPLIER = {
     "높음": 1.10,
     "보통": 1.00,
@@ -38,67 +32,40 @@ TO = TODAY.strftime("%Y%m%d")
 
 
 def load_universe():
-    """KRX 전체 ETF 마스터를 기본 유니버스로 사용하고 사용자/보유종목을 병합한다.
-    거래대금 상위 30개 목록은 전체 마스터를 읽지 못할 때만 하위 호환용으로 사용한다.
-    """
-    universe = []
-    existing_tickers = set()
-
-    def add_items(items, origin):
-        added = 0
-        for item in items if isinstance(items, list) else []:
-            ticker = str(item.get("ticker") or "").strip()
-            name = str(item.get("name") or ticker).strip()
-            if not ticker or ticker in existing_tickers:
-                continue
-            universe.append((ticker, name, origin))
-            existing_tickers.add(ticker)
-            added += 1
-        return added
-
-    master_loaded = False
+    """미래에셋증권 DC에서 거래 가능 상태가 확인된 ETF만 분석 유니버스로 반환한다."""
+    path = "data/miraeasset_dc_etf_universe.json"
     try:
-        with open("data/etf_master_list.json", "r", encoding="utf-8") as f:
-            master = json.load(f)
-        master_items = master.get("etfs", [])
-        if master_items:
-            add_items(master_items, "KRX 전체 ETF")
-            master_loaded = True
-            print(f"[정보] KRX 전체 ETF 마스터 {len(universe)}개 로드 (기준일: {master.get('date_used')})")
-    except Exception as e:
-        print(f"[경고] ETF 전체 마스터 로드 실패: {e}")
-
-    if not master_loaded:
-        try:
-            with open("data/etf_top30.json", "r", encoding="utf-8") as f:
-                ranking = json.load(f)
-            add_items(ranking.get("top30", []), "기본(거래대금상위·대체)")
-            print(f"[경고] 전체 마스터가 없어 거래대금 상위 목록으로 대체: {len(universe)}개")
-        except Exception as e:
-            print(f"[경고] etf_top30.json 로드 실패: {e}")
-
-    try:
-        with open("data/custom_universe.json", "r", encoding="utf-8") as f:
-            custom = json.load(f)
-        added = add_items(custom, "사용자추가")
-        print(f"[정보] 사용자 추가 ETF {added}개 병합")
+        with open(path, "r", encoding="utf-8") as f:
+            payload = json.load(f)
     except FileNotFoundError:
-        pass
-    except Exception as e:
-        print(f"[경고] custom_universe.json 로드 실패: {e}")
+        print(f"[중단] 미래에셋 DC 거래 가능 ETF 목록이 없습니다: {path}")
+        return []
+    except Exception as exc:
+        print(f"[중단] 미래에셋 DC ETF 목록을 읽을 수 없습니다: {exc}")
+        return []
 
-    try:
-        with open("data/holdings.json", "r", encoding="utf-8") as f:
-            holdings = json.load(f)
-        added = add_items(holdings, "보유종목")
-        print(f"[정보] 보유 ETF {added}개 병합")
-    except FileNotFoundError:
-        pass
-    except Exception as e:
-        print(f"[경고] holdings.json 로드 실패: {e}")
+    if payload.get("provider") != "miraeasset" or payload.get("account_type") != "DC":
+        print("[중단] ETF 목록의 금융회사/계좌 유형 메타데이터가 미래에셋 DC와 일치하지 않습니다.")
+        return []
+    if payload.get("status") != "confirmed" or not payload.get("as_of") or not payload.get("source"):
+        print("[중단] 미래에셋 DC 거래 가능 ETF 목록의 기준일·공식 출처가 확인되지 않았습니다.")
+        return []
 
+    universe, seen = [], set()
+    for item in payload.get("etfs", []):
+        if not isinstance(item, dict) or item.get("tradable") is not True:
+            continue
+        ticker = str(item.get("ticker") or "").strip()
+        name = str(item.get("name") or ticker).strip()
+        if not ticker or ticker in seen:
+            continue
+        seen.add(ticker)
+        universe.append((ticker, name, "미래에셋 DC 거래가능 ETF"))
+    if not universe:
+        print("[중단] 공식 확인된 미래에셋 DC 거래 가능 ETF가 0개입니다.")
+        return []
+    print(f"[정보] 미래에셋 DC 거래 가능 ETF {len(universe)}개 로드 (목록 기준일: {payload.get('as_of')})")
     return universe
-
 
 
 MARKET_HISTORY_CACHE_DIR = ".cache/etf_market_history"
@@ -419,19 +386,14 @@ def get_decision(adjusted_score, confidence_label):
 
 
 def build_reason(mom_raw, band_raw, supply_raw, smart_score, smart_available, confidence_label):
+    """ETF 자체 지표로 핵심 사유를 구성한다. 기업 점수는 이 문구에 섞지 않는다."""
     phrases = []
-
-    if smart_available:
-        if smart_score >= 70:
-            phrases.append(f"재무품질 양호({smart_score}점)")
-        elif smart_score <= 30:
-            phrases.append(f"재무품질 약세({smart_score}점)")
 
     if supply_raw is not None:
         if supply_raw >= 50:
-            phrases.append(f"수급 강한 매수세({supply_raw}억)")
+            phrases.append(f"ETF 설정·환매 순유입 추정({supply_raw}억)")
         elif supply_raw <= -50:
-            phrases.append(f"수급 매도세({supply_raw}억)")
+            phrases.append(f"ETF 설정·환매 순유출 추정({supply_raw}억)")
 
     if mom_raw is not None:
         if mom_raw >= 5:
@@ -457,11 +419,6 @@ def build_reason(mom_raw, band_raw, supply_raw, smart_score, smart_available, co
 
 
 def main():
-    macro_composite = load_macro_risk_level()
-    macro_penalty = max(0, (macro_composite - 50)) * 0.5
-    macro_score = round(max(0, 100 - macro_penalty))
-    print(f"[디버그] 거시 위험도 {macro_composite}점 -> 발굴 거시점수 {macro_score}점 적용")
-
     confidence_map = load_backtest_confidence()
     smart_score_map = load_smart_scores()
     universe = load_universe()
@@ -481,10 +438,6 @@ def main():
     print(f"[정보] AUM/NAV 설정·환매 추정 산출 ETF {len(flow_score_map)}개")
     results = []
     for ticker, name, origin in universe:
-        if any(kw in name for kw in EXCLUDE_KEYWORDS):
-            print(f"[제외] {name}({ticker}) - 제외 키워드 포함, 스캔 대상에서 제외")
-            continue
-
         try:
             ohlcv = market_history.get(ticker)
             if ohlcv is None or ohlcv.empty:
@@ -502,8 +455,8 @@ def main():
             supply_score = flow_score_map.get(ticker)
             flow_pct_20d = flow_pct_map.get(ticker)
             leading_actor = (
-                "ETF 순유입" if flow_pct_20d is not None and flow_pct_20d > 0
-                else ("ETF 순유출" if flow_pct_20d is not None and flow_pct_20d < 0 else "중립/자료부족")
+                "ETF 순설정 추정" if flow_pct_20d is not None and flow_pct_20d > 0
+                else ("ETF 순환매 추정" if flow_pct_20d is not None and flow_pct_20d < 0 else "중립/자료부족")
             )
             volume_label = evaluate_volume(ohlcv)
             latest = ohlcv.iloc[-1]
@@ -518,13 +471,11 @@ def main():
             smart_score = smart_entry.get("smart_score")
             smart_available = bool(smart_entry.get("usable"))
 
-            # DART 미확보는 50점(중립)으로 대체하지 않는다. 실제 확보된 지표만 재가중한다.
+            # ETF 자체 지표만 점수화한다. DART 구성 기업 분석은 별도 보조 근거로 보존한다.
             base_metrics = {
-                "momentum": (mom_score, 0.30, mom_raw is not None),
-                "band_52w": (trend_score, 0.15, trend_available),
-                "macro": (macro_score, 0.10, macro_score is not None),
-                "supply": (supply_score, 0.25, supply_raw is not None and supply_score is not None),
-                "dart_financial_quality": (smart_score, 0.20, smart_available),
+                "momentum": (mom_score, 0.40, mom_raw is not None),
+                "band_52w": (trend_score, 0.20, trend_available),
+                "etf_flow_estimate": (supply_score, 0.40, supply_raw is not None and supply_score is not None),
             }
             available_metrics = {k: v for k, v in base_metrics.items() if v[2] and v[0] is not None}
             available_weight = sum(v[1] for v in available_metrics.values())
@@ -573,7 +524,6 @@ def main():
                         "momentum_60d_pct": mom60_raw,
                         "momentum_60d_score": mom60_score,
                         "trend_metric_basis": trend_basis,
-                        "macro_score": macro_score,
                         "supply_net_eok": supply_raw,
                         "fund_flow_net_eok": supply_raw,
                         "supply_score": supply_score,
@@ -626,18 +576,19 @@ def main():
         "market_data_latest_date_ticker_count": latest_date_ticker_count,
         "market_data_universe_count": len(universe),
         "market_data_latest_date_coverage_pct": round(latest_date_ticker_count / len(universe) * 100, 1) if universe else 0,
-        "macro_composite_score": macro_composite,
         "scanned_count": len(results),
         "eligible_count": sum(1 for item in results if item.get("coverage_pct", 0) >= 65),
         "minimum_decision_coverage_pct": 65,
         "flow_collection_scope": "전체 ETF 일별 순자산총액과 NAV로 설정/환매 추정; 투자자 유형별 순매매와는 별도 지표",
         "fund_flow_method": "20일 순설정 추정액 = Σ[AUM_t - AUM_(t-1) × NAV_t / NAV_(t-1)]; 점수는 전체 ETF 순설정률 백분위",
-        "ranking_basis": "가용 지표 원가중치 재정규화; AUM/NAV 순설정 추정은 전체 ETF 상대 백분위; 미확보 재무품질은 중립점수로 대체하지 않음",
+        "ranking_basis": "ETF 자체 모멘텀·추세·AUM/NAV 설정·환매 추정치의 가용 지표만 원가중치 재정규화",
         "weights": {
-            "base": {"momentum": 0.30, "band_52w": 0.15, "macro": 0.10,
-                     "supply": 0.25, "dart_financial_quality": 0.20},
-            "missing_metric_policy": "가용 지표만 원가중치 재정규화",
+            "base": {"momentum": 0.40, "band_52w": 0.20, "etf_flow_estimate": 0.40},
+            "missing_metric_policy": "ETF 자체 가용 지표만 원가중치 재정규화",
         },
+        "dart_is_supporting_evidence_only": True,
+        "market_risk_is_not_used_for_etf_opportunity_score": True,
+        "fund_flow_is_investor_net_buy": False,
         "note": "판단(decision)은 매수후보/관심종목/관망/제외권장 4단계. 신뢰도 낮음이면 한 단계 강등.",
         "top5": top5,
         "all_results": results,
