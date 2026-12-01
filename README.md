@@ -30,6 +30,7 @@
 | 편입기업 가격·거래활동 감시 | constituent_market_monitor.py | daily data pipeline | 실제 보유내역 검증을 통과한 국내 편입기업별 가격·거래량 이상 신호와 종목 우선순위 |
 | 편입기업 주요공시 감시 | constituent_disclosure_monitor.py | daily data pipeline | 실제 보유내역 검증을 통과한 기업의 DART 주요공시를 위험·희석·사업기회 후보로 분류 |
 | 종목 단위 위기·기회 통합 | investment_decisions.py | daily data pipeline | 기업별 실적·공시·가격/거래활동 근거를 종목코드로 통합하고 비중과 분리해 조사 우선순위 생성 |
+| 개별 종목 투자자별 순매수(선택) | kbsec_investor_flow.py | 사용자 수동 실행·KB증권 API 신청 필요 | KB증권 IVU10430 공식 조회 어댑터; 주문 기능 없음, 응답 필드 검증 전 분석 반영 차단 |
 | 백테스팅 | backtest.py | backtest.yml | 모멘텀+52주밴드 신호의 과거 승률 검증, etf_top30 기준 동적 (주1회) |
 | **ETF 발굴(최종)** | etf_discovery.py | etf_discovery.yml | 5지표(모멘텀30%+52주밴드15%+거시10%+수급25%+DART스마트20%) 가중합산, 백테스트신뢰도 반영, 매수후보/관심종목/관망/제외권장 판단+근거 출력, **매수후보 발견 시 Web Push 알림 발송** |
 | 강화 모니터링 | risk_monitor.py | risk_monitor.yml | 1일 급등락 + 52주밴드 과열/과매도 경보, **긴급/경고 등급만 Web Push 알림 발송** |
