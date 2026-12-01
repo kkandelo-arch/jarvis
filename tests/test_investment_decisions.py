@@ -120,7 +120,7 @@ class InvestmentDecisionTests(unittest.TestCase):
         portfolio = {"valuation_complete": True, "total_eval_amount": 100, "items": [
             {"ticker": "123456", "name": "ETF", "eval_amount": 100, "valuation_available": True}
         ]}
-        output = build_investment_actions(discovery, portfolio, [], {"composite_score": 50})
+        output = build_investment_actions(discovery, portfolio, [{"ticker": "123456", "name": "ETF"}], {"composite_score": 50})
         self.assertIn("action_label", output["actions"][0])
         self.assertIsNone(output["portfolio"]["target_weights"])
         self.assertEqual(output["portfolio"]["target_weight_status"], "미설정")
