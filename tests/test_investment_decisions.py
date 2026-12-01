@@ -190,6 +190,40 @@ class InvestmentDecisionTests(unittest.TestCase):
         self.assertEqual(summary["risk_weight_pct"], 30)
         self.assertEqual(summary["opportunity_weight_pct"], 70)
 
+    def test_verified_constituent_disclosures_are_weighted_and_attached_to_companies(self):
+        entry = {
+            "holdings_composition_type": "FUND_HOLDINGS", "holdings_full_list": True,
+            "holdings_source": "운용사 공식 보유내역", "holdings_as_of": "2026-11-30",
+            "holdings_weight_source": "ISSUER_WEIGHT", "holdings_weight_coverage_pct": 100,
+            "holdings": [{
+                "corp_code": "00123456", "corp_name": "테스트기업", "stock_code": "123456",
+                "weight": .25, "fresh_for_scoring": True, "data_quality_status": "검증 통과",
+                "metrics": {"revenue_growth_pct": 10, "operating_profit_growth_pct": 12, "net_income_growth_pct": 8}
+            }]
+        }
+        disclosure_data = {"status": "success", "companies": [{
+            "corp_code": "00123456", "disclosures": [{
+                "category": "위험 점검", "report_nm": "중요한 소송 등의 제기",
+                "rcept_dt": "20261201", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000001"
+            }]
+        }]}
+        summary = build_constituent_signal_summary(entry, disclosure_data)
+        self.assertEqual(summary["disclosure_risk_weight_pct"], 25)
+        self.assertEqual(summary["disclosure_items"][0]["corp_name"], "테스트기업")
+        self.assertIn("원문 확인 필요", summary["disclosure_status"])
+
+    def test_disclosure_title_alone_does_not_trigger_automatic_sell(self):
+        item = self.item(momentum=-12, supply=-100, momentum_score=20, band_score=30)
+        item["components"]["constituent_signals"] = {
+            "verified": True, "risk_weight_pct": 0, "opportunity_weight_pct": 0,
+            "disclosure_risk_weight_pct": 30, "financing_watch_weight_pct": 0,
+            "disclosure_opportunity_weight_pct": 0, "status": "뚜렷한 실적 신호 없음"
+        }
+        result = classify_action(item, True, 55)
+        self.assertEqual(result["action"], "보유 유지")
+        self.assertIn("공시 원문을 우선 확인", result["reason"])
+        self.assertIn("제목만으로 매도 판정하지 않습니다", result["reason"])
+
     def test_low_coverage_dart_is_not_used_as_neutral_or_zero(self):
         item = self.item(dart=False)
         discovery = {"all_results": [item]}
