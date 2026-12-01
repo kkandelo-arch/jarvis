@@ -123,6 +123,10 @@ jobs:
           grep -q 'id="krxEtfListScope"' docs/index.html
           grep -q '현재 KRX 일별매매자료에 포함된 ETF' docs/index.html
           grep -q 'daily_trading_records_only' data/etf_master_list.json
+          grep -q '1배 초과' data/dc_etf_universe.json
+          grep -q '음의 배율' data/dc_etf_universe.json
+          grep -q '장외파생상품' data/dc_etf_universe.json
+          grep -q 'universe_inclusion_status' data/dc_etf_universe.json
           grep -q 'listing_status_included' data/etf_master_list.json
           grep -q 'ETF 전종목 기본정보' docs/DC_ETF_UNIVERSE_METHOD.md
           grep -q '"cross_check_sources": \[\]' data/dc_etf_universe.json
