@@ -135,6 +135,22 @@ def save_etf_holdings_cache():
 def get_top_holdings(ticker, allow_fetch=True):
     ticker = str(ticker)
     cached = ETF_HOLDINGS_CACHE.get(ticker)
+    # KRX PDF is a CU subscription/redemption basket, not verified actual fund holdings.
+    # Never use it as the constituent portfolio for company-fundamental weighting.
+    if cached and str(cached.get("composition_type") or "").upper() == "CU_BASKET":
+        ETF_HOLDINGS_META[ticker] = {
+            "source": cached.get("source", "KRX PDF"),
+            "source_type": cached.get("source_type", "KRX_PDF"),
+            "composition_type": "CU_BASKET",
+            "as_of": cached.get("as_of"),
+            "full_list": cached.get("full_list"),
+            "row_count": cached.get("row_count"),
+            "weight_coverage_pct": cached.get("weight_coverage_pct", 0),
+            "analysis_eligible": False,
+            "exclusion_reason": "KRX CU 바스켓은 실제 펀드 보유내역이 아니므로 기업 펀더멘털 가중분석에 사용하지 않음",
+            "issuer_supplement_required": True,
+        }
+        return []
     age = cache_age_days(cached) if cached else None
     if cached and age is not None and age < HOLDINGS_CACHE_DAYS:
         ETF_HOLDING_NAMES[ticker] = {
@@ -162,6 +178,21 @@ def get_top_holdings(ticker, allow_fetch=True):
         ETF_HOLDINGS_META[ticker] = {"source": "조회 실패", "as_of": None}
         return []
     frame = frame.copy()
+    composition_type = str(frame.attrs.get("composition_type") or "CU_BASKET").upper()
+    if composition_type not in ("FUND_HOLDINGS", "ACTUAL_FUND_HOLDINGS", "OFFICIAL_FUND_HOLDINGS", "ISSUER_HOLDINGS"):
+        ETF_HOLDINGS_META[ticker] = {
+            "source": frame.attrs.get("source", "KRX PDF"),
+            "source_type": frame.attrs.get("source_type", "KRX_PDF"),
+            "composition_type": composition_type,
+            "as_of": frame.attrs.get("as_of"),
+            "full_list": frame.attrs.get("full_list"),
+            "row_count": frame.attrs.get("row_count", len(frame)),
+            "weight_coverage_pct": frame.attrs.get("weight_coverage_pct", 0),
+            "analysis_eligible": False,
+            "exclusion_reason": "실제 펀드 보유내역으로 확인되지 않은 구성자료",
+            "issuer_supplement_required": True,
+        }
+        return []
     if "정규화비중" in frame.columns:
         frame["weight"] = frame["정규화비중"].map(amount)
         weight_source = frame.attrs.get("weight_source", "COMPST_RTO")
@@ -201,6 +232,8 @@ def get_top_holdings(ticker, allow_fetch=True):
         "as_of": frame.attrs.get("as_of"),
         "full_list": bool(frame.attrs.get("full_list", True)),
         "row_count": int(frame.attrs.get("row_count", len(frame))),
+        "analysis_eligible": True,
+        "issuer_supplement_required": False,
     }
     ETF_HOLDING_NAMES[ticker] = names
     ETF_HOLDINGS_META[ticker] = meta
