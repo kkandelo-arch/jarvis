@@ -50,7 +50,7 @@ def source_availability(env=None):
     """Report optional data-source availability without making it a core ETF gate."""
     env = os.environ if env is None else env
     return {
-        "krx_etf_daily": "enabled" if env.get("KRX_OPEN_API_KEY") else "missing_api_key",
+        "krx_etf_daily": "configured_unverified" if env.get("KRX_OPEN_API_KEY") else "missing_api_key",
         "dart_fundamentals_and_disclosures": "enabled" if env.get("DART_API_KEY") else "skipped_no_key",
         "issuer_holdings_pdf": "enabled" if env.get("KRX_ID") and env.get("KRX_PW") else "skipped_no_credentials",
         "fred_macro": "enabled" if env.get("FRED_API_KEY") else "fallback_or_partial",
@@ -85,8 +85,7 @@ def main():
             raise RuntimeError("KRX_OPEN_API_KEY secret is required for official KRX ETF data.")
         # DART is an optional secondary source; core ETF collection must run without it.
         _run_step("ETF 전체목록 공식 기준일 갱신", "build_etf_master_list.py", status)
-        master = _load(MASTER_PATH)
-        target_date = _normalize_date(master.get("date_used"))
+        # A configured secret is not proof of valid authentication. Mark it verified\n        # only after the official KRX ETF endpoint returns a usable market snapshot.\n        status["source_availability"]["krx_etf_daily"] = "authenticated"\n        _save_status(status)\n        master = _load(MASTER_PATH)\n        target_date = _normalize_date(master.get("date_used"))
         if not target_date:
             raise RuntimeError("KRX ETF master did not provide a valid date_used.")
         status["target_market_date"] = target_date
