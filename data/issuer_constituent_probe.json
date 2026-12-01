@@ -184,5 +184,111 @@
       ],
       "note": "공식 상품 상세 페이지의 구성종목(PDF) 표. 기준일 2026-11-30, 전체 보유종목 16개 중 화면에 표시된 상위 10개만 확보. 화면의 '더보기(보유종목 10/16)'로 전체 16개 중 6개가 누락되어 full_list=false. 비중 합계는 표시된 10개 행 기준이며 전체 비중으로 정규화하지 않음."
     }
+  ],
+  "supplemental_sources": [
+    {
+      "ticker": "421320",
+      "name": "PLUS 우주항공",
+      "brand": "PLUS",
+      "dataset_type": "INDEX_REBALANCE_CONSTITUENTS",
+      "composition_type": "INDEX_CONSTITUENTS",
+      "as_of": "2026-11-03",
+      "source_url": "https://plusetf.co.kr/insight/report/detail?n=2264",
+      "source_type": "ISSUER_OFFICIAL_ETF_INSIGHT",
+      "row_count": 15,
+      "full_list": true,
+      "rows": [
+        {
+          "rank": 1,
+          "name": "한화시스템",
+          "weight_pct": 10.4
+        },
+        {
+          "rank": 2,
+          "name": "RFHIC",
+          "weight_pct": 10.4
+        },
+        {
+          "rank": 3,
+          "name": "쎄트렉아이",
+          "weight_pct": 10.3
+        },
+        {
+          "rank": 4,
+          "name": "LIG 디펜스앤에어로스페이스",
+          "weight_pct": 10.2
+        },
+        {
+          "rank": 5,
+          "name": "스피어",
+          "weight_pct": 10
+        },
+        {
+          "rank": 6,
+          "name": "한화에어로스페이스",
+          "weight_pct": 10
+        },
+        {
+          "rank": 7,
+          "name": "인텔리안테크",
+          "weight_pct": 9.5
+        },
+        {
+          "rank": 8,
+          "name": "에이치브이엠",
+          "weight_pct": 9.1
+        },
+        {
+          "rank": 9,
+          "name": "파이버프로",
+          "weight_pct": 5.5
+        },
+        {
+          "rank": 10,
+          "name": "이노스페이스",
+          "weight_pct": 3.5
+        },
+        {
+          "rank": 11,
+          "name": "컨텍",
+          "weight_pct": 3.2
+        },
+        {
+          "rank": 12,
+          "name": "켄코아에어로스페이스",
+          "weight_pct": 2.7
+        },
+        {
+          "rank": 13,
+          "name": "AP위성",
+          "weight_pct": 2.3
+        },
+        {
+          "rank": 14,
+          "name": "루미르",
+          "weight_pct": 1.3
+        },
+        {
+          "rank": 15,
+          "name": "제노코",
+          "weight_pct": 1.3
+        }
+      ],
+      "rebalance_effective_date": "2026-11-03",
+      "note": "운용사 공식 ETF 리포트의 2026년 11월 정기 리밸런싱 후 기초지수 구성종목 15개. 이는 INDEX_CONSTITUENTS이며 ETF 실제 보유내역 또는 PDF CU 바스켓이 아니다. ETF 구성종목 분석에 대체 사용 금지."
+    },
+    {
+      "ticker": "421320",
+      "name": "PLUS 우주항공",
+      "dataset_type": "ISSUER_PAGE_LATEST_VISIBLE_SAMPLE",
+      "composition_type": "ISSUER_OFFICIAL_COMPOSITION_PDF_UNVERIFIED",
+      "as_of": "2026-11-30",
+      "source_url": "https://www.plusetf.co.kr/product/detail?n=006344",
+      "source_type": "ISSUER_OFFICIAL_PRODUCT_PAGE",
+      "visible_count": 10,
+      "total_count": 16,
+      "full_list": false,
+      "note": "2026-11-30 기준 공식 상품 페이지의 보유종목 표시는 10/16. 상위 10개는 본문 results의 기존 PLUS 행에 기록되어 있다. 전체 16개 중 6개 미노출. 페이지 상단은 2026-12-01 기준 TOP10 별도 표시."
+    }
   ]
 }
