@@ -6,9 +6,7 @@ on:
       - "etf_brand.py"
       - "build_etf_master_list.py"
       - ".github/workflows/build_etf_master_list.yml"
-  schedule:
-    - cron: "45 6 * * 1-5"
-  workflow_dispatch: {}
+Remove standalone ETF master schedule; central daily pipeline owns refresh  workflow_dispatch: {}
 
 permissions:
   contents: write

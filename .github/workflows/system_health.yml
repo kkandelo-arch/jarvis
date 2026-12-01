@@ -2,7 +2,7 @@ name: DC 자비스 시스템 자가검증
 
 on:
   schedule:
-    - cron: "0 8 * * 1-5"   # 평일 한국시간 17:00 (하루 마무리 시점)
+    - cron: "0 2 * * 1-5"   # 평일 한국시간 11:00, daily pipeline 완료 후 감시
   workflow_dispatch:
     inputs:
       force_all:

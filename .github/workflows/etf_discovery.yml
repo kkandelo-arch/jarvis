@@ -7,7 +7,6 @@ on:
     paths:
       - "etf_discovery.py"
       - "data/holdings.json"
-      - "data/etf_master_list.json"
 Remove standalone ETF discovery schedule; central daily pipeline owns refresh  workflow_dispatch: {}
 
 concurrency:
