@@ -8,7 +8,6 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-from etf_discovery import load_etf_market_history
 
 MASTER_PATH = Path("data/etf_master_list.json")
 MANIFEST_PATH = Path("data/etf_market_history_manifest.json")
@@ -43,6 +42,8 @@ def build_manifest(master, histories, now=None):
 
 
 def main():
+    from etf_discovery import load_etf_market_history
+
     if not MASTER_PATH.exists():
         raise SystemExit("KRX ETF master is missing; run build_etf_master_list.py first.")
     master = json.loads(MASTER_PATH.read_text(encoding="utf-8"))
