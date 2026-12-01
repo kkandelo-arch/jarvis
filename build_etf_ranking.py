@@ -32,7 +32,7 @@ def get_latest_metrics(ticker, debug_columns_shown, retry=True):
     try:
         ohlcv = stock.get_etf_ohlcv_by_date(FROM_5D, TO, ticker)
         if ohlcv.empty:
-            return None, None, debug_columns_shown
+            return None, None, None, debug_columns_shown
 
         if not debug_columns_shown:
             print(f"[디버그] ETF OHLCV 컬럼 예시({ticker}): {list(ohlcv.columns)}")
@@ -52,7 +52,9 @@ def get_latest_metrics(ticker, debug_columns_shown, retry=True):
                 market_cap = float(last_row[col])
                 break
 
-        return trading_value, market_cap, debug_columns_shown
+        latest_date = ohlcv.index[-1]
+        data_as_of = latest_date.date().isoformat() if hasattr(latest_date, "date") else str(latest_date)[:10]
+        return trading_value, market_cap, data_as_of, debug_columns_shown
 
     except Exception as e:
         if retry:
@@ -60,7 +62,7 @@ def get_latest_metrics(ticker, debug_columns_shown, retry=True):
             time.sleep(RETRY_DELAY_SEC)
             return get_latest_metrics(ticker, debug_columns_shown, retry=False)
         print(f"[경고] {ticker} 재시도도 실패, 최종 스킵: {e}")
-        return None, None, debug_columns_shown
+        return None, None, None, debug_columns_shown
 
 
 def main():
@@ -79,7 +81,7 @@ def main():
         if any(kw in name for kw in EXCLUDE_KEYWORDS):
             continue
 
-        trading_value, market_cap, debug_shown = get_latest_metrics(ticker, debug_shown)
+        trading_value, market_cap, data_as_of, debug_shown = get_latest_metrics(ticker, debug_shown)
         time.sleep(REQUEST_DELAY_SEC)
 
         if trading_value is None:
@@ -92,6 +94,7 @@ def main():
                 "name": name,
                 "trading_value": trading_value,
                 "market_cap": market_cap,
+                "data_as_of": data_as_of,
             }
         )
 
@@ -105,9 +108,12 @@ def main():
     ranked.sort(key=lambda x: x["trading_value"], reverse=True)
     top30 = ranked[:30]
 
+    valid_dates = [x["data_as_of"] for x in ranked if x.get("data_as_of")]
+    actual_data_as_of = min(valid_dates) if valid_dates else None
+
     output_full = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "data_as_of": TO,
+        "data_as_of": actual_data_as_of,
         "ranking_basis": "최근 거래대금 상위 (레버리지/인버스/순수채권형/금리연동/환헤지(H) 제외, 주식+채권 혼합형과 커버드콜은 포함)",
         "total_ranked": len(ranked),
         "failed_count": fail_count,
@@ -115,7 +121,7 @@ def main():
     }
     output_top30 = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "data_as_of": TO,
+        "data_as_of": actual_data_as_of,
         "ranking_basis": "최근 거래대금 상위 30개 (레버리지/인버스/순수채권형/금리연동/환헤지(H) 제외, 주식+채권 혼합형과 커버드콜은 포함)",
         "top30": top30,
     }

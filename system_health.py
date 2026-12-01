@@ -142,17 +142,23 @@ def main():
 
     results = []
     any_stale = False
-    pending_triggers = []
 
     for check in CHECKS:
         path = check["file"]
         ts = None
-        status = None
+        market_value = None
         try:
             with open(path, "r", encoding="utf-8") as f:
                 data = json.load(f)
             ts = get_timestamp(data)
-            status = evaluate_freshness(ts, expected_trading_day, previous_trading_day, now_kst)
+            if check.get("date_field"):
+                market_value = data.get(check["date_field"])
+                status = evaluate_market_freshness(market_value, expected_trading_day)
+            elif check.get("max_age_hours") is not None:
+                age_hours = ((datetime.now(timezone.utc) - ts).total_seconds() / 3600) if ts else None
+                status = "정상" if age_hours is not None and 0 <= age_hours <= check["max_age_hours"] else "오래됨"
+            else:
+                status = evaluate_freshness(ts, expected_trading_day, previous_trading_day, now_kst)
         except Exception as e:
             print(f"[경고] {path} 읽기 실패: {e}")
             status = "파일없음"
@@ -161,28 +167,23 @@ def main():
             "file": path,
             "last_updated_utc": ts.isoformat() if ts else None,
             "last_updated_kst": ts.astimezone(KST).isoformat() if ts else None,
+            "data_as_of": market_value,
+            "date_field": check.get("date_field"),
             "expected_trading_day": expected_trading_day.isoformat(),
             "previous_trading_day": previous_trading_day.isoformat(),
             "status": status,
         }
-        print(f"[디버그] {path}: {status}")
-
-        need_retrigger = FORCE_ALL or (status in ("오래됨", "파일없음"))
-        if need_retrigger:
-            if "정상" not in status:
-                any_stale = True
-            pending_triggers.append((check["workflow"], result))
-
+        print(f"[디버그] {path}: {status} (data_as_of={market_value})")
+        if FORCE_ALL or status in ("오래됨", "파일없음") or status.startswith("확인불가"):
+            any_stale = True
         results.append(result)
 
-    for i, (workflow_file, result) in enumerate(pending_triggers):
-        if i > 0:
-            print(f"[디버그] KRX 동시로그인 방지를 위해 {RETRIGGER_DELAY_SEC}초 대기...")
-            time.sleep(RETRIGGER_DELAY_SEC)
-        triggered = trigger_workflow(workflow_file)
-        result["retrigger_requested"] = triggered
-        result["retrigger_reason"] = "강제 전체갱신" if FORCE_ALL else "데이터 오래됨"
-
+    if any_stale or FORCE_ALL:
+        triggered = False if CHECK_ONLY else trigger_workflow(RECOVERY_WORKFLOW)
+        for result in results:
+            if result["status"] != "정상" or FORCE_ALL:
+                result["retrigger_requested"] = triggered
+                result["retrigger_reason"] = "강제 전체갱신" if FORCE_ALL else "시장 데이터 기준일/수집상태 미충족"
     output = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "expected_trading_day": expected_trading_day.isoformat(),
