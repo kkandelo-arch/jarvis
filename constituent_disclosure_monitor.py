@@ -81,6 +81,38 @@ def verified_etf_holdings(entry):
     )
 
 
+def holdings_mapping_coverage(holdings_cache, corp_map):
+    mapping = (corp_map or {}).get("mapping", corp_map or {})
+    holdings = (holdings_cache or {}).get("holdings", holdings_cache or {})
+    verified_etfs = 0
+    total_rows = 0
+    mapped_rows = 0
+    unmapped = []
+    for entry in holdings.values():
+        if not verified_etf_holdings(entry):
+            continue
+        verified_etfs += 1
+        for item in entry.get("items") or []:
+            if not isinstance(item, (list, tuple)) or not item:
+                continue
+            stock_code = str(item[0] or "").strip().zfill(6)
+            total_rows += 1
+            info = mapping.get(stock_code) or {}
+            corp_code = str(info.get("corp_code") or "")
+            if len(corp_code) == 8 and corp_code.isdigit():
+                mapped_rows += 1
+            elif stock_code and stock_code not in unmapped:
+                unmapped.append(stock_code)
+    return {
+        "verified_etf_count": verified_etfs,
+        "verified_constituent_rows": total_rows,
+        "dart_mapped_rows": mapped_rows,
+        "dart_unmapped_rows": max(0, total_rows - mapped_rows),
+        "dart_mapping_coverage_pct": round(mapped_rows / total_rows * 100, 1) if total_rows else None,
+        "unmapped_stock_codes_sample": unmapped[:30],
+    }
+
+
 def build_company_queue(holdings_cache, corp_map, portfolio_tickers=None, limit=MAX_COMPANIES):
     """Build the disclosure queue from complete, source-verified holdings, not DART-scored subsets."""
     portfolio_tickers = {str(x) for x in (portfolio_tickers or [])}
@@ -195,6 +227,7 @@ def main():
     portfolio = _load(Path("data/holdings.json"), [])
     portfolio_tickers = [x.get("ticker") for x in portfolio if x.get("ticker")]
     queue = build_company_queue(holdings_cache, corp_map, portfolio_tickers)
+    mapping_stats = holdings_mapping_coverage(holdings_cache, corp_map)
     cache = _load(CACHE_PATH, {"companies": {}}).get("companies", {})
     today = date.today()
     output = []
@@ -242,6 +275,7 @@ def main():
         "lookback_days": LOOKBACK_DAYS,
         "max_companies": MAX_COMPANIES,
         "verified_company_universe": len(queue),
+        **mapping_stats,
         "queried_count": queried,
         "company_count": len(output),
         "disclosure_count": sum(len(x.get("disclosures", [])) for x in output),
