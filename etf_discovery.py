@@ -83,6 +83,9 @@ def validate_universe_payload(payload):
         record_by_ticker[ticker] = item
     if any(x.get("eligibility_status") == "review_required" for x in records):
         return []
+    excluded_reit_count = sum(1 for x in records if x.get("is_reit_etf") is True)
+    if audit.get("excluded_reit_etf_count") != excluded_reit_count:
+        return []
 
     eligible = {ticker for ticker, item in record_by_ticker.items()
                 if item.get("eligibility_status") == "eligible"}
