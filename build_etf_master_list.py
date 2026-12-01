@@ -50,7 +50,7 @@ def build_etf_master_payload(date_used, etfs):
 def main():
     date_used, frame = find_recent_trading_date()
     if frame is None or frame.empty:
-        raise SystemExit("[중단] 최근 7일 내 KRX Open API ETF 목록 조회 실패. 기존 ETF 목록은 보존합니다.")
+        raise SystemExit("[중단] 최근 7일 내 KRX Open API ETF 일별매매정보 조회 실패. 기존 임시 종목목록은 보존합니다.")
 
     etfs = []
     for ticker, row in frame.iterrows():
