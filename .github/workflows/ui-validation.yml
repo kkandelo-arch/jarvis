@@ -94,6 +94,8 @@ jobs:
           grep -q '추가매수 기록' docs/index.html
           grep -q '매도 기록' docs/index.html
           grep -q 'return workerResult.value;' docs/index.html
+          ! grep -q 'const merged = new Map()' docs/index.html
+          ! grep -q 'responseSaved' docs/index.html
           grep -q 'waitForHoldingRemoval' docs/index.html
           grep -q 'const saved = await waitForHolding(stock.ticker, qty);' docs/index.html
           grep -q '추가매수 수량은 1 이상의 정수' docs/index.html
