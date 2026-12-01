@@ -36,10 +36,12 @@ def _to_date(x):
 
 
 def get_latest_trading_day():
-    """현재 시각 기준 가장 최근에 완료된 KRX 거래일을 반환한다."""
+    """KRX 일별 API의 다음 날 반영 주기를 고려해 오늘 이전 최근 거래일을 반환한다."""
     now = datetime.now(KST)
     today = now.date()
-    cutoff = today if now.hour >= MARKET_CLOSE_HOUR_KST else today - timedelta(days=1)
+    # KRX ETF daily API finalizes the just-ended session on the next KST morning.
+    # Treat the latest completed/published session as the last trading day before today.
+    cutoff = today - timedelta(days=1)
     try:
         fromdate = (cutoff - timedelta(days=CALENDAR_LOOKBACK_DAYS)).strftime("%Y%m%d")
         todate = cutoff.strftime("%Y%m%d")
