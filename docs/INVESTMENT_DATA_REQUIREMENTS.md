@@ -351,3 +351,15 @@ ETF별로 최소한 다음 상태를 기록하고, 이 매트릭스가 보완 �
 
 - 추가 표본 TIGER 0183J0: ETFro 상품 페이지는 2026-12-01 기준 전체 10개 보유종목을 표시하고 비중 합계 100%를 확인했다. 해당 화면의 상위 10개 비중은 SpaceX 23.88%, Rocket Lab 15.72%, Intuitive Machines 15.12%, Redwire 13.26%, EchoStar 9.97%, Planet Labs 6.86%, AST SpaceMobile 4.58%, MDA Space 4.24%, Firefly Aerospace 3.61%, Voyager Technologies 2.76%다. 다만 이 페이지의 연결 JSON은 2026-11-27 스냅샷으로 기준일이 다르므로, 파일에는 11-27의 전체 10종목 및 1CU 수량과 12-01 화면 비중을 별도 필드로 분리 저장했다. 두 날짜의 자료를 섞어 단일 스냅샷으로 만들지 않는다.
 - 범용성 대조 표본: KODEX 200(069500)의 JSON은 기준일 2026-11-30, holdings.count=201, disclosure.policy=all, disclosed=201, limit=null로 확인됐다. ETFro JSON은 테마형 소수 종목뿐 아니라 대형 지수 ETF의 200개 이상 구성종목도 전체 제공할 수 있음을 보여준다. 따라서 ETF 마스터 전체에 대해 종목별 JSON 수집을 일괄 실행하는 방식의 기술적 가능성이 높다. 단, 모든 ETF의 자료가 항상 동일한 시점·정의·품질로 제공된다는 뜻은 아니므로 ETF별 count/coverage/date/weight sum 검증을 유지한다.
+
+
+### ETFro 수집 자동화 구현 및 최신 공식 데이터 안내 재확인 — 2026-12-01
+
+- ETFro 공식 안내(https://etfro.com/about, https://etfro.com/)를 재확인했다. ETFro는 운용사와 독립된 KG제로인 발행 서비스이며 국내 상장 ETF 전 종목을 동일 형식으로 제공한다. 상품 상세의 `.json` 접미사로 인증 없이 같은 데이터를 기계판독 JSON으로 받을 수 있다고 명시한다. KRX, 금융투자협회, 운용사 공시/직접 제공자료, KG제로인 자체 DB가 데이터 출처다.
+- 중요 정정: 기존 메모의 '평일 16:15 갱신'은 현재 확인한 공식 데이터 안내 페이지의 고정 갱신시각으로 확인되지 않았다. 공식 안내는 마감 동시호가 중 장중 상태를 유지하고, 15:30 종가 체결 반영 후 약 15:32 무렵 확정 종가로 바뀐다고 설명한다. 따라서 자동 수집 스케줄은 17:00 KST로 두되, 고정 갱신시각을 공식 보장으로 간주하지 않는다. 각 ETF JSON의 `as_of`를 기준으로 실제 기준일을 검증한다.
+- 실물 구현: `collect_etfro_holdings.py`를 추가했다. 입력은 KRX ETF 마스터 `data/etf_master_list.json`의 6자리 코드 전체이며, 각 코드의 ETFro JSON을 병렬 8개로 조회한다. 전체 universe 기본 실행, 선택 코드 및 테스트용 limit 실행을 지원한다. 최대 3회 재시도, HTTP 404/오류 기록, 마지막 정상 스냅샷 보존을 구현했다.
+- 저장 구조: `data/etfro_holdings.json`에 ETF별 기준일, 종목 수, disclosure policy/count/limit, 전체 공개 여부, 종목별 비중·평가금액·1CU 수량·시장, 파생상품 여부를 저장한다. `items`는 현금 제외 전체 종목이며 rank/비중이 null인 선물 행도 누락하지 않고 별도 식별한다. 이 데이터는 `THIRD_PARTY_PDR_SECURITY_BASKET`으로만 보관하고 FUND_HOLDINGS로 승격하지 않는다.
+- 전체성 검증: `policy=all`, `limit=null`, `count=disclosed=len(items)`를 모두 만족할 때만 `full_list=true`. 미충족 시 PARTIAL로 남긴다. 비중합계는 원자료 그대로 계산·저장하고 100%로 정규화하지 않는다. 현금 제외 분모라는 점을 유지한다.
+- 자동 실행: `.github/workflows/etfro_holdings.yml` 추가. 평일 17:00 KST(UTC 08:00) 실행 및 수동 실행 지원. 전체 ETF 마스터를 대상으로 수집하고 결과를 저장소에 커밋한다. 기존 KRX PDF 수집 워크플로와 분리한다.
+- 회귀 테스트: `tests/test_etfro_holdings.py`에서 전체 공개, TOP-N 부분 공개, 종목 수 불일치, 비중 없는 파생상품 행 보존, ETF 코드 불일치를 검사한다.
+- 최신 Actions 확인: ETFro 수집 workflow run `46607777246`은 수집 단계 실행 중이며, 투자판정 회귀테스트 run `46607777245`는 성공했다. 전체 수집 결과와 배포 여부는 run 종료 후 확인한다.

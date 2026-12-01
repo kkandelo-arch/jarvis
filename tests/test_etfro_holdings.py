@@ -17,9 +17,9 @@ class FakeResponse:
         return self.payload
 
 
-def payload(policy="all", limit=None, count=2, disclosed=2, items=None):
+def payload(policy="all", limit=None, count=2, disclosed=2, items=None, code="069500"):
     return {
-        "code": "069500",
+        "code": code,
         "name": "KODEX 200",
         "as_of": 20261201,
         "holdings": {
@@ -61,15 +61,24 @@ class EtfroCollectorTests(unittest.TestCase):
         self.assertFalse(result["full_list"])
 
     @patch.object(collector, "urlopen")
-    def test_unranked_derivative_preserved(self, mocked):
+    def test_unranked_derivative_is_additional_not_in_security_count(self, mocked):
         rows = [
             {"rank": 1, "name": "A", "code": "000001", "weight_pct": 100.0},
             {"rank": None, "name": "INDEX FUTURE", "code": "FUT", "weight_pct": None},
         ]
-        mocked.return_value = FakeResponse(payload(items=rows))
+        mocked.return_value = FakeResponse(payload(count=1, disclosed=1, items=rows))
         _, result = collector.fetch_one({"ticker": "069500"})
+        self.assertEqual(result["status"], "OK")
+        self.assertTrue(result["full_list"])
         self.assertTrue(result["rows"][1]["is_derivative"])
         self.assertIsNone(result["rows"][1]["weight_pct"])
+
+    @patch.object(collector, "urlopen")
+    def test_alphanumeric_krx_ticker_is_valid(self, mocked):
+        mocked.return_value = FakeResponse(payload(code="0000D0"))
+        ticker, result = collector.fetch_one({"ticker": "0000D0"})
+        self.assertEqual(ticker, "0000D0")
+        self.assertEqual(result["status"], "OK")
 
     @patch.object(collector, "urlopen")
     def test_ticker_mismatch_is_rejected(self, mocked):
