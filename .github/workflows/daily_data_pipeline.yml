@@ -67,6 +67,7 @@ jobs:
         run: |
           git config user.name "dc-jarvis-bot"
           git config user.email "actions@github.com"
+          TARGET_BRANCH="$GITHUB_REF_NAME"
 
           if [ "$PIPELINE_OUTCOME" = "success" ]; then
             git add -A -- data
@@ -87,15 +88,15 @@ jobs:
           # between fetch and push. Keep this run's generated data on conflicts.
           push_ok=false
           for attempt in 1 2 3; do
-            git fetch origin main
-            git merge --no-edit -X ours origin/main
-            if git push origin HEAD:main; then
+            git fetch origin "$TARGET_BRANCH"
+            git merge --no-edit -X ours "origin/$TARGET_BRANCH"
+            if git push origin "HEAD:$TARGET_BRANCH"; then
               push_ok=true
               break
             fi
             echo "Push race detected (attempt $attempt/3); fetching latest main and retrying."
           done
           if [ "$push_ok" != "true" ]; then
-            echo "Could not publish daily data after 3 attempts."
+            echo "Could not publish daily data to $TARGET_BRANCH after 3 attempts."
             exit 1
           fi
