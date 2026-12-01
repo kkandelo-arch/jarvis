@@ -1,0 +1,10 @@
+{
+  "scope": "market_wide_dc_eligible",
+  "account_type": "DC",
+  "status": "unconfirmed",
+  "as_of": null,
+  "source": null,
+  "source_method": "KRX domestic-listed ETF master cross-checked against common DC tradability criteria",
+  "etfs": [],
+  "note": "금융회사별 목록이 아닌 DC 공통 거래 가능 ETF 유니버스. 최신 전체 코드 목록의 기준일과 원천 자료가 확인되기 전까지 미확정으로 유지한다. KRX 전체 상장 ETF 마스터를 DC 거래 가능 목록으로 간주하지 않는다."
+}
