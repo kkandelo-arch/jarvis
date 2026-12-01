@@ -5,7 +5,6 @@ on:
     paths:
       - "etf_brand.py"
       - "build_etf_master_list.py"
-      - ".github/workflows/build_etf_master_list.yml"
 Remove standalone ETF master schedule; central daily pipeline owns refresh  workflow_dispatch: {}
 
 permissions:
