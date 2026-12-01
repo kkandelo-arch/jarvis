@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-12-01T13:50:54.196049+00:00",
+  "source": "OpenDART 공시검색 API list.json",
+  "lookback_days": 90,
+  "max_companies": 100,
+  "verified_company_universe": 0,
+  "queried_count": 0,
+  "company_count": 0,
+  "disclosure_count": 0,
+  "category_counts": {},
+  "failures": [],
+  "status": "waiting_for_verified_holdings",
+  "companies": []
+}
