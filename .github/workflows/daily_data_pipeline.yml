@@ -1,6 +1,10 @@
 name: DC Jarvis Daily Investment Data Pipeline
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "daily_data_pipeline.py"
   schedule:
     - cron: "30 0 * * 1-5" # 평일 한국시간 09:30, 직전 완료 거래일 기준
   workflow_dispatch: {}
