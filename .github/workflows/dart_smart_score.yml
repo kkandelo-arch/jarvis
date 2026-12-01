@@ -14,9 +14,7 @@ on:
       - "holdings_source_audit.py"
       - "requirements.txt"
       - ".github/workflows/dart_smart_score.yml"
-  schedule:
-    - cron: "0 8 * * 1-5"   # 평일 한국시간 17:00
-  workflow_dispatch: {}
+Remove standalone DART schedule; central daily pipeline owns refresh  workflow_dispatch: {}
   workflow_run:
     workflows:
       - "DC 자비스 ETF 발굴"
