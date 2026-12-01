@@ -70,9 +70,7 @@ def main():
     try:
         if not os.environ.get("KRX_OPEN_API_KEY"):
             raise RuntimeError("KRX_OPEN_API_KEY secret is required for official KRX ETF data.")
-        if not os.environ.get("DART_API_KEY"):
-            raise RuntimeError("DART_API_KEY secret is required for financial-statement collection.")
-
+        # DART is an optional secondary source; core ETF collection must run without it.
         _run_step("ETF 전체목록 공식 기준일 갱신", "build_etf_master_list.py", status)
         master = _load(MASTER_PATH)
         target_date = _normalize_date(master.get("date_used"))
@@ -113,18 +111,7 @@ def main():
                 f"received {status['data_dates'].get('etf_discovery')}."
             )
 
-        _run_step("보유 ETF 최신 평가", "portfolio_analysis.py", status)
-        portfolio = _load("data/portfolio_snapshot.json")
-        status["data_dates"]["portfolio"] = _normalize_date(portfolio.get("market_data_as_of"))
-        if portfolio.get("holdings_count", 0) and not portfolio.get("valuation_complete"):
-            status["warnings"].append("일부 보유 ETF의 가격 조회가 누락되어 평가금액 합계를 확정하지 않았습니다.")
-        if portfolio.get("holdings_count", 0) and (not status["data_dates"]["portfolio"] or status["data_dates"]["portfolio"] < target_date):
-            status["warnings"].append(
-                f"포트폴리오 가격 기준일({status['data_dates']['portfolio']})이 최신 ETF 거래일({target_date})보다 오래됐거나 확인되지 않습니다."
-            )
-        _save_status(status)
-
-        _run_step("최신 발굴·포트폴리오 기반 우선순위 생성", "investment_decisions.py", status)
+        # 계좌 보유내역·잔고·평가금액은 자비스의 수집·판정 범위에서 제외합니다.
 
         if os.environ.get("KRX_ID") and os.environ.get("KRX_PW"):
             _run_step("보유·매수검토 ETF 구성자료 갱신 (회당 최대 20개)",
@@ -140,9 +127,18 @@ def main():
         if stock_market.get("status") in {"source_unavailable", "stock_master_missing"} and stock_market.get("verified_stock_count", 0):
             status["warnings"].append("검증된 편입기업의 국내 주가·거래활동 자료를 최신 기준일로 확보하지 못했습니다.")
             _save_status(status)
-        _run_step("DART·SEC 기업 재무 및 공시 기반 분석", "dart_smart_score.py", status)
-        _run_step("실제 편입기업 주요공시 감시", "constituent_disclosure_monitor.py", status)
-        _run_step("최종 투자 행동 의견 재생성", "investment_decisions.py", status)
+        if os.environ.get("DART_API_KEY"):
+            _run_step("DART·SEC 기업 재무 및 공시 기반 분석 (보조)", "dart_smart_score.py", status)
+            _run_step("실제 편입기업 주요공시 감시 (보조)", "constituent_disclosure_monitor.py", status)
+        else:
+            status["warnings"].append("DART_API_KEY가 없어 구성기업 재무·공시 수집은 건너뛰었습니다. ETF 자체 데이터 수집·판정과는 독립입니다.")
+            status["skipped_steps"] = status.get("skipped_steps", []) + [
+                "DART·SEC 기업 재무 및 공시 기반 분석 (인증정보 없음)",
+                "실제 편입기업 주요공시 감시 (인증정보 없음)",
+            ]
+            _save_status(status)
+
+        _run_step("ETF별 투자 행동 의견 생성", "investment_decisions.py", status)
 
         os.environ["CHECK_ONLY"] = "true"
         _run_step("최종 데이터 기준일 자가검증", "system_health.py", status)
