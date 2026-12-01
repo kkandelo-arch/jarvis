@@ -1,0 +1,42 @@
+import json
+import unittest
+from pathlib import Path
+
+
+class TestDCEtfUniversePolicy(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.policy = json.loads(Path("data/dc_etf_universe.json").read_text(encoding="utf-8"))
+        cls.master = json.loads(Path("data/etf_master_list.json").read_text(encoding="utf-8"))
+
+    def test_universe_remains_unconfirmed_until_full_master_is_verified(self):
+        self.assertEqual(self.policy["status"], "unconfirmed")
+        self.assertIsNone(self.policy["as_of"])
+        self.assertEqual(self.policy["audit"]["krx_master_count"], 0)
+
+    def test_reit_policy_exclusion_is_separate_from_legal_eligibility(self):
+        policy = self.policy["eligibility_policy"]
+        self.assertTrue(policy["exclude_reit_etfs"])
+        self.assertIn("universe_inclusion_status", policy["required_classification_fields"])
+        self.assertIn("eligibility_status", policy["required_classification_fields"])
+        self.assertIn("excluded_reit_policy", policy["universe_inclusion_statuses"])
+        self.assertIn("별도", policy["legal_reit_separation"])
+
+    def test_leverage_inverse_and_otc_derivative_rules_are_explicit(self):
+        policy = self.policy["eligibility_policy"]
+        self.assertIn("1배 초과", policy["leverage_inverse_rule"])
+        self.assertIn("음의 배율", policy["leverage_inverse_rule"])
+        self.assertIn("장외파생상품", policy["derivative_rule"])
+
+    def test_no_broker_specific_cross_check_source_is_retained(self):
+        self.assertEqual(self.policy["cross_check_sources"], [])
+        self.assertFalse(self.policy["eligibility_policy"]["provider_specific_universes"])
+
+    def test_current_etf_master_is_only_a_daily_trading_snapshot(self):
+        self.assertEqual(self.master["coverage_scope"], "daily_trading_records_only")
+        self.assertFalse(self.master["listing_status_included"])
+        self.assertIn("not the full listed ETF population", self.master["count_semantics"])
+
+
+if __name__ == "__main__":
+    unittest.main()
