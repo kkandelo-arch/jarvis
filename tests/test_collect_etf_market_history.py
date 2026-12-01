@@ -10,7 +10,7 @@ class CollectEtfMarketHistoryTests(unittest.TestCase):
             empty = False
             index = [datetime(2026, 12, 1)]
         master = {
-            "date_used": "2026-12-01",
+            "date_used": "20261201",
             "etfs": [{"ticker": "111111"}, {"ticker": "222222"}],
         }
         result = build_manifest(master, {"111111": Frame() },
