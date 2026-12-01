@@ -19,10 +19,14 @@ class DailyDataPipelineTests(unittest.TestCase):
             "KRX_PW": "configured",
             "FRED_API_KEY": "configured",
         })
-        self.assertEqual(sources["krx_etf_daily"], "enabled")
+        self.assertEqual(sources["krx_etf_daily"], "configured_unverified")
         self.assertEqual(sources["dart_fundamentals_and_disclosures"], "enabled")
         self.assertEqual(sources["issuer_holdings_pdf"], "enabled")
         self.assertEqual(sources["fred_macro"], "enabled")
+
+    def test_krx_authentication_is_not_assumed_from_secret_presence(self):
+        sources = source_availability({"KRX_OPEN_API_KEY": "configured"})
+        self.assertEqual(sources["krx_etf_daily"], "configured_unverified")
 
     def test_partial_issuer_credentials_do_not_enable_pdf_collection(self):
         sources = source_availability({"KRX_ID": "configured"})
