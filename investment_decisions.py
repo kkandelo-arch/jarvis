@@ -122,8 +122,13 @@ def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=
     top = lambda rows: sorted(rows, key=lambda x: x["weight_pct"], reverse=True)[:5]
     company_weights = {str(x.get("corp_code")): (_number(x.get("weight")) or 0) * (100 if (_number(x.get("weight")) or 0) <= 1.000001 else 1)
         for x in companies if x.get("corp_code")}
-    mapped_company_count = sum(1 for x in companies if x.get("corp_code"))
-    mapping_coverage_pct = round(mapped_company_count / len(companies) * 100, 1) if companies else None
+    mapped_company_count = sum(1 for x in companies if x.get("corp_code")) if full_holdings is not None else None
+    mapping_coverage_pct = round(mapped_company_count / len(companies) * 100, 1) if full_holdings is not None and companies else None
+    monitored_codes = set((disclosure_data or {}).get("monitored_corp_codes") or [
+        x.get("corp_code") for x in (disclosure_data or {}).get("companies", []) if x.get("corp_code")
+    ])
+    mapped_codes = {str(x.get("corp_code")) for x in companies if x.get("corp_code")}
+    disclosure_coverage_pct = round(len(mapped_codes & monitored_codes) / len(mapped_codes) * 100, 1) if mapped_codes else None
     disclosure_risk = sum(company_weights.get(code, 0) for code in risk_codes)
     financing_watch = sum(company_weights.get(code, 0) for code in financing_codes)
     disclosure_opportunity = sum(company_weights.get(code, 0) for code in opportunity_codes)
@@ -137,10 +142,14 @@ def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=
     if disclosure_data:
         if disclosure_data.get("status") == "waiting_for_verified_holdings":
             disclosure_status = "실제 편입자료 검증 후 공시 수집"
+        elif disclosure_data.get("status") == "waiting_for_dart_company_mapping":
+            disclosure_status = "DART 기업코드 매핑 보완 필요"
         elif disclosure_items:
             disclosure_status = f"DART 주요공시 {len(disclosure_items)}건 · 원문 확인 필요"
         elif disclosure_data.get("failures"):
             disclosure_status = "공시 일부 조회 실패 · 확인 필요"
+        elif disclosure_coverage_pct is not None and disclosure_coverage_pct < 100:
+            disclosure_status = f"DART 공시감시 커버리지 {disclosure_coverage_pct}% · 미조회 기업 있음"
         else:
             disclosure_status = "최근 주요공시 신호 없음"
     return {"verified": True, "not_applicable": False, "status": status,
@@ -154,7 +163,8 @@ def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=
         "disclosure_opportunity_weight_pct": round(disclosure_opportunity, 2),
         "dart_mapping_coverage_pct": mapping_coverage_pct,
         "dart_mapped_company_count": mapped_company_count,
-        "constituent_company_count": len(companies),
+        "constituent_company_count": len(companies) if full_holdings is not None else entry.get("holdings_count"),
+        "disclosure_coverage_pct": disclosure_coverage_pct,
         "disclosure_items": sorted(disclosure_items, key=lambda x: (x.get("rcept_dt") or "", x["weight_pct"]), reverse=True)[:10],
         "disclosure_status": disclosure_status}
 
