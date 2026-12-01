@@ -1,0 +1,158 @@
+"""Run the daily investment-data refresh in one ordered, freshness-checked job.
+
+The pipeline publishes analysis outputs only when the official KRX ETF daily
+market date has been collected by the full-universe history collector.
+"""
+import json
+import os
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+DATA = Path("data")
+STATUS_PATH = DATA / "daily_data_pipeline.json"
+DISCOVERY_PATH = DATA / "etf_discovery.json"
+MASTER_PATH = DATA / "etf_master_list.json"
+MAX_DISCOVERY_ATTEMPTS = 3
+DISCOVERY_RETRY_SECONDS = 180
+
+
+def _now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _load(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def _save_status(status):
+    DATA.mkdir(exist_ok=True)
+    temp = STATUS_PATH.with_suffix(".json.tmp")
+    temp.write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
+    temp.replace(STATUS_PATH)
+
+
+def _run_step(name, script, status):
+    print(f"\n========== {name} ==========", flush=True)
+    status["current_step"] = name
+    status["updated_at"] = _now()
+    _save_status(status)
+    subprocess.run([sys.executable, script], check=True)
+    status["completed_steps"].append(name)
+    status["updated_at"] = _now()
+    _save_status(status)
+
+
+def _normalize_date(value):
+    raw = str(value or "").strip()
+    if len(raw) == 8 and raw.isdigit():
+        return f"{raw[:4]}-{raw[4:6]}-{raw[6:]}"
+    return raw[:10] if raw else None
+
+
+def main():
+    status = {
+        "timestamp": _now(),
+        "updated_at": _now(),
+        "status": "in_progress",
+        "current_step": None,
+        "completed_steps": [],
+        "target_market_date": None,
+        "data_dates": {},
+        "warnings": [],
+        "error": None,
+    }
+    _save_status(status)
+    try:
+        if not os.environ.get("KRX_OPEN_API_KEY"):
+            raise RuntimeError("KRX_OPEN_API_KEY secret is required for official KRX ETF data.")
+        if not os.environ.get("DART_API_KEY"):
+            raise RuntimeError("DART_API_KEY secret is required for financial-statement collection.")
+
+        _run_step("ETF 전체목록 공식 기준일 갱신", "build_etf_master_list.py", status)
+        master = _load(MASTER_PATH)
+        target_date = _normalize_date(master.get("date_used"))
+        if not target_date:
+            raise RuntimeError("KRX ETF master did not provide a valid date_used.")
+        status["target_market_date"] = target_date
+        status["data_dates"]["etf_master"] = target_date
+        _save_status(status)
+
+        _run_step("시장 위험지표 수집", "risk_score.py", status)
+
+        matched = False
+        for attempt in range(1, MAX_DISCOVERY_ATTEMPTS + 1):
+            _run_step(f"전 ETF 일별 시세·NAV·수급 추정 수집 ({attempt}/{MAX_DISCOVERY_ATTEMPTS})",
+                      "etf_discovery.py", status)
+            discovery = _load(DISCOVERY_PATH)
+            discovery_date = _normalize_date(discovery.get("market_data_as_of"))
+            status["data_dates"]["etf_discovery"] = discovery_date
+            status["discovery_attempts"] = attempt
+            _save_status(status)
+            if discovery_date == target_date:
+                matched = True
+                break
+            if attempt < MAX_DISCOVERY_ATTEMPTS:
+                print(
+                    f"[경고] ETF 시세 기준일 {discovery_date} != KRX 최신 기준일 {target_date}; "
+                    f"{DISCOVERY_RETRY_SECONDS}초 후 최근 빈 응답 재수집",
+                    flush=True,
+                )
+                time.sleep(DISCOVERY_RETRY_SECONDS)
+        if not matched:
+            raise RuntimeError(
+                f"ETF full-universe history is stale: expected {target_date}, "
+                f"received {status['data_dates'].get('etf_discovery')}."
+            )
+
+        _run_step("보유 ETF 최신 평가", "portfolio_analysis.py", status)
+        portfolio = _load("data/portfolio_snapshot.json")
+        status["data_dates"]["portfolio"] = _normalize_date(portfolio.get("market_data_as_of"))
+        if portfolio.get("holdings_count", 0) and not portfolio.get("valuation_complete"):
+            status["warnings"].append("일부 보유 ETF의 가격 조회가 누락되어 평가금액 합계를 확정하지 않았습니다.")
+        if portfolio.get("holdings_count", 0) and status["data_dates"]["portfolio"] != target_date:
+            status["warnings"].append(
+                f"포트폴리오 가격 기준일({status['data_dates']['portfolio']})이 최신 ETF 거래일({target_date})과 다릅니다."
+            )
+        _save_status(status)
+
+        _run_step("최신 발굴·포트폴리오 기반 우선순위 생성", "investment_decisions.py", status)
+
+        if os.environ.get("KRX_ID") and os.environ.get("KRX_PW"):
+            _run_step("보유·매수검토 ETF 구성자료 갱신 (회당 최대 20개)",
+                      "refresh_priority_etf_holdings.py", status)
+        else:
+            status["warnings"].append("KRX_ID/KRX_PW가 없어 우선순위 ETF PDF 갱신을 건너뛰었습니다.")
+            status["completed_steps"].append("우선순위 ETF 구성자료 갱신 (인증정보 없음으로 건너뜀)")
+            _save_status(status)
+
+        _run_step("편입자산 출처·커버리지 감사", "holdings_source_audit.py", status)
+        _run_step("DART·SEC 기업 재무 및 공시 기반 분석", "dart_smart_score.py", status)
+        _run_step("최종 투자 행동 의견 재생성", "investment_decisions.py", status)
+
+        os.environ["CHECK_ONLY"] = "true"
+        _run_step("최종 데이터 기준일 자가검증", "system_health.py", status)
+        health = _load("data/system_health.json")
+        stale = [x["file"] for x in health.get("checks", []) if x.get("status") != "정상"]
+        if stale:
+            status["warnings"].append("최종 자가검증에서 최신성 미충족: " + ", ".join(stale))
+        status["data_dates"]["health_expected_trading_day"] = health.get("expected_trading_day")
+        status["status"] = "success_with_warnings" if status["warnings"] else "success"
+        status["current_step"] = None
+        status["completed_at"] = _now()
+        status["updated_at"] = status["completed_at"]
+        _save_status(status)
+        print(json.dumps(status, ensure_ascii=False, indent=2))
+    except Exception as exc:
+        status["status"] = "failed"
+        status["error"] = f"{type(exc).__name__}: {str(exc)[:500]}"
+        status["failed_at"] = _now()
+        status["updated_at"] = status["failed_at"]
+        _save_status(status)
+        raise
+
+
+if __name__ == "__main__":
+    main()
