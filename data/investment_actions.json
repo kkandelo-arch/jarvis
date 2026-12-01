@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-01T14:12:15.177297+00:00",
+  "timestamp": "2026-12-01T14:17:51.787953+00:00",
   "engine_version": "1.6",
   "market_risk_score": 44.0,
   "market_risk_is_separate_from_opportunity": true,
@@ -62,7 +62,7 @@
     "valued_weight_total_pct": 100.0
   },
   "dart_status": {
-    "timestamp": "2026-12-01T14:12:14.918887+00:00",
+    "timestamp": "2026-12-01T14:17:51.417349+00:00",
     "fresh": true,
     "scoring_model": "financial_quality_v3_all_holdings_multi_market",
     "matched_etf_count": 0
@@ -44567,10 +44567,10 @@
     }
   ],
   "source_timestamps": {
-    "discovery": "2026-12-01T14:11:32.409995+00:00",
-    "portfolio": "2026-12-01T14:11:43.415438+00:00",
-    "risk": "2026-12-01T14:11:27.876740+00:00",
-    "dart": "2026-12-01T14:12:14.918887+00:00"
+    "discovery": "2026-12-01T14:17:16.958956+00:00",
+    "portfolio": "2026-12-01T14:17:23.640745+00:00",
+    "risk": "2026-12-01T14:17:10.680726+00:00",
+    "dart": "2026-12-01T14:17:51.417349+00:00"
   },
   "disclaimer": "의견은 공개 데이터 기반의 규칙형 검토 신호이며 자동 주문·개인화 투자자문이 아닙니다. 목표 비중과 거래 수량은 투자자 제약조건 입력 전 산출하지 않습니다."
 }
