@@ -181,7 +181,10 @@
   .bottom-nav button{border:0;background:transparent;color:var(--text-sub);border-radius:10px;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:10px;cursor:pointer}
   .bottom-nav button strong{font-size:17px;line-height:1.1;font-weight:500}
   .bottom-nav button.active{background:#eff6ff;color:var(--blue);font-weight:750}
-  #todayDecision,#companySignalsSection,#portfolioSection,#discoverySection,#riskSection,#dataStatus{scroll-margin-top:82px}
+  .tab-screen{display:none;min-height:45vh}
+  .tab-screen.active{display:block}
+  .tab-screen:focus{outline:none}
+  #main{min-height:calc(100dvh - 150px)}
 
 
   #chatFab {
@@ -316,13 +319,13 @@
   </div>
 </div>
 
-<nav id="bottomNav" class="bottom-nav" aria-label="주요 화면 바로가기">
-  <div class="bottom-nav-inner">
-    <button type="button" class="active" data-target="portfolioSection" aria-current="page"><strong>💼</strong><span>보유현황</span></button>
-    <button type="button" data-target="todayDecision"><strong>📌</strong><span>판단</span></button>
-    <button type="button" data-target="discoverySection"><strong>🔎</strong><span>발굴</span></button>
-    <button type="button" data-target="riskSection"><strong>⚠️</strong><span>감시</span></button>
-    <button type="button" data-target="dataStatus"><strong>🗂️</strong><span>데이터</span></button>
+<nav id="bottomNav" class="bottom-nav" aria-label="주요 화면">
+  <div class="bottom-nav-inner" role="tablist" aria-label="자비스 주요 화면">
+    <button type="button" class="active" data-tab="holdings" role="tab" aria-selected="true" aria-controls="screen-holdings"><strong>💼</strong><span>보유현황</span></button>
+    <button type="button" data-tab="decisions" role="tab" aria-selected="false" aria-controls="screen-decisions"><strong>📌</strong><span>판단</span></button>
+    <button type="button" data-tab="discovery" role="tab" aria-selected="false" aria-controls="screen-discovery"><strong>🔎</strong><span>발굴</span></button>
+    <button type="button" data-tab="watch" role="tab" aria-selected="false" aria-controls="screen-watch"><strong>⚠️</strong><span>감시</span></button>
+    <button type="button" data-tab="data" role="tab" aria-selected="false" aria-controls="screen-data"><strong>🗂️</strong><span>데이터</span></button>
   </div>
 </nav>
 <button id="chatFab" title="DC 자비스에게 물어보기">💬</button>
@@ -1151,14 +1154,8 @@ async function loadDashboard() {
   }
 
   document.getElementById("main").innerHTML = html || `<div class="empty">데이터를 불러올 수 없습니다.</div>`;
-  // 5개 하단 탭의 정보 구조와 실제 화면 순서를 일치시킨다.
-  const mainContent = document.getElementById("main");
-  const holdingsPanel = document.getElementById("portfolioSection");
-  const decisionPanel = document.getElementById("todayDecision");
-  const dataPanel = document.getElementById("dataStatus");
-  if (holdingsPanel) mainContent.insertBefore(holdingsPanel, mainContent.firstChild);
-  if (decisionPanel && holdingsPanel) mainContent.insertBefore(decisionPanel, holdingsPanel.nextSibling);
-  if (dataPanel) mainContent.appendChild(dataPanel);
+  // 화면 목적별로 기존 대시보드 요소를 5개의 독립 화면에 배치한다.
+  organizeDashboardScreens();
   window.__dashboardDetailIndex = {
     discovery: discovery || {},
     holdings: Array.isArray(holdingsConfig) ? holdingsConfig : [],
@@ -1370,20 +1367,79 @@ function openStockDetail(ticker, name) {
   document.getElementById("closeStockDetailBtn").focus();
 }
 const bottomNav = document.getElementById("bottomNav");
-bottomNav?.addEventListener("click", (event) => {
-  const button = event.target.closest("button[data-target]");
-  if (!button) return;
-  const target = document.getElementById(button.dataset.target);
-  if (!target) {
-    showToast("해당 화면 자료가 아직 준비되지 않았습니다.", true);
-    return;
-  }
-  bottomNav.querySelectorAll("button[data-target]").forEach((item) => {
-    item.classList.toggle("active", item === button);
-    if (item === button) item.setAttribute("aria-current", "page");
-    else item.removeAttribute("aria-current");
+const TAB_KEYS = ["holdings", "decisions", "discovery", "watch", "data"];
+
+function setActiveTab(tabKey, options = {}) {
+  const key = TAB_KEYS.includes(tabKey) ? tabKey : "holdings";
+  document.querySelectorAll("[data-tab-screen]").forEach((screen) => {
+    const active = screen.dataset.tabScreen === key;
+    screen.classList.toggle("active", active);
+    screen.hidden = !active;
+    screen.setAttribute("aria-hidden", String(!active));
   });
-  target.scrollIntoView({ behavior: "smooth", block: "start" });
+  bottomNav?.querySelectorAll("button[data-tab]").forEach((button) => {
+    const active = button.dataset.tab === key;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", String(active));
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+    button.tabIndex = active ? 0 : -1;
+  });
+  if (options.pushHistory) {
+    history.pushState({ jarvisTab: key }, "", `#tab=${key}`);
+  }
+  if (options.scroll !== false) {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+}
+
+function organizeDashboardScreens() {
+  const main = document.getElementById("main");
+  if (!main) return;
+  const definitions = [
+    ["holdings", "보유현황"],
+    ["decisions", "판단"],
+    ["discovery", "발굴"],
+    ["watch", "감시"],
+    ["data", "데이터"],
+  ];
+  const screens = new Map();
+  definitions.forEach(([key, label]) => {
+    const screen = document.createElement("section");
+    screen.className = "tab-screen";
+    screen.id = `screen-${key}`;
+    screen.dataset.tabScreen = key;
+    screen.setAttribute("role", "tabpanel");
+    screen.setAttribute("aria-label", label);
+    screen.tabIndex = -1;
+    screens.set(key, screen);
+  });
+
+  Array.from(main.children).forEach((node) => {
+    const id = node.id || "";
+    const content = node.textContent || "";
+    let key = "data";
+    if (id === "portfolioSection") key = "holdings";
+    else if (["todayDecision", "companySignalsSection"].includes(id)) key = "decisions";
+    else if (id === "discoverySection" || content.includes("시장 지수 & 환율") || content.includes("시장 위험도 (참고)")) key = "discovery";
+    else if (["watchlistSection", "riskSection"].includes(id) || content.includes("리밸런싱 검토")) key = "watch";
+    else if (id === "dataStatus" || content.includes("자동 수집 파이프라인") || content.includes("KRX CU 바스켓 구성수량 추적")) key = "data";
+    screens.get(key).appendChild(node);
+  });
+  main.replaceChildren(...definitions.map(([key]) => screens.get(key)));
+  setActiveTab("holdings", { scroll: false });
+}
+
+bottomNav?.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-tab]");
+  if (!button) return;
+  setActiveTab(button.dataset.tab, { pushHistory: true });
+});
+
+window.addEventListener("popstate", (event) => {
+  const stateKey = event.state?.jarvisTab;
+  const hashKey = location.hash.match(/^#tab=(holdings|decisions|discovery|watch|data)$/)?.[1];
+  setActiveTab(stateKey || hashKey || "holdings", { scroll: true });
 });
 
 const mainRoot = document.getElementById("main");
