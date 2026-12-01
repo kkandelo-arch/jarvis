@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - "daily_data_pipeline.py"
+      - "system_health.py"
+      - "tests/test_system_health_freshness.py"
+      - "data/system_health.json"
       - "build_etf_master_list.py"
       - "data/etf_master_list.json"
       - "data/dc_etf_universe.json"
@@ -22,6 +25,9 @@ on:
     branches: [main, "feat/**"]
     paths:
       - "daily_data_pipeline.py"
+      - "system_health.py"
+      - "tests/test_system_health_freshness.py"
+      - "data/system_health.json"
       - "build_etf_master_list.py"
       - "data/etf_master_list.json"
       - "data/dc_etf_universe.json"
@@ -52,10 +58,11 @@ jobs:
       - name: Install test dependencies
         run: python -m pip install pandas requests pywebpush
       - name: Compile collection and decision modules
-        run: python -m py_compile daily_data_pipeline.py build_etf_master_list.py collect_etf_market_history.py etf_discovery.py investment_decisions.py
+        run: python -m py_compile daily_data_pipeline.py system_health.py build_etf_master_list.py collect_etf_market_history.py etf_discovery.py investment_decisions.py
       - name: Run collection and ETF decision regression tests
         run: |
           python -m unittest discover -s tests -p "test_daily_data_pipeline.py" -v
+          python -m unittest discover -s tests -p "test_system_health_freshness.py" -v
           python -m unittest discover -s tests -p "test_collect_etf_market_history.py" -v
           python -m unittest discover -s tests -p "test_dc_etf_universe.py" -v
           python -m unittest discover -s tests -p "test_etf_master_snapshot_scope.py" -v
