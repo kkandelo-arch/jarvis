@@ -194,8 +194,13 @@ def build_risk_result(components, market_indices=None, now=None):
     )
     composite = round(weighted / available_weight)
     level = "안정" if composite < 30 else "주의" if composite < 55 else "경고" if composite < 80 else "위험"
+    market_data_as_of = (components.get("kospi_drawdown_pct") or {}).get("as_of")
+    if not market_data_as_of and market_indices:
+        market_data_as_of = (market_indices.get("kospi") or {}).get("as_of")
     return {
         "timestamp": (now or datetime.now(timezone.utc)).isoformat(),
+        "market_data_as_of": market_data_as_of,
+        "market_data_source": "Yahoo Finance KOSPI index history; FRED for macro components",
         "composite_score": composite,
         "level": level,
         "coverage_pct": coverage_pct,
