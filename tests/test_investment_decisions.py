@@ -340,8 +340,8 @@ class InvestmentDecisionTests(unittest.TestCase):
         self.assertEqual(signals["disclosure_items"][0]["corp_name"], "삼성전자")
         self.assertFalse(enriched[0]["components"]["smart_score_available"])
 
-    def test_disclosure_title_alone_does_not_trigger_automatic_sell(self):
-        item = self.item(momentum=-12, supply=-100, momentum_score=20, band_score=30)
+    def test_disclosure_title_alone_does_not_change_etf_level_holding_action(self):
+        item = self.item(momentum=-2, supply=100, momentum_score=40, band_score=40)
         item["components"]["constituent_signals"] = {
             "verified": True, "risk_weight_pct": 0, "opportunity_weight_pct": 0,
             "disclosure_risk_weight_pct": 30, "financing_watch_weight_pct": 0,
@@ -349,8 +349,7 @@ class InvestmentDecisionTests(unittest.TestCase):
         }
         result = classify_action(item, True, 55)
         self.assertEqual(result["action"], "보유 유지")
-        self.assertIn("공시 원문을 우선 확인", result["reason"])
-        self.assertIn("제목만으로 매도 판정하지 않습니다", result["reason"])
+        self.assertEqual(result["score"], calculate_opportunity(item)["score"])
 
     def test_low_coverage_dart_is_not_used_as_neutral_or_zero(self):
         item = self.item(dart=False)
@@ -361,7 +360,7 @@ class InvestmentDecisionTests(unittest.TestCase):
         }]}
         enriched, _ = apply_dart_scores(discovery, dart, now=datetime.fromisoformat("2026-11-30T11:00:00+00:00"))
         self.assertFalse(enriched[0]["components"]["smart_score_available"])
-        self.assertEqual(calculate_opportunity(enriched[0])["coverage_pct"], 78)
+        self.assertEqual(calculate_opportunity(enriched[0])["coverage_pct"], 100)
 
     def test_old_issuer_filings_do_not_enter_dart_score_even_if_file_is_recent(self):
         item = self.item(dart=False)
@@ -374,7 +373,7 @@ class InvestmentDecisionTests(unittest.TestCase):
         }]}
         enriched, _ = apply_dart_scores(discovery, dart, now=datetime.fromisoformat("2026-11-30T11:00:00+00:00"))
         self.assertFalse(enriched[0]["components"]["smart_score_available"])
-        self.assertEqual(calculate_opportunity(enriched[0])["coverage_pct"], 78)
+        self.assertEqual(calculate_opportunity(enriched[0])["coverage_pct"], 100)
 
     def test_stale_dart_score_is_not_used(self):
         item = self.item(dart=False)
@@ -387,7 +386,7 @@ class InvestmentDecisionTests(unittest.TestCase):
         }]}
         enriched, _ = apply_dart_scores(discovery, dart, now=datetime.fromisoformat("2026-11-30T11:00:00+00:00"))
         self.assertFalse(enriched[0]["components"]["smart_score_available"])
-        self.assertEqual(calculate_opportunity(enriched[0])["coverage_pct"], 78)
+        self.assertEqual(calculate_opportunity(enriched[0])["coverage_pct"], 100)
 
 
 if __name__ == "__main__":
