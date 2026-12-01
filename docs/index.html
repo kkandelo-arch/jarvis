@@ -755,9 +755,9 @@ async function loadDashboard() {
       </div>
       <div class="decision-stats">
         <div><strong>${investmentActions.summary?.new_buy_review_count ?? 0}</strong><span>새로 살펴볼 후보</span></div>
-        <div><strong>${investmentActions.summary?.holding_review_count ?? 0}</strong><span>내 보유종목</span></div>
-        <div><strong>${investmentActions.summary?.holdings_trim_or_sell_review_count ?? 0}</strong><span>투자논리 훼손 점검</span></div>
-        <div><strong>${investmentActions.summary?.judgement_pending_count ?? 0}</strong><span>자료 부족</span></div>
+        <div><strong>${heldActions.length}</strong><span>내 보유종목</span></div>
+        <div><strong>${heldActions.filter(a => ["비중 축소 검토","매도 검토"].includes(a.action)).length}</strong><span>투자논리 훼손 점검</span></div>
+        <div><strong>${pendingActions.length}</strong><span>자료 부족</span></div>
       </div>
       <div class="decision-section">
         <div class="decision-section-title"><span>새로 살펴볼 ETF</span><small>매수 후보 · 나눠서 진입 · 대기</small></div>
