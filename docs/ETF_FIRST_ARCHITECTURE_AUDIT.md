@@ -99,3 +99,14 @@ PR #13 현재 head의 다음 항목을 확인했다.
 - `etf_discovery.py`는 유니버스 미확정 시 빈 결과와 `universe_status=unconfirmed`를 기록한다.
 - 과거 결과를 보존한다는 기존 일반 오류 처리와 달리, 거래 가능 유니버스 자체가 확인되지 않은 경우에는 과거 후보를 노출하지 않는다.
 - `data/etf_discovery.json`을 명시적인 미확정/빈 결과로 초기화했다.
+
+
+## 8. 2026-12-02 범위 정정: 증권사 비종속 유니버스
+
+기존의 미래에셋증권 전용 DC ETF 유니버스 가정은 사용자 확인에 따라 폐기한다.
+
+- Jarvis 대상은 DC형 퇴직연금 공통 거래 가능 국내 상장 ETF 전체다.
+- 미래에셋증권 선호는 개인적 선호일 뿐, ETF 유니버스·데이터 수집·판정 범위를 제한하지 않는다.
+- `etf_discovery.py::load_universe()`는 `data/dc_etf_universe.json`을 읽고 `scope=market_wide_dc_eligible`를 확인한다.
+- `data/miraeasset_dc_etf_universe.json`은 더 이상 사용하지 않는 과거 사업자 전용 manifest다.
+- 현재 공통 유니버스는 미확정이다. KRX 전체 ETF 마스터(2026-11-30 기준 1,191개)는 원본 모집단이고, DC 적격 ETF 수와 동일하지 않다. 한국투자증권 공개 자료의 1,030개(2026-09-30 기준)는 교차검증 참고 자료로만 사용한다.
