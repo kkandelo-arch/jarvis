@@ -152,7 +152,10 @@ def main():
             ts = get_timestamp(data)
             if check.get("date_field"):
                 market_value = data.get(check["date_field"])
-                status = evaluate_market_freshness(market_value, expected_trading_day)
+                if path == "data/portfolio_snapshot.json" and int(data.get("holdings_count") or 0) == 0:
+                    status = "정상"
+                else:
+                    status = evaluate_market_freshness(market_value, expected_trading_day)
             elif check.get("max_age_hours") is not None:
                 age_hours = ((datetime.now(timezone.utc) - ts).total_seconds() / 3600) if ts else None
                 status = "정상" if age_hours is not None and 0 <= age_hours <= check["max_age_hours"] else "오래됨"
