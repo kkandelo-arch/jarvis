@@ -542,7 +542,7 @@ async function pollUntilFresh(requestedAt) {
 
 async function loadDashboard() {
  try {
-  const [risk, discovery, portfolio, alerts, health, backtest, holdingsConfig, watchlistConfig, top30Config, rankingConfig, investmentActions, holdingsRefresh, pipelineStatus, holdingsCoverage] = await Promise.all([
+  const [risk, discovery, portfolio, alerts, health, backtest, holdingsConfig, watchlistConfig, top30Config, rankingConfig, investmentActions, holdingsRefresh, pipelineStatus, holdingsCoverage, companySignals] = await Promise.all([
     fetchJson("risk_score.json"),
     fetchJson("etf_discovery.json"),
     fetchJson("portfolio_snapshot.json"),
@@ -557,6 +557,7 @@ async function loadDashboard() {
     fetchJson("priority_holdings_refresh.json"),
     fetchJson("daily_data_pipeline.json"),
     fetchJson("etf_holdings_coverage.json"),
+    fetchJson("constituent_market_signals.json"),
   ]);
 
   // 보유종목 원본을 기준으로 표시하고, 평가 스냅샷은 가격/손익 보조자료로만 사용
@@ -605,6 +606,35 @@ async function loadDashboard() {
     </div>`;
   }
 
+  // 개별 기업 신호를 ETF 요약과 분리해 첫 화면에서 직접 확인
+  const stockSignals = Array.isArray(companySignals?.companies) ? companySignals.companies : [];
+  const crisisCompanies = stockSignals.filter(x => x.signal === "하락·거래량 급증 점검");
+  const opportunityCompanies = stockSignals.filter(x => x.signal === "상승·거래량 급증 관찰");
+  const renderCompanySignalRow = (x) => {
+    const exposures = (x.etf_exposures || []).slice(0, 3)
+      .map(e => `${e.etf_ticker} ${e.weight_pct}%`).join(" · ");
+    const move = `5일 ${x.return_5d_pct ?? "-"}% · 20일 ${x.return_20d_pct ?? "-"}% · 거래량 ${x.volume_ratio_20d ?? "-"}배 · 거래대금 ${x.turnover_ratio_20d ?? "-"}배`;
+    return `<div class="item-row">
+      <div style="min-width:0;flex:1">
+        <div class="item-name">${escapeHtml(x.name || x.ticker)} <span class="tag">${escapeHtml(x.ticker)}</span></div>
+        <div class="item-reason">${escapeHtml(x.signal || "")} · ${move}</div>
+        <div class="item-reason">자료 기준일 ${x.price_data_as_of || "-"} · 노출 ETF ${escapeHtml(exposures || "확인된 ETF 노출 없음")}</div>
+      </div>
+    </div>`;
+  };
+  const companySignalStatus = companySignals?.status === "waiting_for_verified_holdings"
+    ? "실제 펀드 보유내역 검증이 완료된 ETF가 없어 종목 감시를 대기 중입니다."
+    : `확인 종목 ${stockSignals.length}개 · 위기 우선확인 ${crisisCompanies.length}개 · 기회 후보 ${opportunityCompanies.length}개`;
+  html += `<section class="card" id="companySignalsSection">
+    <p class="card-title">편입기업 위기·기회 포착 <span>${companySignals?.timestamp ? timeAgo(companySignals.timestamp) : "자료 대기"}</span></p>
+    <div class="item-reason" style="margin-bottom:8px">${escapeHtml(companySignalStatus)}</div>
+    ${crisisCompanies.length ? `<div class="decision-section-title"><span>위기 우선확인 종목</span><small>가격·거래활동 이상 신호</small></div>${crisisCompanies.slice(0,5).map(renderCompanySignalRow).join("")}` : ""}
+    ${opportunityCompanies.length ? `<div class="decision-section-title" style="margin-top:12px"><span>기회 후보 종목</span><small>가격·거래활동 개선 신호</small></div>${opportunityCompanies.slice(0,5).map(renderCompanySignalRow).join("")}` : ""}
+    ${!crisisCompanies.length && !opportunityCompanies.length ? '<div class="empty">검증된 실제 편입기업 자료와 충분한 거래일 이력이 확보되면 종목별 신호를 표시합니다.</div>' : ""}
+    <div class="item-reason" style="margin-top:8px;line-height:1.5">ETF 편입비중은 투자 노출을 설명하는 참고정보이며 종목 우선순위나 축소·매도 판단의 근거로 사용하지 않습니다. 가격·거래량은 외국인·기관 수급을 의미하지 않습니다.</div>
+    <div class="item-reason" style="margin-top:5px">${escapeHtml(companySignals?.investor_net_buy_status || "외국인·기관 순매수 자료 미연결")}</div>
+  </section>`;
+
   html += `<div style="text-align:center;margin-bottom:12px">
     <button id="triggerBtn" style="font-size:11px;padding:6px 14px;border:1px solid var(--border);border-radius:999px;background:white;color:var(--blue);cursor:pointer">
       🔄 최신 거래일 기준 전체 데이터 갱신 요청 (최대 45분)
@@ -635,7 +665,6 @@ async function loadDashboard() {
       const s = a.constituent_signals || {};
       if (!s.verified) return "";
       const companyRows = [...(s.risk_companies || []), ...(s.opportunity_companies || [])]
-        .sort((x,y) => Number(y.weight_pct || 0) - Number(x.weight_pct || 0))
         .map(x => `<div class="decision-meta">${escapeHtml(x.corp_name || x.stock_code || "")} · ${x.signal} · 편입비중 ${x.weight_pct}% · 매출 ${x.revenue_growth_pct ?? "-"}% · 영업이익 ${x.operating_profit_growth_pct ?? "-"}% · 순이익 ${x.net_income_growth_pct ?? "-"}% · ${escapeHtml(x.source_period || "")} · 접수 ${x.filing_date || "-"}</div>`)
         .join("");
       const disclosureRows = (s.disclosure_items || []).map(x => {
