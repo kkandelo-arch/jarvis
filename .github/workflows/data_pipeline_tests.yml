@@ -16,6 +16,8 @@ on:
     branches: [main, "feat/**"]
     paths:
       - "daily_data_pipeline.py"
+      - "etf_discovery.py"
+      - "tests/test_dc_etf_universe.py"
       - "collect_etf_market_history.py"
       - "investment_decisions.py"
       - "tests/test_daily_data_pipeline.py"
