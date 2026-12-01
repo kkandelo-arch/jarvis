@@ -9,9 +9,9 @@ from urllib.parse import urljoin
 import requests
 
 TARGETS = {
-    "0218J0": {"name":"RISE 미국우주&로봇TOP2미국채혼합50","brand":"RISE","url":"https://www.riseetf.co.kr/prod/finderDetail/44K7","definition":"ISSUER_OFFICIAL_COMPOSITION_PDF"},
-    "0207G0": {"name":"SOL 우주항공밸류체인","brand":"SOL","url":"https://www.soletf.co.kr/ko/fund/etf/211116?tabIndex=3","definition":"ISSUER_OFFICIAL_COMPOSITION_PDF"},
-    "421320": {"name":"PLUS 우주항공","brand":"PLUS","url":"https://www.plusetf.co.kr/product/detail?n=006344","definition":"ISSUER_OFFICIAL_COMPOSITION_PDF"},
+    "0218J0": {"name":"RISE 미국우주&로봇TOP2미국채혼합50","brand":"RISE","url":"https://www.riseetf.co.kr/prod/finderDetail/44K7","definition":"ISSUER_OFFICIAL_COMPOSITION_PDF","composition_type":"ISSUER_OFFICIAL_COMPOSITION_PDF_UNVERIFIED"},
+    "0207G0": {"name":"SOL 우주항공밸류체인","brand":"SOL","url":"https://www.soletf.co.kr/ko/fund/etf/211116?tabIndex=3","definition":"ISSUER_OFFICIAL_COMPOSITION_PDF","composition_type":"CU_BASKET"},
+    "421320": {"name":"PLUS 우주항공","brand":"PLUS","url":"https://www.plusetf.co.kr/product/detail?n=006344","definition":"ISSUER_OFFICIAL_COMPOSITION_PDF","composition_type":"ISSUER_OFFICIAL_COMPOSITION_PDF_UNVERIFIED"},
 }
 HEADERS={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36","Accept-Language":"ko-KR,ko;q=0.9"}
 OUT=Path("data/issuer_constituent_probe.json")
@@ -44,7 +44,6 @@ def main():
     for ticker, meta in TARGETS.items():
         item={"ticker":ticker,**meta,"probe_version":PROBE_VERSION,
               "source_type":"ISSUER_OFFICIAL_PAGE",
-              "composition_type":"ISSUER_REPORTED_COMPOSITION",
               "is_actual_fund_holdings_verified":False,
               "collected_at":datetime.now(timezone.utc).isoformat(),
               "status":"FAILED","as_of":None,"row_count":0,"full_list":False,
@@ -74,10 +73,8 @@ def main():
                     item["weight_coverage_pct"]=round(len(weight_values)/len(item["rows"])*100,2)
                     item["weight_sum_pct"]=round(sum(weight_values),2)
                     item["full_list"]=item["weight_coverage_pct"]==100 and 99.5 <= item["weight_sum_pct"] <= 100.5
-                # Cash is a normal portfolio asset and does not make an issuer
-                # disclosure a CU basket. Keep source provenance separate from
-                # the legal/operational meaning of the disclosed composition.
-                item["composition_type"]="ISSUER_REPORTED_COMPOSITION"
+                # Composition type is source-specific and manually reviewed;
+                # a cash row alone is not a universal CU-basket classifier.
                 item["source_type"]="ISSUER_OFFICIAL_PAGE"
                 item["is_actual_fund_holdings_verified"]=False
                 item["cash_included"]=any(
