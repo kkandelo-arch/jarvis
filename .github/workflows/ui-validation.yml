@@ -108,6 +108,7 @@ jobs:
           grep -q '["discoverySection", "marketIndicesSection", "marketRiskSection"]' docs/index.html
           grep -q '["watchlistSection", "riskSection", "rebalanceSection"]' docs/index.html
           grep -q 'healthOutdated' docs/index.html
+          grep -q '"유니버스 미확정"].includes' docs/index.html
           grep -q 'pipelineWarnings' docs/index.html
           grep -q 'id="discoveryDataStatus"' docs/index.html
           grep -q '공식 DC 공통 유니버스' docs/index.html
