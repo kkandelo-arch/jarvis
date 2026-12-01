@@ -377,7 +377,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-12-02-11"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-12-02-12"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -1787,25 +1787,19 @@ async function fetchHoldingsFromWorker() {
   return data.holdings;
 }
 
-// Worker 조회가 가능하면 서버 원본을 우선 사용하고, 조회 장애 때만 공개 JSON으로 화면을 표시합니다.
+// Worker 조회가 가능하면 서버의 현재 보유상태를 단일 기준으로 사용하고, 장애 때만 공개 JSON 스냅샷으로 대체합니다.
 async function loadHoldings() {
-  // Worker가 오래된 목록을 반환해도 GitHub holdings 스냅샷의 신규 ticker를 누락하지 않도록 병합합니다.
   const [workerResult, snapshotResult] = await Promise.allSettled([
     fetchHoldingsFromWorker(),
     fetchJson("holdings.json")
   ]);
-  const workerRows = workerResult.status === "fulfilled" && Array.isArray(workerResult.value) ? workerResult.value : [];
-  const snapshotRows = snapshotResult.status === "fulfilled" && Array.isArray(snapshotResult.value) ? snapshotResult.value : [];
-  if (workerResult.status === "rejected" && !Array.isArray(snapshotResult.value)) {
-    throw workerResult.reason || new Error("보유종목 원본을 불러오지 못했습니다.");
+  if (workerResult.status === "fulfilled" && Array.isArray(workerResult.value)) {
+    return workerResult.value;
   }
-  const merged = new Map();
-  for (const item of snapshotRows) if (item?.ticker) merged.set(String(item.ticker), item);
-  for (const item of workerRows) if (item?.ticker) {
-    const key = String(item.ticker);
-    merged.set(key, { ...merged.get(key), ...item });
+  if (snapshotResult.status === "fulfilled" && Array.isArray(snapshotResult.value)) {
+    return snapshotResult.value;
   }
-  return [...merged.values()];
+  throw workerResult.reason || snapshotResult.reason || new Error("보유종목 원본을 불러오지 못했습니다.");
 }
 
 async function postAction(path, body) {
@@ -1826,7 +1820,7 @@ async function waitForHolding(ticker, expectedQuantity, timeoutMs = 15000) {
   const startedAt = Date.now();
   while (Date.now() - startedAt < timeoutMs) {
     try {
-      const holdings = await loadHoldings();
+      const holdings = await fetchHoldingsFromWorker();
       const saved = holdings.find((item) => String(item.ticker) === String(ticker));
       if (saved && Number(saved.quantity) === expectedQuantity) return saved;
     } catch (error) {}
@@ -1839,7 +1833,7 @@ async function waitForHoldingRemoval(ticker, timeoutMs = 15000) {
   const startedAt = Date.now();
   while (Date.now() - startedAt < timeoutMs) {
     try {
-      const holdings = await loadHoldings();
+      const holdings = await fetchHoldingsFromWorker();
       if (!holdings.some((item) => String(item.ticker) === String(ticker))) return true;
     } catch (error) {}
     await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -2093,8 +2087,7 @@ manageBody.addEventListener("click", async (e) => {
     const res = await postAction("/holdings", { type: "add", ticker: stock.ticker, name: stock.name, quantity: qty, price });
     if (res.error) { statusEl.textContent = "❌ " + res.error; return; }
     statusEl.textContent = "서버 응답 수신. 보유종목 저장 여부 확인 중...";
-    const responseSaved = Array.isArray(res.holdings) ? res.holdings.find((item) => item.ticker === stock.ticker && Number(item.quantity) === qty) : null;
-    const saved = responseSaved || await waitForHolding(stock.ticker, qty);
+    const saved = await waitForHolding(stock.ticker, qty);
     if (!saved) {
       statusEl.textContent = "⚠️ 서버 응답은 받았지만 holdings.json 반영을 확인하지 못했습니다. 중복 등록을 막기 위해 재시도 전에 새로고침해 확인해주세요.";
       return;
