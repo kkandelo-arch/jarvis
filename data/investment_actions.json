@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-01T13:32:10.303254+00:00",
-  "engine_version": "1.4",
+  "timestamp": "2026-12-01T13:32:51.679613+00:00",
+  "engine_version": "1.5",
   "market_risk_score": 44.0,
   "market_risk_is_separate_from_opportunity": true,
   "dart_is_included_when_reliable": true,
