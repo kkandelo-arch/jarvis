@@ -624,6 +624,9 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
             "nav": source.get("components", {}).get("nav"),
             "opportunity_action": opportunity["action"],
             "opportunity_reason": opportunity["reason"],
+            "holding_action": result["action"],
+            "holding_action_label": action_display_label(result["action"]),
+            "holding_reason": result["reason"],
             "action": result["action"], "action_label": action_display_label(result["action"]), "reason": result["reason"],
         })
 
