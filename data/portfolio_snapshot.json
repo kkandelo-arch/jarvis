@@ -1,23 +1,26 @@
 {
-  "timestamp": "2026-11-30T09:16:25.640040+00:00",
+  "timestamp": "2026-12-01T13:06:49.021394+00:00",
+  "market_data_as_of": "2026-12-01",
+  "market_data_source": "KRX ETF OHLCV via pykrx",
   "holdings_count": 2,
   "priced_holdings_count": 2,
   "valuation_complete": true,
   "total_cost": 129283,
-  "total_eval_amount": 64690,
-  "total_pnl_amount": -64593,
-  "total_pnl_pct": -49.96,
+  "total_eval_amount": 66220,
+  "total_pnl_amount": -63063,
+  "total_pnl_pct": -48.78,
   "items": [
     {
       "ticker": "0183J0",
       "name": "TIGER 미국우주테크",
       "quantity": 10,
       "avg_price": 12028,
-      "current_price": 5575.0,
+      "current_price": 5725.0,
+      "price_as_of": "2026-12-01",
       "purchase_date": "2026-07-15",
-      "eval_amount": 55750,
-      "pnl_amount": -64530,
-      "pnl_pct": -53.65,
+      "eval_amount": 57250,
+      "pnl_amount": -63030,
+      "pnl_pct": -52.4,
       "valuation_available": true
     },
     {
@@ -25,11 +28,12 @@
       "name": "RISE 미국우주&로봇TOP2미국채혼합50",
       "quantity": 1,
       "avg_price": 9003,
-      "current_price": 8940.0,
+      "current_price": 8970.0,
+      "price_as_of": "2026-12-01",
       "purchase_date": "2026-11-30",
-      "eval_amount": 8940,
-      "pnl_amount": -63,
-      "pnl_pct": -0.7,
+      "eval_amount": 8970,
+      "pnl_amount": -33,
+      "pnl_pct": -0.37,
       "valuation_available": true
     }
   ]

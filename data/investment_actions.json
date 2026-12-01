@@ -1,7 +1,7 @@
 {
-  "timestamp": "2026-12-01T13:02:28.232592+00:00",
+  "timestamp": "2026-12-01T13:07:35.625360+00:00",
   "engine_version": "1.4",
-  "market_risk_score": 50.0,
+  "market_risk_score": 44.0,
   "market_risk_is_separate_from_opportunity": true,
   "dart_is_included_when_reliable": true,
   "dart_min_coverage_pct": 60,
@@ -33,28 +33,28 @@
   },
   "portfolio": {
     "valuation_complete": true,
-    "total_eval_amount": 64690,
+    "total_eval_amount": 66220,
     "items": [
       {
         "ticker": "0183J0",
         "name": "TIGER 미국우주테크",
-        "eval_amount": 55750,
-        "current_price": 5575.0,
+        "eval_amount": 57250,
+        "current_price": 5725.0,
         "quantity": 10.0,
-        "current_weight_pct": 86.18,
+        "current_weight_pct": 86.45,
         "status": "집중도 검토"
       },
       {
         "ticker": "0218J0",
         "name": "RISE 미국우주&로봇TOP2미국채혼합50",
-        "eval_amount": 8940,
-        "current_price": 8940.0,
+        "eval_amount": 8970,
+        "current_price": 8970.0,
         "quantity": 1.0,
-        "current_weight_pct": 13.82,
+        "current_weight_pct": 13.55,
         "status": "정상 범위"
       }
     ],
-    "largest_position_pct": 86.18,
+    "largest_position_pct": 86.45,
     "target_weights": null,
     "target_weight_status": "미설정",
     "target_weight_note": "투자기간·손실감내도·현금비중·종목별 한도를 확인하지 않고 목표 비중을 임의로 만들지 않습니다.",
@@ -62,7 +62,7 @@
     "valued_weight_total_pct": 100.0
   },
   "dart_status": {
-    "timestamp": "2026-12-01T13:02:28.066104+00:00",
+    "timestamp": "2026-12-01T13:07:35.447244+00:00",
     "fresh": true,
     "scoring_model": "financial_quality_v3_all_holdings_multi_market",
     "matched_etf_count": 2
@@ -1002,9 +1002,9 @@
       "dart_freshness_coverage_pct": 0.0,
       "dart_report_periods": [],
       "dart_oldest_filing_date": null,
-      "dart_holdings_composition_type": null,
+      "dart_holdings_composition_type": "CU_BASKET",
       "dart_holdings_weight_source": null,
-      "dart_holdings_weight_coverage_pct": null,
+      "dart_holdings_weight_coverage_pct": 100.0,
       "dart_holdings_unweighted_count": 0,
       "dart_holdings_unweighted_items": [],
       "dart_holdings_definition": null,
@@ -1517,9 +1517,9 @@
       "dart_freshness_coverage_pct": 0.0,
       "dart_report_periods": [],
       "dart_oldest_filing_date": null,
-      "dart_holdings_composition_type": null,
+      "dart_holdings_composition_type": "CU_BASKET",
       "dart_holdings_weight_source": null,
-      "dart_holdings_weight_coverage_pct": null,
+      "dart_holdings_weight_coverage_pct": 100.0,
       "dart_holdings_unweighted_count": 0,
       "dart_holdings_unweighted_items": [],
       "dart_holdings_definition": null,
@@ -1573,9 +1573,9 @@
       "dart_freshness_coverage_pct": 0.0,
       "dart_report_periods": [],
       "dart_oldest_filing_date": null,
-      "dart_holdings_composition_type": null,
+      "dart_holdings_composition_type": "CU_BASKET",
       "dart_holdings_weight_source": null,
-      "dart_holdings_weight_coverage_pct": null,
+      "dart_holdings_weight_coverage_pct": 100.0,
       "dart_holdings_unweighted_count": 0,
       "dart_holdings_unweighted_items": [],
       "dart_holdings_definition": null,
@@ -2418,7 +2418,7 @@
       "dart_holdings_unweighted_count": 0,
       "dart_holdings_unweighted_items": [],
       "dart_holdings_definition": null,
-      "dart_as_of": "2026-12-01T13:02:28.066104+00:00",
+      "dart_as_of": "2026-12-01T13:07:35.447244+00:00",
       "fund_flow_net_eok": 181.22,
       "fund_flow_pct_20d": 4.1709,
       "fund_flow_score": 87,
@@ -15584,7 +15584,7 @@
       "dart_holdings_unweighted_count": 0,
       "dart_holdings_unweighted_items": [],
       "dart_holdings_definition": null,
-      "dart_as_of": "2026-12-01T13:02:28.066104+00:00",
+      "dart_as_of": "2026-12-01T13:07:35.447244+00:00",
       "fund_flow_net_eok": -459.81,
       "fund_flow_pct_20d": -2.3021,
       "fund_flow_score": 21,
@@ -25647,10 +25647,10 @@
     }
   ],
   "source_timestamps": {
-    "discovery": "2026-12-01T12:59:30.805498+00:00",
-    "portfolio": "2026-11-30T09:16:25.640040+00:00",
-    "risk": "2026-11-30T21:00:25.356113+00:00",
-    "dart": "2026-12-01T13:02:28.066104+00:00"
+    "discovery": "2026-12-01T13:06:41.367065+00:00",
+    "portfolio": "2026-12-01T13:06:49.021394+00:00",
+    "risk": "2026-12-01T13:06:34.751974+00:00",
+    "dart": "2026-12-01T13:07:35.447244+00:00"
   },
   "disclaimer": "의견은 공개 데이터 기반의 규칙형 검토 신호이며 자동 주문·개인화 투자자문이 아닙니다. 목표 비중과 거래 수량은 투자자 제약조건 입력 전 산출하지 않습니다."
 }
