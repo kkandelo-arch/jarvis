@@ -91,6 +91,10 @@ def main():
             status["data_dates"]["etf_discovery"] = discovery_date
             status["discovery_attempts"] = attempt
             _save_status(status)
+            coverage = discovery.get("market_data_latest_date_coverage_pct")
+            if coverage is not None and float(coverage) < 90:
+                status["warnings"].append(f"최신 거래일 ETF 시세 커버리지 {coverage}%로 90% 미만입니다.")
+                _save_status(status)
             if discovery_date == target_date:
                 matched = True
                 break

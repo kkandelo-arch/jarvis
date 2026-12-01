@@ -632,7 +632,6 @@ def main():
         "minimum_decision_coverage_pct": 65,
         "flow_collection_scope": "전체 ETF 일별 순자산총액과 NAV로 설정/환매 추정; 투자자 유형별 순매매와는 별도 지표",
         "fund_flow_method": "20일 순설정 추정액 = Σ[AUM_t - AUM_(t-1) × NAV_t / NAV_(t-1)]; 점수는 전체 ETF 순설정률 백분위",
-        "market_data_source": "KRX Open API etf_bydd_trd (ETF 전종목 일별매매정보)",
         "ranking_basis": "가용 지표 원가중치 재정규화; AUM/NAV 순설정 추정은 전체 ETF 상대 백분위; 미확보 재무품질은 중립점수로 대체하지 않음",
         "weights": {
             "base": {"momentum": 0.30, "band_52w": 0.15, "macro": 0.10,
