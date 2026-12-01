@@ -54,13 +54,13 @@ KRX Data Marketplace는 ETF 메뉴에 '전종목 기본정보', '개별종목 �
 | 전체 유니버스 `unconfirmed` | 기준일·전체 코드·종목별 근거 검증이 완료되지 않음 | 확정 목록으로 공개하지 않음 |
 
 판정 근거는 종목코드 단위로 기록한다. 최소 필드:
-- ticker, name
-- eligibility_status
-- reason_code 및 설명
-- legal_source_title, legal_article, legal_effective_date, legal_url
-- product_structure_source, product_structure_as_of
-- cross_check_source, cross_check_as_of
-- checked_at, confidence, unresolved_questions
+- top-level: `scope`, `account_type`, `status`, `as_of`, `source`
+- `audit`: KRX 마스터 기준일·전체 수, 분류 완료 수, eligible/ineligible/review_required 수
+- `classification_records`: 전체 KRX ETF를 빠짐없이 담는 종목별 분류 기록
+- `etfs`: 분석엔진에 제공하는 eligible 종목만 포함
+- 종목별: ticker, name, eligibility_status, reason_code 및 설명
+- 종목별 `eligibility_evidence`: legal_source_url, legal_article, legal_effective_date, product_structure_source_url, product_structure_as_of, checked_at
+- 교차검증: cross_check_source, cross_check_as_of, confidence, unresolved_questions
 
 ## 4. 자동 판정 금지 규칙
 
@@ -87,3 +87,17 @@ KRX Data Marketplace는 ETF 메뉴에 '전종목 기본정보', '개별종목 �
 - 한국투자증권 퇴직연금 매매가능 ETF 목록: 2026-09-30 기준 1,030개 및 첨부 XLSX 링크 확인.
 - 첨부 XLSX 원본 파일은 현재 자동 다운로드·파싱을 완료하지 못했다. 따라서 1,030개 코드를 확보·대조한 것으로 기록하지 않는다.
 - KRX Data Marketplace 메뉴에는 ETF 전종목 기본정보·개별종목 종합정보·ETF 상세검색이 존재한다. 다만 이를 제공하는 별도 KRX Open API는 현재 서비스 목록에서 확인하지 못했다.
+
+
+## 7. 분석엔진 유니버스 fail-closed 검증
+
+2026-12-02 코드 변경:
+- `etf_discovery.load_universe()`가 단순 `tradable=true`만으로 유니버스를 받아들이지 않도록 강화했다.
+- 전체 KRX 마스터 기준일·전체 종목 수와 전체 분류 기록 수가 일치해야 한다.
+- 모든 종목은 eligible/ineligible/review_required 중 하나이며 중복 코드가 없어야 한다.
+- review_required가 1개라도 있으면 전체 공통 유니버스 확정을 거부한다.
+- 모든 종목 분류 기록에 법령 근거 URL, 공식 상품구조 근거 URL, 확인시각이 있어야 한다.
+- 분석대상 `etfs`는 classification_records의 eligible 집합과 정확히 일치해야 한다.
+- 검증 실패 시 분석 엔진은 빈 목록을 반환하고 투자판단을 중단한다.
+- `tests/test_dc_etf_universe.py`에서 미확정, 미분류, 중복, 근거누락, 집계 불일치, eligible 목록 불일치를 검증한다.
+- 이 필터는 분석대상 편입에만 쓰이며 투자점수 계산에는 전달되지 않는다.
