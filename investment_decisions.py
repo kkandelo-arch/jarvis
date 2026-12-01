@@ -324,7 +324,7 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
     holding_actions = [x for x in actions if x["holding"]]
     return {
         "timestamp": (now or datetime.now(timezone.utc)).isoformat(),
-        "engine_version": "1.4",
+        "engine_version": "1.5",
         "market_risk_score": risk_score,
         "market_risk_is_separate_from_opportunity": True,
         "dart_is_included_when_reliable": True,
