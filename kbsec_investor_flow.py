@@ -10,6 +10,8 @@ authorized live response before any values are normalized or used in decisions.
 """
 from __future__ import annotations
 
+import argparse
+import json
 import os
 import re
 from typing import Any
@@ -159,3 +161,36 @@ def inspect_response_schema(payload: dict[str, Any]) -> dict[str, Any]:
         "normalization_status": "not_normalized",
         "decision_use": "blocked_until_response_fields_are_verified",
     }
+
+
+def main() -> None:
+    """Manually inspect the official response field schema for one stock."""
+    parser = argparse.ArgumentParser(description="Inspect KB IVU10430 investor-flow response schema.")
+    parser.add_argument("stock_code", help="Six-digit domestic stock ticker, e.g. 005930")
+    parser.add_argument("start_date", help="Start date YYYYMMDD")
+    parser.add_argument("end_date", help="End date YYYYMMDD")
+    parser.add_argument("--market", choices=("0", "1", "2"), default="1")
+    parser.add_argument("--quantity", action="store_true", help="Request net-buy quantity instead of amount")
+    parser.add_argument("--cumulative", action="store_true", help="Request cumulative rather than daily values")
+    args = parser.parse_args()
+    payload = fetch_investor_flow_raw(
+        args.stock_code,
+        args.start_date,
+        args.end_date,
+        market=args.market,
+        by_amount=not args.quantity,
+        cumulative=args.cumulative,
+    )
+    report = inspect_response_schema(payload)
+    report.update({
+        "stock_code": args.stock_code,
+        "requested_period": {"start": args.start_date, "end": args.end_date},
+        "market": args.market,
+        "measure": "amount" if not args.quantity else "quantity",
+        "aggregation": "cumulative" if args.cumulative else "daily",
+    })
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
