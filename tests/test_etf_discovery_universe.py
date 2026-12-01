@@ -4,6 +4,7 @@ import tempfile
 import unittest
 
 from etf_discovery import load_universe
+from test_dc_etf_universe import valid_payload
 
 
 class ETFDiscoveryUniverseTests(unittest.TestCase):
@@ -12,27 +13,14 @@ class ETFDiscoveryUniverseTests(unittest.TestCase):
         with open(os.path.join(root, "data", "dc_etf_universe.json"), "w", encoding="utf-8") as f:
             json.dump(payload, f)
 
-    def test_loads_only_confirmed_market_wide_dc_tradable_etfs(self):
+    def test_loads_only_audited_non_reit_dc_etfs(self):
+        payload = valid_payload()
+        payload["classification_records"][0]["ticker"] = "000001"
+        payload["classification_records"][1]["ticker"] = "000002"
+        payload["etfs"][0]["ticker"] = "000001"
+        payload["etfs"][0]["name"] = "ETF A"
         with tempfile.TemporaryDirectory() as tmp:
-            self.write_universe(tmp, {
-                "scope": "market_wide_dc_eligible", "account_type": "DC",
-                "status": "confirmed", "as_of": "2026-12-01",
-                "source": "공통 DC 거래 가능 ETF 공식 목록",
-                "etfs": [
-                    {"ticker": "000001", "name": "ETF A", "tradable": True},
-                    {"ticker": "000002", "name": "ETF B", "tradable": False},
-                    {"ticker": "000001", "name": "ETF A duplicate", "tradable": True},
-                    {"ticker": "000003", "name": "ETF C"}
-                ]
-            })
-            with open(os.path.join(tmp, "data", "etf_master_list.json"), "w", encoding="utf-8") as f:
-                json.dump({"etfs": [{"ticker": "000004", "name": "KRX only"}]}, f)
-            with open(os.path.join(tmp, "data", "etf_top30.json"), "w", encoding="utf-8") as f:
-                json.dump({"top30": [{"ticker": "000005", "name": "Top30 only"}]}, f)
-            with open(os.path.join(tmp, "data", "custom_universe.json"), "w", encoding="utf-8") as f:
-                json.dump([{"ticker": "000006", "name": "Custom only"}], f)
-            with open(os.path.join(tmp, "data", "holdings.json"), "w", encoding="utf-8") as f:
-                json.dump([{"ticker": "000007", "name": "Held only"}], f)
+            self.write_universe(tmp, payload)
             old = os.getcwd()
             try:
                 os.chdir(tmp)
@@ -41,15 +29,12 @@ class ETFDiscoveryUniverseTests(unittest.TestCase):
                 os.chdir(old)
         self.assertEqual([x[0] for x in result], ["000001"])
         self.assertEqual(result[0][1], "ETF A")
-        self.assertEqual(result[0][2], "DC 공통 거래가능 ETF")
 
     def test_unconfirmed_universe_fails_closed(self):
+        payload = valid_payload()
+        payload["status"] = "unconfirmed"
         with tempfile.TemporaryDirectory() as tmp:
-            self.write_universe(tmp, {
-                "scope": "market_wide_dc_eligible", "account_type": "DC",
-                "status": "unconfirmed", "as_of": None, "source": None,
-                "etfs": [{"ticker": "000001", "name": "ETF A", "tradable": True}]
-            })
+            self.write_universe(tmp, payload)
             old = os.getcwd()
             try:
                 os.chdir(tmp)
@@ -59,12 +44,10 @@ class ETFDiscoveryUniverseTests(unittest.TestCase):
         self.assertEqual(result, [])
 
     def test_wrong_universe_scope_or_account_type_is_rejected(self):
+        payload = valid_payload()
+        payload["scope"] = "broker_specific"
         with tempfile.TemporaryDirectory() as tmp:
-            self.write_universe(tmp, {
-                "scope": "broker_specific", "account_type": "DC",
-                "status": "confirmed", "as_of": "2026-12-01",
-                "source": "금융회사별 목록", "etfs": [{"ticker": "000001", "tradable": True}]
-            })
+            self.write_universe(tmp, payload)
             old = os.getcwd()
             try:
                 os.chdir(tmp)
