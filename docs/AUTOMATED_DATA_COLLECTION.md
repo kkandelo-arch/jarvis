@@ -106,3 +106,21 @@
   - https://data.krx.co.kr/contents/MDC/DATA/datasale/index.cmd?prodType=EP&viewNm=dataProdList
   - https://data.krx.co.kr/contents/MDC/MDI/outerLoader/index.cmd?screenId=MDCSTAT023
   - https://openapi.krx.co.kr/contents/OPP/INFO/service/OPPINFO004.cmd
+
+
+## 8. 첫 자동 수집 실행 기록 (2026-12-02)
+
+작업 브랜치에서 수동 실행한 파이프라인 결과를 저장소 산출물로 확인했다.
+
+- 파이프라인 버전: 1.2
+- 상태: `success_with_warnings`
+- KRX 인증 상태: `authenticated` (공식 ETF 일별 데이터 응답 확인)
+- KRX 기준일: 2026-11-30
+- 전체 KRX 상장 ETF: 1,191개
+- 최신 거래일 가격·NAV 이력 보유 종목: 1,191개
+- 최신 거래일 커버리지: 100% (1,191/1,191)
+- 사전 수집 manifest 상태: `normal`
+- DC 공통 적격 유니버스: 미확정
+- 미실행 단계: DC 적격 ETF별 분석, 구성기업 보조분석, ETF별 투자 행동 의견 생성
+
+이 결과는 전체 상장 ETF의 최신 거래일 시장데이터가 정상 확보됐음을 뜻한다. 380일 구간 전체의 종목별 행 수·시작일 커버리지는 당시 manifest에 충분히 기록되지 않았으므로 완전한 380일 이력 확보로 간주하지 않는다. 후속 변경에서 종목별 시작일과 행 수를 manifest에 추가해 이력 깊이를 검증할 수 있도록 한다.
