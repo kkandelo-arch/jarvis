@@ -4,6 +4,12 @@ on:
   push:
     paths:
       - "probe_issuer_holdings.py"
+      - "test_issuer_holdings_probe.py"
+      - ".github/workflows/probe_issuer_holdings.yml"
+  pull_request:
+    paths:
+      - "probe_issuer_holdings.py"
+      - "test_issuer_holdings_probe.py"
       - ".github/workflows/probe_issuer_holdings.yml"
   workflow_dispatch:
 permissions:
