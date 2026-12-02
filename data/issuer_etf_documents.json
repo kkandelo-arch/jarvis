@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "source": "NH-Amundi HANARO ETF official document library",
+  "source_page": "https://www.hanaroetf.com/fund/etf-data-board",
+  "source_checked_at": "2026-12-02",
+  "scope": "issuer_subset",
+  "collection_method": "manual_live_source_verification_seed",
+  "requested_count": 1,
+  "found_count": 1,
+  "error_count": 0,
+  "records": [
+    {
+      "ticker": "293180",
+      "isin": "KR7293180006",
+      "name": "HANARO 200",
+      "issuer": "엔에이치아문디자산운용(주)",
+      "source": "NH-Amundi HANARO ETF 공식 자료실",
+      "source_page": "https://www.hanaroetf.com/fund/etf-data-board",
+      "source_checked_at": "2026-12-02",
+      "identity_match": true,
+      "documents": [
+        {
+          "document_type": "trust_agreement",
+          "url": "https://www.hanaroetf.com/_upload/public/fund-new/FF68A9D0A7E949BB/VNVET9HWQ102KU8Z.pdf",
+          "label": "집합투자규약",
+          "source_page": "https://www.hanaroetf.com/fund/etf-data-board",
+          "source_checked_at": "2026-12-02"
+        },
+        {
+          "document_type": "prospectus",
+          "url": "https://www.hanaroetf.com/_upload/public/fund-new/FF68A9D0A7E949BB/4IFYLI9QSDHRE5U.pdf",
+          "label": "투자설명서",
+          "source_page": "https://www.hanaroetf.com/fund/etf-data-board",
+          "source_checked_at": "2026-12-02",
+          "document_date": "2026-01-01",
+          "effective_date": "2026-11-03"
+        },
+        {
+          "document_type": "simplified_prospectus",
+          "url": "https://www.hanaroetf.com/_upload/public/fund-new/FF68A9D0A7E949BB/ZM9R9W16OW6VF5O.pdf",
+          "label": "간이투자설명서",
+          "source_page": "https://www.hanaroetf.com/fund/etf-data-board",
+          "source_checked_at": "2026-12-02",
+          "document_date": "2026-01-01"
+        }
+      ],
+      "missing_document_types": [],
+      "source_status": "document_links_verified",
+      "document_content_status": "not_fetched_by_automated_collector",
+      "manual_content_review": {
+        "status": "official_pdf_text_identity_verified",
+        "trust_agreement": "fund_name_and_fund_code_C5776_verified",
+        "prospectus": "fund_name_and_issuer_verified",
+        "simplified_prospectus": "fund_name_and_fund_code_C5776_verified",
+        "note": "The official PDF pages were opened and their extracted text was checked. This seed does not claim automated PDF download, persistent content storage, or legal DC eligibility determination."
+      },
+      "eligibility_status": "review_required"
+    }
+  ],
+  "note": "A manually verified seed record for testing the issuer-document pipeline. Replace or refresh through the automated issuer collector after the GitHub Actions approval gate is cleared. Link verification is separate from document-content analysis and final DC eligibility."
+}
