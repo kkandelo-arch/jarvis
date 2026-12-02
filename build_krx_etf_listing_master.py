@@ -11,7 +11,7 @@ import requests
 
 KRX_DATA_URL = "https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd"
 KRX_BLD = "dbms/MDC/STAT/standard/MDCSTAT04601"
-KRX_PAGE = "https://data.krx.co.kr/?scrnId=02080511"
+KRX_PAGE = "https://data.krx.co.kr/contents/MDC/MDI/mdiLoader/index.cmd?menuId=MDC0201020201"
 REQUIRED_FIELDS = {"ISU_CD", "ISU_SRT_CD", "ISU_NM", "LIST_DD"}
 OUTPUT_PATH = Path("data/krx_etf_listing_master.json")
 
@@ -74,14 +74,31 @@ def fetch_krx_etf_basic_info(session=None, timeout=30):
         "Referer": KRX_PAGE,
         "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
     }
+    # Establish a first-party KRX web session before calling the BLD endpoint.
+    # Some KRX deployments reject a direct POST with HTTP 400 / LOGOUT when
+    # the browser session has not first loaded the relevant data page.
+    bootstrap = client.get(KRX_PAGE, headers={
+        "User-Agent": headers["User-Agent"],
+        "Referer": "https://data.krx.co.kr/",
+    }, timeout=timeout)
+    bootstrap.raise_for_status()
     response = client.post(
         KRX_DATA_URL,
         data={"bld": KRX_BLD, "locale": "ko_KR", "csvxls_isNo": "false"},
         headers=headers,
         timeout=timeout,
     )
+    if response.status_code == 400 and "LOGOUT" in response.text.upper():
+        raise RuntimeError(
+            "KRX rejected the ETF basic-info request with LOGOUT after session bootstrap; "
+            "the public web endpoint may require an authorized browser session."
+        )
     response.raise_for_status()
-    return parse_krx_etf_basic_payload(response.json())
+    try:
+        payload = response.json()
+    except ValueError as exc:
+        raise RuntimeError("KRX ETF basic-info endpoint returned non-JSON content") from exc
+    return parse_krx_etf_basic_payload(payload)
 
 
 def build_payload(records, collected_at=None):
