@@ -7,7 +7,7 @@ import argparse
 import json
 import re
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
@@ -149,11 +149,42 @@ def write_payload(payload, path=OUTPUT_PATH):
     temporary.replace(path)
 
 
+def load_existing_records(path):
+    try:
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
+        return {}
+    records = payload.get("records")
+    if not isinstance(records, list):
+        return {}
+    return {
+        str(item.get("ticker") or "").upper(): item
+        for item in records
+        if isinstance(item, dict) and item.get("ticker")
+    }
+
+
+def is_fresh(record, etf, refresh_days):
+    if not isinstance(record, dict) or record.get("source_status") != "live_verified":
+        return False
+    if str(record.get("isin") or "").upper() != str(etf.get("isin") or "").upper():
+        return False
+    try:
+        checked = datetime.fromisoformat(str(record.get("source_checked_at") or "").replace("Z", "+00:00"))
+        if checked.tzinfo is None:
+            checked = checked.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return False
+    return datetime.now(timezone.utc) - checked <= timedelta(days=refresh_days)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--tickers", default="", help="Comma-separated tickers for a bounded verification run")
     parser.add_argument("--limit", type=int, default=0, help="Maximum records to collect; 0 means all")
-    parser.add_argument("--delay", type=float, default=0.15, help="Delay between KRX KIND requests")
+    parser.add_argument("--delay", type=float, default=0.2, help="Delay between KRX KIND requests")
+    parser.add_argument("--refresh-days", type=int, default=30, help="Reuse verified records younger than this age")
+    parser.add_argument("--force", action="store_true", help="Fetch selected records even when a fresh cache exists")
     parser.add_argument("--output", default=str(OUTPUT_PATH))
     args = parser.parse_args()
 
@@ -165,37 +196,68 @@ def main():
     if args.limit > 0:
         targets = targets[:args.limit]
 
+    existing = load_existing_records(args.output)
     session = requests.Session()
     results = []
     errors = []
+    fetched_count = 0
+    cached_count = 0
+    now = datetime.now(timezone.utc)
     for index, item in enumerate(targets):
-        ticker = str(item.get("ticker") or "")
-        try:
-            results.append(fetch_product_detail(session, item))
-        except Exception as exc:
-            errors.append({
-                "ticker": ticker,
-                "isin": item.get("isin"),
-                "error": f"{type(exc).__name__}: {str(exc)[:240]}",
-            })
-        if index + 1 < len(targets) and args.delay > 0:
+        ticker = str(item.get("ticker") or "").upper()
+        previous = existing.get(ticker)
+        if not args.force and is_fresh(previous, item, max(0, args.refresh_days)):
+            results.append(previous)
+            cached_count += 1
+        else:
+            fetched_count += 1
+            try:
+                results.append(fetch_product_detail(session, item))
+            except Exception as exc:
+                errors.append({
+                    "ticker": ticker,
+                    "isin": item.get("isin"),
+                    "error": f"{type(exc).__name__}: {str(exc)[:240]}",
+                })
+                if previous and str(previous.get("isin") or "").upper() == str(item.get("isin") or "").upper():
+                    stale = dict(previous)
+                    stale["source_status"] = "stale_previous_verified"
+                    stale["last_fetch_error"] = errors[-1]["error"]
+                    stale["last_fetch_attempt_at"] = now.isoformat()
+                    results.append(stale)
+        if index + 1 < len(targets) and args.delay > 0 and fetched_count:
             time.sleep(args.delay)
 
-    payload = build_payload(results, len(master))
+    # For a full-population run, merge only current master records; for a sample
+    # run, retain the sample scope and never overwrite the full cached population.
+    if not selected and args.limit == 0:
+        payload_records = results
+        payload_master_count = len(master)
+    else:
+        payload_records = results
+        payload_master_count = len(master)
+    payload = build_payload(payload_records, payload_master_count)
     payload["requested_count"] = len(targets)
+    payload["fetched_count"] = fetched_count
+    payload["cached_count"] = cached_count
     payload["error_count"] = len(errors)
-    payload["errors"] = errors[:50]
+    payload["errors"] = errors[:100]
     write_payload(payload, args.output)
+    verified_count = payload["verified_count"]
     print(json.dumps({
         "master_count": len(master),
         "requested_count": len(targets),
-        "verified_count": len(results),
+        "fetched_count": fetched_count,
+        "cached_count": cached_count,
+        "verified_count": verified_count,
+        "unverified_count": payload["unverified_count"],
         "error_count": len(errors),
+        "scope": payload["scope"],
         "output": args.output,
-        "sample": results[:3],
+        "sample": [x for x in payload_records if x.get("source_status") == "live_verified"][:3],
         "errors": errors[:5],
     }, ensure_ascii=False, indent=2))
-    return 0 if results and not errors else 1
+    return 0 if len(payload_records) > 0 and not errors and verified_count == len(targets) else 1
 
 
 if __name__ == "__main__":
