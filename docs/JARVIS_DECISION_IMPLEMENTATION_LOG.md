@@ -669,3 +669,13 @@
 - 실서버 재검증 workflow run `46874363368` 및 최신 테스트 커밋 run `46874369981`은 기록 시점에 OpenDART/DART viewer 단계 진행 중이다. 결과 artifact 확인 전까지 KODEX 200 원문 매칭 성공으로 처리하지 않는다.
 - 앞선 진단 재실행 run `46873945914`는 workflow success였으나 원문 identity match 0건이었고, G001/G002 각 800건 조회가 모두 페이지 상한으로 잘렸다. 이 상태는 검색범위 미완전으로 유지한다.
 - 다음 단계: 7개 인자 파서의 실서버 동작 및 viewer.do 원문 응답을 검증하고, 원문에서 KODEX 200/069500 식별 여부를 확인한다. 매칭 이후에만 DART 원문 확보 완료를 표시한다.
+
+
+### 2026-12-02 — DART 7개 인자 파서 수정 후 실서버 재검증 결과
+
+- 재검증 run `46874363368` (파서 수정 커밋 `2b188aa0c72b3c171191b191d74d50ebc0f50dbe`) 및 run `46874369981` (회귀 테스트 추가 커밋 `dcdd651c2e9215cc29e5a2a3bf33a4447f58f503`) 모두 GitHub Actions workflow 자체는 `success`로 종료했고, DART 조회 및 보고서 저장 단계까지 완료했다.
+- artifact `dart-original-filing-verification-12` (ID `15600236029`)와 `dart-original-filing-verification-13` (ID `15599248483`)를 내려받아 JSON 결과 확인.
+- 두 실행 모두 KODEX 200(069500) 원문 식별 매칭 0건, 검사 후보 10건. 이번 실행의 DART viewer 접속은 ConnectTimeout / ReadTimeout / SSL EOF / connection reset 오류가 반복되어 뷰어 HTML 진단까지 도달하지 못한 후보가 다수다.
+- OpenDART G001/G002 검색은 각각 800건으로 상한 도달(`search_truncated=true`). 따라서 검색 결과 전체가 아닌 잘린 검색 집합의 후보 10건만 검사한 상태다.
+- 판정: **자동화 실행 완료 / 단위 테스트 및 보고서 생성 단계 통과 / DART 원문 매칭은 미완료**. workflow 성공을 업무 검증 성공으로 간주하지 않는다.
+- 다음 단계: DART viewer 접속 실패에 대해 제한적 재시도·백오프와 세션 재사용을 적용하고, 조회 후보를 우선순위화해 접속 가능한 문서에서 본문을 검증한다. OpenDART 페이지 한도 문제는 날짜 구간 분할 조회 등 공식 API 범위 내에서 검색 누락을 줄이는 방향으로 별도 개선한다. 접근 제한을 우회하지 않는다.
