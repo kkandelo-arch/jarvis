@@ -147,5 +147,17 @@ class DcEtfUniverseTests(unittest.TestCase):
         self.assertEqual(len(validate_universe_payload(payload)), 1)
 
 
+    def test_rejects_stale_universe_against_current_krx_master_date(self):
+        payload = make_payload()
+        self.assertEqual(
+            validate_universe_payload(payload, expected_master_as_of="2026-12-03"),
+            [],
+        )
+        self.assertEqual(
+            len(validate_universe_payload(payload, expected_master_as_of="2026-12-02")),
+            1,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
