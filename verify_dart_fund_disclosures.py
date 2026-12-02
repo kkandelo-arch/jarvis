@@ -121,7 +121,7 @@ def fetch_document_text(api_key, receipt_no, timeout=30):
                     chunks.append(raw.decode("cp949", errors="replace"))
     if not chunks:
         raise RuntimeError(f"DART original document archive has no readable text: {receipt_no}")
-    return "\\n".join(chunks)
+    return "\n".join(chunks)
 
 
 def document_matches_sample(document_text, ticker=SAMPLE_TICKER, fund_name=SAMPLE_ETF_NAME):
