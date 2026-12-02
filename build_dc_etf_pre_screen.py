@@ -5,6 +5,7 @@ This module does not make final legal eligibility decisions. Every product remai
 review_required until the issuer's official prospectus/rules and applicable legal
 evidence have been linked and reviewed.
 """
+# Generated only from a full, live-verified KRX product-detail population.
 import argparse
 import json
 import re
