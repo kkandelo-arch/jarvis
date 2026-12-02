@@ -11,7 +11,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-PIPELINE_VERSION = "1.2"
+PIPELINE_VERSION = "1.3"
 DATA = Path("data")
 STATUS_PATH = DATA / "daily_data_pipeline.json"
 DISCOVERY_PATH = DATA / "etf_discovery.json"
@@ -51,6 +51,7 @@ def source_availability(env=None):
     env = os.environ if env is None else env
     return {
         "krx_etf_daily": "configured_unverified" if env.get("KRX_OPEN_API_KEY") else "missing_api_key",
+        "krx_etf_listing_master": "scheduled_unverified",
         "dart_fundamentals_and_disclosures": "enabled" if env.get("DART_API_KEY") else "skipped_no_key",
         "issuer_holdings_pdf": "enabled" if env.get("KRX_ID") and env.get("KRX_PW") else "skipped_no_credentials",
         "fred_macro": "enabled" if env.get("FRED_API_KEY") else "fallback_or_partial",
@@ -83,6 +84,24 @@ def main():
     try:
         if not os.environ.get("KRX_OPEN_API_KEY"):
             raise RuntimeError("KRX_OPEN_API_KEY secret is required for official KRX ETF data.")
+        # Refresh the full current ETF basic-information population separately
+        # from the daily-trading feed. Failure must not overwrite the last snapshot
+        # or block the core price pipeline.
+        try:
+            _run_step("KRX ETF 전종목 기본정보 자동 수집", "build_krx_etf_listing_master.py", status)
+            listing_master = _load("data/krx_etf_listing_master.json")
+            status["source_availability"]["krx_etf_listing_master"] = "retrieved"
+            status["data_dates"]["krx_etf_listing_master"] = _normalize_date(listing_master.get("collected_at"))
+            status["krx_etf_listing_master_count"] = listing_master.get("count")
+            _save_status(status)
+        except Exception as listing_error:
+            status["source_availability"]["krx_etf_listing_master"] = "unavailable"
+            status["warnings"].append(
+                "KRX ETF 전종목 기본정보 자동 수집 실패: "
+                f"{type(listing_error).__name__}: {str(listing_error)[:250]}"
+            )
+            status["skipped_steps"].append("KRX ETF 전종목 기본정보 자동 수집 (원천 조회 실패)")
+            _save_status(status)
         # DART is an optional secondary source; core ETF collection must run without it.
         _run_step("KRX ETF 일별매매자료 기준일 갱신", "build_etf_master_list.py", status)
         # A configured secret is not proof of valid authentication. Mark it verified
