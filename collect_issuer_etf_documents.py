@@ -177,11 +177,24 @@ def load_hanaro_targets(master_path, details_path, tickers=None):
     details = load_json(details_path)
     master_rows = master.get("records") or master.get("etfs") or []
     detail_rows = details.get("records") or []
-    if details.get("scope") != "full_current_krx_etf_population" or details.get("verified_count") != len(master_rows):
-        raise ValueError("Full, verified KRX product detail population is required")
+    if (
+        not master_rows
+        or details.get("scope") != "full_current_krx_etf_population"
+        or details.get("master_count") != len(master_rows)
+        or details.get("verified_count") != len(master_rows)
+        or details.get("unverified_count") != 0
+        or details.get("error_count") != 0
+        or len(detail_rows) != len(master_rows)
+    ):
+        raise ValueError("Full, fully verified, error-free KRX product detail population is required")
     master_by_ticker = {str(x.get("ticker") or "").upper(): x for x in master_rows}
-    if len(master_by_ticker) != len(master_rows):
-        raise ValueError("Duplicate ticker in KRX master")
+    detail_by_ticker = {str(x.get("ticker") or "").upper(): x for x in detail_rows}
+    if not all(master_by_ticker) or len(master_by_ticker) != len(master_rows):
+        raise ValueError("Missing or duplicate ticker in KRX master")
+    if not all(detail_by_ticker) or len(detail_by_ticker) != len(detail_rows):
+        raise ValueError("Missing or duplicate ticker in KRX product details")
+    if set(master_by_ticker) != set(detail_by_ticker):
+        raise ValueError("KRX master and product detail ticker sets differ")
     selected = {str(x).upper() for x in (tickers or [])}
     targets = {}
     for item in detail_rows:
