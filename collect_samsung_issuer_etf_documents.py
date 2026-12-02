@@ -203,9 +203,21 @@ def main():
     args = ap.parse_args()
     tickers = [x.strip().upper() for x in args.tickers.split(",") if x.strip()]
     targets = load_targets(args.master, args.details, tickers)
-    response = requests.get(LIBRARY_URL, headers={"User-Agent": "Mozilla/5.0 Jarvis ETF official-document index"}, timeout=args.timeout)
-    response.raise_for_status()
-    result = parse_samsung_library(response.text, targets)
+    # The official library is client-rendered. Use a real browser DOM after its
+    # JavaScript requests complete; plain requests only returns the empty shell.
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError as exc:
+        raise RuntimeError("Playwright is required for the JavaScript-rendered Samsung ETF library") from exc
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page(locale="ko-KR")
+        page.goto(LIBRARY_URL, wait_until="domcontentloaded", timeout=args.timeout * 1000)
+        page.wait_for_timeout(5000)
+        page.wait_for_load_state("networkidle", timeout=args.timeout * 1000)
+        rendered_html = page.content()
+        browser.close()
+    result = parse_samsung_library(rendered_html, targets)
     if result["found_count"] == 0:
         html = response.text
         for needle in ("KODEX 200", "069500", "집합투자규약", "투자설명서"):
