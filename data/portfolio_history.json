@@ -453,5 +453,10 @@
     "date": "2026-12-01",
     "total_eval_amount": 66220,
     "total_pnl_pct": -48.78
+  },
+  {
+    "date": "2026-12-02",
+    "total_eval_amount": 66195,
+    "total_pnl_pct": -48.8
   }
 ]
