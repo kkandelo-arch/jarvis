@@ -206,6 +206,18 @@ def main():
     response = requests.get(LIBRARY_URL, headers={"User-Agent": "Mozilla/5.0 Jarvis ETF official-document index"}, timeout=args.timeout)
     response.raise_for_status()
     result = parse_samsung_library(response.text, targets)
+    if result["found_count"] == 0:
+        html = response.text
+        for needle in ("KODEX 200", "069500", "집합투자규약", "투자설명서"):
+            pos = html.casefold().find(needle.casefold())
+            if pos >= 0:
+                result.setdefault("diagnostics", {})[needle] = norm_text(html[max(0, pos - 300):pos + 900])
+        result.setdefault("diagnostics", {}).update({
+            "html_length": len(html),
+            "table_count": html.lower().count("<table"),
+            "row_count": html.lower().count("<tr"),
+            "anchor_count": html.lower().count("<a "),
+        })
     # Merge with existing issuer index; keep unrelated verified records.
     output = Path(args.output)
     existing = json.loads(output.read_text(encoding="utf-8")) if output.exists() else {}
