@@ -5,6 +5,7 @@ on:
     branches: [main, "feat/**"]
     paths:
       - "daily_data_pipeline.py"
+      - "build_etf_master_list.py"
       - "build_krx_etf_listing_master.py"
       - "collect_krx_etf_product_details.py"
       - "build_dc_etf_pre_screen.py"
