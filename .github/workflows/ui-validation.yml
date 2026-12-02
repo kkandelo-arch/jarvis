@@ -93,7 +93,7 @@ jobs:
           grep -q '손익금액</div>' docs/index.html
           grep -q '손익률</div>' docs/index.html
           grep -q '.holding-row>div:first-child' docs/index.html
-          grep -q 'raw.replace(/^(\\d{4})(\\d{2})(\\d{2})$/' docs/index.html
+          grep -q 'raw.replace(/^(\d{4})(\d{2})(\d{2})$/' docs/index.html
           grep -q 'raw.slice(0, 10)' docs/index.html
           grep -q '시장 공통 DC 적격 유니버스' docs/index.html
           ! grep -q '미래에셋증권 DC 거래 가능 목록' docs/index.html
@@ -129,11 +129,15 @@ jobs:
           grep -q 'id="discoveryDataStatus"' docs/index.html
           grep -q 'id="krxEtfListScope"' docs/index.html
           grep -q 'krx_etf_listing_master.json' docs/index.html
+          grep -q 'krx_etf_product_details.json' docs/index.html
+          grep -q 'dc_etf_pre_screen.json' docs/index.html
+          grep -q 'id="krxEtfProductDetails"' docs/index.html
+          grep -q 'id="dcEtfPreScreen"' docs/index.html
           grep -q 'APP_VERSION = "2026-12-02-22"' docs/index.html
           grep -q 'finder_dataetfisu' build_krx_etf_finder.py
           grep -q '전종목 기본정보 자동수집' docs/index.html
           grep -q '전체 행·코드 무결성' docs/index.html
-          grep -q 'KRX ETF Finder 현행목록 1,194개와 단축코드·ISIN이 모두 일치했습니다' docs/index.html
+          grep -q 'KRX ETF Finder 현행목록과 단축코드·ISIN을 교차검증했습니다' docs/index.html
           grep -q 'live_verified_current_full_list' data/dc_etf_universe.json
           grep -q 'ticker_difference_count": 0' data/dc_etf_universe.json
           grep -q 'last_live_count": 1194' data/dc_etf_universe.json
