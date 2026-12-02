@@ -35,12 +35,20 @@ class TestDartFundDisclosureDiscovery(unittest.TestCase):
         )
         self.assertEqual(corp["corp_code"], "00123456")
 
-    def test_refuses_ambiguous_issuer_match(self):
+    def test_exact_legal_entity_match_ignores_similarly_named_affiliate(self):
         rows = [
             {"corp_code": "00123456", "corp_name": "삼성자산운용(주)", "stock_code": ""},
             {"corp_code": "00999999", "corp_name": "삼성자산운용대체투자(주)", "stock_code": ""},
         ]
-        with self.assertRaisesRegex(RuntimeError, "Could not uniquely map"):
+        corp = find_issuer(rows, "삼성자산운용")
+        self.assertEqual(corp["corp_code"], "00123456")
+
+    def test_refuses_duplicate_exact_issuer_matches(self):
+        rows = [
+            {"corp_code": "00123456", "corp_name": "삼성자산운용(주)", "stock_code": ""},
+            {"corp_code": "00999999", "corp_name": "삼성자산운용", "stock_code": ""},
+        ]
+        with self.assertRaisesRegex(RuntimeError, "Multiple DART corp_code matches"):
             find_issuer(rows, "삼성자산운용")
 
     @patch("verify_dart_fund_disclosures.requests.get")
