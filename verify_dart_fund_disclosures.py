@@ -164,26 +164,35 @@ def extract_viewer_requests(main_html, receipt_no):
 
 
 def summarize_viewer_landing(main_html):
-    """Return bounded structural diagnostics without storing the full public HTML page."""
+    """Return bounded, structured diagnostics for the public DART landing HTML."""
     html = main_html or ""
     diagnostics = {"html_length": len(html)}
-    for token in ("viewDoc", "viewer.do", "rcpNo", "dcmNo", "iframe", "report/viewer"):
-        diagnostics[f"{token}_count"] = html.count(token)
-    snippets = []
-    for token in ("viewDoc", "viewer.do", "rcpNo", "dcmNo", "iframe"):
-        positions = [match.start() for match in re.finditer(re.escape(token), html, re.IGNORECASE)]
-        for position in positions[:8]:
-            start = max(0, position - 180)
-            end = min(len(html), position + len(token) + 260)
-            snippets.append({"token": token, "position": position,
-                             "text": re.sub(r"\\s+", " ", html[start:end])})
-    diagnostics["snippets"] = snippets
-    iframe_sources = re.findall(r"<iframe\\b[^>]*?src\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]", html, re.IGNORECASE)
-    diagnostics["iframe_sources"] = iframe_sources[:10]
-    viewer_urls = re.findall(r"""(?:src|href)\\s*=\\s*['\\\"]([^'\\\"]*viewer\\.do[^'\\\"]*)['\\\"]""", html, re.IGNORECASE)
-    diagnostics["viewer_urls"] = viewer_urls[:10]
-    return diagnostics
+    tokens = ("viewDoc", "viewer.do", "rcpNo", "dcmNo", "iframe", "report/viewer")
+    for token in tokens:
+        diagnostics[f"{token}_count"] = len(re.findall(re.escape(token), html, re.IGNORECASE))
 
+    # Keep bounded call/markup context in the artifact rather than a truncated error.
+    snippets = []
+    for token in ("viewDoc", "viewer.do", "iframe"):
+        positions = [m.start() for m in re.finditer(re.escape(token), html, re.IGNORECASE)]
+        for position in positions[:12]:
+            snippet_start = max(0, position - 500)
+            snippet_end = min(len(html), position + len(token) + 700)
+            snippets.append({"token": token, "position": position,
+                             "text": re.sub(r"\\s+", " ", html[snippet_start:snippet_end])})
+    diagnostics["snippets"] = snippets
+
+    iframe_sources = re.findall(
+        r"""<iframe\b[^>]*?\bsrc\s*=\s*[\'"]([^\'"]+)[\'"]""",
+        html, re.IGNORECASE,
+    )
+    diagnostics["iframe_sources"] = iframe_sources[:20]
+    viewer_urls = re.findall(
+        r"""(?:src|href)\s*=\s*[\'"]([^\'"]*viewer\.do[^\'"]*)[\'"]""",
+        html, re.IGNORECASE,
+    )
+    diagnostics["viewer_urls"] = viewer_urls[:20]
+    return diagnostics
 
 def fetch_dart_viewer_text(receipt_no, timeout=30):
     """Fallback to the public DART filing viewer when document.xml has no archive."""
@@ -194,7 +203,10 @@ def fetch_dart_viewer_text(receipt_no, timeout=30):
         diagnostics = summarize_viewer_landing(landing.text)
         raise RuntimeError(
             f"DART viewer landing page has no extractable viewDoc parameters for {receipt_no}; "
-            f"diagnostics={json.dumps(diagnostics, ensure_ascii=False)[:1800]}"
+            f"html_length={diagnostics['html_length']}; "
+            f"viewDoc_count={diagnostics['viewDoc_count']}; "
+            f"iframe_sources={len(diagnostics['iframe_sources'])}; "
+            f"viewer_urls={len(diagnostics['viewer_urls'])}"
         )
     chunks = []
     for params in viewer_requests:
@@ -245,6 +257,7 @@ def main():
         candidates = sorted(rows, key=lambda row: str(row.get("rcept_dt") or ""), reverse=True)[:MAX_DOCUMENT_CHECKS]
         verified_documents = []
         document_errors = []
+        viewer_diagnostics = []
         for row in candidates:
             receipt_no = str(row.get("rcept_no") or "").strip()
             if not receipt_no:
@@ -271,10 +284,25 @@ def main():
                         "retrieval_method": retrieval_method,
                     })
             except Exception as exc:
-                document_errors.append({"rcept_no": receipt_no, "error": f"{type(exc).__name__}: {str(exc)[:300]}"})
+                error_text = f"{type(exc).__name__}: {str(exc)[:300]}"
+                document_errors.append({"rcept_no": receipt_no, "error": error_text})
+                if "DART viewer landing page has no extractable viewDoc parameters" in str(exc):
+                    try:
+                        landing = requests.get(DART_MAIN_URL, params={"rcpNo": receipt_no}, timeout=10)
+                        landing.raise_for_status()
+                        viewer_diagnostics.append({
+                            "rcept_no": receipt_no,
+                            **summarize_viewer_landing(landing.text),
+                        })
+                    except Exception as diagnostic_error:
+                        viewer_diagnostics.append({
+                            "rcept_no": receipt_no,
+                            "diagnostic_error": f"{type(diagnostic_error).__name__}: {str(diagnostic_error)[:200]}",
+                        })
         report["document_candidates_checked"] = len(candidates)
         report["document_identity_match_count"] = len(verified_documents)
-        report["document_check_errors"] = document_errors[:5]
+        report["document_check_errors"] = document_errors[:10]
+        report["viewer_diagnostics"] = viewer_diagnostics[:5]
         report["sample_matches"] = verified_documents[:10]
         report["result"] = "document_matched" if verified_documents else "no_document_identity_match"
         write_report(report)
