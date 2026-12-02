@@ -26,6 +26,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: krx-etf-reference-live-check
@@ -49,10 +50,27 @@ jobs:
           KRX_ID: ${{ secrets.KRX_ID }}
           KRX_PW: ${{ secrets.KRX_PW }}
         run: python verify_krx_etf_reference_sources.py
+      - name: Check for existing verified KRX product snapshot
+        id: product_snapshot
+        run: |
+          if [ -s data/krx_etf_product_details.json ]; then
+            echo "bootstrap=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "bootstrap=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Restore last verified KRX product snapshot for first branch publication
+        if: steps.product_snapshot.outputs.bootstrap == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: krx-etf-product-details-110
+          path: data
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 46816469003
       - name: KODEX 200 공식 KRX KIND 상품자료 실연결 검증
         run: python collect_krx_etf_product_details.py --tickers 069500 --delay 0 --force
-      - name: KRX KIND 현행 ETF 1,194개 상품자료 전수 연결
-        run: python collect_krx_etf_product_details.py --delay 0.2 --force
+      - name: KRX KIND 현행 ETF 1,194개 상품자료 전수 연결 및 증분 갱신
+        run: python collect_krx_etf_product_details.py --delay 0.2 --refresh-days 30
       - name: DC ETF 1차 검토대상 분류 생성
         run: python build_dc_etf_pre_screen.py
       - name: ETF 상품자료 수집 결과 보관
