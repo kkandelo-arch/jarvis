@@ -2,7 +2,7 @@ name: DC Jarvis Daily Investment Data Pipeline
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feat/**"]
     paths:
       - "daily_data_pipeline.py"
       - "build_krx_etf_listing_master.py"
@@ -60,8 +60,8 @@ jobs:
           KRX_PW: ${{ secrets.KRX_PW }}
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
-          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
-          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+          VAPID_PRIVATE_KEY: ${{ github.ref == 'refs/heads/main' && secrets.VAPID_PRIVATE_KEY || '' }}
+          VAPID_SUBJECT: ${{ github.ref == 'refs/heads/main' && secrets.VAPID_SUBJECT || '' }}
         run: python daily_data_pipeline.py
 
       - name: 수집 결과 및 캐시 저장
