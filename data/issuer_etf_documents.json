@@ -1,7 +1,7 @@
 {
   "source": "NH-Amundi HANARO ETF 공식 자료실",
   "source_page": "https://www.hanaroetf.com/fund/etf-data-board",
-  "source_checked_at": "2026-12-02T07:55:43.952588+00:00",
+  "source_checked_at": "2026-12-02T07:58:10.359941+00:00",
   "scope": "issuer_subset",
   "requested_count": 1,
   "found_count": 1,
@@ -14,7 +14,7 @@
       "issuer": "엔에이치아문디자산운용(주)",
       "source": "NH-Amundi HANARO ETF 공식 자료실",
       "source_page": "https://www.hanaroetf.com/fund/etf-data-board",
-      "source_checked_at": "2026-12-02T07:55:43.952588+00:00",
+      "source_checked_at": "2026-12-02T07:58:10.359941+00:00",
       "identity_match": true,
       "documents": [
         {
@@ -22,21 +22,21 @@
           "url": "https://www.hanaroetf.com/_upload/public/fund-new/FF68A9D0A7E949BB/4IFYLI9QSDHRE5U.pdf",
           "label": "투자설명서 집합투자규약 파일받기",
           "source_page": "https://www.hanaroetf.com/fund/etf-data-board",
-          "source_checked_at": "2026-12-02T07:55:43.952588+00:00"
+          "source_checked_at": "2026-12-02T07:58:10.359941+00:00"
         },
         {
           "document_type": "simplified_prospectus",
           "url": "https://www.hanaroetf.com/_upload/public/fund-new/FF68A9D0A7E949BB/ZM9R9W16OW6VF5O.pdf",
           "label": "간이투자설명서 간이투자설명서 파일받기",
           "source_page": "https://www.hanaroetf.com/fund/etf-data-board",
-          "source_checked_at": "2026-12-02T07:55:43.952588+00:00"
+          "source_checked_at": "2026-12-02T07:58:10.359941+00:00"
         },
         {
           "document_type": "trust_agreement",
           "url": "https://www.hanaroetf.com/_upload/public/fund-new/FF68A9D0A7E949BB/VNVET9HWQ102KU8Z.pdf",
           "label": "집합투자규약 집합투자규약 파일받기",
           "source_page": "https://www.hanaroetf.com/fund/etf-data-board",
-          "source_checked_at": "2026-12-02T07:55:43.952588+00:00"
+          "source_checked_at": "2026-12-02T07:58:10.359941+00:00"
         }
       ],
       "missing_document_types": [],
