@@ -721,3 +721,28 @@
 - 근거 URL: https://data.krx.co.kr/contents/MDC/MDI/outerLoader/index.cmd?screenId=MDCSTAT023 ; https://data.krx.co.kr/contents/MDC/DATA/datasale/index.cmd?prodType=EP&viewNm=dataProdList
 - 관련 문서 갱신: `docs/INVESTMENT_DATA_REQUIREMENTS.md`.
 - PR #13 Draft 유지, 병합·배포하지 않는다.
+
+
+## 2026-12-02 — 운용사 공식문서 표본 원문 확인 및 최신성 감사
+
+### 실제 확인
+- NH-Amundi HANARO 200(293180) 공식 자료실에서 연결된 집합투자규약 PDF 본문을 열람했다. 본문은 NH-Amundi HANARO 200 증권 상장지수투자신탁[주식], 펀드코드 C5776, 법 제234조 ETF, KOSPI 200 추종, 국내 주식 주된 투자목적을 명시한다. 부칙의 최신 변경 시행일은 2026-03-05.
+- 삼성 KODEX 200(069500) 공식 투자설명서 본문을 열람했다. 작성기준일 2026-09-11, 효력발생일 2026-09-16, 증권(주식형)·개방형·추가형·상장지수투자신탁, KOSPI200 x 100% 추적 목적을 확인했다. 투자대상표에는 파생상품 위험평가액 적용이 명시되어 있고 2025년 결산 재무상태표의 파생상품 잔액은 0이다. 이는 결산시점 잔액일 뿐 파생상품 사용 가능성을 전면 부정하는 근거로 쓰지 않는다.
+- 삼성 KODEX 200 신탁계약서 PDF는 열람됐으나 변경 시행일이 2009-05-03으로 확인되어 현행 분류 근거로 채택하지 않았다. 최신 변경본 재확보 필요.
+- HANARO 200 투자설명서 PDF 링크는 현재 열람 도구에서 접근 불가했고, 간이투자설명서는 본문 미확인으로 남겼다.
+
+### 코드/데이터 반영
+- `data/issuer_etf_documents.json`에 `document_content_checks`를 추가하고 문서별 `content_verified` / `stale_document` / `not_fetched` 상태와 확인 사실·제한사항·기준일을 기록했다.
+- 요약: 본문 확인 2건, 오래된 문서 1건, 미확인 3건. ETF별 적격성 결론은 내리지 않았으며 두 종목 모두 `review_required` 유지.
+- 데이터 변경 커밋: `d35c0fe16ebeaedb0b54c123ba22c3f12c23d082`.
+
+### 실행 검증 경계
+- Issuer official ETF document link verification run `46880891641`은 `action_required`, jobs 0건이다. 따라서 workflow, 단위테스트, 어댑터 실서버 자동수집이 실행·성공했다고 표시하지 않는다. 같은 커밋의 관련 PR workflow도 jobs 0건으로 최신 CI 확인은 미완료다.
+- 이번 단계에서 완료한 것은 표본 PDF의 실제 본문 열람 및 문서 최신성 판단이다. NH-Amundi 51개 전체, 삼성/타 운용사 전체 공식문서 연결, 1,194개 법적 분류는 미완료.
+
+### 다음 순서
+1. NH-Amundi 공식 자료실의 전체 KRX ETF를 상품코드·상품명으로 대조해 문서 링크 범위를 확장한다.
+2. 각 PDF의 서명·본문 내 상품명/코드·문서 기준일을 검증하고 오래된 문서는 최신본으로 교체한다.
+3. 운용사별 원천 어댑터를 확대하되, 표본의 identity match와 자동 테스트 성공 전 전수 실행을 완료로 표시하지 않는다.
+4. 문서 근거가 확보된 ETF부터 법적 적격성 판정과 근거 감사를 진행한다. 근거 부족은 `review_required`로 유지한다.
+- PR #13은 Draft·미병합·미배포 상태 유지.
