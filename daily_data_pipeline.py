@@ -11,7 +11,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-PIPELINE_VERSION = "1.5"
+PIPELINE_VERSION = "1.6"
 DATA = Path("data")
 STATUS_PATH = DATA / "daily_data_pipeline.json"
 DISCOVERY_PATH = DATA / "etf_discovery.json"
@@ -52,6 +52,7 @@ def source_availability(env=None):
     return {
         "krx_etf_daily": "configured_unverified" if env.get("KRX_OPEN_API_KEY") else "missing_api_key",
         "krx_etf_listing_master": "scheduled_unverified",
+        "krx_etf_product_details": "scheduled_unverified",
         "dart_fundamentals_and_disclosures": "enabled" if env.get("DART_API_KEY") else "skipped_no_key",
         "issuer_holdings_pdf": "enabled" if env.get("KRX_ID") and env.get("KRX_PW") else "skipped_no_credentials",
         "fred_macro": "enabled" if env.get("FRED_API_KEY") else "fallback_or_partial",
@@ -150,6 +151,41 @@ def main():
             )
             status["skipped_steps"].append("KRX ETF 전종목 기본정보 자동 수집 (원천 조회 실패)")
             _save_status(status)
+        # KRX KIND product-structure records are a separate, non-blocking
+        # reference feed. The collector reuses recent verified records and
+        # fetches only missing or expired products.
+        if status["source_availability"].get("krx_etf_listing_master") == "retrieved":
+            try:
+                _run_step(
+                    "KRX KIND ETF 공식 상품자료 연결",
+                    "collect_krx_etf_product_details.py",
+                    status,
+                )
+                product_details = _load("data/krx_etf_product_details.json")
+                product_verified = int(product_details.get("verified_count") or 0)
+                product_master_count = int(product_details.get("master_count") or 0)
+                product_errors = int(product_details.get("error_count") or 0)
+                status["krx_etf_product_details_count"] = product_verified
+                status["krx_etf_product_details_master_count"] = product_master_count
+                status["krx_etf_product_details_error_count"] = product_errors
+                status["source_availability"]["krx_etf_product_details"] = (
+                    "retrieved" if product_verified == product_master_count and product_errors == 0
+                    else "partial"
+                )
+                if product_verified != product_master_count or product_errors:
+                    status["warnings"].append(
+                        f"KRX KIND ETF 상품자료 연결 일부 미완료: "
+                        f"{product_verified}/{product_master_count}, errors={product_errors}"
+                    )
+                _save_status(status)
+            except Exception as product_error:
+                status["source_availability"]["krx_etf_product_details"] = "unavailable_or_partial"
+                status["warnings"].append(
+                    "KRX KIND ETF 상품자료 연결 실패: "
+                    f"{type(product_error).__name__}: {str(product_error)[:250]}"
+                )
+                status["skipped_steps"].append("KRX KIND ETF 공식 상품자료 연결 (부분자료 유지)")
+                _save_status(status)
         if not os.environ.get("KRX_OPEN_API_KEY"):
             raise RuntimeError("KRX_OPEN_API_KEY secret is required for official KRX ETF daily market data.")
         # DART is an optional secondary source; core ETF collection must run without it.
