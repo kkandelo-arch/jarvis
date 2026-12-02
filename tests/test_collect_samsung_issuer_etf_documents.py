@@ -1,5 +1,6 @@
 import unittest
-from collect_samsung_issuer_etf_documents import parse_samsung_library, parse_samsung_product_page
+from unittest.mock import patch
+from collect_samsung_issuer_etf_documents import parse_samsung_library, parse_samsung_product_page, verify_pdf_url
 
 
 class SamsungLibraryTests(unittest.TestCase):
@@ -44,6 +45,36 @@ class SamsungLibraryTests(unittest.TestCase):
         self.assertEqual(record["source_status"], "document_links_verified")
         self.assertEqual({x["document_type"] for x in record["documents"]},
                          {"trust_agreement", "prospectus", "simplified_prospectus"})
+
+
+    def test_pdf_endpoint_requires_real_pdf_signature(self):
+        class FakeResponse:
+            status_code = 200
+            headers = {"Content-Type": "application/pdf"}
+            def raise_for_status(self):
+                return None
+            def iter_content(self, chunk_size):
+                yield b"%PDF-1.7"
+            def close(self):
+                return None
+        with patch("collect_samsung_issuer_etf_documents.requests.get", return_value=FakeResponse()):
+            result = verify_pdf_url("https://www.samsungfund.com/docs/test.pdf")
+        self.assertTrue(result["pdf_signature_verified"])
+        self.assertEqual(result["http_status"], 200)
+
+    def test_pdf_endpoint_rejects_html_response(self):
+        class FakeResponse:
+            status_code = 200
+            headers = {"Content-Type": "text/html"}
+            def raise_for_status(self):
+                return None
+            def iter_content(self, chunk_size):
+                yield b"<html"
+            def close(self):
+                return None
+        with patch("collect_samsung_issuer_etf_documents.requests.get", return_value=FakeResponse()):
+            with self.assertRaises(ValueError):
+                verify_pdf_url("https://www.samsungfund.com/docs/test.pdf")
 
     def test_rejects_wrong_ticker_even_if_name_matches(self):
         html = """
