@@ -541,3 +541,13 @@
 - KRX workflow는 KODEX 200 표본 재조회 실패가 전체 1,194개 증분 갱신을 중단시키지 않도록 표본 검증을 비차단 단계로 변경했다. 이후 전체 현행 모집단의 증분 갱신·DC 1차 분류·artifact 저장·브랜치 반영이 계속 수행된다. 개별 표본 실패는 별도 오류로 남으며 표본 검증 자체가 성공했다고 표시하지 않는다.
 - 최신 issuer-document workflow run `46834694404`는 job success였으나, KRX 상품자료 스냅샷이 브랜치에 없어 실제 HANARO 200 공식 문서 확인 단계는 skipped였다. 따라서 운용사 원문 링크 검증 완료로 간주하지 않는다. KRX 자료 브랜치 반영 후 재실행한다.
 - 위 변경 커밋: 수집기 `36698cecf20c087c69e981a56eb54c06a47ceeeb`, workflow `e020b94217be8c4948dbe9fab3f37aeadf355128`. 실제 live rerun 및 1,194건 반영은 후속 실행에서 검증한다.
+
+
+### 2026-12-02 추가 진행 기록 — KRX 전수 상품자료 브랜치 반영 완료
+
+- KRX 실서버 workflow run `46835533891`에서 현행 ETF 1,194개 마스터 수집, KODEX 200(069500) 상품자료 실연결, 전체 상품자료 증분 갱신, DC 1차 분류 생성이 모두 성공했다.
+- 결과 artifact `15582235759`에 3개 파일이 생성·보관됐다. 상품자료 상세는 1,194/1,194 verified, unverified 0, error 0. DC 1차 분류는 1,194개 전체가 review_required이며 최종 적격/부적격 확정 건수는 0이다.
+- 자동 게시 단계는 이전 PR 변경사항과 `data/etf_ranking.json`, `data/etf_top30.json`의 add/add 충돌 때문에 rebase 실패했다. 충돌 해결을 위해 rebase 대신 최신 원격 브랜치 기준으로 검증된 세 파일만 교체·commit·push하는 방식으로 workflow를 수정했다.
+- 이후 GitHub 브랜치/PR #13에서 세 데이터 파일을 다시 읽어 확인했다. 현재 브랜치 파일은 마스터 count 1,194, 상품 상세 master_count 1,194 / verified_count 1,194 / unverified_count 0 / error_count 0, DC pre-screen master_count 1,194 / review_required_count 1,194로 확인된다. 따라서 데이터 파일 3개의 브랜치 반영은 완료된 상태다.
+- 수정 후 PR 이벤트로 자동 실행된 workflow들은 GitHub가 `action_required`로 종료해 실제 job을 시작하지 않았다. 이 상태는 코드/데이터 검증 실패가 아니라 GitHub Actions 승인 대기다. UI 및 회귀검사는 직전 동일 변경 커밋에서 통과했다. 운용사 문서 workflow의 실제 실행은 아직 확인되지 않았다.
+- 다음 단계는 GitHub Actions 승인 후 HANARO 200 운용사 공식 문서 링크 검증을 실제 실행하고, 이어 DART 원문 공시 매칭을 별도로 확인하는 것이다. 링크 발견과 문서 원문 내용 검증은 구분한다.
