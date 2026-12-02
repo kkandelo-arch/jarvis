@@ -1,0 +1,42 @@
+name: KRX current ETF master live verification
+
+on:
+  push:
+    branches: ["feat/**"]
+    paths:
+      - "build_krx_etf_listing_master.py"
+      - "build_krx_etf_finder.py"
+      - "daily_data_pipeline.py"
+      - "verify_krx_etf_reference_sources.py"
+      - ".github/workflows/krx_etf_reference_live_check.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "build_krx_etf_listing_master.py"
+      - "build_krx_etf_finder.py"
+      - "daily_data_pipeline.py"
+      - "verify_krx_etf_reference_sources.py"
+      - ".github/workflows/krx_etf_reference_live_check.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: krx-etf-reference-live-check
+  cancel-in-progress: false
+
+jobs:
+  live-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+      - name: Python 설치
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: KRX 공개 원천 수집 의존성 설치
+        run: python -m pip install requests
+      - name: KRX 현행 ETF 전체목록 실수집 및 코드·ISIN 대조
+        run: python verify_krx_etf_reference_sources.py
