@@ -712,7 +712,7 @@ def main():
     output = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "universe_status": "simplified_screen_ready",
-        "universe_scope": "market_wide_dc_eligible",
+        "universe_scope": "market_wide_current_krx_etf_population",
         "universe_account_type": "DC",
         "universe_as_of": universe_meta.get("as_of"),
         "universe_source": universe_meta.get("source"),
