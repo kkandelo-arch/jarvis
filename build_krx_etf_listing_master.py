@@ -134,13 +134,18 @@ def build_payload(records, collected_at=None):
     }
 
 
+def write_payload(payload, output_path=OUTPUT_PATH):
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    temp_path = output_path.with_suffix(".json.tmp")
+    temp_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    temp_path.replace(output_path)
+
+
 def main():
     records = fetch_krx_etf_basic_info()
     payload = build_payload(records)
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    temp_path = OUTPUT_PATH.with_suffix(".json.tmp")
-    temp_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    temp_path.replace(OUTPUT_PATH)
+    write_payload(payload)
     print(f"[완료] KRX ETF 전종목 기본정보 {len(records)}개 자동 수집")
     print(f"[저장] {OUTPUT_PATH} (현행 ETF 목록만 수집; 과거 상장폐지 이력은 수집하지 않음)")
 
