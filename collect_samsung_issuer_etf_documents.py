@@ -74,7 +74,7 @@ class SamsungLibraryParser(HTMLParser):
             link = self.link
             link["text"] = norm_text(" ".join(link["text"]))
             if self.row is not None:
-                link["cell_index"] = max(0, len(self.row["cells"]) - 1)
+                link["cell_index"] = len(self.row["cells"])
                 self.row["links"].append(link)
             self.link = None
         elif tag in {"th", "td"} and self.cell is not None:
