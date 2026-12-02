@@ -219,7 +219,7 @@ def main():
         browser.close()
     result = parse_samsung_library(rendered_html, targets)
     if result["found_count"] == 0:
-        html = response.text
+        html = rendered_html
         for needle in ("KODEX 200", "069500", "집합투자규약", "투자설명서"):
             pos = html.casefold().find(needle.casefold())
             if pos >= 0:
