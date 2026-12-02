@@ -8,6 +8,7 @@ class DailyDataPipelineTests(unittest.TestCase):
         sources = source_availability({})
         self.assertEqual(sources["krx_etf_daily"], "missing_api_key")
         self.assertEqual(sources["krx_etf_product_details"], "scheduled_unverified")
+        self.assertEqual(sources["dc_etf_pre_screen"], "scheduled_unverified")
         self.assertEqual(sources["dart_fundamentals_and_disclosures"], "skipped_no_key")
         self.assertEqual(sources["issuer_holdings_pdf"], "skipped_no_credentials")
         self.assertEqual(sources["fred_macro"], "fallback_or_partial")
@@ -42,9 +43,11 @@ class DailyDataPipelineTests(unittest.TestCase):
         source = Path("daily_data_pipeline.py").read_text(encoding="utf-8")
         basic_step = source.index('_run_step("KRX ETF 전종목 기본정보 자동 수집"')
         product_step = source.index('"collect_krx_etf_product_details.py"')
+        prescreen_step = source.index('"build_dc_etf_pre_screen.py"')
         api_key_gate = source.index('if not os.environ.get("KRX_OPEN_API_KEY"):')
         self.assertLess(basic_step, product_step)
-        self.assertLess(product_step, api_key_gate)
+        self.assertLess(product_step, prescreen_step)
+        self.assertLess(prescreen_step, api_key_gate)
         self.assertNotIn("KRX ETF Finder 현행목록 교차확인 수집", source)
 
     def test_reference_snapshots_are_persisted_even_if_market_pipeline_fails(self):
@@ -53,6 +56,7 @@ class DailyDataPipelineTests(unittest.TestCase):
         failure_save = workflow.split('if [ "$PIPELINE_OUTCOME" = "success" ]; then', 1)[1]
         self.assertIn("data/krx_etf_listing_master.json", failure_save)
         self.assertIn("data/krx_etf_product_details.json", failure_save)
+        self.assertIn("data/dc_etf_pre_screen.json", failure_save)
 
     def test_partial_issuer_credentials_do_not_enable_pdf_collection(self):
         sources = source_availability({"KRX_ID": "configured"})
