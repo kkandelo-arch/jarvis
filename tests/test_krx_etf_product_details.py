@@ -1,7 +1,9 @@
 import unittest
 from unittest.mock import patch
 
-from collect_krx_etf_product_details import fetch_product_detail, parse_product_detail
+from datetime import datetime, timezone
+
+from collect_krx_etf_product_details import fetch_product_detail, is_fresh, parse_product_detail
 
 
 SAMPLE_HTML = """
@@ -51,6 +53,18 @@ class KRXETFProductDetailTests(unittest.TestCase):
         )
         self.assertEqual(result["source_status"], "live_verified")
         self.assertIn("isuCd=KR7069500007", result["source_url"])
+
+    def test_reuses_only_fresh_verified_record_for_same_isin(self):
+        record = {
+            "ticker": "069500",
+            "isin": "KR7069500007",
+            "source_status": "live_verified",
+            "source_checked_at": datetime.now(timezone.utc).isoformat(),
+        }
+        self.assertTrue(is_fresh(record, {"ticker": "069500", "isin": "KR7069500007"}, 30))
+        self.assertFalse(is_fresh(record, {"ticker": "069500", "isin": "KR7069509999"}, 30))
+        self.assertFalse(is_fresh({**record, "source_status": "stale_previous_verified"},
+                                  {"ticker": "069500", "isin": "KR7069500007"}, 30))
 
     def test_fetch_rejects_identity_mismatch(self):
         with patch("collect_krx_etf_product_details.parse_product_detail") as parse:
