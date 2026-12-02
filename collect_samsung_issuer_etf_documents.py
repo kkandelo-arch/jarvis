@@ -304,14 +304,17 @@ def main():
             page.wait_for_timeout(6000)
             product_html = page.content()
             result = parse_samsung_product_page(product_html, targets)
+            label_details = {}
+            for term in ("집합투자규약", "투자설명서", "간이투자설명서"):
+                locator = page.get_by_text(term, exact=True)
+                label_details[term] = {"visible_count": locator.count()}
+                if locator.count():
+                    label_details[term]["ancestor_html"] = locator.first.evaluate("(el) => { let n=el; for(let i=0;i<4 && n.parentElement;i++) n=n.parentElement; return n.outerHTML; }")[:4000]
             result.setdefault("diagnostics", {}).update({
                 "rendered_page_url": page.url,
                 "rendered_page_title": page.title(),
                 "html_length": len(product_html),
-                "document_label_counts": {
-                    term: product_html.count(term)
-                    for term in ("집합투자규약", "투자설명서", "간이투자설명서")
-                },
+                "document_labels": label_details,
             })
         browser.close()
     # Merge with existing issuer index; keep unrelated verified records.
