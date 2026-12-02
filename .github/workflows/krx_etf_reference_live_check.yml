@@ -11,6 +11,7 @@ on:
       - "verify_krx_etf_reference_sources.py"
       - "tests/test_krx_etf_product_details.py"
       - "collect_krx_etf_product_details.py"
+      - "build_dc_etf_pre_screen.py"
       - ".github/workflows/krx_etf_reference_live_check.yml"
   pull_request:
     branches: [main]
@@ -52,12 +53,16 @@ jobs:
         run: python collect_krx_etf_product_details.py --tickers 069500 --delay 0 --force
       - name: KRX KIND 현행 ETF 1,194개 상품자료 전수 연결
         run: python collect_krx_etf_product_details.py --delay 0.2 --force
+      - name: DC ETF 1차 적격성 검토대상 분류
+        run: python build_dc_etf_pre_screen.py
       - name: ETF 상품자료 수집 결과 보관
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: krx-etf-product-details-${{ github.run_number }}
-          path: data/krx_etf_product_details.json
+          path: |
+            data/krx_etf_product_details.json
+            data/dc_etf_pre_screen.json
           if-no-files-found: warn
           retention-days: 30
       - name: 검증된 공식 상품자료를 작업 브랜치에 반영
@@ -65,7 +70,7 @@ jobs:
         run: |
           git config user.name "jarvis-data-bot"
           git config user.email "actions@github.com"
-          git add data/krx_etf_product_details.json
+          git add data/krx_etf_product_details.json data/dc_etf_pre_screen.json
           if git diff --cached --quiet; then
             echo "상품자료 변경 없음"
             exit 0
