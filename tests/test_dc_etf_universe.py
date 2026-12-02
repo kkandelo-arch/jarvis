@@ -57,6 +57,7 @@ def make_payload():
         },
         "audit": {
             "krx_master_count": 5,
+            "krx_master_as_of": "2026-12-02",
             "classified_count": 5,
             "included_count": 1,
             "excluded_count": 4,
