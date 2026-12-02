@@ -6,7 +6,7 @@
   "source": null,
   "source_method": "KRX Data Marketplace ETF 전종목 기본정보 + 현행 퇴직연금 법령·감독규정 + 운용사 공식 상품자료·공시 원문. KRX ETF 일별매매정보는 시세 보조자료이며 전체 상장 마스터로 사용하지 않음.",
   "etfs": [],
-  "note": "시장 공통 DC 적격 ETF 유니버스. KRX 전체 상장 ETF를 적격 목록으로 간주하지 않는다. 특정 증권사별 목록은 기준 원천·교차검증 원천으로 모두 사용하지 않는다. KRX 전종목 기본정보와 전체 모집단의 종목별 법령·상품구조 근거 검증 완료 전까지 미확정 유지. 적격 여부는 투자점수·행동판정에 반영하지 않는다. 리츠 ETF는 별도 사용자 정책으로 분석 유니버스에서 제외하며, 일부 리츠 편입만으로 일반 부동산·인프라·분산형 ETF를 리츠 ETF로 분류하지 않는다.",
+  "note": "시장 공통 DC 적격 ETF 유니버스. KRX 전체 상장 ETF를 적격 목록으로 간주하지 않는다. 특정 증권사별 목록은 기준 원천·교차검증 원천으로 모두 사용하지 않는다. KRX 현행 전종목 기본정보 1,194개는 2026-12-02 실서버 수집 및 Finder 현행목록 대조를 완료했다. 종목별 법령·상품구조 근거 검증 완료 전까지 미확정 유지. 적격 여부는 투자점수·행동판정에 반영하지 않는다. 리츠 ETF는 별도 사용자 정책으로 분석 유니버스에서 제외하며, 일부 리츠 편입만으로 일반 부동산·인프라·분산형 ETF를 리츠 ETF로 분류하지 않는다.",
   "eligibility_policy": {
     "inclusion_only": true,
     "affects_investment_score": false,
@@ -77,10 +77,23 @@
       "note": "해당 상품에 적용되는 경우 적격 집합투자증권 인정기준 확인"
     }
   ],
-  "cross_check_sources": [],
+  "cross_check_sources": [
+    {
+      "title": "KRX ETF Finder — current ETF list",
+      "url": "https://data.krx.co.kr/comm/finder/finder_dataetfisu.jsp",
+      "role": "One-time independent live cross-check of the primary current ETF master; not stored or refreshed as a separate daily dataset.",
+      "status": "live_verified_match",
+      "checked_at": "2026-12-02T01:35:57Z",
+      "count": 1194,
+      "matched_count": 1194,
+      "ticker_difference_count": 0,
+      "isin_mismatch_count": 0,
+      "workflow_run_id": 46788472725
+    }
+  ],
   "audit": {
-    "krx_master_as_of": null,
-    "krx_master_count": 0,
+    "krx_master_as_of": "2026-12-02",
+    "krx_master_count": 1194,
     "classified_count": 0,
     "eligible_count": 0,
     "ineligible_count": 0,
@@ -93,21 +106,13 @@
       "title": "KRX Data Marketplace - ETF 전종목 기본정보",
       "url": "https://data.krx.co.kr/?scrnId=02080511",
       "role": "automatically collected current full ETF basic-information population via public KRX Data Marketplace BLD dbms/MDC/STAT/standard/MDCSTAT04601; daily refresh",
-      "status": "automated_collector_implemented_pending_live_validation",
+      "status": "live_verified_current_full_list",
       "automated_collector": "build_krx_etf_listing_master.py",
       "request_bld": "dbms/MDC/STAT/standard/MDCSTAT04601",
-      "output_file": "data/krx_etf_listing_master.json"
-    },
-    {
-      "title": "KRX ETF instrument finder",
-      "url": "https://data.krx.co.kr/comm/finder/finder_dataetfisu.jsp",
-      "role": "temporary independent current-list cross-check only until the primary KRX ETF basic-information collector is live-validated as a complete current population. No delisted history is collected.",
-      "status": "current_list_collector_implemented_pending_live_validation",
-      "automated_collector": "build_krx_etf_finder.py",
-      "request_bld": "dbms/comm/finder/finder_dataetfisu",
-      "request_delListIn": "",
-      "output_file": "data/krx_etf_finder_current.json",
-      "delisted_history_included": false
+      "output_file": "data/krx_etf_listing_master.json",
+      "last_live_verified_at": "2026-12-02T01:35:57Z",
+      "last_live_count": 1194,
+      "live_verification": "GitHub Actions run 46788472725; authenticated KRX Data Marketplace session; all rows and unique ticker/ISIN integrity validated."
     },
     {
       "title": "KRX Open API - service list",
