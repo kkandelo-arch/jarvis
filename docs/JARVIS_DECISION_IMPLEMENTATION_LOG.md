@@ -881,3 +881,9 @@
 - build_universe_payload()가 원본 records의 실제 category별 Counter와 사전분류 category_counts, classified_count, included_count를 직접 대조하도록 강화했다. 상단 집계 숫자만 맞고 개별 레코드 분류가 다른 데이터는 발행하지 않는다. 커밋 ee857e9c775ba82f51ac6487b72c205d17f29c7b.
 - 발굴 엔진의 레버리지 분류 검증을 사전분류 정규식과 맞춰 '2배/3배', '2 x/3 x' 표기도 인식하도록 보완했다. 커밋 465569356d8adc0eabb8ed838d18d698c991dbb6.
 - 이 변경의 전체 회귀테스트 및 CI 결과는 미확인이다.
+### 구형 confirmed 게이트 제거 및 최신 KRX 마스터 기준일 일치 확인
+- 추가 조사에서 daily_data_pipeline.py가 status=confirmed만 허용하고, etf_discovery.py의 성공 출력도 universe_status=confirmed 및 market_wide_dc_eligible로 표기하는 구형 조건이 남아 있음을 확인했다.
+- 일일 파이프라인은 status=simplified_screen_ready, scope=market_wide_current_krx_etf_population, account_type=DC를 확인하도록 수정했다. 최신 KRX 마스터 수집 기준일과 universe.audit.krx_master_as_of가 일치하지 않거나 현재 마스터 기준일이 없으면 발굴을 실행하지 않는다.
+- etf_discovery.py도 성공 결과 상태를 simplified_screen_ready 및 market_wide_current_krx_etf_population으로 표기하도록 정정했다. 직접 실행 시에도 data/krx_etf_listing_master.json의 기준일을 읽어 오래된 유니버스 스냅샷을 거부한다.
+- readiness 검사와 stale snapshot 거부 회귀테스트를 추가했다. 주요 커밋: daily_data_pipeline.py b30f9caa8fad76ffb4fd8c1f548dcb4f603bfc3a 및 5c4837a07ac5f8eec3faadae0f1a28c6753dce6d; etf_discovery.py 07b0b76ecd736e6f8a86af6db6271dbf1e57dc89, 18a67ee9a9803caf404ea91b8ad9ee26ef96b0f4, c3e64005fb8248f1103e216e3abe4fe8f6ec5091, e20aebfcfd3d88be516046ba876bc548e15e121f; tests 870f650e661893aca21f6692d077bebd01ff54b5, 97c2365ffa19ac5aa57576b255aa651658669eaf, 692a1e91f6d54133ae387ae5444d5ff0aa9b2261.
+- 저장소 전체 unittest, 최신 Actions 실행, 실제 일일 파이프라인의 1,045개 로딩은 아직 미검증이다. 최신 head CI 로그를 확보한 뒤에만 완료 처리한다.
