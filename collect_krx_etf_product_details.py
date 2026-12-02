@@ -62,15 +62,13 @@ def parse_product_detail(html):
             if key and value:
                 fields[key] = value
 
-    description_match = re.search(
-        r"기본 정보\s*[:：]?\s*(.*?)\s*투자유의사항",
-        html or "",
-        flags=re.IGNORECASE | re.DOTALL,
-    )
     description = ""
-    if description_match:
-        description = re.sub(r"<[^>]+>", " ", description_match.group(1))
-        description = " ".join(unescape(description).split())
+    for row in parser.rows:
+        if len(row) > 1 and row[0].strip() == "기본 정보":
+            description = " ".join(row[1].split())
+            break
+    if len(description) < 20:
+        description = ""
 
     multiple_text = fields.get("추적배수", "")
     multiple_match = re.search(r"\(\s*(-?\d+(?:\.\d+)?)\s*\)", multiple_text)
