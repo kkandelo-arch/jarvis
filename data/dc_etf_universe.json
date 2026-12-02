@@ -25,6 +25,7 @@
       "eligibility_reason",
       "universe_inclusion_status",
       "product_fund_type",
+      "legal_security_type",
       "is_reit_etf",
       "listing_status",
       "listing_date",
@@ -32,24 +33,56 @@
       "issuer_documents",
       "as_of",
       "checked_at",
-      "legal_security_type",
       "risk_assessment_ratio",
+      "risk_assessment_threshold",
       "index_leverage_multiple",
       "is_inverse",
       "otc_derivative_important",
       "derivative_exposure_type",
-      "real_estate_fund_exception_review"
+      "derivative_underlying_type",
+      "real_estate_fund_status",
+      "real_estate_investment_method",
+      "real_estate_conflict_check"
     ],
     "legal_reit_separation": "eligibility_status는 법령상 DC 적격성만 나타낸다. is_reit_etf=true이면 별도 universe_inclusion_status=excluded_reit_policy로 분석대상에서 제외하며, 법령상 적격성 여부를 임의로 ineligible로 바꾸지 않는다.",
     "universe_inclusion_statuses": [
       "included",
       "excluded_reit_policy",
-      "excluded_other",
+      "excluded_legal",
       "review_required"
     ],
     "leverage_inverse_rule": "퇴직연금감독규정 제9조 제1항 제2호 마목·제3호 가목에 따라 국내 상장 ETF 예외에서 목표지수 변화에 1배 초과 또는 음의 배율로 연동하는 ETF는 제외한다.",
-    "derivative_rule": "장외파생상품을 중요한 운용수단으로 사용하는 ETF는 위험평가액이 자산총액의 100%를 초과하는 것으로 간주한다. 40% 기준을 초과하므로 해당 조항 적용 대상이면 ineligible. 합성·스왑형 상품은 투자설명서·집합투자규약으로 OTC 여부와 중요성을 확인하고, 불명확하면 review_required.",
-    "account_level_risk_cap_scope": "계좌 전체 위험자산 70% 한도·안전자산 비율·개인별 자산배분은 유니버스 적격성 및 투자점수 범위에서 제외. 개별 ETF 집합투자증권의 위험평가액 기준은 상품 적격성에 포함."
+    "derivative_rule": "기본 위험평가액 기준은 자산총액의 40% 초과 제외. 국내 상장 ETF 중 목표지수 배율이 정확히 1배이고 음의 배율이 아니며, 증권의 가격 또는 지수 연동에 장외파생상품을 중요한 운용수단으로 쓰는 경우에는 기준이 100%로 상향되며 100% 초과 시 제외. 증권 외 기초자산·레버리지·인버스에 예외를 확대하지 않는다.",
+    "account_level_risk_cap_scope": "계좌 전체 위험자산 70% 한도·안전자산 비율·개인별 자산배분은 유니버스 적격성 및 투자점수 범위에서 제외. 개별 ETF 집합투자증권의 위험평가액 기준은 상품 적격성에 포함.",
+    "real_estate_fund_rule": "자본시장법 제229조제2호 및 시행령 제240조제3항에 따른 법적 부동산집합투자기구 여부를 판정한다. DC는 원칙적으로 제외하되, 시행령 제240조제4항제2호(관리·개량) 또는 제3호(임대·운영) 방식 및 퇴직연금감독규정 제9조제2항제4호의 이해상충 제외요건을 모두 확인해 예외 여부를 판단한다.",
+    "eligibility_vs_inclusion_rule": "eligibility_status는 법령상 적격성만 나타내고 universe_inclusion_status는 분석대상 편입정책을 나타낸다. is_reit_etf=true는 법령상 eligibility_status를 자동으로 ineligible로 바꾸지 않는다. 법령상 eligible인 리츠 ETF는 excluded_reit_policy로 분석목록에서 제외한다.",
+    "risk_assessment_rule": {
+      "default_threshold_pct": 40,
+      "synthetic_etf_exception_threshold_pct": 100,
+      "synthetic_exception_conditions": [
+        "국내 증권시장 상장 ETF",
+        "목표지수 연동배율 정확히 1배",
+        "음의 배율 아님",
+        "기초자산 중 증권의 가격 또는 지수 연동",
+        "장외파생상품을 중요한 운용수단으로 사용"
+      ],
+      "threshold_operator": "초과 시 ineligible; 기준값 이하 허용",
+      "source_articles": [
+        "퇴직연금감독규정 제9조제1항제2호마목",
+        "퇴직연금감독규정 제9조제1항제3호가목",
+        "금융투자업규정 제4-54조"
+      ]
+    },
+    "real_estate_fund_methods": {
+      "legal_definition_source": "자본시장법 제229조제2호 및 시행령 제240조제3항~제5항",
+      "minimum_investment_ratio_pct": 50,
+      "dc_exception_methods": [
+        "management_and_improvement",
+        "leasing_and_operation"
+      ],
+      "dc_exception_source": "퇴직연금감독규정 제9조제2항제4호",
+      "conflict_checks_required": true
+    }
   },
   "legal_sources": [
     {
@@ -98,7 +131,8 @@
     "eligible_count": 0,
     "ineligible_count": 0,
     "review_required_count": 0,
-    "excluded_reit_etf_count": 0
+    "excluded_reit_etf_count": 0,
+    "included_count": 0
   },
   "classification_records": [],
   "krx_sources": [
