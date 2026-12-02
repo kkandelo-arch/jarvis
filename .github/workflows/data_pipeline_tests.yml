@@ -54,6 +54,8 @@ on:
       - "tests/test_krx_web_session.py"
       - "verify_krx_etf_reference_sources.py"
       - "verify_dart_fund_disclosures.py"
+      - "build_dart_corp_map.py"
+      - "tests/test_dart_corp_map.py"
       - "collect_krx_etf_product_details.py"
       - "tests/test_dc_etf_pre_screen.py"
       - "build_dc_etf_pre_screen.py"
