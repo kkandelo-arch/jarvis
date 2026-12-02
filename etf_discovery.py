@@ -32,10 +32,10 @@ TO = TODAY.strftime("%Y%m%d")
 
 
 def validate_universe_payload(payload):
-    """Fail closed unless every KRX ETF has an auditable classification.
+    """Fail closed unless every current KRX ETF has an auditable legal decision.
 
-    Eligibility is used only to select the ETF analysis universe. It is not a
-    scoring feature. Review-required items prevent a complete universe claim.
+    Legal eligibility and Jarvis policy inclusion are independent dimensions.
+    Eligibility never enters the investment scoring model.
     """
     if not isinstance(payload, dict):
         return []
@@ -57,43 +57,110 @@ def validate_universe_payload(payload):
     eligible_count = audit.get("eligible_count")
     ineligible_count = audit.get("ineligible_count")
     records = payload.get("classification_records")
+    required_fields = set(policy.get("required_classification_fields") or [])
     if (not isinstance(master_count, int) or master_count <= 0
             or audit.get("krx_master_as_of") != payload.get("as_of")
             or classified_count != master_count or review_count != 0
-            or not isinstance(records, list) or len(records) != master_count):
+            or not isinstance(records, list) or len(records) != master_count
+            or not required_fields):
         return []
 
     statuses = {"eligible", "ineligible", "review_required"}
+    inclusion_statuses = {"included", "excluded_reit_policy", "excluded_legal", "review_required"}
     record_by_ticker = {}
     for item in records:
-        if not isinstance(item, dict):
+        if not isinstance(item, dict) or not required_fields.issubset(item):
             return []
         ticker = str(item.get("ticker") or "").strip()
         status = item.get("eligibility_status")
-        evidence = item.get("eligibility_evidence") or {}
+        inclusion = item.get("universe_inclusion_status")
         is_reit_etf = item.get("is_reit_etf")
-        if (len(ticker) != 6 or not ticker.isdigit() or status not in statuses
+        evidence = item.get("eligibility_evidence") or {}
+        ratio = item.get("risk_assessment_ratio")
+        threshold = item.get("risk_assessment_threshold")
+        multiplier = item.get("index_leverage_multiple")
+        is_inverse = item.get("is_inverse")
+        otc_important = item.get("otc_derivative_important")
+        real_estate_fund = item.get("real_estate_fund_status")
+        real_estate_method = item.get("real_estate_investment_method")
+        real_estate_conflict = item.get("real_estate_conflict_check")
+
+        if (len(ticker) != 6 or not ticker.isalnum() or ticker != ticker.upper()
+                or status not in statuses or inclusion not in inclusion_statuses
                 or is_reit_etf is not True and is_reit_etf is not False
-                or (is_reit_etf is True and status != "ineligible")
                 or ticker in record_by_ticker
+                or not item.get("product_fund_type") or not item.get("legal_security_type")
+                or item.get("listing_status") != "listed" or not item.get("listing_date")
+                or not item.get("eligibility_reason") or not item.get("as_of")
+                or not item.get("checked_at")
+                or not isinstance(item.get("legal_sources"), list) or not item["legal_sources"]
+                or not isinstance(item.get("issuer_documents"), list) or not item["issuer_documents"]
                 or not evidence.get("legal_source_url")
                 or not evidence.get("product_structure_source_url")
-                or not evidence.get("checked_at")):
+                or not evidence.get("checked_at")
+                or not isinstance(ratio, (int, float)) or isinstance(ratio, bool) or ratio < 0
+                or threshold not in (40, 100)
+                or not isinstance(multiplier, (int, float)) or isinstance(multiplier, bool)
+                or not isinstance(is_inverse, bool)
+                or not isinstance(otc_important, bool)
+                or not item.get("derivative_exposure_type")
+                or not item.get("derivative_underlying_type")
+                or not isinstance(real_estate_fund, bool)
+                or not isinstance(real_estate_conflict, bool)):
             return []
+
+        expected_inclusion = (
+            "review_required" if status == "review_required"
+            else "excluded_legal" if status == "ineligible"
+            else "excluded_reit_policy" if is_reit_etf
+            else "included"
+        )
+        if inclusion != expected_inclusion:
+            return []
+
+        inverse_from_multiplier = multiplier < 0
+        if is_inverse != inverse_from_multiplier:
+            return []
+        if threshold == 100 and not (
+            item.get("listing_status") == "listed"
+            and multiplier == 1
+            and not is_inverse
+            and otc_important
+            and item.get("derivative_underlying_type") == "securities"
+        ):
+            return []
+        if status == "eligible" and (
+            multiplier > 1 or multiplier < 0 or is_inverse or ratio > threshold
+        ):
+            return []
+        if real_estate_fund:
+            if (item.get("product_fund_type") != "real_estate"
+                    or real_estate_method not in {"management_and_improvement", "leasing_and_operation"}
+                    or real_estate_conflict):
+                if status == "eligible":
+                    return []
+        elif item.get("product_fund_type") == "real_estate":
+            return []
+
         record_by_ticker[ticker] = item
+
     if any(x.get("eligibility_status") == "review_required" for x in records):
         return []
+
+    actual_eligible = sum(1 for x in records if x.get("eligibility_status") == "eligible")
+    actual_ineligible = sum(1 for x in records if x.get("eligibility_status") == "ineligible")
     excluded_reit_count = sum(1 for x in records if x.get("is_reit_etf") is True)
-    if audit.get("excluded_reit_etf_count") != excluded_reit_count:
+    included_tickers = {
+        ticker for ticker, item in record_by_ticker.items()
+        if item.get("universe_inclusion_status") == "included"
+    }
+    if (eligible_count != actual_eligible
+            or ineligible_count != actual_ineligible
+            or audit.get("excluded_reit_etf_count") != excluded_reit_count
+            or audit.get("included_count") != len(included_tickers)
+            or actual_eligible + actual_ineligible != master_count):
         return []
 
-    eligible = {ticker for ticker, item in record_by_ticker.items()
-                if item.get("eligibility_status") == "eligible"}
-    actual_ineligible = sum(1 for x in records if x.get("eligibility_status") == "ineligible")
-    if (not eligible or eligible_count != len(eligible)
-            or ineligible_count != actual_ineligible
-            or len(eligible) + actual_ineligible != master_count):
-        return []
     listed = payload.get("etfs")
     if not isinstance(listed, list):
         return []
@@ -103,8 +170,11 @@ def validate_universe_payload(payload):
             return []
         ticker = str(item.get("ticker") or "").strip()
         evidence = item.get("eligibility_evidence") or {}
-        if (ticker in listed_by_ticker or ticker not in eligible
+        record = record_by_ticker.get(ticker)
+        if (ticker in listed_by_ticker or record is None
+                or record.get("universe_inclusion_status") != "included"
                 or item.get("eligibility_status") != "eligible"
+                or item.get("universe_inclusion_status") != "included"
                 or item.get("is_reit_etf") is not False
                 or item.get("tradable") is not True
                 or not evidence.get("legal_source_url")
@@ -112,12 +182,11 @@ def validate_universe_payload(payload):
                 or not evidence.get("checked_at")):
             return []
         listed_by_ticker[ticker] = item
-    if set(listed_by_ticker) != eligible:
+    if set(listed_by_ticker) != included_tickers:
         return []
 
     return [(ticker, str(listed_by_ticker[ticker].get("name") or ticker),
-             "DC 공통 거래가능 ETF") for ticker in sorted(eligible)]
-
+             "DC 공통 거래가능 ETF") for ticker in sorted(included_tickers)]
 
 def load_universe():
     """특정 금융회사와 무관한, 전 종목 근거 검증이 끝난 DC 공통 ETF 유니버스."""
