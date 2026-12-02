@@ -134,5 +134,18 @@ class DcEtfUniverseTests(unittest.TestCase):
         self.assertEqual(snapshot["audit"]["krx_master_count"], 1194)
 
 
+    def test_needs_review_item_does_not_block_verified_included_etfs(self):
+        payload = make_payload()
+        review = make_record("200001", "needs_review", "미분류 ETF", "", 1)
+        review["underlying_index"] = ""
+        review["tracking_multiple"] = None
+        payload["classification_records"].append(review)
+        payload["audit"]["krx_master_count"] += 1
+        payload["audit"]["classified_count"] += 1
+        payload["audit"]["needs_review_count"] = 1
+        payload["audit"]["category_counts"]["needs_review"] = 1
+        self.assertEqual(len(validate_universe_payload(payload)), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
