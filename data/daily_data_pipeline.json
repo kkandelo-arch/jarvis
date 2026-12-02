@@ -1,7 +1,7 @@
 {
   "pipeline_version": "1.7",
-  "timestamp": "2026-12-02T23:42:45.480081+00:00",
-  "updated_at": "2026-12-02T23:46:20.666998+00:00",
+  "timestamp": "2026-12-02T23:53:52.666902+00:00",
+  "updated_at": "2026-12-02T23:55:29.499092+00:00",
   "status": "failed",
   "current_step": "KRX ETF 일별매매자료 기준일 갱신",
   "completed_steps": [
@@ -36,5 +36,5 @@
   "krx_etf_product_details_master_count": 1194,
   "krx_etf_product_details_error_count": 0,
   "dc_etf_pre_screen_count": 1194,
-  "failed_at": "2026-12-02T23:46:20.666998+00:00"
+  "failed_at": "2026-12-02T23:55:29.499092+00:00"
 }
