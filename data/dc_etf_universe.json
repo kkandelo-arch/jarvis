@@ -42,9 +42,10 @@
       "derivative_underlying_type",
       "real_estate_fund_status",
       "real_estate_investment_method",
-      "real_estate_conflict_check"
+      "real_estate_conflict_checks",
+      "real_estate_conflict_status"
     ],
-    "legal_reit_separation": "eligibility_status는 법령상 DC 적격성만 나타낸다. is_reit_etf=true이면 별도 universe_inclusion_status=excluded_reit_policy로 분석대상에서 제외하며, 법령상 적격성 여부를 임의로 ineligible로 바꾸지 않는다.",
+    "legal_reit_separation": "is_reit_etf는 사용자 정책상 REIT ETF 여부이며 법적 부동산집합투자기구 분류와 별도다. 리츠 주식은 시행령 제240조제5항제2호의 부동산 관련 증권에 포함될 수 있으므로 법적 부동산펀드 50% 초과 기준은 별도 검사한다.",
     "universe_inclusion_statuses": [
       "included",
       "excluded_reit_policy",
@@ -54,7 +55,7 @@
     "leverage_inverse_rule": "퇴직연금감독규정 제9조 제1항 제2호 마목·제3호 가목에 따라 국내 상장 ETF 예외에서 목표지수 변화에 1배 초과 또는 음의 배율로 연동하는 ETF는 제외한다.",
     "derivative_rule": "기본 위험평가액 기준은 자산총액의 40% 초과 제외. 국내 상장 ETF 중 목표지수 배율이 정확히 1배이고 음의 배율이 아니며, 증권의 가격 또는 지수 연동에 장외파생상품을 중요한 운용수단으로 쓰는 경우에는 기준이 100%로 상향되며 100% 초과 시 제외. 증권 외 기초자산·레버리지·인버스에 예외를 확대하지 않는다.",
     "account_level_risk_cap_scope": "계좌 전체 위험자산 70% 한도·안전자산 비율·개인별 자산배분은 유니버스 적격성 및 투자점수 범위에서 제외. 개별 ETF 집합투자증권의 위험평가액 기준은 상품 적격성에 포함.",
-    "real_estate_fund_rule": "자본시장법 제229조제2호 및 시행령 제240조제3항에 따른 법적 부동산집합투자기구 여부를 판정한다. DC는 원칙적으로 제외하되, 시행령 제240조제4항제2호(관리·개량) 또는 제3호(임대·운영) 방식 및 퇴직연금감독규정 제9조제2항제4호의 이해상충 제외요건을 모두 확인해 예외 여부를 판단한다.",
+    "real_estate_fund_rule": "자본시장법 제229조제2호 및 시행령 제240조제3항에 따라 부동산 투자비율이 50%를 초과하는지 판정한다. DC는 원칙적으로 제외하되, 시행령 제240조제4항제2호(관리·개량) 또는 제3호(임대·운영) 방식에 해당하고 퇴직연금감독규정 제9조제2항제4호의 네 가지 이해상충 사유가 모두 없을 때만 예외 가능하다. 사업자·사용자 관계가 확인되지 않으면 review_required.",
     "eligibility_vs_inclusion_rule": "eligibility_status는 법령상 적격성만 나타내고 universe_inclusion_status는 분석대상 편입정책을 나타낸다. is_reit_etf=true는 법령상 eligibility_status를 자동으로 ineligible로 바꾸지 않는다. 법령상 eligible인 리츠 ETF는 excluded_reit_policy로 분석목록에서 제외한다.",
     "risk_assessment_rule": {
       "default_threshold_pct": 40,
@@ -81,7 +82,17 @@
         "leasing_and_operation"
       ],
       "dc_exception_source": "퇴직연금감독규정 제9조제2항제4호",
-      "conflict_checks_required": true
+      "conflict_checks_required": true,
+      "minimum_investment_ratio_operator": "greater_than",
+      "dc_exception_conflict_checks": [
+        "issued_by_pension_provider_user_or_affiliated_group",
+        "invested_by_pension_provider_user_or_affiliated_group",
+        "invests_in_real_estate_invested_by_pension_provider_user_or_affiliated_group",
+        "other_supervisory_conflict_of_interest"
+      ],
+      "provider_context_required": true,
+      "account_level_limit_pct": 40,
+      "account_level_limit_note": "퇴직연금감독규정 제11조의 가입자별 적립금 한도. Product eligibility and current ETF universe classification do not calculate this account-level limit."
     }
   },
   "legal_sources": [
