@@ -108,7 +108,28 @@ def fetch_document_text(api_key, receipt_no, timeout=30):
         timeout=timeout,
     )
     response.raise_for_status()
-    with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
+    content = response.content
+    if not zipfile.is_zipfile(io.BytesIO(content)):
+        # OpenDART returns an XML status/message payload for unavailable or
+        # rejected filings; surface that API response instead of a vague
+        # BadZipFile exception.
+        try:
+            root = ET.fromstring(content)
+            status = root.findtext("status", "").strip()
+            message = root.findtext("message", "").strip()
+            if status or message:
+                raise RuntimeError(
+                    f"OpenDART document API rejected receipt {receipt_no}: "
+                    f"status={status or 'unknown'}, message={message or 'no message'}"
+                )
+        except ET.ParseError:
+            pass
+        preview = content[:160].decode("utf-8", errors="replace").replace("\\n", " ")
+        raise RuntimeError(
+            f"OpenDART document API did not return a ZIP archive for {receipt_no}; "
+            f"content_type={response.headers.get('Content-Type', '')}, body={preview!r}"
+        )
+    with zipfile.ZipFile(io.BytesIO(content)) as archive:
         chunks = []
         for name in archive.namelist():
             if name.lower().endswith((".xml", ".txt", ".html", ".htm")):
