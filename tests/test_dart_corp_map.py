@@ -46,15 +46,14 @@ class DartCorpMapTests(unittest.TestCase):
             (root / "data").mkdir()
             output = root / "data" / "dart_corp_map.json"
             output.write_text('{"existing": true}', encoding="utf-8")
-            with patch.object(dart_map.requests, "get", return_value=response), patch("os.getcwd", return_value=temp_dir):
-                # main uses relative paths; execute with a temporary working directory.
-                previous = os.getcwd()
-                try:
-                    os.chdir(temp_dir)
+            previous = os.getcwd()
+            try:
+                os.chdir(temp_dir)
+                with patch.object(dart_map.requests, "get", return_value=response):
                     with self.assertRaisesRegex(RuntimeError, "매핑이 0건"):
                         dart_map.main()
-                finally:
-                    os.chdir(previous)
+            finally:
+                os.chdir(previous)
             self.assertEqual(output.read_text(encoding="utf-8"), '{"existing": true}')
             self.assertFalse((root / "data" / "dart_corp_map.json.tmp").exists())
 
