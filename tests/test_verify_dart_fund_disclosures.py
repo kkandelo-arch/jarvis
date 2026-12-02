@@ -84,14 +84,15 @@ class TestDartFundDisclosureDiscovery(unittest.TestCase):
         self.assertEqual(extract_viewer_requests(html, "20261202000001"), [])
 
     def test_viewer_landing_diagnostics_capture_markup_shape_with_bounded_snippets(self):
-        html = '<script>openViewer("/report/viewer.do?rcpNo=20261202000001")</script><iframe id="doc"></iframe>'
+        html = '<script>openViewer("/report/viewer.do?rcpNo=20261202000001")</script><iframe id="doc" src="/report/viewer.do?rcpNo=20261202000001"></iframe>'
         diagnostics = summarize_viewer_landing(html)
         self.assertEqual(diagnostics["html_length"], len(html))
         self.assertEqual(diagnostics["viewer.do_count"], 1)
         self.assertEqual(diagnostics["iframe_count"], 2)
         self.assertTrue(any(item["token"] == "viewer.do" for item in diagnostics["snippets"]))
         self.assertTrue(any(item["token"] == "viewDoc" and "openViewer" in item["text"] for item in diagnostics["snippets"]) is False or diagnostics["viewDoc_count"] > 0)
-        self.assertEqual(diagnostics["iframe_sources"], [])
+        self.assertEqual(diagnostics["iframe_sources"], ["/report/viewer.do?rcpNo=20261202000001"])
+        self.assertEqual(diagnostics["viewer_urls"], ["/report/viewer.do?rcpNo=20261202000001"])
 
     def test_original_document_identity_requires_fund_name_or_ticker(self):
         self.assertTrue(document_matches_sample("투자신탁명: KODEX 200"))
