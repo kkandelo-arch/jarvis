@@ -46,7 +46,8 @@ class TestDCEtfUniversePolicy(unittest.TestCase):
 
 
     def test_discovery_accepts_the_current_simplified_universe(self):
-        result = validate_universe_payload(self.policy)
+        master_as_of = self.master["collected_at"][:10]
+        result = validate_universe_payload(self.policy, expected_master_as_of=master_as_of)
         self.assertEqual(len(result), 1045)
         self.assertEqual(result[0][2], "Jarvis ETF 분석 유니버스")
 
