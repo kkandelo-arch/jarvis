@@ -82,8 +82,7 @@ def validate_universe_payload(payload):
         identity = f"{name} {index_name}".lower()
         if (len(ticker) != 6 or not ticker.isascii() or not ticker.isalnum()
                 or ticker in record_by_ticker or category not in categories
-                or not item.get("isin") or not name or not index_name
-                or not isinstance(multiple, (int, float)) or isinstance(multiple, bool)
+                or not item.get("isin")
                 or item.get("source_status") != "live_verified"
                 or not item.get("source_url") or not item.get("source_checked_at")
                 or not item.get("checked_at")
@@ -96,6 +95,10 @@ def validate_universe_payload(payload):
         if item.get("is_reit_etf") is not (category == "excluded_reit"):
             return []
 
+        if category != "needs_review":
+            if (not name or not index_name
+                    or not isinstance(multiple, (int, float)) or isinstance(multiple, bool)):
+                return []
         if category == "included" and multiple != 1:
             return []
         if category == "excluded_leverage" and not (
