@@ -1,5 +1,5 @@
 import unittest
-from collect_samsung_issuer_etf_documents import parse_samsung_library, parse_samsung_product_page
+from collect_samsung_issuer_etf_documents import parse_samsung_library, parse_samsung_product_page, verify_pdf_response
 
 
 class SamsungLibraryTests(unittest.TestCase):
@@ -45,6 +45,23 @@ class SamsungLibraryTests(unittest.TestCase):
         self.assertEqual({x["document_type"] for x in record["documents"]},
                          {"trust_agreement", "prospectus", "simplified_prospectus"})
 
+
+
+    def test_pdf_response_accepts_pdf_signature(self):
+        result = verify_pdf_response(200, {"content-type": "application/pdf"}, b"%PDF-1.7 sample")
+        self.assertTrue(result["pdf_signature_verified"])
+        self.assertEqual(result["access_status"], "pdf_access_verified")
+
+    def test_pdf_response_records_forbidden_without_claiming_success(self):
+        result = verify_pdf_response(403, {"content-type": "text/html"}, b"Forbidden")
+        self.assertFalse(result["pdf_signature_verified"])
+        self.assertEqual(result["access_status"], "http_error")
+        self.assertEqual(result["http_status"], 403)
+
+    def test_pdf_response_rejects_html_with_success_status(self):
+        result = verify_pdf_response(200, {"content-type": "text/html"}, b"<html")
+        self.assertFalse(result["pdf_signature_verified"])
+        self.assertEqual(result["access_status"], "not_pdf")
 
     def test_rejects_wrong_ticker_even_if_name_matches(self):
         html = """
