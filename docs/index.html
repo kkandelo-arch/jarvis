@@ -553,7 +553,7 @@ async function pollUntilFresh(requestedAt) {
 
 async function loadDashboard() {
  try {
-  const [risk, discovery, portfolio, alerts, health, backtest, holdingsConfig, watchlistConfig, top30Config, rankingConfig, investmentActions, holdingsRefresh, pipelineStatus, holdingsCoverage, companySignals] = await Promise.all([
+  const [risk, discovery, portfolio, alerts, health, backtest, holdingsConfig, watchlistConfig, top30Config, rankingConfig, investmentActions, holdingsRefresh, pipelineStatus, listingMaster, holdingsCoverage, companySignals] = await Promise.all([
     fetchJson("risk_score.json"),
     fetchJson("etf_discovery.json"),
     fetchJson("portfolio_snapshot.json"),
@@ -567,6 +567,7 @@ async function loadDashboard() {
     fetchJson("investment_actions.json"),
     fetchJson("priority_holdings_refresh.json"),
     fetchJson("daily_data_pipeline.json"),
+    fetchJson("krx_etf_listing_master.json"),
     fetchJson("etf_holdings_coverage.json"),
     fetchJson("constituent_market_signals.json"),
   ]);
@@ -598,9 +599,16 @@ async function loadDashboard() {
       const label = healthOutdated ? "검증 갱신 필요" : (item.status || "상태 미확인");
       return `${item.file.replace("data/", "")}: ${displayDate(item.data_as_of)} (${label})`;
     }).join(" · ");
+    const listingCount = Number.isFinite(Number(listingMaster?.count)) ? Number(listingMaster.count) : null;
+    const listingCollected = listingMaster?.collected_at ? displayDate(listingMaster.collected_at) : null;
+    const listingSourceState = pipelineStatus?.source_availability?.krx_etf_listing_master || "not_run";
+    const listingStateLabel = listingSourceState === "retrieved" ? "자동 수집 성공" : listingSourceState === "unavailable" ? "최근 수집 실패" : "실행 전";
     html += `<div class="card" id="krxEtfListScope">
       <p class="card-title">KRX ETF 종목목록 범위</p>
-      <div class="item-reason">현재 검색용 ETF 목록은 KRX ETF 일별매매정보 응답 기준의 임시 목록입니다. KRX 전종목 기본정보와 상장·상장폐지 상태를 대조하기 전까지 전체 상장 ETF 모집단으로 간주하지 않습니다.</div>
+      <div class="component-row"><span class="component-label">전종목 기본정보 자동수집</span><span class="component-value">${listingStateLabel}</span></div>
+      <div class="component-row"><span class="component-label">기본정보 종목 수</span><span class="component-value">${listingCount === null ? "자료 없음" : listingCount + "개"}</span></div>
+      <div class="component-row"><span class="component-label">수집 시각</span><span class="component-value">${listingCollected || "자료 없음"}</span></div>
+      <div class="item-reason">KRX 전종목 기본정보는 별도 자동 수집 파일을 기준으로 표시합니다. 검색용 기존 1,191개 목록은 일별매매정보 응답이므로 전체 상장 모집단으로 사용하지 않습니다. 상장폐지 이력은 별도 확인 전까지 미확정이며, DC 적격 ETF 수와도 구분합니다.</div>
     </div>`;
     html += `<div id="dataStatus" class="freshness ${stale ? 'stale' : ''}">
       ${healthOutdated ? '⚠️ 최신 데이터 수집 이후 자가검증이 갱신되지 않았습니다' : stale ? '⚠️ 일부 원천 데이터 기준일 확인 필요' : '✅ 원천 데이터 기준일 확인 완료'} · 기대 거래일 ${health.expected_trading_day || "-"} · 마지막 검증 ${timeAgo(health.timestamp)}
