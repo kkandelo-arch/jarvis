@@ -9,11 +9,11 @@ from datetime import datetime, timezone, timedelta
 
 # ETF 발굴 완료 후 DART 분석이 최신 투자 의견을 재생성하는 파이프라인 연계 버전.
 
+# ETF 자체 지표만 기회점수에 반영한다. 구성 종목/DART 점수는 보조 근거로만 보존한다.
 OPPORTUNITY_WEIGHTS = {
-    "momentum": 0.30,
-    "band_52w": 0.15,
-    "supply": 0.25,
-    "dart": 0.20,
+    "momentum": 0.40,
+    "band_52w": 0.20,
+    "etf_flow_estimate": 0.40,
 }
 MIN_COVERAGE_PCT = 65
 DART_MAX_AGE_DAYS = 14
@@ -33,7 +33,7 @@ def _number(value):
 
 
 def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=None, market_signal=None):
-    """검증된 실제 펀드 보유내역과 기업별 DART 실적·주요공시를 편입비중 가중 집계."""
+    """검증된 실제 보유종목의 기업별 실적·공시 근거를 보존하고 ETF 노출 통계를 참고용으로 집계."""
     entry = entry or {}
     valid_types = {"FUND_HOLDINGS", "ACTUAL_FUND_HOLDINGS", "OFFICIAL_FUND_HOLDINGS", "ISSUER_HOLDINGS"}
     as_of = entry.get("holdings_as_of")
@@ -77,6 +77,7 @@ def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=
             disclosure_items.append({
                 "corp_name": company.get("corp_name") or disclosure.get("corp_name"),
                 "stock_code": company.get("stock_code"),
+                "corp_code": corp_code or None,
                 "weight_pct": round(weight_pct, 2),
                 "category": disclosure.get("category"),
                 "report_nm": disclosure.get("report_nm"),
@@ -108,9 +109,12 @@ def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=
         positive = (revenue is not None and operating is not None and net_income is not None
             and revenue >= 15 and operating >= 20 and net_income > 0 and (op_margin is None or op_margin > 0))
         row = {"corp_name": company.get("corp_name") or company.get("stock_code"),
-            "stock_code": company.get("stock_code"), "weight_pct": round(weight_pct, 2),
+            "stock_code": company.get("stock_code"), "corp_code": corp_code or None,
+            "weight_pct": round(weight_pct, 2),
             "revenue_growth_pct": revenue, "operating_profit_growth_pct": operating,
             "net_income_growth_pct": net_income, "operating_margin_pct": op_margin,
+            "debt_ratio_pct": debt_ratio, "current_ratio_pct": current_ratio,
+            "financial_quality_score": _number(company.get("financial_quality_score")),
             "filing_date": company.get("filing_date"), "source_period": company.get("source_period")}
         if negative or balance_stress:
             risk_weight += weight_pct
@@ -121,7 +125,26 @@ def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=
             row["signal"] = "실적 개선"
             opportunity_companies.append(row)
 
-    top = lambda rows: sorted(rows, key=lambda x: x["weight_pct"], reverse=True)[:5]
+    def company_signal_strength(row):
+        values = [_number(row.get(key)) for key in (
+            "revenue_growth_pct", "operating_profit_growth_pct", "net_income_growth_pct"
+        )]
+        values = [value for value in values if value is not None]
+        if row.get("signal") == "재무 부담":
+            debt = _number(row.get("debt_ratio_pct")) or 0
+            current = _number(row.get("current_ratio_pct"))
+            return max(0, debt - 500) + max(0, 100 - (current if current is not None else 100))
+        if row.get("signal") == "실적 개선":
+            return sum(max(0, value) for value in values)
+        return sum(max(0, -value) for value in values)
+
+    # 개별 종목은 실적 악화/개선의 강도로 정렬한다. ETF 편입비중으로
+    # 상위 종목을 자르거나 위험·기회 조사 순위를 결정하지 않는다.
+    top = lambda rows: sorted(
+        rows,
+        key=lambda x: (company_signal_strength(x), str(x.get("stock_code") or "")),
+        reverse=True,
+    )
     company_weights = {str(x.get("corp_code")): (_number(x.get("weight")) or 0) * (100 if (_number(x.get("weight")) or 0) <= 1.000001 else 1)
         for x in companies if x.get("corp_code")}
     mapped_company_count = sum(1 for x in companies if x.get("corp_code")) if full_holdings is not None else None
@@ -155,7 +178,8 @@ def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=
         else:
             disclosure_status = "최근 주요공시 신호 없음"
     return {"verified": True, "not_applicable": False, "status": status,
-        "reason": "실제 펀드 보유내역 기준으로 기업별 실적을 편입비중 가중 집계했습니다.",
+        "reason": "기업별 실적·공시 근거를 보존했습니다. 편입비중 가중치는 ETF 노출 참고값이며 개별 종목 조사 우선순위의 기준이 아닙니다.",
+        "weight_is_context_only": True,
         "as_of": as_of, "risk_weight_pct": risk_pct, "opportunity_weight_pct": opportunity_pct,
         "analyzed_weight_pct": analyzed_pct,
         "scored_company_count": sum(1 for x in companies if x.get("fresh_for_scoring") and x.get("data_quality_status") == "검증 통과"),
@@ -167,22 +191,34 @@ def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=
         "dart_mapped_company_count": mapped_company_count,
         "constituent_company_count": len(companies) if full_holdings is not None else entry.get("holdings_count"),
         "disclosure_coverage_pct": disclosure_coverage_pct,
-        "disclosure_items": sorted(disclosure_items, key=lambda x: (x.get("rcept_dt") or "", x["weight_pct"]), reverse=True)[:10],
+        "disclosure_items": sorted(
+            disclosure_items,
+            key=lambda x: (
+                x.get("rcept_dt") or "",
+                {"위험 점검": 3, "자금조달·희석 점검": 2, "사업기회 후보": 1}.get(x.get("category"), 0),
+                x.get("corp_name") or "",
+            ),
+            reverse=True,
+        )[:50],
         "disclosure_status": disclosure_status,
         "stock_market_signals": market_signal or {"status": "국내 편입기업 주가·거래활동 자료 수집 대기",
             "investor_net_buy_status": "외국인·기관 순매수 원천 미연결"}}
 
 
 def calculate_opportunity(item):
-    """Legacy discovery schema를 호환하면서 시장위험·백테스트를 기회점수에서 제외."""
+    """ETF 자체 가격·추세·ETF 단위 자금흐름 추정치만으로 기회점수를 계산한다.
+
+    구성 종목/DART 점수와 시장 전체 위험도는 ETF 기회점수에 포함하지 않는다.
+    AUM/NAV 기반 자금흐름은 투자자 유형별 순매수가 아닌 설정·환매 추정치다.
+    """
     c = item.get("components") or {}
     metrics = {
         "momentum": _number(c.get("momentum_score")) if _number(c.get("momentum_20d_pct")) is not None else None,
         "band_52w": (_number(c.get("band_score")) if _number(c.get("band_position_pct")) is not None
                      else (_number(c.get("momentum_60d_score")) if _number(c.get("momentum_60d_pct")) is not None else None)),
-        "supply": _number(c.get("fund_flow_score") if c.get("fund_flow_score") is not None else c.get("supply_score"))
-            if (c.get("fund_flow_net_eok") is not None or c.get("supply_net_eok") is not None) else None,
-        "dart": _number(c.get("smart_score")) if c.get("dart_holdings_verified") and c.get("smart_score_available") and _number(c.get("dart_coverage_pct")) is not None and _number(c.get("dart_coverage_pct")) >= DART_MIN_HOLDING_COVERAGE_PCT and int(c.get("dart_scored_holdings_count") or 0) >= DART_MIN_SCORED_HOLDINGS else None,
+        "etf_flow_estimate": _number(
+            c.get("fund_flow_score") if c.get("fund_flow_score") is not None else c.get("supply_score")
+        ) if (c.get("fund_flow_net_eok") is not None or c.get("supply_net_eok") is not None) else None,
     }
     available = {k: v for k, v in metrics.items() if v is not None}
     weight = sum(OPPORTUNITY_WEIGHTS[k] for k in available)
@@ -220,89 +256,68 @@ def action_display_label(action):
     }.get(action, action or "판정 자료 없음")
 
 
-def classify_opportunity_action(item, market_risk_score):
-    """ETF 가격·수급과 검증된 기초기업 실적을 함께 확인해 신규 기회를 판정."""
+def classify_opportunity_action(item, market_risk_score=None):
+    """ETF 자체 지표로 신규 매수 기회를 판정한다. 시장·구성 종목 신호는 판정 게이트가 아니다."""
     calc = calculate_opportunity(item)
     if calc["score"] is None:
-        return {**calc, "action": "판단보류", "reason": "기회지표 데이터 충족률이 기준 미달입니다."}
+        return {**calc, "action": "판단보류", "reason": "ETF 자체 판단 데이터 충족률이 기준 미달입니다."}
     c = item.get("components") or {}
     score = calc["score"]
     mom = _number(c.get("momentum_20d_pct"))
-    supply = _number(c.get("fund_flow_net_eok") if c.get("fund_flow_net_eok") is not None else c.get("supply_net_eok"))
-    risk = _number(market_risk_score)
+    flow = _number(c.get("fund_flow_net_eok") if c.get("fund_flow_net_eok") is not None else c.get("supply_net_eok"))
     premium = _number(c.get("premium_discount_pct"))
-    signals = c.get("constituent_signals") or {}
-    company_support = bool(signals.get("verified") and (signals.get("not_applicable") or (signals.get("opportunity_weight_pct") or 0) >= 20))
-    if risk is not None and risk >= 80:
-        action, reason = "매수 대기", "개별 ETF 신호와 별개로 시장 위험도가 높아 신규 진입을 대기합니다."
-    elif premium is not None and premium >= NAV_PREMIUM_BLOCK_PCT:
+
+    if premium is not None and premium >= NAV_PREMIUM_BLOCK_PCT:
         action, reason = "매수 대기", f"NAV 대비 프리미엄이 {premium:.2f}%로 높아 현재 가격의 추격매수를 보류합니다."
-    elif score >= 75 and (mom is None or mom >= 0) and (supply is None or supply > 0):
-        if not company_support:
-            action, reason = "관망", "ETF 가격·수급은 양호하지만 실제 편입기업의 실적 개선이 검증되지 않았습니다. 기업 실적과 주요공시를 확인한 뒤 신규 진입을 재평가합니다."
-        elif (risk is not None and risk >= 55) or (premium is not None and premium >= NAV_PREMIUM_CAUTION_PCT):
-            action, reason = "분할 매수 검토", "편입기업 실적과 ETF 수급·추세가 양호하지만 시장 위험 또는 NAV 괴리가 있어 분할 접근을 검토합니다."
+    elif score >= 75 and (mom is None or mom >= 0) and (flow is None or flow > 0):
+        if premium is not None and premium >= NAV_PREMIUM_CAUTION_PCT:
+            action, reason = "분할 매수 검토", "ETF 자체 가격·추세와 자금흐름 지표가 양호하지만 NAV 괴리가 있어 분할 접근을 검토합니다."
         else:
-            action, reason = "매수 검토", "실제 편입기업의 실적 개선과 ETF 자체의 가격·수급 신호가 함께 양호합니다."
+            action, reason = "매수 검토", "ETF 자체 가격·추세와 자금흐름 지표가 함께 양호합니다."
     elif score >= 60:
-        action, reason = "매수 대기", "관심을 유지하되 ETF 수급·추세와 편입기업 실적·공시의 추가 확인이 필요합니다."
+        action, reason = "매수 대기", "ETF 자체 기회 신호는 관찰할 수준이나 가격·자금흐름의 추가 확인이 필요합니다."
     elif score >= 45:
-        action, reason = "관망", "현재 기회 신호가 충분히 강하지 않습니다."
+        action, reason = "관망", "ETF 자체 기회 신호가 아직 충분히 강하지 않습니다."
     else:
-        action, reason = "신규 투자 제외", "현재 지표 조합에서 신규 투자 매력이 낮습니다."
+        action, reason = "신규 투자 제외", "현재 ETF 자체 지표 조합에서 신규 투자 매력이 낮습니다."
     return {**calc, "action": action, "reason": reason}
 
 
 def classify_holding_action(item, opportunity):
-    """보유 판단은 ETF 자체와 검증된 기초기업의 동시 악화 여부로 결정한다."""
+    """보유 ETF도 ETF 자체 지표만으로 유지·확대·축소·매도를 판정한다."""
     if opportunity["score"] is None:
-        return {**opportunity, "action": "판단보류", "reason": "종목 분석 데이터가 부족합니다. 자료 확보 전 매도·축소 판단을 보류합니다."}
+        return {**opportunity, "action": "판단보류", "reason": "ETF 자체 분석 데이터가 부족합니다. 자료 확보 전 비중 조정 판단을 보류합니다."}
     c = item.get("components") or {}
     score = opportunity["score"]
     mom = _number(c.get("momentum_20d_pct"))
-    supply = _number(c.get("fund_flow_net_eok") if c.get("fund_flow_net_eok") is not None else c.get("supply_net_eok"))
+    flow = _number(c.get("fund_flow_net_eok") if c.get("fund_flow_net_eok") is not None else c.get("supply_net_eok"))
     premium = _number(c.get("premium_discount_pct"))
-    signals = c.get("constituent_signals") or {}
-    constituent_risk = _number(signals.get("risk_weight_pct")) if signals.get("verified") else None
-    constituent_opportunity = _number(signals.get("opportunity_weight_pct")) if signals.get("verified") else None
-    disclosure_risk = _number(signals.get("disclosure_risk_weight_pct")) or 0
-    financing_watch = _number(signals.get("financing_watch_weight_pct")) or 0
-    disclosure_opportunity = _number(signals.get("disclosure_opportunity_weight_pct")) or 0
+
+    # AUM/NAV 기반 flow 값은 ETF 전체 설정·환매 추정치이며 투자자 유형별 순매수가 아니다.
     if premium is not None and premium >= NAV_PREMIUM_BLOCK_PCT:
-        return {**opportunity, "action": "보유 유지", "reason": f"NAV 프리미엄이 {premium:.2f}%로 높습니다. 매도 신호로 보지 않고 추가매수만 보류합니다."}
-    if constituent_risk is not None and constituent_risk >= 30 and score < 35 and mom is not None and mom <= -10 and supply is not None and supply < 0:
-        return {**opportunity, "action": "매도 검토", "reason": f"실제 편입기업 중 실적·재무 위험 비중이 {constituent_risk:.1f}%이고 ETF 가격·수급도 함께 악화됐습니다. 해당 기업 공시와 투자 논리 훼손 여부를 우선 점검합니다."}
-    if constituent_risk is not None and constituent_risk >= 20 and score < 45 and mom is not None and mom < -5 and supply is not None and supply < 0:
-        return {**opportunity, "action": "비중 축소 검토", "reason": f"실제 편입기업 실적 위험 비중 {constituent_risk:.1f}%와 ETF 가격·자금흐름 약화가 함께 확인됐습니다. 악화 지속성과 회복 가능성을 확인합니다."}
-    if score >= 75 and constituent_opportunity is not None and constituent_opportunity >= 20 and (mom is None or mom >= 0) and (supply is None or supply > 0):
-        note = f" NAV 프리미엄 {premium:.2f}%를 고려해 추가매수는 분할 접근이 적절합니다." if premium is not None and premium >= NAV_PREMIUM_CAUTION_PCT else ""
-        return {**opportunity, "action": "비중 확대 검토", "reason": f"실제 편입기업 중 실적 개선 비중이 {constituent_opportunity:.1f}%이고 ETF 수급·추세도 양호합니다. 추가 매수는 별도 위험한도 확인 후 검토합니다." + note}
-    reason = "보유비중은 매매판정에 사용하지 않습니다. 실제 편입기업의 실적 악화와 ETF 수급·추세가 함께 확인되지 않아 축소·매도를 권고하지 않습니다."
-    if not signals.get("verified"):
-        reason += " 실제 편입기업의 실적·공시 원천 검증이 완료될 때까지 기업 기반 위험판정은 보류합니다."
-    elif constituent_risk is not None and constituent_risk >= 20:
-        reason += f" 편입비중 기준 실적 위험 신호 {constituent_risk:.1f}%가 확인돼 해당 기업의 최신 공시를 우선 점검해야 합니다."
-    elif signals.get("status") == "기업 실적 커버리지 부족":
-        reason += " 편입기업 실적 자료의 분석 커버리지가 부족합니다."
-    if disclosure_risk > 0:
-        reason += f" DART 위험 공시가 있는 기업의 편입비중이 {disclosure_risk:.1f}%입니다. 해당 공시 원문을 우선 확인해야 하며, 제목만으로 매도 판정하지 않습니다."
-    if financing_watch > 0:
-        reason += f" 자금조달·희석 관련 공시가 있는 기업의 편입비중은 {financing_watch:.1f}%입니다."
-    if disclosure_opportunity > 0:
-        reason += f" 사업기회 후보 공시가 있는 기업의 편입비중은 {disclosure_opportunity:.1f}%입니다. 계약 규모·기간·상대방·취소 조건을 확인해야 합니다."
+        return {**opportunity, "action": "보유 유지", "reason": f"NAV 프리미엄이 {premium:.2f}%로 높습니다. 이는 매도 신호가 아니며 추가매수만 보류합니다."}
+    if score < 35 and mom is not None and mom <= -10 and flow is not None and flow < 0:
+        return {**opportunity, "action": "매도 검토", "reason": "ETF 자체 기회점수가 낮고 가격 추세와 ETF 자금흐름 추정치가 함께 크게 악화됐습니다. ETF 투자 논리와 상품 여건을 재점검합니다."}
+    if score < 45 and mom is not None and mom < -5 and flow is not None and flow < 0:
+        return {**opportunity, "action": "비중 축소 검토", "reason": "ETF 자체 기회점수·가격 추세·자금흐름 추정치가 함께 약화됐습니다. 악화 지속성과 회복 가능성을 확인합니다."}
+    if score >= 75 and (mom is None or mom >= 0) and (flow is None or flow > 0):
+        note = f" NAV 프리미엄 {premium:.2f}%로 추가매수 가격은 주의가 필요합니다." if premium is not None and premium >= NAV_PREMIUM_CAUTION_PCT else ""
+        return {**opportunity, "action": "비중 확대 검토", "reason": "ETF 자체 기회점수와 가격·자금흐름 지표가 함께 양호합니다." + note}
+    reason = "ETF 자체 지표에서 비중 축소·매도 기준에 해당하는 복수의 악화 신호가 확인되지 않아 유지합니다."
     if premium is not None and premium >= NAV_PREMIUM_CAUTION_PCT:
         reason += f" NAV 프리미엄 {premium:.2f}%로 추가매수 가격은 주의가 필요합니다."
     return {**opportunity, "action": "보유 유지", "reason": reason}
 
 
-def classify_action(item, is_holding, market_risk_score):
-    """하위 호환용 래퍼. 신규/보유 구분은 최종 행동에만 적용한다."""
+def classify_action(item, is_holding, market_risk_score=None):
+    """신규/보유 여부에 따라 ETF 자체 분석 결과를 다섯 가지 행동 중 하나로 연결한다."""
     opportunity = classify_opportunity_action(item, market_risk_score)
     if not is_holding:
         return opportunity
     holding = classify_holding_action(item, opportunity)
     return {**holding, "opportunity_action": opportunity["action"],
             "opportunity_reason": opportunity["reason"]}
+
 
 def apply_dart_scores(discovery, dart_data, now=None, disclosure_data=None, holdings_cache=None, corp_map=None, market_data=None):
     """DART 점수를 구성종목 커버리지와 자료 신선도 검증 후 ETF에 결합."""
@@ -394,6 +409,176 @@ def apply_dart_scores(discovery, dart_data, now=None, disclosure_data=None, hold
         "matched_etf_count": sum(1 for x in results if x.get("components", {}).get("smart_score_available"))}
 
 
+def build_company_signal_universe(results):
+    """Deduplicate verified constituent evidence into a stock-first investigation list.
+
+    ETF weights are kept only as exposure context. Company priority is based on
+    the presence and convergence of financial, disclosure, and price/volume signals.
+    """
+    companies = {}
+
+    def get_company(stock_code, name=None, corp_code=None):
+        ticker = str(stock_code or "").strip().zfill(6)
+        if not ticker or ticker == "000000":
+            return None
+        return companies.setdefault(ticker, {
+            "ticker": ticker,
+            "name": name or ticker,
+            "corp_code": str(corp_code or "") or None,
+            "etf_exposures": {},
+            "financial_signals": [],
+            "disclosures": [],
+            "market_signal": None,
+            "risk_reasons": [],
+            "opportunity_reasons": [],
+            "evidence_sources": [],
+        })
+
+    def add_exposure(row, etf_ticker, weight_pct):
+        if row is None:
+            return
+        key = str(etf_ticker or "")
+        if not key:
+            return
+        value = _number(weight_pct)
+        if value is None:
+            return
+        row["etf_exposures"][key] = round(value, 2)
+
+    for etf in results or []:
+        etf_ticker = str(etf.get("ticker") or "")
+        etf_name = etf.get("name") or etf_ticker
+        components = etf.get("components") or {}
+        signals = components.get("constituent_signals") or {}
+        if not signals.get("verified"):
+            continue
+
+        for key, reason in (("risk_companies", "위기"), ("opportunity_companies", "기회")):
+            for item in signals.get(key) or []:
+                stock_code = item.get("stock_code")
+                row = get_company(stock_code, item.get("corp_name"), item.get("corp_code"))
+                if row is None:
+                    continue
+                add_exposure(row, etf_ticker, item.get("weight_pct"))
+                signature = (
+                    item.get("signal"), item.get("filing_date"), item.get("source_period"),
+                    item.get("revenue_growth_pct"), item.get("operating_profit_growth_pct"),
+                    item.get("net_income_growth_pct"),
+                )
+                if not any((
+                    x.get("_signature") == signature
+                    for x in row["financial_signals"]
+                )):
+                    row["financial_signals"].append({
+                        "signal": item.get("signal"),
+                        "revenue_growth_pct": item.get("revenue_growth_pct"),
+                        "operating_profit_growth_pct": item.get("operating_profit_growth_pct"),
+                        "net_income_growth_pct": item.get("net_income_growth_pct"),
+                        "operating_margin_pct": item.get("operating_margin_pct"),
+                        "debt_ratio_pct": item.get("debt_ratio_pct"),
+                        "current_ratio_pct": item.get("current_ratio_pct"),
+                        "financial_quality_score": item.get("financial_quality_score"),
+                        "filing_date": item.get("filing_date"),
+                        "source_period": item.get("source_period"),
+                        "_signature": signature,
+                    })
+                row["evidence_sources"].append("재무실적")
+                if reason == "위기":
+                    row["risk_reasons"].append(item.get("signal") or "실적 위험")
+                else:
+                    row["opportunity_reasons"].append(item.get("signal") or "실적 개선")
+
+        for item in signals.get("disclosure_items") or []:
+            stock_code = item.get("stock_code")
+            row = get_company(stock_code, item.get("corp_name"), item.get("corp_code"))
+            if row is None:
+                continue
+            add_exposure(row, etf_ticker, item.get("weight_pct"))
+            signature = (item.get("rcept_dt"), item.get("url"), item.get("report_nm"))
+            if not any(x.get("_signature") == signature for x in row["disclosures"]):
+                row["disclosures"].append({
+                    "category": item.get("category"),
+                    "report_nm": item.get("report_nm"),
+                    "rcept_dt": item.get("rcept_dt"),
+                    "url": item.get("url"),
+                    "review_status": item.get("review_status", "원문 확인 필요"),
+                    "_signature": signature,
+                })
+            row["evidence_sources"].append("공시")
+            if item.get("category") == "위험 점검":
+                row["risk_reasons"].append("위험 공시 원문 확인 필요")
+            elif item.get("category") == "자금조달·희석 점검":
+                row["risk_reasons"].append("자금조달·희석 공시 확인 필요")
+            elif item.get("category") == "사업기회 후보":
+                row["opportunity_reasons"].append("사업기회 공시 원문 확인 필요")
+
+        market = signals.get("stock_market_signals") or {}
+        for item in market.get("companies") or []:
+            stock_code = item.get("ticker")
+            row = get_company(stock_code, item.get("name"))
+            if row is None:
+                continue
+            add_exposure(row, etf_ticker, item.get("weight_pct"))
+            signature = (item.get("signal"), item.get("return_20d_pct"), item.get("volume_ratio_20d"))
+            current = row.get("market_signal")
+            if current is None or str(item.get("date") or "") >= str(current.get("date") or ""):
+                row["market_signal"] = {
+                    "signal": item.get("signal"),
+                    "return_5d_pct": item.get("return_5d_pct"),
+                    "return_20d_pct": item.get("return_20d_pct"),
+                    "volume_ratio_20d": item.get("volume_ratio_20d"),
+                    "turnover_ratio_20d": item.get("turnover_ratio_20d"),
+                    "date": item.get("date") or item.get("price_data_as_of") or market.get("as_of"),
+                    "price_data_as_of": item.get("price_data_as_of") or item.get("date") or market.get("as_of"),
+                    "status": item.get("status"),
+                }
+            if item.get("signal") == "하락·거래량 급증 점검":
+                row["risk_reasons"].append("주가 하락·거래량 급증")
+                row["evidence_sources"].append("가격·거래활동")
+            elif item.get("signal") == "상승·거래량 급증 관찰":
+                row["opportunity_reasons"].append("주가 상승·거래량 급증")
+                row["evidence_sources"].append("가격·거래활동")
+            elif item.get("status") == "분석 가능":
+                row["evidence_sources"].append("가격·거래활동")
+
+    output = []
+    for row in companies.values():
+        for field in ("risk_reasons", "opportunity_reasons", "evidence_sources"):
+            row[field] = list(dict.fromkeys(x for x in row[field] if x))
+        for item in row["financial_signals"]:
+            item.pop("_signature", None)
+        for item in row["disclosures"]:
+            item.pop("_signature", None)
+        row["etf_exposures"] = [
+            {"etf_ticker": ticker, "weight_pct": weight}
+            for ticker, weight in sorted(row["etf_exposures"].items())
+        ]
+        risk = bool(row["risk_reasons"])
+        opportunity = bool(row["opportunity_reasons"])
+        if risk and opportunity:
+            priority = "위기·기회 혼재"
+        elif risk:
+            priority = "위기 우선확인"
+        elif opportunity:
+            priority = "기회 후보 확인"
+        else:
+            priority = "일반 관찰"
+        row["investigation_priority"] = priority
+        row["evidence_count"] = len(row["evidence_sources"])
+        row["investor_net_buy_status"] = "개별 종목 외국인·기관 순매수 미확보; ETF 자금흐름으로 대체하지 않음"
+        row["decision_effect"] = "종목 조사 우선순위 전용; 자동 매수·축소·매도 지시 없음"
+        row["priority_basis"] = "실적·공시·가격/거래활동 근거의 존재와 방향; ETF 편입비중 미사용"
+        output.append(row)
+
+    priority_order = {"위기 우선확인": 0, "위기·기회 혼재": 1, "기회 후보 확인": 2, "일반 관찰": 3}
+    output.sort(key=lambda x: (
+        priority_order.get(x["investigation_priority"], 9),
+        -x["evidence_count"],
+        x["ticker"],
+    ))
+    return output
+
+
 def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dart_data=None, disclosure_data=None, holdings_cache=None, corp_map=None, market_data=None):
     results = discovery.get("all_results") or discovery.get("top5") or []
     results, dart_status = apply_dart_scores(discovery, dart_data or {}, now=now, disclosure_data=disclosure_data, holdings_cache=holdings_cache, corp_map=corp_map, market_data=market_data)
@@ -439,6 +624,9 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
             "nav": source.get("components", {}).get("nav"),
             "opportunity_action": opportunity["action"],
             "opportunity_reason": opportunity["reason"],
+            "holding_action": result["action"],
+            "holding_action_label": action_display_label(result["action"]),
+            "holding_reason": result["reason"],
             "action": result["action"], "action_label": action_display_label(result["action"]), "reason": result["reason"],
         })
 
@@ -446,9 +634,16 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
         if ticker in held:
             continue
         result = classify_action(item, False, risk_score)
+        # 보유 여부와 무관하게 동일한 ETF 자체 데이터로 보유 관점 판정을 함께 계산한다.
+        # 사용자의 수량·평단·손익은 이 계산에 전달하지 않는다.
+        holding_result = classify_holding_action(item, classify_opportunity_action(item, risk_score))
         actions.append({
             "ticker": ticker, "name": item.get("name", ticker), "holding": False,
             "score": result["score"], "coverage_pct": result["coverage_pct"],
+            "opportunity_action": result["action"], "opportunity_reason": result["reason"],
+            "holding_action": holding_result["action"],
+            "holding_action_label": action_display_label(holding_result["action"]),
+            "holding_reason": holding_result["reason"],
             "dart_score": item.get("components", {}).get("smart_score") if item.get("components", {}).get("smart_score_available") else None,
             "dart_coverage_pct": item.get("components", {}).get("dart_coverage_pct"),
             "dart_scored_holdings_count": item.get("components", {}).get("dart_scored_holdings_count"),
@@ -496,6 +691,14 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
 
     valued_total_pct = sum(x["current_weight_pct"] for x in valued if x["current_weight_pct"] is not None)
 
+    company_signals = build_company_signal_universe(results)
+    company_signal_summary = {
+        "company_count": len(company_signals),
+        "risk_count": sum(1 for x in company_signals if x["investigation_priority"] in ("위기 우선확인", "위기·기회 혼재")),
+        "opportunity_count": sum(1 for x in company_signals if x["investigation_priority"] in ("기회 후보 확인", "위기·기회 혼재")),
+        "mixed_count": sum(1 for x in company_signals if x["investigation_priority"] == "위기·기회 혼재"),
+    }
+
     concentration = {
         "valuation_complete": valuation_complete,
         "total_eval_amount": round(total_value) if valuation_complete else None,
@@ -515,18 +718,20 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
         "engine_version": "1.6",
         "market_risk_score": risk_score,
         "market_risk_is_separate_from_opportunity": True,
-        "dart_is_included_when_reliable": True,
+        "dart_is_included_in_opportunity_score": False,
+        "constituent_signals_are_supporting_evidence_only": True,
+        "market_risk_is_not_an_etf_action_gate": True,
         "dart_min_coverage_pct": DART_MIN_HOLDING_COVERAGE_PCT,
         "dart_min_scored_holdings": DART_MIN_SCORED_HOLDINGS,
         "dart_max_age_days": DART_MAX_AGE_DAYS,
         "holding_status_does_not_change_opportunity_score": True,
         "portfolio_weight_never_changes_asset_action": True,
-        "holding_trim_sell_requires_asset_thesis_deterioration": True,
+        "account_specific_data_used": False,
+        "account_level_allocation_in_scope": False,
+        "holding_trim_sell_requires_multiple_etf_level_weak_signals": True,
         "rules": {
             "opportunity_weights": OPPORTUNITY_WEIGHTS,
             "minimum_data_coverage_pct": MIN_COVERAGE_PCT,
-            "market_risk_buy_caution_threshold": 55,
-            "market_risk_buy_block_threshold": 80,
             "portfolio_weight_is_context_only": True,
             "nav_premium_caution_threshold_pct": NAV_PREMIUM_CAUTION_PCT,
             "nav_premium_new_buy_block_threshold_pct": NAV_PREMIUM_BLOCK_PCT,
@@ -540,6 +745,8 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
         },
         "portfolio": concentration,
         "dart_status": dart_status,
+        "company_signals": company_signals,
+        "company_signal_summary": company_signal_summary,
         "actions": actions,
         "source_timestamps": {
             "discovery": discovery.get("timestamp"),
@@ -547,7 +754,7 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
             "risk": (risk or {}).get("timestamp"),
             "dart": dart_status.get("timestamp"),
         },
-        "disclaimer": "의견은 공개 데이터 기반의 규칙형 검토 신호이며 자동 주문·개인화 투자자문이 아닙니다. 목표 비중과 거래 수량은 투자자 제약조건 입력 전 산출하지 않습니다.",
+        "disclaimer": "의견은 ETF 자체 데이터 기반의 규칙형 위기·기회 판정이며 자동 주문은 수행하지 않습니다. 구성 종목 분석은 보조 근거로만 사용합니다.",
     }
 
 
@@ -560,8 +767,10 @@ def main():
             return default
 
     discovery = load("data/etf_discovery.json", {})
-    portfolio = load("data/portfolio_snapshot.json", {})
-    holdings = load("data/holdings.json", [])
+    # Jarvis covers the market-wide DC-eligible ETF universe, not a personal account.
+    # Never read account balances, holdings quantities, purchase prices, or allocations here.
+    portfolio = {}
+    holdings = []
     risk = load("data/risk_score.json", {})
     dart_data = load("data/dart_smart_scores.json", {})
     disclosure_data = load("data/constituent_disclosures.json", {})

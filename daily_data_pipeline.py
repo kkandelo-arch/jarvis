@@ -11,7 +11,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-PIPELINE_VERSION = "1.1"
+PIPELINE_VERSION = "1.7"
 DATA = Path("data")
 STATUS_PATH = DATA / "daily_data_pipeline.json"
 DISCOVERY_PATH = DATA / "etf_discovery.json"
@@ -46,11 +46,73 @@ def _run_step(name, script, status):
     _save_status(status)
 
 
+def source_availability(env=None):
+    """Report optional data-source availability without making it a core ETF gate."""
+    env = os.environ if env is None else env
+    return {
+        "krx_etf_daily": "configured_unverified" if env.get("KRX_OPEN_API_KEY") else "missing_api_key",
+        "krx_etf_listing_master": "scheduled_unverified",
+        "krx_etf_product_details": "scheduled_unverified",
+        "dc_etf_pre_screen": "scheduled_unverified",
+        "dart_fundamentals_and_disclosures": "enabled" if env.get("DART_API_KEY") else "skipped_no_key",
+        "issuer_holdings_pdf": "enabled" if env.get("KRX_ID") and env.get("KRX_PW") else "skipped_no_credentials",
+        "fred_macro": "enabled" if env.get("FRED_API_KEY") else "fallback_or_partial",
+    }
+
+
 def _normalize_date(value):
     raw = str(value or "").strip()
     if len(raw) == 8 and raw.isdigit():
         return f"{raw[:4]}-{raw[4:6]}-{raw[6:]}"
     return raw[:10] if raw else None
+
+
+
+def validate_listing_master_snapshot(payload):
+    """Fail closed unless the saved KRX master proves row and identifier integrity."""
+    if not isinstance(payload, dict):
+        raise RuntimeError("KRX ETF master snapshot is not an object")
+    records = payload.get("etfs")
+    count = payload.get("count")
+    validation = payload.get("validation") or {}
+    if not isinstance(records, list) or not records or count != len(records):
+        raise RuntimeError("KRX ETF master snapshot count does not match its records")
+    if (
+        validation.get("all_rows_valid") is not True
+        or payload.get("raw_row_count") != count
+        or validation.get("unique_ticker_count") != count
+        or validation.get("unique_isin_count") != count
+        or validation.get("duplicate_rows_dropped") != 0
+    ):
+        raise RuntimeError("KRX ETF master snapshot failed full-row / unique-identifier validation")
+    return validation
+
+
+def compare_listing_masters(basic_info, finder_info):
+    """Compare current ETF ticker populations from two independent KRX screens."""
+    def codes(payload):
+        return {
+            str(row.get("ticker") or "").strip().upper()
+            for row in payload.get("etfs", [])
+            if isinstance(row, dict) and str(row.get("ticker") or "").strip()
+        }
+
+    basic_codes = codes(basic_info)
+    finder_codes = codes(finder_info)
+    if not basic_codes or not finder_codes:
+        raise RuntimeError("Cannot compare empty KRX ETF listing populations")
+    only_basic = sorted(basic_codes - finder_codes)
+    only_finder = sorted(finder_codes - basic_codes)
+    return {
+        "status": "matched" if not only_basic and not only_finder else "mismatch",
+        "basic_info_count": len(basic_codes),
+        "finder_count": len(finder_codes),
+        "matched_count": len(basic_codes & finder_codes),
+        "only_in_basic_info_count": len(only_basic),
+        "only_in_finder_count": len(only_finder),
+        "only_in_basic_info_sample": only_basic[:20],
+        "only_in_finder_sample": only_finder[:20],
+    }
 
 
 def main():
@@ -65,22 +127,147 @@ def main():
         "data_dates": {},
         "warnings": [],
         "error": None,
+        "source_availability": source_availability(),
+        "skipped_steps": [],
     }
     _save_status(status)
     try:
+        # Refresh the full current ETF basic-information population separately
+        # from the daily-trading feed. Failure must not overwrite the last snapshot
+        # or block the core price pipeline.
+        try:
+            _run_step("KRX ETF 전종목 기본정보 자동 수집", "build_krx_etf_listing_master.py", status)
+            listing_master = _load("data/krx_etf_listing_master.json")
+            validation = validate_listing_master_snapshot(listing_master)
+            status["source_availability"]["krx_etf_listing_master"] = "retrieved"
+            status["data_dates"]["krx_etf_listing_master"] = _normalize_date(listing_master.get("collected_at"))
+            status["krx_etf_listing_master_count"] = listing_master.get("count")
+            status["krx_etf_listing_master_validation"] = validation
+            _save_status(status)
+        except Exception as listing_error:
+            status["source_availability"]["krx_etf_listing_master"] = "unavailable"
+            status["warnings"].append(
+                "KRX ETF 전종목 기본정보 자동 수집 실패: "
+                f"{type(listing_error).__name__}: {str(listing_error)[:250]}"
+            )
+            status["skipped_steps"].append("KRX ETF 전종목 기본정보 자동 수집 (원천 조회 실패)")
+            _save_status(status)
+        # KRX KIND product-structure records are a separate, non-blocking
+        # reference feed. The collector reuses recent verified records and
+        # fetches only missing or expired products.
+        if status["source_availability"].get("krx_etf_listing_master") == "retrieved":
+            try:
+                _run_step(
+                    "KRX KIND ETF 공식 상품자료 연결",
+                    "collect_krx_etf_product_details.py",
+                    status,
+                )
+                product_details = _load("data/krx_etf_product_details.json")
+                product_verified = int(product_details.get("verified_count") or 0)
+                product_master_count = int(product_details.get("master_count") or 0)
+                product_errors = int(product_details.get("error_count") or 0)
+                status["krx_etf_product_details_count"] = product_verified
+                status["krx_etf_product_details_master_count"] = product_master_count
+                status["krx_etf_product_details_error_count"] = product_errors
+                status["source_availability"]["krx_etf_product_details"] = (
+                    "retrieved" if product_verified == product_master_count and product_errors == 0
+                    else "partial"
+                )
+                if product_verified != product_master_count or product_errors:
+                    status["warnings"].append(
+                        f"KRX KIND ETF 상품자료 연결 일부 미완료: "
+                        f"{product_verified}/{product_master_count}, errors={product_errors}"
+                    )
+                _save_status(status)
+                if product_verified == product_master_count and product_errors == 0:
+                    try:
+                        _run_step(
+                            "DC ETF 1차 적격성 검토대상 자동 분류",
+                            "build_dc_etf_pre_screen.py",
+                            status,
+                        )
+                        pre_screen = _load("data/dc_etf_pre_screen.json")
+                        status["dc_etf_pre_screen_count"] = int(pre_screen.get("classified_count") or pre_screen.get("master_count") or 0)
+                        status["source_availability"]["dc_etf_pre_screen"] = (
+                            "retrieved" if status["dc_etf_pre_screen_count"] == product_master_count
+                            else "partial"
+                        )
+                        _save_status(status)
+                    except Exception as prescreen_error:
+                        status["source_availability"]["dc_etf_pre_screen"] = "unavailable_or_partial"
+                        status["warnings"].append(
+                            "DC ETF 1차 검토대상 분류 실패: "
+                            f"{type(prescreen_error).__name__}: {str(prescreen_error)[:250]}"
+                        )
+                        status["skipped_steps"].append("DC ETF 1차 적격성 검토대상 자동 분류")
+                        _save_status(status)
+            except Exception as product_error:
+                status["source_availability"]["krx_etf_product_details"] = "unavailable_or_partial"
+                status["warnings"].append(
+                    "KRX KIND ETF 상품자료 연결 실패: "
+                    f"{type(product_error).__name__}: {str(product_error)[:250]}"
+                )
+                status["skipped_steps"].append("KRX KIND ETF 공식 상품자료 연결 (부분자료 유지)")
+                _save_status(status)
         if not os.environ.get("KRX_OPEN_API_KEY"):
-            raise RuntimeError("KRX_OPEN_API_KEY secret is required for official KRX ETF data.")
-        if not os.environ.get("DART_API_KEY"):
-            raise RuntimeError("DART_API_KEY secret is required for financial-statement collection.")
-
-        _run_step("ETF 전체목록 공식 기준일 갱신", "build_etf_master_list.py", status)
+            raise RuntimeError("KRX_OPEN_API_KEY secret is required for official KRX ETF daily market data.")
+        # DART is an optional secondary source; core ETF collection must run without it.
+        _run_step("KRX ETF 일별매매자료 기준일 갱신", "build_etf_master_list.py", status)
+        # A configured secret is not proof of valid authentication. Mark it verified
+        # only after the official KRX ETF endpoint returns a usable market snapshot.
+        status["source_availability"]["krx_etf_daily"] = "authenticated"
+        _save_status(status)
         master = _load(MASTER_PATH)
         target_date = _normalize_date(master.get("date_used"))
         if not target_date:
-            raise RuntimeError("KRX ETF master did not provide a valid date_used.")
+            raise RuntimeError("KRX ETF daily-trading snapshot did not provide a valid date_used.")
         status["target_market_date"] = target_date
         status["data_dates"]["etf_master"] = target_date
         _save_status(status)
+
+        universe = _load("data/dc_etf_universe.json") if Path("data/dc_etf_universe.json").exists() else {}
+        if universe.get("status") != "confirmed":
+            _run_step("전체 KRX 상장 ETF 가격·NAV 이력 사전수집 (적격 여부 판정과 분리)",
+                      "collect_etf_market_history.py", status)
+            history_manifest = _load("data/etf_market_history_manifest.json")
+            status["data_dates"]["market_history_master"] = history_manifest.get("master_as_of")
+            status["warnings"].append(
+                "DC 공통 적격 ETF 목록이 미확정입니다. KRX ETF 일별매매정보만 수집하고 전체 상장 마스터 확정·DC 적격 판정·투자판단은 실행하지 않았습니다."
+            )
+            status["skipped_steps"].extend([
+                "시장 위험지표 및 DC 적격 ETF별 분석 (유니버스 미확정)",
+                "구성기업 보조자료·DART 분석 (DC 적격 ETF 분석 대기)",
+                "ETF별 투자 행동 의견 생성 (유니버스 미확정)",
+            ])
+            status["status"] = "success_with_warnings"
+            status["current_step"] = None
+            status["completed_at"] = _now()
+            status["updated_at"] = status["completed_at"]
+            _save_status(status)
+            # Even when the DC universe is unconfirmed, refresh the health report.
+            # Its discovery status is recorded as informational, not as a stale feed.
+            try:
+                status["current_step"] = "최종 데이터 기준일 자가검증"
+                status["updated_at"] = _now()
+                _save_status(status)
+                health_env = {**os.environ, "CHECK_ONLY": "true"}
+                subprocess.run([sys.executable, "system_health.py"], check=True, env=health_env)
+                status["completed_steps"].append("최종 데이터 기준일 자가검증")
+                health = _load("data/system_health.json")
+                status["data_dates"]["health_expected_trading_day"] = health.get("expected_trading_day")
+                stale_checks = [
+                    item["file"] for item in health.get("checks", [])
+                    if item.get("status") not in ("정상", "유니버스 미확정")
+                ]
+                if stale_checks:
+                    status["warnings"].append("최종 자가검증에서 최신성 미충족: " + ", ".join(stale_checks))
+            except Exception as health_error:
+                status["warnings"].append(f"최종 자가검증 실패: {type(health_error).__name__}: {str(health_error)[:250]}")
+            status["current_step"] = None
+            status["updated_at"] = _now()
+            _save_status(status)
+            print(json.dumps(status, ensure_ascii=False, indent=2))
+            return
 
         _run_step("시장 위험지표 수집", "risk_score.py", status)
 
@@ -113,20 +300,9 @@ def main():
                 f"received {status['data_dates'].get('etf_discovery')}."
             )
 
-        _run_step("보유 ETF 최신 평가", "portfolio_analysis.py", status)
-        portfolio = _load("data/portfolio_snapshot.json")
-        status["data_dates"]["portfolio"] = _normalize_date(portfolio.get("market_data_as_of"))
-        if portfolio.get("holdings_count", 0) and not portfolio.get("valuation_complete"):
-            status["warnings"].append("일부 보유 ETF의 가격 조회가 누락되어 평가금액 합계를 확정하지 않았습니다.")
-        if portfolio.get("holdings_count", 0) and (not status["data_dates"]["portfolio"] or status["data_dates"]["portfolio"] < target_date):
-            status["warnings"].append(
-                f"포트폴리오 가격 기준일({status['data_dates']['portfolio']})이 최신 ETF 거래일({target_date})보다 오래됐거나 확인되지 않습니다."
-            )
-        _save_status(status)
+        # 계좌 보유내역·잔고·평가금액은 자비스의 수집·판정 범위에서 제외합니다.
 
-        _run_step("최신 발굴·포트폴리오 기반 우선순위 생성", "investment_decisions.py", status)
-
-        if os.environ.get("KRX_ID") and os.environ.get("KRX_PW"):
+        if status["source_availability"]["issuer_holdings_pdf"] == "enabled":
             _run_step("보유·매수검토 ETF 구성자료 갱신 (회당 최대 20개)",
                       "refresh_priority_etf_holdings.py", status)
         else:
@@ -140,9 +316,18 @@ def main():
         if stock_market.get("status") in {"source_unavailable", "stock_master_missing"} and stock_market.get("verified_stock_count", 0):
             status["warnings"].append("검증된 편입기업의 국내 주가·거래활동 자료를 최신 기준일로 확보하지 못했습니다.")
             _save_status(status)
-        _run_step("DART·SEC 기업 재무 및 공시 기반 분석", "dart_smart_score.py", status)
-        _run_step("실제 편입기업 주요공시 감시", "constituent_disclosure_monitor.py", status)
-        _run_step("최종 투자 행동 의견 재생성", "investment_decisions.py", status)
+        if status["source_availability"]["dart_fundamentals_and_disclosures"] == "enabled":
+            _run_step("DART·SEC 기업 재무 및 공시 기반 분석 (보조)", "dart_smart_score.py", status)
+            _run_step("실제 편입기업 주요공시 감시 (보조)", "constituent_disclosure_monitor.py", status)
+        else:
+            status["warnings"].append("DART_API_KEY가 없어 구성기업 재무·공시 수집은 건너뛰었습니다. ETF 자체 데이터 수집·판정과는 독립입니다.")
+            status["skipped_steps"] = status.get("skipped_steps", []) + [
+                "DART·SEC 기업 재무 및 공시 기반 분석 (인증정보 없음)",
+                "실제 편입기업 주요공시 감시 (인증정보 없음)",
+            ]
+            _save_status(status)
+
+        _run_step("ETF별 투자 행동 의견 생성", "investment_decisions.py", status)
 
         os.environ["CHECK_ONLY"] = "true"
         _run_step("최종 데이터 기준일 자가검증", "system_health.py", status)

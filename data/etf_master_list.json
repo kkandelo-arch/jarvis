@@ -1,14 +1,17 @@
 {
-  "timestamp": "2026-12-01T14:17:07.938563+00:00",
-  "date_used": "20261130",
-  "count": 1191,
+  "timestamp": "2026-12-01T23:42:19.954176+00:00",
+  "date_used": "20261201",
+  "count": 1194,
+  "count_semantics": "KRX ETF daily-trading response rows for date_used; not the full listed ETF population",
+  "coverage_scope": "daily_trading_records_only",
+  "listing_status_included": false,
   "source": "KRX Open API etf_bydd_trd",
   "brand_classification_source": "KRX ETF name prefix",
   "brand_counts": {
     "KODEX": 244,
-    "TIGER": 236,
+    "TIGER": 237,
     "RISE": 146,
-    "ACE": 112,
+    "ACE": 113,
     "PLUS": 87,
     "SOL": 79,
     "KIWOOM": 68,
@@ -17,7 +20,7 @@
     "KoAct": 26,
     "TIME": 18,
     "WON": 17,
-    "IBK": 9,
+    "IBK": 10,
     "마이티": 9,
     "에셋플러스": 9,
     "BNK": 7,
@@ -1719,6 +1722,21 @@
       "ticker": "0271B0",
       "name": "TIGER 글로벌LLM액티브",
       "brand": "TIGER"
+    },
+    {
+      "ticker": "0273G0",
+      "name": "IBK K-AI반도체코어테크TOP3채권혼합50",
+      "brand": "IBK"
+    },
+    {
+      "ticker": "0273T0",
+      "name": "TIGER 미국3개지수액티브",
+      "brand": "TIGER"
+    },
+    {
+      "ticker": "0279G0",
+      "name": "ACE 미국AI TOP6 Plus",
+      "brand": "ACE"
     },
     {
       "ticker": "069500",

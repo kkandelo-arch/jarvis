@@ -7,9 +7,17 @@ on:
       - deploy/holdings-detail-ui
       - feat/risk-data-transparency-ui
       - feat/investment-action-engine
+      - feat/stock-first-signal-prioritization
     paths:
       - "docs/index.html"
       - "docs/sw.js"
+      - "data/dc_etf_universe.json"
+      - "data/etf_master_list.json"
+      - "docs/DC_ETF_UNIVERSE_METHOD.md"
+      - "build_etf_master_list.py"
+      - "build_krx_etf_listing_master.py"
+      - "build_krx_etf_finder.py"
+      - "daily_data_pipeline.py"
       - ".github/workflows/ui-validation.yml"
   pull_request:
     branches:
@@ -76,6 +84,77 @@ jobs:
           grep -q 'constituentDetails' docs/index.html
           grep -q '보유 ETF 위기·기회 점검' docs/index.html
           grep -q '보유 현황 (참고정보)' docs/index.html
+          grep -q 'holding_action_label' docs/index.html
+          grep -q '자비스 판정:' docs/index.html
+          grep -q '판정 근거:' docs/index.html
+          grep -q 'const cost = hasQuantity && hasAvgPrice ?' docs/index.html
+          grep -q '손익 계산 가능' docs/index.html
+          grep -q '매수금액 ${it.cost !== null ? fmtNum(it.cost) + "원" : "자료 없음"}' docs/index.html
+          grep -q '손익금액</div>' docs/index.html
+          grep -q '손익률</div>' docs/index.html
+          grep -q '.holding-row>div:first-child' docs/index.html
+          grep -Fq 'raw.replace(/^(\d{4})(\d{2})(\d{2})$/' docs/index.html
+          grep -q 'raw.slice(0, 10)' docs/index.html
+          grep -q '시장 공통 DC 적격 유니버스' docs/index.html
+          ! grep -q '미래에셋증권 DC 거래 가능 목록' docs/index.html
+          grep -q '보유 ETF 판정' docs/index.html
+          grep -q '추가매수 기록' docs/index.html
+          grep -q '매도 기록' docs/index.html
+          grep -q 'return workerResult.value;' docs/index.html
+          ! grep -q 'const merged = new Map()' docs/index.html
+          ! grep -q 'responseSaved' docs/index.html
+          grep -q 'waitForHoldingRemoval' docs/index.html
+          grep -q 'const saved = await waitForHolding(stock.ticker, qty);' docs/index.html
+          grep -q '추가매수 수량은 1 이상의 정수' docs/index.html
+          grep -q '매도 수량이 현재 보유수량' docs/index.html
+          grep -q '추가매수 후 보유수량 반영을 확인하지 못했습니다' docs/index.html
           grep -q '비중이 높다는 이유만으로 축소·매도하지 않으며' docs/index.html
           ! grep -q 'saveTargetWeightsBtn' docs/index.html
           ! grep -q 'saveInvestorProfileBtn' docs/index.html
+          grep -q 'data-tab="holdings"' docs/index.html
+          grep -q 'data-tab="decisions"' docs/index.html
+          grep -q 'data-tab="discovery"' docs/index.html
+          grep -q 'data-tab="watch"' docs/index.html
+          grep -q 'data-tab="data"' docs/index.html
+          grep -q 'function organizeDashboardScreens' docs/index.html
+          grep -q 'className = "tab-screen-heading"' docs/index.html
+          grep -q 'id="rebalanceSection"' docs/index.html
+          grep -q 'id="marketIndicesSection"' docs/index.html
+          grep -q 'id="marketRiskSection"' docs/index.html
+          grep -q '["discoverySection", "marketIndicesSection", "marketRiskSection"]' docs/index.html
+          grep -q '["watchlistSection", "riskSection", "rebalanceSection"]' docs/index.html
+          grep -q 'healthOutdated' docs/index.html
+          grep -q '"유니버스 미확정"].includes' docs/index.html
+          grep -q 'pipelineWarnings' docs/index.html
+          grep -q 'id="discoveryDataStatus"' docs/index.html
+          grep -q 'id="krxEtfListScope"' docs/index.html
+          grep -q 'krx_etf_listing_master.json' docs/index.html
+          grep -q 'krx_etf_product_details.json' docs/index.html
+          grep -q 'dc_etf_pre_screen.json' docs/index.html
+          grep -q 'id="krxEtfProductDetails"' docs/index.html
+          grep -q 'id="dcEtfPreScreen"' docs/index.html
+          grep -q 'APP_VERSION = "2026-12-02-25"' docs/index.html
+          grep -q 'finder_dataetfisu' build_krx_etf_finder.py
+          grep -q '전종목 기본정보 자동수집' docs/index.html
+          grep -q '전체 행·코드 무결성' docs/index.html
+          grep -q 'KRX ETF Finder 현행목록과 단축코드·ISIN을 교차검증했습니다' docs/index.html
+          grep -q 'live_verified_current_full_list' data/dc_etf_universe.json
+          grep -q 'ticker_difference_count": 0' data/dc_etf_universe.json
+          grep -q 'last_live_count": 1194' data/dc_etf_universe.json
+          ! grep -q 'krx_etf_finder_current.json' docs/index.html
+          grep -q 'MDCSTAT04601' build_krx_etf_listing_master.py
+          grep -q '현재 KRX 일별매매자료에 포함된 ETF' docs/index.html
+          grep -q 'daily_trading_records_only' data/etf_master_list.json
+          grep -q 'simplified_analysis_universe_screen' data/dc_etf_universe.json
+          grep -q 'excluded_futures' data/dc_etf_universe.json
+          grep -q '합성이라는 이유만으로 제외하지 않는다' data/dc_etf_universe.json
+          grep -q 'universe_inclusion_status' data/dc_etf_universe.json
+          grep -q 'listing_status_included' data/etf_master_list.json
+          grep -q 'ETF 전종목 기본정보' docs/DC_ETF_UNIVERSE_METHOD.md
+          ! grep -q 'koreainvestment.com' data/dc_etf_universe.json
+          grep -q '공식 DC 공통 유니버스' docs/index.html
+          grep -q 'id="todayDecision" class="decision-dashboard"' docs/index.html
+          grep -q 'function setActiveTab' docs/index.html
+          grep -q 'history.pushState' docs/index.html
+          grep -q 'window.addEventListener("popstate"' docs/index.html
+          ! grep -q 'target.scrollIntoView' docs/index.html

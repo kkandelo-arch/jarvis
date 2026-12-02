@@ -122,6 +122,12 @@ def evaluate_market_freshness(value, expected_trading_day):
         return "확인불가(시장 기준일 없음)"
     return "정상" if market_date >= expected_trading_day else "오래됨"
 
+def evaluate_discovery_freshness(data, expected_trading_day):
+    """A deliberately unconfirmed DC universe is informational, not a stale market feed."""
+    if data.get("universe_status") != "confirmed":
+        return "유니버스 미확정"
+    return evaluate_market_freshness(data.get("market_data_as_of"), expected_trading_day)
+
 
 def evaluate_freshness(file_ts_utc, expected_trading_day, previous_trading_day, now_kst):
     if file_ts_utc is None:
@@ -154,7 +160,9 @@ def main():
             ts = get_timestamp(data)
             if check.get("date_field"):
                 market_value = data.get(check["date_field"])
-                if path == "data/portfolio_snapshot.json" and int(data.get("holdings_count") or 0) == 0:
+                if path == "data/etf_discovery.json":
+                    status = evaluate_discovery_freshness(data, expected_trading_day)
+                elif path == "data/portfolio_snapshot.json" and int(data.get("holdings_count") or 0) == 0:
                     status = "정상"
                 else:
                     status = evaluate_market_freshness(market_value, expected_trading_day)

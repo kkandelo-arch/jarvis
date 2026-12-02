@@ -1,0 +1,39 @@
+name: DART original ETF filing fallback verification
+
+on:
+  push:
+    branches: ["feat/**"]
+    paths:
+      - "verify_dart_fund_disclosures.py"
+      - "tests/test_verify_dart_fund_disclosures.py"
+      - ".github/workflows/dart_original_filing_live_check.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  dart-original-filing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install DART collector dependency
+        run: python -m pip install requests
+      - name: Run DART adapter unit tests
+        run: python -m unittest tests.test_verify_dart_fund_disclosures -v
+      - name: Verify KODEX 200 through OpenDART and public DART viewer
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          DART_REPORT_PATH: data/dart_fund_disclosure_verification.json
+        run: python verify_dart_fund_disclosures.py
+      - name: Store DART verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dart-original-filing-verification-${{ github.run_number }}
+          path: data/dart_fund_disclosure_verification.json
+          if-no-files-found: warn
+          retention-days: 30

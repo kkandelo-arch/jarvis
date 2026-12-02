@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime, timezone
-from investment_decisions import calculate_opportunity, classify_action, classify_opportunity_action, classify_holding_action, build_investment_actions, apply_dart_scores, action_display_label, build_constituent_signal_summary
+from investment_decisions import calculate_opportunity, classify_action, classify_opportunity_action, classify_holding_action, build_investment_actions, apply_dart_scores, action_display_label, build_constituent_signal_summary, build_company_signal_universe
 
 
 class InvestmentDecisionTests(unittest.TestCase):
@@ -20,6 +20,54 @@ class InvestmentDecisionTests(unittest.TestCase):
         }
 
 
+    def test_company_signal_universe_deduplicates_across_etfs_and_prioritizes_evidence_not_weight(self):
+        low_weight_risk = {
+            "stock_code": "000001", "corp_name": "위험기업", "weight_pct": 1,
+            "signal": "실적 악화", "revenue_growth_pct": -20,
+            "operating_profit_growth_pct": -40, "net_income_growth_pct": -30,
+            "filing_date": "20261120", "source_period": "2026 3분기 누적",
+        }
+        high_weight_opportunity = {
+            "stock_code": "000002", "corp_name": "기회기업", "weight_pct": 95,
+            "signal": "실적 개선", "revenue_growth_pct": 35,
+            "operating_profit_growth_pct": 50, "net_income_growth_pct": 45,
+            "filing_date": "20261120", "source_period": "2026 3분기 누적",
+        }
+        results = [
+            {"ticker": "ETF001", "components": {"constituent_signals": {
+                "verified": True, "risk_companies": [low_weight_risk],
+                "opportunity_companies": [], "disclosure_items": [{
+                    "stock_code": "000001", "corp_name": "위험기업", "weight_pct": 1,
+                    "category": "위험 점검", "report_nm": "중요한 소송 등의 제기",
+                    "rcept_dt": "20261201", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=1"
+                }],
+                "stock_market_signals": {"companies": [{
+                    "ticker": "000001", "name": "위험기업", "weight_pct": 1,
+                    "signal": "하락·거래량 급증 점검", "return_20d_pct": -20,
+                    "volume_ratio_20d": 2.0, "status": "분석 가능", "date": "2026-12-01"
+                }]}
+            }}},
+            {"ticker": "ETF002", "components": {"constituent_signals": {
+                "verified": True, "risk_companies": [dict(low_weight_risk)],
+                "opportunity_companies": [high_weight_opportunity],
+                "disclosure_items": [],
+                "stock_market_signals": {"companies": [{
+                    "ticker": "000002", "name": "기회기업", "weight_pct": 95,
+                    "signal": "상승·거래량 급증 관찰", "return_20d_pct": 20,
+                    "volume_ratio_20d": 1.8, "status": "분석 가능", "date": "2026-12-01"
+                }]}
+            }}},
+        ]
+        rows = build_company_signal_universe(results)
+        self.assertEqual([x["ticker"] for x in rows], ["000001", "000002"])
+        self.assertEqual(rows[0]["investigation_priority"], "위기 우선확인")
+        self.assertEqual(rows[0]["evidence_count"], 3)
+        self.assertEqual(len(rows[0]["etf_exposures"]), 2)
+        self.assertEqual(rows[0]["etf_exposures"][0]["weight_pct"], 1)
+        self.assertEqual(rows[1]["investigation_priority"], "기회 후보 확인")
+        self.assertEqual(rows[1]["etf_exposures"][0]["weight_pct"], 95)
+        self.assertIn("자동 매수·축소·매도", rows[0]["decision_effect"])
+
     def test_action_labels_are_plain_language_without_changing_internal_actions(self):
         self.assertEqual(action_display_label("매수 검토"), "신규 매수 후보")
         self.assertEqual(action_display_label("매수 대기"), "지금은 매수 대기")
@@ -38,13 +86,13 @@ class InvestmentDecisionTests(unittest.TestCase):
             }
         }
         result = calculate_opportunity(item)
-        self.assertEqual(result["coverage_pct"], 83)
-        self.assertEqual(result["score"], 71)
+        self.assertEqual(result["coverage_pct"], 80)
+        self.assertEqual(result["score"], 70)
         self.assertIn("band_52w", result["missing"])
 
     def test_market_risk_and_backtest_are_not_in_opportunity_score(self):
         result = calculate_opportunity(self.item())
-        self.assertEqual(result["coverage_pct"], 78)
+        self.assertEqual(result["coverage_pct"], 100)
         self.assertEqual(result["score"], 86)
 
     def test_60d_trend_substitutes_for_missing_52_week_band(self):
@@ -58,7 +106,7 @@ class InvestmentDecisionTests(unittest.TestCase):
             }
         }
         result = calculate_opportunity(item)
-        self.assertEqual(result["coverage_pct"], 78)
+        self.assertEqual(result["coverage_pct"], 100)
         self.assertEqual(result["score"], 70)
         self.assertEqual(result["trend_basis"], "60거래일 추세 대체")
         self.assertNotIn("band_52w", result["missing"])
@@ -97,23 +145,30 @@ class InvestmentDecisionTests(unittest.TestCase):
         result = classify_action(item, True, 55)
         self.assertEqual(result["action"], "보유 유지")
 
-    def test_price_and_flow_weakness_without_verified_constituent_risk_does_not_trigger_sell(self):
+    def test_etf_own_weakness_can_trigger_sell_without_constituent_data(self):
         item = self.item(momentum=-12, supply=-100, momentum_score=20, band_score=30)
         item["components"]["constituent_signals"] = {"verified": False}
         item["components"]["dart_holdings_verified"] = False
         result = classify_action(item, True, 55)
-        self.assertEqual(result["action"], "보유 유지")
-        self.assertIn("기업 기반 위험판정은 보류", result["reason"])
-
-    def test_verified_constituent_earnings_risk_plus_etf_weakness_can_trigger_sell(self):
-        item = self.item(momentum=-12, supply=-100, momentum_score=20, band_score=30)
-        item["components"]["constituent_signals"] = {
-            "verified": True, "risk_weight_pct": 35, "opportunity_weight_pct": 0,
-            "analyzed_weight_pct": 85, "status": "편입기업 실적 위험"
-        }
-        result = classify_action(item, True, 55)
         self.assertEqual(result["action"], "매도 검토")
-        self.assertIn("실적·재무 위험 비중", result["reason"])
+        self.assertIn("ETF 자체", result["reason"])
+
+    def test_constituent_signals_do_not_change_etf_holding_action(self):
+        item = self.item(momentum=-12, supply=-100, momentum_score=20, band_score=30)
+        without_constituents = classify_action(item, True, 55)
+        item["components"]["constituent_signals"] = {
+            "verified": True, "risk_weight_pct": 0, "opportunity_weight_pct": 100,
+            "analyzed_weight_pct": 100, "status": "편입기업 실적 개선"
+        }
+        with_constituents = classify_action(item, True, 55)
+        self.assertEqual(without_constituents["action"], "매도 검토")
+        self.assertEqual(with_constituents["action"], without_constituents["action"])
+
+    def test_market_risk_and_constituent_support_do_not_gate_etf_buy_signal(self):
+        item = self.item(momentum=8, supply=100, momentum_score=85, band_score=80)
+        item["components"]["constituent_signals"] = {"verified": False}
+        result = classify_opportunity_action(item, 100)
+        self.assertEqual(result["action"], "매수 검토")
 
     def test_no_arbitrary_target_weights(self):
         discovery = {"timestamp": "2026-11-30", "all_results": [self.item()]}
@@ -127,6 +182,30 @@ class InvestmentDecisionTests(unittest.TestCase):
         self.assertTrue(output["rules"]["portfolio_weight_is_context_only"])
         self.assertEqual(output["portfolio"]["items"][0]["status"], "평가 완료")
         self.assertIn("참고용", output["portfolio"]["rebalance_status"])
+        self.assertIn("company_signals", output)
+        self.assertEqual(output["company_signals"], [])
+
+    def test_all_etfs_include_holding_view_decision_without_account_holdings(self):
+        discovery = {"timestamp": "2026-11-30", "all_results": [self.item()]}
+        output = build_investment_actions(discovery, {}, [], {"composite_score": 55})
+        action = output["actions"][0]
+        self.assertFalse(action["holding"])
+        self.assertIn(action["holding_action"], ("보유 유지", "비중 확대 검토", "비중 축소 검토", "매도 검토", "판단보류"))
+        self.assertTrue(action["holding_action_label"])
+        self.assertTrue(action["holding_reason"])
+        self.assertEqual(action["opportunity_action"], action["action"])
+
+    def test_manual_holding_presence_does_not_change_etf_only_holding_decision(self):
+        discovery = {"timestamp": "2026-11-30", "all_results": [self.item()]}
+        without_holding = build_investment_actions(discovery, {}, [], {"composite_score": 55})
+        with_holding = build_investment_actions(
+            discovery, {}, [{"ticker": "123456", "quantity": 999999, "avg_price": 1}], {"composite_score": 55}
+        )
+        a = without_holding["actions"][0]
+        b = with_holding["actions"][0]
+        self.assertEqual(a["score"], b["score"])
+        self.assertEqual(a["holding_action"], b["action"])
+        self.assertEqual(a["holding_reason"], b["reason"])
 
     def test_dart_score_is_used_only_with_sufficient_coverage_and_freshness(self):
         item = self.item(dart=False)
@@ -154,7 +233,7 @@ class InvestmentDecisionTests(unittest.TestCase):
         self.assertTrue(enriched[0]["components"]["smart_score_available"])
         result = calculate_opportunity(enriched[0])
         self.assertEqual(result["coverage_pct"], 100)
-        self.assertEqual(result["score"], 87)
+        self.assertEqual(result["score"], 86)
         self.assertTrue(enriched[0]["components"]["dart_holdings_verified"])
         self.assertEqual(enriched[0]["components"]["constituent_signals"]["opportunity_weight_pct"], 100)
 
@@ -189,6 +268,30 @@ class InvestmentDecisionTests(unittest.TestCase):
         self.assertTrue(summary["verified"])
         self.assertEqual(summary["risk_weight_pct"], 30)
         self.assertEqual(summary["opportunity_weight_pct"], 70)
+
+    def test_company_financial_signal_list_keeps_more_than_five_and_ranks_by_severity_not_weight(self):
+        holdings = []
+        for i in range(6):
+            holdings.append({
+                "stock_code": f"{i + 1:06d}", "corp_name": f"기업{i + 1}",
+                "weight": 0.01 if i == 0 else 0.2,
+                "fresh_for_scoring": True, "data_quality_status": "검증 통과",
+                "metrics": {
+                    "revenue_growth_pct": -50 if i == 0 else -10,
+                    "operating_profit_growth_pct": -60 if i == 0 else -10,
+                    "net_income_growth_pct": -70 if i == 0 else -10,
+                },
+            })
+        summary = build_constituent_signal_summary({
+            "holdings_composition_type": "FUND_HOLDINGS", "holdings_full_list": True,
+            "holdings_source": "운용사 공식 실제 보유내역", "holdings_as_of": "2026-11-30",
+            "holdings_weight_source": "ISSUER_WEIGHT", "holdings_weight_coverage_pct": 100,
+            "holdings": holdings,
+        })
+        self.assertEqual(len(summary["risk_companies"]), 6)
+        self.assertEqual(summary["risk_companies"][0]["stock_code"], "000001")
+        self.assertEqual(summary["risk_companies"][0]["weight_pct"], 1.0)
+        self.assertTrue(summary["weight_is_context_only"])
 
     def test_stock_market_signals_attach_only_after_verified_holdings_gate(self):
         entry = {
@@ -259,8 +362,8 @@ class InvestmentDecisionTests(unittest.TestCase):
         self.assertEqual(signals["disclosure_items"][0]["corp_name"], "삼성전자")
         self.assertFalse(enriched[0]["components"]["smart_score_available"])
 
-    def test_disclosure_title_alone_does_not_trigger_automatic_sell(self):
-        item = self.item(momentum=-12, supply=-100, momentum_score=20, band_score=30)
+    def test_disclosure_title_alone_does_not_change_etf_level_holding_action(self):
+        item = self.item(momentum=-2, supply=100, momentum_score=40, band_score=40)
         item["components"]["constituent_signals"] = {
             "verified": True, "risk_weight_pct": 0, "opportunity_weight_pct": 0,
             "disclosure_risk_weight_pct": 30, "financing_watch_weight_pct": 0,
@@ -268,8 +371,7 @@ class InvestmentDecisionTests(unittest.TestCase):
         }
         result = classify_action(item, True, 55)
         self.assertEqual(result["action"], "보유 유지")
-        self.assertIn("공시 원문을 우선 확인", result["reason"])
-        self.assertIn("제목만으로 매도 판정하지 않습니다", result["reason"])
+        self.assertEqual(result["score"], calculate_opportunity(item)["score"])
 
     def test_low_coverage_dart_is_not_used_as_neutral_or_zero(self):
         item = self.item(dart=False)
@@ -280,7 +382,7 @@ class InvestmentDecisionTests(unittest.TestCase):
         }]}
         enriched, _ = apply_dart_scores(discovery, dart, now=datetime.fromisoformat("2026-11-30T11:00:00+00:00"))
         self.assertFalse(enriched[0]["components"]["smart_score_available"])
-        self.assertEqual(calculate_opportunity(enriched[0])["coverage_pct"], 78)
+        self.assertEqual(calculate_opportunity(enriched[0])["coverage_pct"], 100)
 
     def test_old_issuer_filings_do_not_enter_dart_score_even_if_file_is_recent(self):
         item = self.item(dart=False)
@@ -293,7 +395,7 @@ class InvestmentDecisionTests(unittest.TestCase):
         }]}
         enriched, _ = apply_dart_scores(discovery, dart, now=datetime.fromisoformat("2026-11-30T11:00:00+00:00"))
         self.assertFalse(enriched[0]["components"]["smart_score_available"])
-        self.assertEqual(calculate_opportunity(enriched[0])["coverage_pct"], 78)
+        self.assertEqual(calculate_opportunity(enriched[0])["coverage_pct"], 100)
 
     def test_stale_dart_score_is_not_used(self):
         item = self.item(dart=False)
@@ -306,7 +408,7 @@ class InvestmentDecisionTests(unittest.TestCase):
         }]}
         enriched, _ = apply_dart_scores(discovery, dart, now=datetime.fromisoformat("2026-11-30T11:00:00+00:00"))
         self.assertFalse(enriched[0]["components"]["smart_score_available"])
-        self.assertEqual(calculate_opportunity(enriched[0])["coverage_pct"], 78)
+        self.assertEqual(calculate_opportunity(enriched[0])["coverage_pct"], 100)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,25 @@
 # DC 자비스 — 퇴직연금 DC ETF 운용 자동화 시스템
 
 ## 프로젝트 개요
-매매는 하지 않고, ETF 발굴·시장감시·리스크경보·포트폴리오 손익추적을 무료 인프라(GitHub Actions + KRX/DART/FRED 공개데이터 + Cloudflare Workers + Groq)로 24시간 자동화하는 개인용 시스템. 사용자는 비개발자, 모든 코드는 Claude가 작성. 실사용 기기는 삼성 갤럭시 S24(홈화면 설치 PWA), 구축 작업은 PC에서 진행.
+Jarvis는 **퇴직연금 DC제도에서 실제 거래 가능한 ETF**를 대상으로 위기와 기회를 조기에 포착하고, ETF별 **매수·매도·비중 유지·비중 확대·비중 축소** 판단 근거를 제공하는 개인용 투자 판단 지원 시스템이다. 최종 분석·판단 단위는 개별 ETF다. ETF 자체 수급·가격·거래량·NAV/iNAV·괴리율·순자산·설정/환매·상품 구조를 핵심 분석하고, 구성 기업의 실적·재무·공시·산업 변화는 ETF 판단을 설명하는 보조 근거로 사용한다. 자동 주문은 실행하지 않는다.
+
+## 최상위 판단 원칙: DC 거래 가능 ETF 중심
+
+- **분석 대상 유니버스**는 KRX 국내 상장 ETF 전체가 아니라 DC형 퇴직연금에서 공통으로 거래 가능한 ETF다. 특정 증권사에 종속되지 않는 DC 공통 거래 가능 ETF 유니버스를 사용한다.
+- **최종 판단 단위는 ETF**다. 각 ETF에 대해 매수, 매도, 비중 유지, 비중 확대, 비중 축소 중 적절한 판단과 근거·반대 근거를 제시한다.
+- ETF 투자자 유형별 순매수, 설정·환매, AUM 변화, 거래량·거래대금, 가격 변화는 서로 다른 지표로 취급하며 서로 대체하지 않는다.
+- 구성 기업의 실적·재무·공시·수급·가격은 해당 ETF의 위험과 기회를 설명하는 보조 근거다. 구성 기업 분석 자체가 최종 목적은 아니다.
+- ETF 보유비중이나 구성 기업의 ETF 내 비중이 높다는 이유만으로 비중 축소·매도를 결정하지 않는다.
+- 출처, 기준일, 최신성, 데이터 커버리지와 미확보 항목을 분리 표시한다. 자료 미확보는 0이나 추정치로 대체하지 않는다.
+- 실제 펀드 보유내역과 KRX CU 바스켓·지수 구성종목·상위 목록·부분 표본을 구분한다. 검증되지 않은 자료를 실제 전체 보유내역으로 간주하지 않는다.
+
+## 개발 기준 문서
+- [Jarvis 최상위 목적 및 투자판단 기준](docs/JARVIS_CORE_PURPOSE.md)
+- [DC형 퇴직연금 ETF 유니버스 확정 기준](docs/DC_ETF_UNIVERSE_METHOD.md)
+- [ETF 우선 개발 작업 계획](docs/JARVIS_ETF_FIRST_IMPLEMENTATION_PLAN.md)
+- [필수 투자 데이터 기준 및 개선 작업 기록](docs/INVESTMENT_DATA_REQUIREMENTS.md)
+
+기존 개별 기업 분석 기능은 ETF 판단을 뒷받침하는 보조 모듈로 재배치한다. 과거 종목 중심 설명·화면은 이전 개발 이력으로 보고, 위 문서와 충돌하면 최상위 목적 문서를 우선한다.
 
 ## 기술 스택
 - 데이터 자동화: GitHub Actions (스케줄 + 수동 실행 workflow_dispatch)
@@ -19,7 +37,11 @@
 | ETF 랭킹(자동선정) | build_etf_ranking.py | build_etf_ranking.yml | 거래대금 상위 30개 자동 선정 (레버리지/인버스/순수채권형/금리연동/환헤지 제외, 매일) |
 | ETF 검색 | search_etf.py | search_etf.yml | 종목명/티커 키워드 검색 (수동 입력 실행) |
 | DART 기업매핑 | build_dart_corp_map.py | build_dart_corp_map.yml | 종목코드→DART고유번호 매핑 (월1회) |
-| DART 스마트발굴 | dart_smart_score.py | dart_smart_score.yml | ETF 구성종목 상위5개 순이익 증가율 가중평균 (평일) |
+| DART 스마트발굴 | dart_smart_score.py | dart_smart_score.yml | 검증된 편입기업의 재무품질·성장·현금흐름 분석; 미검증 CU 바스켓은 제외 (평일) |
+| 편입기업 가격·거래활동 감시 | constituent_market_monitor.py | daily data pipeline | 실제 보유내역 검증을 통과한 국내 편입기업별 가격·거래량 이상 신호와 종목 우선순위 |
+| 편입기업 주요공시 감시 | constituent_disclosure_monitor.py | daily data pipeline | 실제 보유내역 검증을 통과한 기업의 DART 주요공시를 위험·희석·사업기회 후보로 분류 |
+| ETF 투자판단 및 구성 종목 보조근거 | investment_decisions.py | daily data pipeline | ETF 자체 지표를 최종 판단의 중심으로 두고, 검증된 구성 종목의 실적·공시·시장 신호는 보조 근거로 연결하도록 ETF 자체 신호 중심의 판정과 구성 종목 보조근거 연결 |
+| 개별 종목 투자자별 순매수(선택) | kbsec_investor_flow.py | 사용자 수동 실행·KB증권 API 신청 필요 | KB증권 IVU10430 공식 조회 어댑터; 주문 기능 없음, 응답 필드 검증 전 분석 반영 차단 |
 | 백테스팅 | backtest.py | backtest.yml | 모멘텀+52주밴드 신호의 과거 승률 검증, etf_top30 기준 동적 (주1회) |
 | **ETF 발굴(최종)** | etf_discovery.py | etf_discovery.yml | 5지표(모멘텀30%+52주밴드15%+거시10%+수급25%+DART스마트20%) 가중합산, 백테스트신뢰도 반영, 매수후보/관심종목/관망/제외권장 판단+근거 출력, **매수후보 발견 시 Web Push 알림 발송** |
 | 강화 모니터링 | risk_monitor.py | risk_monitor.yml | 1일 급등락 + 52주밴드 과열/과매도 경보, **긴급/경고 등급만 Web Push 알림 발송** |
@@ -63,3 +85,7 @@ ETF 데이터 조사·수집·코드 수정·테스트·배포를 시작하기 �
 
 ## 새 채팅에서 이어가는 법
 이 저장소 링크(`https://github.com/kkandelo-arch/jarvis`)와 이 README를 Claude에게 알려주면, 파일들을 직접 열어보며 현재 상태를 파악하고 이어서 작업 가능. Cloudflare Worker 코드는 저장소에 없으므로, Worker 관련 작업이 필요하면 Cloudflare 대시보드 접속 상태에서 화면을 캡처해 공유.
+
+
+## DC ETF 유니버스 범위 정정
+Jarvis는 미래에셋증권 전용이 아니라 DC형 퇴직연금 공통 거래 가능 ETF 전체를 대상으로 한다. 미래에셋증권은 사용자의 선호 금융회사일 뿐 유니버스 제한 조건이 아니다. 유니버스 데이터는 `data/dc_etf_universe.json`에서 관리한다. 위험자산 70% 한도와 개인별 배분·계좌 실무는 투자 판단 요소가 아니다.

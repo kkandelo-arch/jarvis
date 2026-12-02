@@ -16,22 +16,42 @@ DART_API_KEY = os.environ["DART_API_KEY"]
 CORP_CODE_URL = "https://opendart.fss.or.kr/api/corpCode.xml"
 
 
+def extract_corp_xml(response_bytes):
+    """DART 오류 XML을 ZIP으로 오인하지 않고 명확한 API 오류로 보고한다."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(response_bytes)) as archive:
+            names = archive.namelist()
+            if not names:
+                raise RuntimeError("DART corpCode ZIP 파일에 XML 항목이 없습니다.")
+            xml_names = [name for name in names if name.lower().endswith(".xml")]
+            if not xml_names:
+                raise RuntimeError("DART corpCode ZIP 파일에 XML 파일이 없습니다.")
+            return archive.read(xml_names[0])
+    except zipfile.BadZipFile as exc:
+        try:
+            root = ET.fromstring(response_bytes)
+        except ET.ParseError:
+            preview = response_bytes[:160].decode("utf-8", errors="replace")
+            raise RuntimeError(
+                f"DART 응답이 ZIP이 아니며 오류 XML도 아닙니다. 응답 앞부분: {preview!r}"
+            ) from exc
+
+        status = (root.findtext("status") or "").strip()
+        message = (root.findtext("message") or "").strip()
+        if status:
+            raise RuntimeError(
+                f"DART API 오류 {status}: {message or '상세 메시지 없음'}"
+            ) from exc
+        raise RuntimeError("DART 응답 XML에 API 상태코드가 없습니다.") from exc
+
+
 def main():
     print("[디버그] DART 기업고유번호 목록 다운로드 시도...")
     resp = requests.get(CORP_CODE_URL, params={"crtfc_key": DART_API_KEY}, timeout=30)
     resp.raise_for_status()
 
     print(f"[디버그] 응답 크기: {len(resp.content)} bytes, content-type: {resp.headers.get('content-type')}")
-
-    try:
-        with zipfile.ZipFile(io.BytesIO(resp.content)) as zf:
-            names = zf.namelist()
-            print(f"[디버그] zip 내부 파일: {names}")
-            xml_bytes = zf.read(names[0])
-    except zipfile.BadZipFile:
-        print(f"[오류] zip 파일이 아님. 응답 내용 일부: {resp.content[:300]}")
-        raise
-
+    xml_bytes = extract_corp_xml(resp.content)
     root = ET.fromstring(xml_bytes)
 
     mapping = {}
@@ -47,6 +67,9 @@ def main():
                 "corp_name": corp_name,
             }
 
+    if not mapping:
+        raise RuntimeError("DART corpCode 응답에서 상장 종목코드 매핑이 0건입니다. 기존 파일을 보존합니다.")
+
     print(f"[디버그] 전체 {total}건 중 상장(종목코드 보유) {len(mapping)}건 매핑")
 
     result = {
@@ -56,8 +79,11 @@ def main():
     }
 
     os.makedirs("data", exist_ok=True)
-    with open("data/dart_corp_map.json", "w", encoding="utf-8") as f:
+    output_path = "data/dart_corp_map.json"
+    temp_path = output_path + ".tmp"
+    with open(temp_path, "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
+    os.replace(temp_path, output_path)
 
     print("[디버그] 저장 완료")
 
