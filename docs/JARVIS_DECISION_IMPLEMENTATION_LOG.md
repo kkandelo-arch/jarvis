@@ -873,3 +873,7 @@
 - validator 및 publisher의 새 simplified schema를 대상으로 별도 합성 fixture 검사를 수행했고 기대한 포함/제외 동작을 확인했다. 이것은 저장소 전체 unittest나 GitHub Actions CI 통과를 의미하지 않는다.
 - 최신 커밋에서 전체 데이터 파이프라인 CI 실행 및 실제 일일 파이프라인 재실행은 아직 확인되지 않았다. 따라서 1,045개가 런타임 발굴 결과로 실제 로드됐다고 최종 완료 처리하지 않는다.
 - 다음 단계: 최신 PR head의 workflow 실행을 확보하고, 실행 로그에서 test_dc_etf_universe.py 및 test_dc_etf_universe_policy.py 통과와 일일 파이프라인 실행 후 dc_etf_universe.json 재생성·1,045개 로드를 확인한다.
+### 유니버스 검증의 확인 필요 항목 격리 보완
+- 분류가 불명확한 ETF(needs_review)는 이름·기초지수·추적배수가 누락될 수 있으므로 이 항목 자체를 이유로 전체 유니버스 로딩이 중단되지 않도록 검증기를 보완했다. 검증된 included ETF만 발굴 목록에 넣고 확인 필요 항목은 목록에서 제외하되 집계에는 남긴다.
+- 테스트 추가: 확인 필요 1개가 있어도 검증된 일반 1배 ETF가 계속 로드되는지 검사한다. 코드 커밋 5f7812180e8c510b66f2ac9742ff2f010c4b17a0, 테스트 커밋 7896072be9a0f15242990e73e107668bdb661f5d.
+- 별도 schema fixture에서 확인 필요 항목 격리 동작을 점검했다. 저장소 전체 unittest 및 GitHub Actions 검증은 여전히 미확인이다.
