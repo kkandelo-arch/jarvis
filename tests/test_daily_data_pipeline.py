@@ -68,12 +68,12 @@ class DailyDataPipelineTests(unittest.TestCase):
             "status": "simplified_screen_ready",
             "scope": "market_wide_current_krx_etf_population",
             "account_type": "DC",
-        }))
+        }, expected_master_as_of="2026-12-02"))
         self.assertFalse(is_analysis_universe_ready({
             "status": "confirmed",
             "scope": "market_wide_dc_eligible",
             "account_type": "DC",
-        }))
+        }, expected_master_as_of="2026-12-02"))
         self.assertFalse(is_analysis_universe_ready({
             "status": "simplified_screen_ready",
             "scope": "market_wide_dc_eligible",
