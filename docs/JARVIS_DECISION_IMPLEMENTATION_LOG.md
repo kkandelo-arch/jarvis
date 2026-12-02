@@ -911,3 +911,11 @@
 - `docs/JARVIS_CORE_PURPOSE.md`: 최상위 범위 경계에 심의 절차 제외 명시
 - `docs/JARVIS_DECISION_IMPLEMENTATION_LOG.md`: 본 결정 및 유지/제외 항목 기록
 - `README.md`: 프로젝트 범위에 심의 절차가 없음을 명시
+
+
+## 2026-12-03 — 기존 CI 근거와 DART 재실행
+
+- PR #13 최신 head SHA `fe69ef75d8f0777e3c6a9c8714bb8d902da3a520`의 pull_request/push Actions run은 조회되지 않았다. 최신 head CI는 미실행/미확인으로 기록하며 성공 판정을 보류한다.
+- 기존 run `46791055763`: `decision-tests` job 성공. 로그에서 unittest 114개 `OK`, 지정 모듈 py_compile 성공 확인. 최신 PR head CI로 간주하지 않는다.
+- DART run `46921312089`, job `143603230342`: ZIP 대신 DART 오류 XML `status=800`(시스템 점검) 수신, job 실패. 코드가 오류 XML을 ZIP으로 오인해 저장한 것이 아니라 수집이 중단된 장애 사례다.
+- 2026-12-03 해당 실패 job 재실행 요청 수락(`success=true`). 재실행 최종 결과는 아직 확인 전이며, 성공으로 기록하지 않는다.
