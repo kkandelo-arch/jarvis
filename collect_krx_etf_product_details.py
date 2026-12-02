@@ -228,15 +228,19 @@ def main():
         if index + 1 < len(targets) and args.delay > 0 and fetched_count:
             time.sleep(args.delay)
 
-    # For a full-population run, merge only current master records; for a sample
-    # run, retain the sample scope and never overwrite the full cached population.
-    if not selected and args.limit == 0:
-        payload_records = results
-        payload_master_count = len(master)
-    else:
-        payload_records = results
-        payload_master_count = len(master)
-    payload = build_payload(payload_records, payload_master_count)
+    # Merge the selected refresh into the prior cache, retaining only ETFs
+    # that remain in the current KRX master.
+    current_tickers = {str(item.get("ticker") or "").upper() for item in master}
+    merged = {
+        ticker: record for ticker, record in existing.items()
+        if ticker in current_tickers
+        and str(record.get("isin") or "").upper()
+        == next((str(x.get("isin") or "").upper() for x in master if str(x.get("ticker") or "").upper() == ticker), "")
+    }
+    for record in results:
+        merged[str(record.get("ticker") or "").upper()] = record
+    payload_records = [merged[ticker] for ticker in sorted(merged)]
+    payload = build_payload(payload_records, len(master))
     payload["requested_count"] = len(targets)
     payload["fetched_count"] = fetched_count
     payload["cached_count"] = cached_count
@@ -244,12 +248,19 @@ def main():
     payload["errors"] = errors[:100]
     write_payload(payload, args.output)
     verified_count = payload["verified_count"]
+    target_tickers = {str(item.get("ticker") or "").upper() for item in targets}
+    target_verified = sum(
+        1 for record in payload_records
+        if str(record.get("ticker") or "").upper() in target_tickers
+        and record.get("source_status") == "live_verified"
+    )
     print(json.dumps({
         "master_count": len(master),
         "requested_count": len(targets),
         "fetched_count": fetched_count,
         "cached_count": cached_count,
         "verified_count": verified_count,
+        "target_verified_count": target_verified,
         "unverified_count": payload["unverified_count"],
         "error_count": len(errors),
         "scope": payload["scope"],
@@ -257,7 +268,7 @@ def main():
         "sample": [x for x in payload_records if x.get("source_status") == "live_verified"][:3],
         "errors": errors[:5],
     }, ensure_ascii=False, indent=2))
-    return 0 if len(payload_records) > 0 and not errors and verified_count == len(targets) else 1
+    return 0 if not errors and target_verified == len(targets) else 1
 
 
 if __name__ == "__main__":
