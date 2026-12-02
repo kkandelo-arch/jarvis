@@ -82,3 +82,9 @@ PR #13은 Draft로 유지하고 명시적 승인 전 병합·배포하지 않는
 - 이전 보고의 '6개 전부 통과'는 오보고로 정정한다. run 46883996743(기업 단위 신호 테스트) 및 46883996748(KRX 현행 ETF 마스터 실서버 검증)만 실제 job 실행 후 success였다.
 - run 46883996314(UI), 46883996319(데이터 파이프라인), 46883996567(투자판정), 46883996771(위험점수)은 job 0건으로 테스트 실행 증거가 없다(기존 기록상 action_required).
 - 이 과거 6개 결과는 최신 PR head의 CI 상태와 별개다. 최신 head의 workflow run/job을 따로 확인한다.
+## 2026-12-03 추가 기능 정합성 수정
+
+- 발견: ETF 사전분류 데이터는 간소화됐으나 etf_discovery.py가 과거 법령 전수심사 스키마를 강제해 현재 유니버스를 거부할 수 있었다.
+- 수정: 발굴 엔진 검증을 simplified_screen_ready 스키마로 교체하고, build_dc_etf_pre_screen.py가 data/dc_etf_pre_screen.json과 data/dc_etf_universe.json을 함께 갱신하도록 했다.
+- 회귀테스트를 새 기준으로 교체·추가했다. 로컬 schema fixture 확인은 통과했으나 저장소 전체 테스트 및 GitHub Actions CI는 미확인이다.
+- 다음 완료 기준: 최신 CI의 유니버스 테스트 통과, 일일 파이프라인 실행 후 1,045개 ETF가 실제 발굴 엔진에 로드되는지 확인.
