@@ -50,8 +50,9 @@ class DcEtfPreScreenTests(unittest.TestCase):
         self.assertEqual(result["review_required_count"], 2)
         self.assertEqual(result["eligibility_confirmed_count"], 0)
         self.assertTrue(all(x["eligibility_status"] == "review_required" for x in result["records"]))
-        self.assertIn("leverage_multiple_over_one", result["records"][1]["review_flags"])
-        self.assertIn("otc_derivative_explicit_reference", result["records"][1]["review_flags"])
+        leveraged = next(x for x in result["records"] if x["ticker"] == "0000D0")
+        self.assertIn("leverage_multiple_over_one", leveraged["review_flags"])
+        self.assertIn("otc_derivative_explicit_reference", leveraged["review_flags"])
 
     def test_rejects_isin_mismatch(self):
         self.details["records"][0]["isin"] = "KR7000000000"
