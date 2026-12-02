@@ -9,19 +9,18 @@ import requests
 
 from krx_web_session import create_krx_authenticated_session
 
-BASE = "https://data.krx.co.kr"
-JSON_URL = BASE + "/comm/bldAttendant/getJsonData.cmd"
-SCREEN_URL = BASE + "/contents/MDC/MDI/outerLoader/index.cmd?screenId=MDCSTAT023"
+JSON_URL = "https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd"
+SCREEN_URL = "https://data.krx.co.kr/contents/MDC/MDI/outerLoader/index.cmd?screenId=MDCSTAT023"
 ETF = {"ticker": "069500", "isin": "KR7069500007", "name": "KODEX 200"}
+OUT = Path("artifacts/krx_etf_investor_flow_sample.json")
 
 
 def extract_rows(payload):
-    """KRX JSON의 행 배열을 찾아 원본 구조를 보존한다."""
     if isinstance(payload, list):
         return payload
     if not isinstance(payload, dict):
         return None
-    for key, value in payload.items():
+    for value in payload.values():
         if isinstance(value, list) and (not value or isinstance(value[0], dict)):
             return value
     return None
@@ -43,18 +42,18 @@ def fetch_json(session, bld, params):
         payload = response.json()
     except ValueError as exc:
         raise RuntimeError(
-            f"{bld}: non-JSON response ({response.status_code}), "
-            f"content-type={response.headers.get('content-type')}"
+            f"{bld}: non-JSON response, content-type={response.headers.get('content-type')}"
         ) from exc
-    if isinstance(payload, dict) and (
-        payload.get("_error_code") or payload.get("error") or payload.get("message")
-        and not extract_rows(payload)
-    ):
-        raise RuntimeError(f"{bld}: KRX API error response: {str(payload)[:500]}")
-    rows = extract_rows(payload)
-    if rows is None:
-        raise RuntimeError(f"{bld}: no row array found; keys={list(payload) if isinstance(payload, dict) else type(payload).__name__}")
-    return {"http_status": response.status_code, "payload": payload, "rows": rows}
+    return {
+        "http_status": response.status_code,
+        "payload": payload,
+        "rows": extract_rows(payload),
+    }
+
+
+def save_report(report):
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def main():
@@ -71,13 +70,11 @@ def main():
         "isin": ETF["isin"],
         "product": ETF["name"],
         "period": {"start": start, "end": end},
-        "definitions_from_screen": {
-            "trade_volume": "매도/매수/순매수 거래량",
-            "trade_value": "매도/매수/순매수 거래대금",
+        "screen_fields": {
+            "trade_metrics": ["거래량 매도/매수/순매수", "거래대금 매도/매수/순매수"],
             "investor_groups": ["기관 합계", "기타법인", "개인", "외국인 합계",
                 "금융투자", "보험", "투신", "사모", "은행", "기타금융",
                 "연기금 등", "외국인", "기타외국인", "전체"],
-            "daily_trend_parameters": {"askBid": "1=매도, 2=매수, 3=순매수", "trdVolVal": "1=거래량, 2=거래대금"},
         },
         "queries": {},
     }
@@ -88,38 +85,66 @@ def main():
         "isuCd": ETF["isin"], "isuCd2": ETF["ticker"],
         "strtDd": start, "endDd": end,
     }
-    daily_params = {
-        "isuCd": ETF["isin"], "strtDd": start, "endDd": end,
-        "askBid": "3", "trdVolVal": "2",
+    aggregate = fetch_json(
+        session, "dbms/MDC/STAT/standard/MDCSTAT02301", aggregate_params
+    )
+    aggregate_rows = aggregate["rows"] or []
+    report["queries"]["period_aggregate"] = {
+        "bld": "MDCSTAT02301",
+        "request_params": aggregate_params,
+        "http_status": aggregate["http_status"],
+        "row_count": len(aggregate_rows),
+        "row_keys": sorted({k for row in aggregate_rows if isinstance(row, dict) for k in row}),
+        "sample_rows": aggregate_rows[:3],
+        "raw_payload": aggregate["payload"],
     }
-    for label, bld, params in [
-        ("period_aggregate", "dbms/MDC/STAT/standard/MDCSTAT02301", aggregate_params),
-        ("daily_net_buy_value", "dbms/MDC/STAT/standard/MDCSTAT02303", daily_params),
-    ]:
-        result = fetch_json(session, bld, params)
-        rows = result["rows"]
+    save_report(report)
+
+    daily_bld = "dbms/MDC/STAT/standard/MDCSTAT02303"
+    daily_base = {"isuCd": ETF["isin"], "strtDd": start, "endDd": end}
+    variants = [
+        ("daily_default", daily_base),
+        ("daily_with_short_code", {**daily_base, "isuCd2": ETF["ticker"]}),
+    ]
+    daily_success = None
+    for label, params in variants:
+        result = fetch_json(session, daily_bld, params)
+        rows = result["rows"] or []
         report["queries"][label] = {
-            "bld": bld, "request_params": params,
+            "bld": "MDCSTAT02303",
+            "request_params": params,
             "http_status": result["http_status"],
             "row_count": len(rows),
-            "row_keys": sorted({key for row in rows if isinstance(row, dict) for key in row}),
+            "row_keys": sorted({k for row in rows if isinstance(row, dict) for k in row}),
             "sample_rows": rows[:3],
             "raw_payload": result["payload"],
         }
-        if not rows:
-            raise RuntimeError(f"{label}: KRX returned an empty result set")
-
-    report["result"] = "success"
-    Path("artifacts").mkdir(exist_ok=True)
-    Path("artifacts/krx_etf_investor_flow_sample.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    print(json.dumps({k: v for k, v in report.items() if k != "queries"}, ensure_ascii=False, indent=2))
-    for name, query in report["queries"].items():
+        save_report(report)
         print(json.dumps({
-            "query": name, "bld": query["bld"], "row_count": query["row_count"],
-            "row_keys": query["row_keys"], "sample_rows": query["sample_rows"],
+            "query": label, "row_count": len(rows),
+            "row_keys": report["queries"][label]["row_keys"],
+            "sample_rows": rows[:2],
+            "raw_payload": result["payload"] if not rows else None,
         }, ensure_ascii=False, indent=2))
+        if rows:
+            daily_success = label
+            break
+
+    report["result"] = (
+        "success" if aggregate_rows and daily_success
+        else "partial_or_failed"
+    )
+    report["daily_success_variant"] = daily_success
+    save_report(report)
+    print(json.dumps({
+        "result": report["result"],
+        "period_aggregate_rows": len(aggregate_rows),
+        "daily_success_variant": daily_success,
+        "artifact": str(OUT),
+    }, ensure_ascii=False, indent=2))
+    if report["result"] != "success":
+        print("::error::KRX returned no usable daily investor-flow rows; raw responses were saved for diagnosis.")
+        return 1
     print("::notice::KRX KODEX 200 investor-flow sample retrieved.")
     return 0
 
