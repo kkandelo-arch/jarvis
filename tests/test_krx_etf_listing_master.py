@@ -1,6 +1,13 @@
 import unittest
 
-from build_krx_etf_listing_master import build_payload, parse_krx_etf_basic_payload
+from build_krx_etf_listing_master import (
+    KRX_BLD,
+    KRX_DATA_URL,
+    KRX_PAGE,
+    build_payload,
+    fetch_krx_etf_basic_info,
+    parse_krx_etf_basic_payload,
+)
 
 
 class TestKrxEtfListingMaster(unittest.TestCase):
@@ -44,6 +51,63 @@ class TestKrxEtfListingMaster(unittest.TestCase):
         payload = self.sample()
         payload["output"].append(dict(payload["output"][0]))
         self.assertEqual(len(parse_krx_etf_basic_payload(payload)), 1)
+
+
+    def test_fetch_bootstraps_krx_session_before_post(self):
+        class Response:
+            status_code = 200
+            text = "{}"
+
+            def raise_for_status(self):
+                return None
+
+            def json(self):
+                return self_payload
+
+        class Session:
+            def __init__(self):
+                self.calls = []
+
+            def get(self, url, **kwargs):
+                self.calls.append(("GET", url, kwargs))
+                return Response()
+
+            def post(self, url, **kwargs):
+                self.calls.append(("POST", url, kwargs))
+                return Response()
+
+        self_payload = self.sample()
+        session = Session()
+        rows = fetch_krx_etf_basic_info(session=session)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(session.calls[0][0], "GET")
+        self.assertEqual(session.calls[0][1], KRX_PAGE)
+        self.assertEqual(session.calls[1][0], "POST")
+        self.assertEqual(session.calls[1][1], KRX_DATA_URL)
+        self.assertEqual(session.calls[1][2]["data"]["bld"], KRX_BLD)
+
+    def test_fetch_reports_krx_logout_response_after_bootstrap(self):
+        class Response:
+            def __init__(self, status_code, text):
+                self.status_code = status_code
+                self.text = text
+
+            def raise_for_status(self):
+                if self.status_code >= 400:
+                    raise RuntimeError("HTTP error")
+
+            def json(self):
+                return {}
+
+        class Session:
+            def get(self, url, **kwargs):
+                return Response(200, "OK")
+
+            def post(self, url, **kwargs):
+                return Response(400, "LOGOUT")
+
+        with self.assertRaisesRegex(RuntimeError, "LOGOUT after session bootstrap"):
+            fetch_krx_etf_basic_info(session=Session())
 
     def test_payload_does_not_claim_delisted_history_or_dc_eligibility(self):
         payload = build_payload(parse_krx_etf_basic_payload(self.sample()), "2026-12-02T00:00:00+00:00")
