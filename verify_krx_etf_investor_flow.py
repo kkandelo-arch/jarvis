@@ -101,7 +101,12 @@ def main():
     save_report(report)
 
     daily_bld = "dbms/MDC/STAT/standard/MDCSTAT02303"
-    daily_base = {"isuCd": ETF["isin"], "strtDd": start, "endDd": end}
+    # MDCSTAT02302/02303 daily-trend calls require inqTpCd=2; without it KRX may return an empty output array.
+    # askBid=3 is net buying; trdVolVal=2 is trading value (1 would be volume).
+    daily_base = {
+        "isuCd": ETF["isin"], "strtDd": start, "endDd": end,
+        "inqTpCd": "2", "askBid": "3", "trdVolVal": "2",
+    }
     variants = [
         ("daily_default", daily_base),
         ("daily_with_short_code", {**daily_base, "isuCd2": ETF["ticker"]}),
