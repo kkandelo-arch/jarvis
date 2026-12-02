@@ -607,7 +607,7 @@ async function loadDashboard() {
       <p class="card-title">KRX ETF 종목목록 범위</p>
       <div class="component-row"><span class="component-label">전종목 기본정보 자동수집</span><span class="component-value">${listingStateLabel}</span></div>
       <div class="component-row"><span class="component-label">기본정보 종목 수</span><span class="component-value">${listingCount === null ? "자료 없음" : listingCount + "개"}</span></div>
-      <div class="component-row"><span class="component-label">수집 시각</span><span class="component-value">${listingCollected || "자료 없음"}</span></div>
+      <div class="component-row"><span class="component-label">수집일</span><span class="component-value">${listingCollected || "자료 없음"}</span></div>
       <div class="item-reason">KRX 전종목 기본정보는 별도 자동 수집 파일을 기준으로 표시합니다. 검색용 기존 1,191개 목록은 일별매매정보 응답이므로 전체 상장 모집단으로 사용하지 않습니다. 상장폐지 이력은 별도 확인 전까지 미확정이며, DC 적격 ETF 수와도 구분합니다.</div>
     </div>`;
     html += `<div id="dataStatus" class="freshness ${stale ? 'stale' : ''}">
