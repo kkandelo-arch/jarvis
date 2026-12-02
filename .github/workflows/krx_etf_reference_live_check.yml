@@ -92,12 +92,18 @@ jobs:
         run: |
           git config user.name "jarvis-data-bot"
           git config user.email "actions@github.com"
+          cp data/krx_etf_listing_master.json /tmp/krx_etf_listing_master.json
+          cp data/krx_etf_product_details.json /tmp/krx_etf_product_details.json
+          cp data/dc_etf_pre_screen.json /tmp/dc_etf_pre_screen.json
+          git fetch origin "$TARGET_BRANCH"
+          git reset --hard "origin/$TARGET_BRANCH"
+          cp /tmp/krx_etf_listing_master.json data/krx_etf_listing_master.json
+          cp /tmp/krx_etf_product_details.json data/krx_etf_product_details.json
+          cp /tmp/dc_etf_pre_screen.json data/dc_etf_pre_screen.json
           git add data/krx_etf_listing_master.json data/krx_etf_product_details.json data/dc_etf_pre_screen.json
           if git diff --cached --quiet; then
             echo "상품자료 변경 없음"
             exit 0
           fi
           git commit -m "Add verified KRX ETF product details and DC pre-screen"
-          git fetch origin "$TARGET_BRANCH"
-          git rebase "origin/$TARGET_BRANCH"
           git push origin "HEAD:$TARGET_BRANCH"
