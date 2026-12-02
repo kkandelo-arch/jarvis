@@ -121,13 +121,16 @@ def validate_universe_payload(payload):
         inverse_from_multiplier = multiplier < 0
         if is_inverse != inverse_from_multiplier:
             return []
-        if threshold == 100 and not (
+        synthetic_exception = (
             item.get("listing_status") == "listed"
             and multiplier == 1
             and not is_inverse
             and otc_important
             and item.get("derivative_underlying_type") == "securities"
-        ):
+        )
+        if threshold != (100 if synthetic_exception else 40):
+            return []
+        if otc_important and item.get("derivative_exposure_type") not in {"otc", "mixed"}:
             return []
         if status == "eligible" and (
             multiplier > 1 or multiplier < 0 or is_inverse or ratio > threshold
