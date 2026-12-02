@@ -114,7 +114,7 @@ def main():
         for detail_type in ("G001", "G002"):
             found = fetch_fund_disclosures(api_key, issuer["corp_code"], detail_type)
             report[f"{detail_type}_count"] = len(found)
-            rows.extend(found)
+            rows.extend({**row, "detail_type": detail_type} for row in found)
         token = normalize_name(SAMPLE_ETF_NAME)
         matches = [
             {
@@ -123,7 +123,7 @@ def main():
                 "rcept_dt": row.get("rcept_dt"),
                 "corp_name": row.get("corp_name"),
                 "flr_nm": row.get("flr_nm"),
-                "detail_type": "G001" if "신탁형" in str(row.get("report_nm")) else "G002",
+                "detail_type": row.get("detail_type"),
                 "document_url": f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={row.get('rcept_no')}",
             }
             for row in rows
