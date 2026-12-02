@@ -175,7 +175,7 @@ def load_json(path):
 def load_hanaro_targets(master_path, details_path, tickers=None):
     master = load_json(master_path)
     details = load_json(details_path)
-    master_rows = master.get("records") or []
+    master_rows = master.get("records") or master.get("etfs") or []
     detail_rows = details.get("records") or []
     if details.get("scope") != "full_current_krx_etf_population" or details.get("verified_count") != len(master_rows):
         raise ValueError("Full, verified KRX product detail population is required")
