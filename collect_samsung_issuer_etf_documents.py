@@ -217,6 +217,9 @@ def main():
             "table_count": html.lower().count("<table"),
             "row_count": html.lower().count("<tr"),
             "anchor_count": html.lower().count("<a "),
+            "script_srcs": re.findall(r'<script[^>]+src=["\\\']([^"\\\']+)', html, flags=re.I)[:40],
+            "form_actions": re.findall(r'<form[^>]+action=["\\\']([^"\\\']+)', html, flags=re.I)[:20],
+            "interesting_script_fragments": [norm_text(x)[:1200] for x in re.findall(r'<script[^>]*>(.*?)</script>', html, flags=re.I | re.S) if any(k in x.casefold() for k in ("pdf", "library", "etf", "document"))][:10],
         })
     # Merge with existing issuer index; keep unrelated verified records.
     output = Path(args.output)
