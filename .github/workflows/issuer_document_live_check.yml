@@ -1,0 +1,68 @@
+name: Issuer official ETF document link verification
+
+on:
+  push:
+    branches:
+      - "feat/**"
+    paths:
+      - "collect_issuer_etf_documents.py"
+      - "tests/test_collect_issuer_etf_documents.py"
+      - "data/krx_etf_product_details.json"
+      - ".github/workflows/issuer_document_live_check.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "collect_issuer_etf_documents.py"
+      - "tests/test_collect_issuer_etf_documents.py"
+      - "data/krx_etf_product_details.json"
+      - ".github/workflows/issuer_document_live_check.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  hanaro-document-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install HTTP dependency
+        run: python -m pip install requests
+      - name: Check verified KRX product snapshot availability
+        id: snapshot
+        run: |
+          if [ -s data/krx_etf_product_details.json ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "KRX product snapshot is not published yet; live issuer check is skipped."
+          fi
+      - name: NH-Amundi HANARO 200 official document link check
+        if: steps.snapshot.outputs.available == 'true'
+        run: python collect_issuer_etf_documents.py --tickers 293180
+      - name: Store official document index artifact
+        if: always() && steps.snapshot.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: issuer-etf-documents-hanaro-${{ github.run_number }}
+          path: data/issuer_etf_documents.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Publish verified document index to working branch
+        if: success() && steps.snapshot.outputs.available == 'true' && (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+        env:
+          TARGET_BRANCH: ${{ github.event_name == 'push' && github.ref_name || github.head_ref }}
+        run: |
+          git config user.name "jarvis-data-bot"
+          git config user.email "actions@github.com"
+          git add data/issuer_etf_documents.json
+          if git diff --cached --quiet; then
+            echo "No issuer document index changes."
+            exit 0
+          fi
+          git commit -m "Add verified NH-Amundi ETF document links"
+          git fetch origin "$TARGET_BRANCH"
+          git rebase "origin/$TARGET_BRANCH"
+          git push origin "HEAD:$TARGET_BRANCH"
