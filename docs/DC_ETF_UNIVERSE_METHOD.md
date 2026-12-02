@@ -119,7 +119,7 @@ Jarvis의 분석 대상은 **DC형 퇴직연금에서 거래 가능한 국내 �
 - 리츠 ETF의 투자점수화 또는 매도 신호화
 
 
-## 8. ETF별 공식 상품자료 연결 원천 및 현재 검증 경계
+## 10. ETF별 공식 상품자료 연결 원천 및 현재 검증 경계
 
 ### 1차 상품구조 원천: KRX KIND ETF 상품 상세
 - 상품 상세 URL 형식: `https://kind.krx.co.kr/disclosure/etfisudetail.do?isuCd={ISIN}&menuIndex=0&method=searchEftIsuDetail`
@@ -135,10 +135,11 @@ Jarvis의 분석 대상은 **DC형 퇴직연금에서 거래 가능한 국내 �
 
 ### OpenDART의 역할
 - OpenDART `corpCode.xml`과 `list.json`의 G001/G002 공시목록은 운용사 법인 식별과 공시·변경 이력 보조 원천으로 유지한다.
-- 2026-12-02 KODEX 200 표본 실서버 조회에서 운용사 법인코드 조회 및 공시목록 조회는 성공했으나, 최신 후보 원문 10건은 ZIP 원문으로 확인되지 않았고 KODEX 200 상품명·종목코드 매칭은 0건이었다. 이 표본 결과를 전 ETF에 일반화하지 않으며, DART 원문이 없는 경우 KRX KIND 및 운용사 공식 상품문서로 연결한다.
+- 2026-12-02 KODEX 200 표본 실서버 조회에서 운용사 법인코드 조회 및 공시목록 조회는 성공했으나, 최신 후보 원문 10건은 `status=014`(파일이 존재하지 않습니다)를 반환했고 KODEX 200 상품명·종목코드 매칭은 0건이었다. 이 표본 결과를 전 ETF에 일반화하지 않으며, DART 원문이 없는 경우 KRX KIND 및 운용사 공식 상품문서로 연결한다.
 
 ### 현재 구현 상태
 - `collect_krx_etf_product_details.py`: KRX KIND 상품 상세 자동수집기 추가.
 - `tests/test_krx_etf_product_details.py`: HTML 필드 파싱·추적배수·종목코드/ISIN 일치 검증 테스트 추가.
-- KODEX 200 실서버 1종목 검증은 GitHub Actions에서 실행하도록 연결했다. 표본 검증 결과 확인 전에는 1,194개 전수 수집을 실행하지 않는다.
+- KODEX 200(069500 / KR7069500007) 표본은 GitHub Actions run `46816117910`에서 실서버 조회 1/1 성공, 오류 0건으로 확인했다. 상품명·종목코드·ISIN·펀드형태·기초지수·추적배수·운용사·총보수가 파싱되었다.
+- 1,194개 전수 수집은 GitHub Actions run `46816469003`에서 실행 중이며, 결과 JSON을 artifact로 보관한다. 전수 완료 수와 오류 수가 확인되기 전에는 1,194개 연결 완료로 표시하지 않는다.
 - 상품자료 연결 완료 수와 DC 적격성 확정 수는 별도 집계한다. 현재 DC 유니버스 상태는 `unconfirmed` 유지.
