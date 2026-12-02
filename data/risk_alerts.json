@@ -1,7 +1,7 @@
 {
-  "timestamp": "2026-12-01T14:05:36.025780+00:00",
+  "timestamp": "2026-12-02T19:57:31.985346+00:00",
   "checked_count": 32,
-  "alert_count": 3,
+  "alert_count": 5,
   "alerts": [
     {
       "ticker": "0183J0",
@@ -9,8 +9,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정상",
-      "change_pct": 2.69,
-      "message": "TIGER 미국우주테크 1일 급등 2.69%"
+      "change_pct": 0.0,
+      "message": "TIGER 미국우주테크 1일 보합 0.0%"
     },
     {
       "ticker": "0218J0",
@@ -18,17 +18,35 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정상",
-      "change_pct": 0.34,
-      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급등 0.34%"
+      "change_pct": -0.28,
+      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급락 0.28%"
     },
     {
       "ticker": "487240",
       "name": "KODEX AI전력핵심설비",
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
+      "level": "경고",
+      "change_pct": 7.12,
+      "message": "KODEX AI전력핵심설비 1일 급등 7.12%"
+    },
+    {
+      "ticker": "0117V0",
+      "name": "TIGER 코리아AI전력기기TOP3플러스",
+      "origin": "기본(거래대금상위)",
+      "type": "가격변동",
+      "level": "주의",
+      "change_pct": 6.31,
+      "message": "TIGER 코리아AI전력기기TOP3플러스 1일 급등 6.31%"
+    },
+    {
+      "ticker": "395270",
+      "name": "HANARO Fn K-반도체",
+      "origin": "기본(거래대금상위)",
+      "type": "가격변동",
       "level": "정보",
-      "change_pct": 4.86,
-      "message": "KODEX AI전력핵심설비 1일 급등 4.86%"
+      "change_pct": 3.24,
+      "message": "HANARO Fn K-반도체 1일 급등 3.24%"
     }
   ]
 }
