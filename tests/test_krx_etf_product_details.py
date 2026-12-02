@@ -12,10 +12,9 @@ SAMPLE_HTML = """
 <tr><th>기초지수명</th><td>코스피 200</td><th>추적배수</th><td>일반 (1)</td></tr>
 <tr><th>자산운용사</th><td>삼성자산운용(주)</td><th>총보수(%)</th><td>0.15</td></tr>
 <tr><th>과세유형</th><td>비과세</td><th>홈페이지</th><td>http://www.kodex.com</td></tr>
+<tr><th>기본 정보</th><td>1좌당 순자산가치의 변동률을 KOSPI200과 유사하도록 운용합니다.</td></tr>
+<tr><th>투자유의사항</th><td>거래 및 투자 위험을 확인합니다.</td></tr>
 </table>
-<div>기본 정보</div>
-<p>1좌당 순자산가치의 변동률을 KOSPI200과 유사하도록 운용합니다.</p>
-<div>투자유의사항</div>
 """
 
 
@@ -42,6 +41,7 @@ class KRXETFProductDetailTests(unittest.TestCase):
         self.assertEqual(result["underlying_index"], "코스피 200")
         self.assertEqual(result["tracking_multiple"], 1.0)
         self.assertEqual(result["issuer"], "삼성자산운용(주)")
+        self.assertIn("KOSPI200", result["product_description"])
 
     def test_fetch_requires_exact_ticker_and_isin_identity(self):
         session = FakeSession()
