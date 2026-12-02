@@ -12,7 +12,7 @@ import requests
 
 KRX_DATA_URL = "https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd"
 KRX_BLD = "dbms/MDC/STAT/standard/MDCSTAT04601"
-KRX_PAGE = "https://data.krx.co.kr/contents/MDC/MDI/mdiLoader/index.cmd?menuId=MDC0201020201"
+KRX_PAGE = "https://data.krx.co.kr/?scrnId=02080511"
 REQUIRED_FIELDS = {"ISU_CD", "ISU_SRT_CD", "ISU_NM", "LIST_DD"}
 OUTPUT_PATH = Path("data/krx_etf_listing_master.json")
 
