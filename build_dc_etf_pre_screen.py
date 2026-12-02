@@ -41,7 +41,7 @@ def classify_product(detail):
 
     # Explicit tracking multiple takes precedence over descriptive keywords.
     if ((isinstance(multiple, (int, float)) and not isinstance(multiple, bool) and multiple > 1)
-            or re.search(r"레버리지|(?:^|\\s)[2-3]\\s*[xX배]|[2-3]배", identity, re.I)):
+            or re.search(r"레버리지|(?:^|\s)[2-3]\s*[xX배]|[2-3]배", identity, re.I)):
         return "excluded_leverage", "레버리지 배율 또는 상품명·기초지수 확인"
     if ((isinstance(multiple, (int, float)) and not isinstance(multiple, bool) and multiple < 0)
             or re.search(r"인버스|inverse|곱버스", identity, re.I)):
