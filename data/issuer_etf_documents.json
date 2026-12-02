@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "Official ETF issuer document index",
-  "source_checked_at": "2026-12-02T08:10:21.668334+00:00",
+  "source_checked_at": "2026-12-02T08:14:10.070365+00:00",
   "scope": "issuer_subset",
   "requested_count": 2,
   "found_count": 2,
@@ -14,7 +14,7 @@
       "issuer": "엔에이치아문디자산운용(주)",
       "source": "NH-Amundi HANARO ETF 공식 자료실",
       "source_page": "https://www.hanaroetf.com/fund/etf-data-board",
-      "source_checked_at": "2026-12-02T08:10:02.201327+00:00",
+      "source_checked_at": "2026-12-02T08:13:56.440180+00:00",
       "identity_match": true,
       "documents": [
         {
@@ -22,21 +22,21 @@
           "url": "https://www.hanaroetf.com/_upload/public/fund-new/FF68A9D0A7E949BB/4IFYLI9QSDHRE5U.pdf",
           "label": "투자설명서 집합투자규약 파일받기",
           "source_page": "https://www.hanaroetf.com/fund/etf-data-board",
-          "source_checked_at": "2026-12-02T08:10:02.201327+00:00"
+          "source_checked_at": "2026-12-02T08:13:56.440180+00:00"
         },
         {
           "document_type": "simplified_prospectus",
           "url": "https://www.hanaroetf.com/_upload/public/fund-new/FF68A9D0A7E949BB/ZM9R9W16OW6VF5O.pdf",
           "label": "간이투자설명서 간이투자설명서 파일받기",
           "source_page": "https://www.hanaroetf.com/fund/etf-data-board",
-          "source_checked_at": "2026-12-02T08:10:02.201327+00:00"
+          "source_checked_at": "2026-12-02T08:13:56.440180+00:00"
         },
         {
           "document_type": "trust_agreement",
           "url": "https://www.hanaroetf.com/_upload/public/fund-new/FF68A9D0A7E949BB/VNVET9HWQ102KU8Z.pdf",
           "label": "집합투자규약 집합투자규약 파일받기",
           "source_page": "https://www.hanaroetf.com/fund/etf-data-board",
-          "source_checked_at": "2026-12-02T08:10:02.201327+00:00"
+          "source_checked_at": "2026-12-02T08:13:56.440180+00:00"
         }
       ],
       "missing_document_types": [],
@@ -51,7 +51,7 @@
       "issuer": "삼성자산운용(주)",
       "source": "삼성자산운용 KODEX ETF 공식 상품페이지",
       "source_page": "https://www.samsungfund.com/etf/product/view.do?id=2ETF01",
-      "source_checked_at": "2026-12-02T08:10:21.668334+00:00",
+      "source_checked_at": "2026-12-02T08:14:10.070365+00:00",
       "identity_match": true,
       "documents": [
         {
@@ -59,21 +59,21 @@
           "url": "https://www.samsungfund.com/upload/agreement/2ETF01-B.pdf",
           "label": "집합투자규약",
           "source_page": "https://www.samsungfund.com/etf/product/view.do?id=2ETF01",
-          "source_checked_at": "2026-12-02T08:10:21.668334+00:00"
+          "source_checked_at": "2026-12-02T08:14:10.070365+00:00"
         },
         {
           "document_type": "prospectus",
           "url": "https://www.samsungfund.com/upload/invest/2ETF01-A.pdf",
           "label": "투자설명서",
           "source_page": "https://www.samsungfund.com/etf/product/view.do?id=2ETF01",
-          "source_checked_at": "2026-12-02T08:10:21.668334+00:00"
+          "source_checked_at": "2026-12-02T08:14:10.070365+00:00"
         },
         {
           "document_type": "simplified_prospectus",
           "url": "https://www.samsungfund.com/upload/core/2ETF01-Aa.pdf",
           "label": "간이투자설명서",
           "source_page": "https://www.samsungfund.com/etf/product/view.do?id=2ETF01",
-          "source_checked_at": "2026-12-02T08:10:21.668334+00:00"
+          "source_checked_at": "2026-12-02T08:14:10.070365+00:00"
         }
       ],
       "missing_document_types": [],
