@@ -104,7 +104,7 @@
 
 ### 실시 사항
 
-- `daily_data_pipeline.py`에서 KRX Open API 키 확인을 기준정보 수집 앞단에서 제거하고, 두 기준정보 collector 실행 뒤 ETF 일별매매정보 단계 직전에 이동했다.
+- `daily_data_pipeline.py`에서 KRX Open API 키 확인을 기준정보 수집 앞단에서 제거하고, 두 기준정보 collector 실행 뒤 ETF 일별매매정보 단계 직전에 이동했다. 파이프라인 버전을 `1.4`로 갱신했다.
 - `.github/workflows/daily_data_pipeline.yml`의 파이프라인 실패 저장 목록에 `data/krx_etf_listing_master.json`, `data/krx_etf_finder_current.json`을 추가했다.
 - `tests/test_daily_data_pipeline.py`에 기준정보 collector가 API 키 검사보다 먼저 실행되는지, 일별 파이프라인 실패 시에도 기준정보 파일을 저장하는지 확인하는 회귀검사를 추가했다.
 
@@ -114,3 +114,5 @@
 - 로그에서 새 Finder 테스트 5개, 기본정보 수집 테스트 6개, 파이프라인 교차검증 테스트 5개, 파이프라인 테스트 7개가 각각 `OK`로 끝난 것을 확인했다. Python 모듈 컴파일 단계도 성공했다.
 - 커밋 `27d58d83ca441b1148d205619eab908ac688dff3`의 UI 검증 실행 `46779935569` 성공.
 - 위 테스트는 mock 기반 자동검사다. 실제 KRX 웹 응답 및 일일 운영 수집 성공을 의미하지 않는다.
+
+- 앱 버전 `2026-12-02-18`과 파이프라인 버전 `1.4`를 반영했다. 파이프라인 버전 변경 이후 최신 workflow 재실행은 확인 대기다.
