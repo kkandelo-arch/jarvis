@@ -887,3 +887,9 @@
 - etf_discovery.py도 성공 결과 상태를 simplified_screen_ready 및 market_wide_current_krx_etf_population으로 표기하도록 정정했다. 직접 실행 시에도 data/krx_etf_listing_master.json의 기준일을 읽어 오래된 유니버스 스냅샷을 거부한다.
 - readiness 검사와 stale snapshot 거부 회귀테스트를 추가했다. 주요 커밋: daily_data_pipeline.py b30f9caa8fad76ffb4fd8c1f548dcb4f603bfc3a 및 5c4837a07ac5f8eec3faadae0f1a28c6753dce6d; etf_discovery.py 07b0b76ecd736e6f8a86af6db6271dbf1e57dc89, 18a67ee9a9803caf404ea91b8ad9ee26ef96b0f4, c3e64005fb8248f1103e216e3abe4fe8f6ec5091, e20aebfcfd3d88be516046ba876bc548e15e121f; tests 870f650e661893aca21f6692d077bebd01ff54b5, 97c2365ffa19ac5aa57576b255aa651658669eaf, 692a1e91f6d54133ae387ae5444d5ff0aa9b2261.
 - 저장소 전체 unittest, 최신 Actions 실행, 실제 일일 파이프라인의 1,045개 로딩은 아직 미검증이다. 최신 head CI 로그를 확보한 뒤에만 완료 처리한다.
+### 상태표시·자가검증의 구형 confirmed 조건 정정
+- system_health.py가 ETF 발굴 결과의 universe_status=confirmed만 준비 완료로 인식하던 조건을 simplified_screen_ready로 변경했다. 아직 준비되지 않은 경우는 시장 데이터 노후화가 아닌 '분석 유니버스 확인 필요'로 표시한다.
+- docs/index.html의 데이터 상태 카드에서 '공식 DC 공통 유니버스/확정 종목 수' 표현을 제거하고 'Jarvis 분석 유니버스/분석대상 종목 수'로 변경했다. 준비 상태는 simplified_screen_ready만 인정하고, 법률상 적격성 인증이나 증권사별 주문가능 보증이 아니라는 universe_note를 우선 표시한다.
+- 현재 data/etf_discovery.json은 구형 실행 결과이므로 status=unconfirmed 및 universe_count=0을 유지하고, scope와 note만 현행 기준 및 재실행 대기 상태로 정정했다. 성공 데이터로 위장하지 않는다.
+- 변경 커밋: system_health.py 55998c033cd09119971f9bb1981d96444a3079d9 및 91ed187944371f40152ceebfdbc828522eaf1e51; tests/test_system_health_freshness.py c6976e9adb1ce7ed8d05bb92164774137dd0656c; etf_discovery.py ac773585d217c04b473ab7bb605f0c86f2928024; docs/index.html 8e306cc6c9488291c3d9a8ffa23ba313e7bb4ddf; data/etf_discovery.json b7f70207d32ef0bfc4e6b3346af8360f704cb8d7.
+- UI·자가검증·일일 파이프라인의 실제 Actions 실행은 최신 head에서 아직 확인되지 않았다.
