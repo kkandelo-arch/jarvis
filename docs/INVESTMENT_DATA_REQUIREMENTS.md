@@ -631,3 +631,11 @@ ETF별로 최소한 다음 상태를 기록하고, 이 매트릭스가 보완 �
 - 이번 확인은 공식 화면의 제공 항목 확인까지다. 실제 ETF 표본 조회, CSV/XLSX 다운로드, 파일 헤더·단위·기간 제한, 자동수집 허용조건은 아직 검증하지 않았다. 따라서 수집기·스크래퍼·임의 API 호출은 구현하지 않는다.
 - 다음 단위 작업은 ETF 1종 표본의 공식 화면 조회 및 사용 가능한 다운로드 파일 확보다. 실제 파일과 이용조건이 확인되면 그때 importer 스키마와 자동화 가능 여부를 결정한다. 데이터가 확보되기 전까지 ETF 투자자별 수급은 '자료 미확보'로 유지한다.
 - 확인 URL: https://data.krx.co.kr/contents/MDC/MDI/outerLoader/index.cmd?screenId=MDCSTAT023 ; https://data.krx.co.kr/contents/MDC/DATA/datasale/index.cmd?prodType=EP&viewNm=dataProdList
+
+
+### 2026-12-03 DART 기업고유번호 갱신 실패 원인 확인
+- GitHub Actions 실행 `46921312089` (워크플로: DC 자비스 DART 기업고유번호 갱신, 커밋 `9824b303dad41ffe9147563c12a3724fceccb8ff`)의 Job 로그를 직접 확인했다.
+- Python 3.11 설정과 `pip install -r requirements.txt`는 성공했고, `DART_API_KEY` 환경변수도 Actions에 전달된 상태였다(비밀값은 로그에서 마스킹됨).
+- 실패 단계는 `python build_dart_corp_map.py`의 DART `corpCode.xml` 요청 후 ZIP 해제 단계다. DART 응답은 175 bytes, `application/xml`이었고 XML 응답코드 `800`, 메시지는 시스템 점검으로 인한 서비스 중지였다. 따라서 API 키 누락이나 ZIP 라이브러리 설치 문제가 아니라 DART 원격 서비스의 일시 중단 응답을 ZIP으로 처리한 것이 직접 원인이다.
+- `zipfile.BadZipFile`은 비정상 응답을 구분하지 못해 노출된 2차 예외다. 원격 서비스가 복구되기 전 반복 재시도하거나 빈 매핑 파일을 생성하지 않는다. 기존 `data/dart_corp_map.json`을 덮어쓰지 않고, DART 서비스 복구 후 동일 워크플로를 재실행해 정상 ZIP 응답 및 매핑 건수를 검증한다.
+- 이번 실행은 DART 원격 서비스 중단으로 인한 실서버 수집 실패로 분류한다. 코드 단위 테스트 실패로 기록하지 않는다. Node.js 20 관련 경고는 이번 실패의 원인이 아니다.
