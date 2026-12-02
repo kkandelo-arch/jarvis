@@ -7,26 +7,58 @@ import json
 import os
 from datetime import datetime, timedelta, timezone
 
+import requests
+
 from krx_openapi import fetch_etf_daily_trade
 from etf_brand import enrich_etf_master, summarize_brands
 
 
-def find_recent_trading_date():
-    for offset in range(7):
-        candidate = (datetime.now() - timedelta(days=offset)).strftime("%Y%m%d")
+LOOKBACK_CALENDAR_DAYS = 7
+CONNECT_TIMEOUT_SECONDS = 10
+READ_TIMEOUT_SECONDS = 45
+MAX_CONSECUTIVE_READ_TIMEOUTS = 2
+
+
+def find_recent_trading_date(api_fetcher=None, session=None, now=None):
+    """Find the latest available trading day with bounded network-failure handling.
+
+    Reuses one HTTP session. A timeout is not interpreted as a holiday or empty
+    trading day. Two consecutive timeouts trip a circuit breaker rather than
+    spending several more minutes repeating a likely endpoint outage.
+    """
+    fetcher = api_fetcher or fetch_etf_daily_trade
+    client = session or requests.Session()
+    current = now or datetime.now()
+    consecutive_timeouts = 0
+
+    for offset in range(LOOKBACK_CALENDAR_DAYS):
+        candidate = (current - timedelta(days=offset)).strftime("%Y%m%d")
         try:
-            frame = fetch_etf_daily_trade(candidate)
-        except RuntimeError as exc:
-            if "KRX_OPEN_API_KEY" in str(exc):
-                raise
-            print(f"[경고] {candidate} KRX API 조회 실패: {exc}")
+            frame = fetcher(
+                candidate,
+                session=client,
+                timeout=(CONNECT_TIMEOUT_SECONDS, READ_TIMEOUT_SECONDS),
+            )
+        except requests.exceptions.Timeout as exc:
+            consecutive_timeouts += 1
+            print(f"[경고] {candidate} KRX API 응답 시간 초과: {exc}")
+            if consecutive_timeouts >= MAX_CONSECUTIVE_READ_TIMEOUTS:
+                print(
+                    "[중단] 연속 응답 시간 초과로 KRX ETF 일별 API 회로차단. "
+                    "휴장일로 오인하지 않고 기존 데이터 보존."
+                )
+                break
             continue
         except Exception as exc:
+            consecutive_timeouts = 0
             print(f"[경고] {candidate} KRX API 조회 실패: {exc}")
             continue
+
+        consecutive_timeouts = 0
         if frame is not None and not frame.empty:
             print(f"[정보] {candidate} 기준 KRX ETF 일별매매정보 응답 {len(frame)}개 확인")
             return candidate, frame
+
     return None, None
 
 
@@ -50,7 +82,7 @@ def build_etf_master_payload(date_used, etfs):
 def main():
     date_used, frame = find_recent_trading_date()
     if frame is None or frame.empty:
-        raise SystemExit("[중단] 최근 7일 내 KRX Open API ETF 일별매매정보 조회 실패. 기존 임시 종목목록은 보존합니다.")
+        raise SystemExit("[중단] KRX ETF 일별매매정보를 확인하지 못했습니다. 기존 임시 종목목록은 보존합니다.")
 
     etfs = []
     for ticker, row in frame.iterrows():
