@@ -228,7 +228,7 @@ def main():
             "product_js_length": len(script_text),
             "product_js_relevant_lines": [norm_text(x)[:1200] for x in script_text.splitlines() if any(k in x.casefold() for k in ("pdf", "library", "document", "etf"))][:80],
             "product_js_endpoint_literals": re.findall(r'["\\\'](/[^"\\\']*(?:api/v1|pdf|download|file|list|search|etf)[^"\\\']*)["\\\']', script_text, flags=re.I)[:200],
-            "product_js_contexts": [script_text[max(0, m.start()-700):m.start()+1800] for m in list(re.finditer(r"api/v1/kodex|download|fileDown|pdf", script_text, flags=re.I))[:20]],
+            "product_js_contexts": [script_text[max(0, m.start()-250):m.start()+900] for m in list(re.finditer(r'/api/v1/[^"\\\' ]+', script_text, flags=re.I))[:120]],
             "form_actions": re.findall(r'<form[^>]+action=["\\\']([^"\\\']+)', html, flags=re.I)[:20],
         })
     # Merge with existing issuer index; keep unrelated verified records.
