@@ -38,5 +38,8 @@ jobs:
           python-version: "3.11"
       - name: KRX 공개 원천 수집 의존성 설치
         run: python -m pip install requests
-      - name: KRX 현행 ETF 전체목록 실수집 및 코드·ISIN 대조
+      - name: KRX 로그인 후 현행 ETF 전체목록 실수집 및 코드·ISIN 대조
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
         run: python verify_krx_etf_reference_sources.py
