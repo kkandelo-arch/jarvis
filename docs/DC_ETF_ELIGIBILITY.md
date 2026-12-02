@@ -215,3 +215,25 @@ KRX Data Marketplace는 ETF 메뉴에 '전종목 기본정보', '개별종목 �
 - 자본시장법 제229조제2호 및 시행령 제240조제3항~제5항: 부동산집합투자기구 50% 초과 기준, 허용 투자방법, 부동산 관련 증권에 부동산투자회사 주식 포함. https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lspttninfSeq=62120
 - 자본시장법 제229조 현행 조문: https://law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1025095833
 - 금융위원회 합성 ETF 퇴직연금 허용 개정 설명: 증권 기초 1:1 합성 ETF 허용, 레버리지·인버스 제외. https://www.fsc.go.kr/po010104/72350
+
+
+## 17. ETF 공식 상품문서 자동 확보 원천
+
+### 1차 원천: OpenDART 펀드공시
+
+- 운용사 고유번호는 OpenDART `corpCode.xml`에서 조회하고 KRX 마스터의 운용사명과 정규화해 매핑한다.
+- 공시검색 `list.json`에서 `pblntf_ty=G`를 사용한다. `pblntf_detail_ty=G001`은 집합투자증권 신탁형, `G002`는 회사형 공시다.
+- 보고서명에서 ETF 종목명·운용사를 대조하고 최종보고서(`last_reprt_at=Y`)의 접수번호·접수일·보고서명·원문 URL을 인덱싱한다.
+- 원문은 `document.xml`로 필요한 시점에만 다운로드한다. 기본 인덱스는 메타데이터만 저장하고, 모든 과거 문서·첨부 PDF를 누적 보관하지 않는다.
+- 표본 검증: 삼성자산운용 KODEX 200(069500). `verify_dart_fund_disclosures.py`의 실조회 결과 확인 후 1,194개 전체 ETF의 운용사별 인덱스 수집으로 확장한다.
+
+공식 가이드:
+- 공시검색 및 펀드공시 G001/G002: https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019001
+- 공시서류 원본파일 `document.xml`: https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019003
+- 기업 고유번호 `corpCode.xml`: https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019018
+
+### 보조 원천
+
+- DART에서 ETF 문서가 확인되지 않으면 운용사 공식 ETF 상품페이지·투자설명서·집합투자규약을 직접 조회한다.
+- 금융투자협회 펀드상품기본정보 API는 ETF 단축코드와 펀드표준코드 연결을 위한 후보이며, 별도 data.go.kr 서비스키가 필요한 보조원천이다. 현재는 키 추가 발급이나 의존성을 만들지 않는다.
+- 증권사별 거래가능목록은 원천·대체·교차검증으로 사용하지 않는다.
