@@ -19,6 +19,22 @@ def record(ticker, *, is_reit=False, fund_type="securities", status="eligible",
            is_inverse=False, otc=False, derivative_type="none",
            derivative_underlying="none", real_estate=False,
            real_estate_method=None, real_estate_conflict=False):
+    if real_estate:
+        conflict_checks = {
+            "issued_by_pension_provider_user_or_affiliated_group": bool(real_estate_conflict),
+            "invested_by_pension_provider_user_or_affiliated_group": False,
+            "invests_in_real_estate_invested_by_pension_provider_user_or_affiliated_group": False,
+            "other_supervisory_conflict_of_interest": False,
+        }
+        conflict_status = "conflict_found" if real_estate_conflict else "clear"
+    else:
+        conflict_checks = {
+            "issued_by_pension_provider_user_or_affiliated_group": None,
+            "invested_by_pension_provider_user_or_affiliated_group": None,
+            "invests_in_real_estate_invested_by_pension_provider_user_or_affiliated_group": None,
+            "other_supervisory_conflict_of_interest": None,
+        }
+        conflict_status = "not_applicable"
     if inclusion is None:
         inclusion = (
             "review_required" if status == "review_required"
@@ -50,7 +66,8 @@ def record(ticker, *, is_reit=False, fund_type="securities", status="eligible",
         "derivative_underlying_type": derivative_underlying,
         "real_estate_fund_status": real_estate,
         "real_estate_investment_method": real_estate_method,
-        "real_estate_conflict_check": real_estate_conflict,
+        "real_estate_conflict_checks": conflict_checks,
+        "real_estate_conflict_status": conflict_status,
         "eligibility_evidence": evidence(),
     }
 
@@ -97,7 +114,7 @@ def valid_payload():
                 "risk_assessment_threshold", "index_leverage_multiple", "is_inverse",
                 "otc_derivative_important", "derivative_exposure_type",
                 "derivative_underlying_type", "real_estate_fund_status",
-                "real_estate_investment_method", "real_estate_conflict_check",
+                "real_estate_investment_method", "real_estate_conflict_checks", "real_estate_conflict_status",
                 "eligibility_reason", "eligibility_evidence",
             ],
         },
