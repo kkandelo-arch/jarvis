@@ -76,6 +76,15 @@ class TestDartFundDisclosureDiscovery(unittest.TestCase):
         self.assertFalse(document_matches_sample("증권신고서(집합투자증권)"))
 
     @patch("verify_dart_fund_disclosures.requests.get")
+    def test_surfaces_open_dart_xml_error_instead_of_bad_zip(self, get):
+        response = FakeResponse({})
+        response.content = b'<?xml version="1.0"?><result><status>014</status><message>File does not exist</message></result>'
+        response.headers = {"Content-Type": "application/xml"}
+        get.return_value = response
+        with self.assertRaisesRegex(RuntimeError, "status=014.*File does not exist"):
+            fetch_document_text("key", "20261202000001")
+
+    @patch("verify_dart_fund_disclosures.requests.get")
     def test_downloads_and_reads_original_document_zip(self, get):
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, "w") as archive:
