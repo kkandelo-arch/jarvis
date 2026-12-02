@@ -16,6 +16,8 @@ on:
       - "docs/DC_ETF_UNIVERSE_METHOD.md"
       - "build_etf_master_list.py"
       - "build_krx_etf_listing_master.py"
+      - "build_krx_etf_finder.py"
+      - "daily_data_pipeline.py"
       - "daily_data_pipeline.py"
       - ".github/workflows/ui-validation.yml"
   pull_request:
@@ -128,6 +130,10 @@ jobs:
           grep -q 'id="discoveryDataStatus"' docs/index.html
           grep -q 'id="krxEtfListScope"' docs/index.html
           grep -q 'krx_etf_listing_master.json' docs/index.html
+          grep -q 'krx_etf_finder_current.json' docs/index.html
+          grep -q '두 원천 코드' docs/index.html
+          grep -q 'finder_dataetfisu' build_krx_etf_finder.py
+          grep -q 'krx_etf_master_crosscheck' daily_data_pipeline.py
           grep -q '전종목 기본정보 자동수집' docs/index.html
           grep -q 'MDCSTAT04601' build_krx_etf_listing_master.py
           grep -q '현재 KRX 일별매매자료에 포함된 ETF' docs/index.html
