@@ -171,12 +171,17 @@ def summarize_viewer_landing(main_html):
         diagnostics[f"{token}_count"] = html.count(token)
     snippets = []
     for token in ("viewDoc", "viewer.do", "rcpNo", "dcmNo", "iframe"):
-        position = html.find(token)
-        if position >= 0:
-            start = max(0, position - 100)
-            end = min(len(html), position + len(token) + 180)
-            snippets.append({"token": token, "text": re.sub(r"\\s+", " ", html[start:end])})
+        positions = [match.start() for match in re.finditer(re.escape(token), html, re.IGNORECASE)]
+        for position in positions[:8]:
+            start = max(0, position - 180)
+            end = min(len(html), position + len(token) + 260)
+            snippets.append({"token": token, "position": position,
+                             "text": re.sub(r"\\s+", " ", html[start:end])})
     diagnostics["snippets"] = snippets
+    iframe_sources = re.findall(r"<iframe\\b[^>]*?src\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]", html, re.IGNORECASE)
+    diagnostics["iframe_sources"] = iframe_sources[:10]
+    viewer_urls = re.findall(r"""(?:src|href)\\s*=\\s*['\\\"]([^'\\\"]*viewer\\.do[^'\\\"]*)['\\\"]""", html, re.IGNORECASE)
+    diagnostics["viewer_urls"] = viewer_urls[:10]
     return diagnostics
 
 
