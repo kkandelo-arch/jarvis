@@ -33,7 +33,7 @@ concurrency:
 jobs:
   live-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - name: 저장소 체크아웃
         uses: actions/checkout@v4
@@ -50,3 +50,13 @@ jobs:
         run: python verify_krx_etf_reference_sources.py
       - name: KODEX 200 공식 KRX KIND 상품자료 실연결 검증
         run: python collect_krx_etf_product_details.py --tickers 069500 --delay 0 --force
+      - name: KRX KIND 현행 ETF 1,194개 상품자료 전수 연결
+        run: python collect_krx_etf_product_details.py --delay 0.2 --force
+      - name: ETF 상품자료 수집 결과 보관
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: krx-etf-product-details-${{ github.run_number }}
+          path: data/krx_etf_product_details.json
+          if-no-files-found: warn
+          retention-days: 30
