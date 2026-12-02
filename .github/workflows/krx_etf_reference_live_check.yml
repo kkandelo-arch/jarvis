@@ -55,8 +55,6 @@ jobs:
         run: python collect_krx_etf_product_details.py --delay 0.2 --force
       - name: DC ETF 1차 검토대상 분류 생성
         run: python build_dc_etf_pre_screen.py
-      - name: DC ETF 1차 적격성 검토대상 분류
-        run: python build_dc_etf_pre_screen.py
       - name: ETF 상품자료 수집 결과 보관
         if: always()
         uses: actions/upload-artifact@v4
@@ -74,7 +72,7 @@ jobs:
         run: |
           git config user.name "jarvis-data-bot"
           git config user.email "actions@github.com"
-          git add data/krx_etf_listing_master.json data/krx_etf_finder_current.json data/krx_etf_product_details.json data/dc_etf_pre_screen.json data/dc_etf_pre_screen.json
+          git add data/krx_etf_listing_master.json data/krx_etf_finder_current.json data/krx_etf_product_details.json data/dc_etf_pre_screen.json
           if git diff --cached --quiet; then
             echo "상품자료 변경 없음"
             exit 0
