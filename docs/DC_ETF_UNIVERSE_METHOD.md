@@ -38,6 +38,7 @@ Jarvis의 분석 대상은 **DC형 퇴직연금에서 거래 가능한 국내 �
 - KRX Data Marketplace ETF 전종목 기본정보: https://data.krx.co.kr/?scrnId=02080511 — 메뉴 경로 통계 → 기본 통계 → 증권상품 → ETF → 전종목 기본정보.
 - **자동 수집 구현**: KRX 웹 화면의 공개 조회 엔드포인트 `/comm/bldAttendant/getJsonData.cmd`와 BLD `dbms/MDC/STAT/standard/MDCSTAT04601`을 사용한다. 실행 파일은 `build_krx_etf_listing_master.py`, 저장 파일은 `data/krx_etf_listing_master.json`이다. 일별 데이터 파이프라인에서 자동 갱신하며, 실패 시 기존 파일을 덮어쓰지 않고 핵심 일별 시세 수집은 계속한다. 이 경로는 KRX Open API 인증키 기반 서비스와 별개의 공개 웹 조회 경로이므로, 실제 운영 응답·차단 여부는 CI/실행 로그로 확인해야 한다.
 - KRX ETF 종목 Finder: https://data.krx.co.kr/comm/finder/finder_dataetfisu.jsp — '상장폐지종목포함' 선택과 종목코드·종목명·상장폐지일 필드가 확인된다. BLD `dbms/comm/finder/finder_dataetfisu`를 이용하는 별도 자동 수집기 `build_krx_etf_finder.py`를 추가했으며, 기본 요청(`delListIn=''`)의 현행 목록을 `data/krx_etf_finder_current.json`에 저장한다. 이를 `MDCSTAT04601` 기본정보와 매일 코드 대조한다. 상장폐지 포함 체크의 정확한 요청값 및 과거 이력 수집은 실서버 응답으로 확인하기 전까지 구현 완료로 간주하지 않는다. 현행 목록에서 사라진 종목을 근거 없이 상장폐지로 단정하지 않는다.
+- 일반 종목용 상장폐지 현황 BLD `MDCSTAT23801`은 ETF/ETN 이력까지 포함한다고 확인되지 않았으며, 공개 참고자료에서는 일반 종목 목록이 ETF/ETN을 포함하지 않는다고 설명한다. 따라서 ETF 상장폐지 이력의 대체 원천으로 사용하지 않고 ETF 전용 Finder의 상장폐지 포함 옵션을 검증한다.
 - KRX Open API 서비스 목록: https://openapi.krx.co.kr/contents/OPP/INFO/service/OPPINFO004.cmd — ETF 일별매매정보는 별도 API로 가격·거래 데이터에 사용한다. 이를 ETF 기본정보 모집단으로 대체하지 않는다.
 
 증권사 자료는 기준 원천·교차검증 원천 모두에서 제외한다. 특정 증권사 공지·첨부파일을 유니버스 확정·코드 대조·누락 보정에 사용하지 않는다. **사용자가 CSV/XLSX를 내려받아 업로드하는 절차는 요구하지 않는다.**
