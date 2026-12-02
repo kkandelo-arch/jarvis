@@ -18,7 +18,6 @@ on:
       - "build_krx_etf_listing_master.py"
       - "build_krx_etf_finder.py"
       - "daily_data_pipeline.py"
-      - "daily_data_pipeline.py"
       - ".github/workflows/ui-validation.yml"
   pull_request:
     branches:
