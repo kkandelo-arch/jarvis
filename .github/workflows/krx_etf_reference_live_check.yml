@@ -24,7 +24,7 @@ on:
       - ".github/workflows/krx_etf_reference_live_check.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: krx-etf-reference-live-check
@@ -60,3 +60,15 @@ jobs:
           path: data/krx_etf_product_details.json
           if-no-files-found: warn
           retention-days: 30
+      - name: 검증된 공식 상품자료를 작업 브랜치에 반영
+        if: github.event_name == 'push' && success()
+        run: |
+          git config user.name "jarvis-data-bot"
+          git config user.email "actions@github.com"
+          git add data/krx_etf_product_details.json
+          if git diff --cached --quiet; then
+            echo "상품자료 변경 없음"
+            exit 0
+          fi
+          git commit -m "Add verified KRX ETF product details"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
