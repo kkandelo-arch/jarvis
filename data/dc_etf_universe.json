@@ -1,5 +1,5 @@
 {
-  "scope": "market_wide_dc_eligible",
+  "scope": "market_wide_current_krx_etf_population",
   "account_type": "DC",
   "status": "simplified_screen_ready",
   "as_of": "2026-12-02T12:42:05.098187+00:00",
@@ -10457,7 +10457,7 @@
       "analysis_universe_status": "included"
     }
   ],
-  "note": "Jarvis는 자동매매 시스템이 아닌 ETF 위기·기회 판단 지원 앱이다. DC 지향 분석대상은 레버리지·인버스·선물형·리츠 ETF를 제외한 일반 1배 ETF로 단순 분류한다. 합성 구조는 그 자체로 제외 사유가 아니다. 법률상 적격성 인증이나 특정 증권사별 주문 가능 여부를 보증하지 않는다.",
+  "note": "Jarvis 분석 유니버스 사전분류. 레버리지·인버스·선물형·리츠 ETF 제외, 일반 1배 ETF 기본 포함. 법률상 적격성 인증 또는 증권사별 주문가능 보증이 아님.",
   "eligibility_policy": {
     "classification_mode": "simplified_analysis_universe_screen",
     "legal_eligibility_certification": false,
