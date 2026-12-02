@@ -83,7 +83,8 @@ def validate_universe_payload(payload):
         otc_important = item.get("otc_derivative_important")
         real_estate_fund = item.get("real_estate_fund_status")
         real_estate_method = item.get("real_estate_investment_method")
-        real_estate_conflict = item.get("real_estate_conflict_check")
+        real_estate_conflict_checks = item.get("real_estate_conflict_checks")
+        real_estate_conflict_status = item.get("real_estate_conflict_status")
 
         if (len(ticker) != 6 or not ticker.isascii() or not ticker.isalnum() or ticker != ticker.upper()
                 or status not in statuses or inclusion not in inclusion_statuses
@@ -106,7 +107,15 @@ def validate_universe_payload(payload):
                 or not item.get("derivative_exposure_type")
                 or not item.get("derivative_underlying_type")
                 or not isinstance(real_estate_fund, bool)
-                or not isinstance(real_estate_conflict, bool)):
+                or not isinstance(real_estate_conflict_checks, dict)
+                or set(real_estate_conflict_checks) != {
+                    "issued_by_pension_provider_user_or_affiliated_group",
+                    "invested_by_pension_provider_user_or_affiliated_group",
+                    "invests_in_real_estate_invested_by_pension_provider_user_or_affiliated_group",
+                    "other_supervisory_conflict_of_interest",
+                }
+                or any(value not in (True, False, None) for value in real_estate_conflict_checks.values())
+                or real_estate_conflict_status not in {"not_applicable", "clear", "conflict_found", "provider_context_required"}):
             return []
 
         expected_inclusion = (
@@ -137,12 +146,25 @@ def validate_universe_payload(payload):
         ):
             return []
         if real_estate_fund:
-            if (item.get("product_fund_type") != "real_estate"
-                    or real_estate_method not in {"management_and_improvement", "leasing_and_operation"}
-                    or real_estate_conflict):
-                if status == "eligible":
+            if item.get("product_fund_type") != "real_estate":
+                return []
+            if real_estate_method not in {"management_and_improvement", "leasing_and_operation"}:
+                if status != "ineligible":
                     return []
-        elif item.get("product_fund_type") == "real_estate":
+            elif real_estate_conflict_status == "clear":
+                if any(value is not False for value in real_estate_conflict_checks.values()):
+                    return []
+            elif real_estate_conflict_status == "conflict_found":
+                if not any(value is True for value in real_estate_conflict_checks.values()) or status != "ineligible":
+                    return []
+            elif real_estate_conflict_status == "provider_context_required":
+                if any(value is True for value in real_estate_conflict_checks.values()) or status != "review_required":
+                    return []
+            else:
+                return []
+        elif (item.get("product_fund_type") == "real_estate"
+                or real_estate_conflict_status != "not_applicable"
+                or any(value is not None for value in real_estate_conflict_checks.values())):
             return []
 
         record_by_ticker[ticker] = item
