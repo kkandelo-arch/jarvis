@@ -248,6 +248,39 @@ def parse_samsung_product_page(html, products, checked_at=None):
 
 
 
+
+def verify_pdf_response(status, headers, body):
+    """Validate an official document response without assuming URL suffix means PDF."""
+    if status < 200 or status >= 300:
+        return {"access_status": "http_error", "http_status": status,
+                "pdf_signature_verified": False}
+    content = body[:5] if isinstance(body, (bytes, bytearray)) else bytes(body)[:5]
+    if content != b"%PDF-":
+        return {"access_status": "not_pdf", "http_status": status,
+                "content_type": headers.get("content-type", ""),
+                "pdf_signature_verified": False}
+    return {"access_status": "pdf_access_verified", "http_status": status,
+            "content_type": headers.get("content-type", ""),
+            "pdf_signature_verified": True}
+
+
+def fetch_pdf_with_browser_session(request_context, url, referer, timeout_ms=30000):
+    response = request_context.get(
+        url,
+        timeout=timeout_ms,
+        headers={
+            "Referer": referer,
+            "Accept": "application/pdf,application/octet-stream;q=0.9,*/*;q=0.8",
+            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
+        },
+    )
+    try:
+        headers = {str(k).lower(): str(v) for k, v in response.headers.items()}
+        return verify_pdf_response(response.status, headers, response.body())
+    finally:
+        response.dispose()
+
+
 def load_targets(master_path, details_path, tickers):
     master = json.loads(Path(master_path).read_text(encoding="utf-8"))
     details = json.loads(Path(details_path).read_text(encoding="utf-8"))
@@ -294,7 +327,8 @@ def main():
         raise RuntimeError("Playwright is required for the JavaScript-rendered Samsung ETF library") from exc
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
-        page = browser.new_page(locale="ko-KR")
+        context = browser.new_context(locale="ko-KR")
+        page = context.new_page()
         page.goto(PRODUCT_URL_TEMPLATE, wait_until="domcontentloaded", timeout=args.timeout * 1000)
         page.wait_for_timeout(6000)
         product_html = page.content()
@@ -327,22 +361,50 @@ def main():
                             "source_checked_at": result["source_checked_at"],
                         })
                 label_details[label]["download_href"] = href
+        access_errors = []
+        for doc in verified_docs:
+            try:
+                doc.update(fetch_pdf_with_browser_session(
+                    context.request, doc["url"], PRODUCT_URL_TEMPLATE,
+                    timeout_ms=args.timeout * 1000,
+                ))
+            except Exception as exc:
+                doc.update({"access_status": "request_failed",
+                            "pdf_signature_verified": False,
+                            "access_error": f"{type(exc).__name__}: {exc}"[:500]})
+            if not doc.get("pdf_signature_verified"):
+                access_errors.append({
+                    "document_type": doc["document_type"], "url": doc["url"],
+                    "access_status": doc.get("access_status"),
+                    "http_status": doc.get("http_status"),
+                    "error": doc.get("access_error"),
+                })
         for record in result["records"]:
             record["documents"] = verified_docs
             required = {"trust_agreement", "prospectus", "simplified_prospectus"}
             missing = sorted(required - {x["document_type"] for x in verified_docs})
             record["missing_document_types"] = missing
             record["source_status"] = "document_links_verified" if not missing else "partial"
+            record["document_access_status"] = (
+                "all_pdf_content_verified"
+                if all(x.get("pdf_signature_verified") for x in verified_docs)
+                   and not missing
+                else "access_blocked_or_unverified"
+            )
         result["found_count"] = sum(x["source_status"] == "document_links_verified" for x in result["records"])
         result["error_count"] = 0 if result["found_count"] == len(targets) else 1
         if result["error_count"]:
             result["errors"] = [{"ticker": ",".join(targets), "error": "one_or_more_official_document_links_missing"}]
+        result["access_errors"] = access_errors
+        result["content_access_error_count"] = len(access_errors)
         result.setdefault("diagnostics", {}).update({
+            "browser_session_cookie_count": len(context.cookies()),
             "rendered_page_url": page.url,
             "rendered_page_title": page.title(),
             "html_length": len(product_html),
             "document_labels": label_details,
         })
+        context.close()
         browser.close()
     # Merge with existing issuer index; keep unrelated verified records.
     output = Path(args.output)
@@ -361,11 +423,21 @@ def main():
     print(json.dumps({
         "requested_count": result["requested_count"], "found_count": result["found_count"],
         "complete_document_set_count": sum(x["source_status"] == "document_links_verified" for x in result["records"]),
-        "error_count": result["error_count"], "errors": result["errors"],
+        "error_count": result["error_count"],
+        "content_access_error_count": result.get("content_access_error_count", 0),
+        "errors": result["errors"],
+        "access_errors": result.get("access_errors", []),
         "diagnostics": result.get("diagnostics"),
         "sample": result["records"][:2], "output": str(output),
     }, ensure_ascii=False, indent=2))
-    return 0 if result["found_count"] == len(targets) and result["error_count"] == 0 and all(x["source_status"] == "document_links_verified" for x in result["records"]) else 1
+    return 0 if (
+        result["found_count"] == len(targets)
+        and result["error_count"] == 0
+        and result.get("content_access_error_count", 0) == 0
+        and all(x["source_status"] == "document_links_verified"
+                and x.get("document_access_status") == "all_pdf_content_verified"
+                for x in result["records"])
+    ) else 1
 
 
 if __name__ == "__main__":
