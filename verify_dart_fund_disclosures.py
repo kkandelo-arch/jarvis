@@ -13,6 +13,8 @@ import requests
 DART_BASE = "https://opendart.fss.or.kr/api"
 CORP_CODE_URL = f"{DART_BASE}/corpCode.xml"
 LIST_URL = f"{DART_BASE}/list.json"
+DOCUMENT_URL = f"{DART_BASE}/document.xml"
+MAX_DOCUMENT_CHECKS = 10
 SAMPLE_ISSUER = "삼성자산운용"
 SAMPLE_ETF_NAME = "KODEX 200"
 SAMPLE_TICKER = "069500"
@@ -100,6 +102,36 @@ def fetch_fund_disclosures(api_key, corp_code, detail_type, timeout=20, max_page
     return all_rows, truncated
 
 
+def fetch_document_text(api_key, receipt_no, timeout=30):
+    """Download one DART original filing and return searchable XML text."""
+    response = requests.get(
+        DOCUMENT_URL,
+        params={"crtfc_key": api_key, "rcept_no": receipt_no},
+        timeout=timeout,
+    )
+    response.raise_for_status()
+    with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
+        chunks = []
+        for name in archive.namelist():
+            if name.lower().endswith((".xml", ".txt", ".html", ".htm")):
+                raw = archive.read(name)
+                try:
+                    chunks.append(raw.decode("utf-8"))
+                except UnicodeDecodeError:
+                    chunks.append(raw.decode("cp949", errors="replace"))
+    if not chunks:
+        raise RuntimeError(f"DART original document archive has no readable text: {receipt_no}")
+    return "\\n".join(chunks)
+
+
+def document_matches_sample(document_text, ticker=SAMPLE_TICKER, fund_name=SAMPLE_ETF_NAME):
+    """Require the actual filing body, not just its generic report title, to identify the ETF."""
+    normalized_document = normalize_name(document_text)
+    name_match = normalize_name(fund_name) in normalized_document
+    ticker_match = bool(re.search(rf"(?<![0-9]){re.escape(ticker)}(?![0-9])", document_text))
+    return name_match or ticker_match
+
+
 def main():
     api_key = os.environ.get("DART_API_KEY", "")
     if not api_key:
@@ -121,28 +153,38 @@ def main():
             report[f"{detail_type}_count"] = len(found)
             report[f"{detail_type}_search_truncated"] = truncated
             rows.extend({**row, "detail_type": detail_type} for row in found)
-        token = normalize_name(SAMPLE_ETF_NAME)
-        matches = [
-            {
-                "report_nm": row.get("report_nm"),
-                "rcept_no": row.get("rcept_no"),
-                "rcept_dt": row.get("rcept_dt"),
-                "corp_name": row.get("corp_name"),
-                "flr_nm": row.get("flr_nm"),
-                "detail_type": row.get("detail_type"),
-                "document_url": f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={row.get('rcept_no')}",
-            }
-            for row in rows
-            if token in normalize_name(row.get("report_nm"))
-        ]
-        report["sample_match_count"] = len(matches)
-        report["sample_matches"] = matches[:10]
-        report["result"] = "matched" if matches else "no_exact_name_match"
+        candidates = sorted(rows, key=lambda row: str(row.get("rcept_dt") or ""), reverse=True)[:MAX_DOCUMENT_CHECKS]
+        verified_documents = []
+        document_errors = []
+        for row in candidates:
+            receipt_no = str(row.get("rcept_no") or "").strip()
+            if not receipt_no:
+                continue
+            try:
+                body = fetch_document_text(api_key, receipt_no)
+                if document_matches_sample(body):
+                    verified_documents.append({
+                        "report_nm": row.get("report_nm"),
+                        "rcept_no": receipt_no,
+                        "rcept_dt": row.get("rcept_dt"),
+                        "corp_name": row.get("corp_name"),
+                        "flr_nm": row.get("flr_nm"),
+                        "detail_type": row.get("detail_type"),
+                        "document_url": f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={receipt_no}",
+                        "identity_match": "fund_name_or_ticker_in_original_document",
+                    })
+            except Exception as exc:
+                document_errors.append({"rcept_no": receipt_no, "error": f"{type(exc).__name__}: {str(exc)[:200]}"})
+        report["document_candidates_checked"] = len(candidates)
+        report["document_identity_match_count"] = len(verified_documents)
+        report["document_check_errors"] = document_errors[:5]
+        report["sample_matches"] = verified_documents[:10]
+        report["result"] = "document_matched" if verified_documents else "no_document_identity_match"
         print(json.dumps(report, ensure_ascii=False, indent=2))
-        if not matches:
-            print("::warning::No exact KODEX 200 report-title match; inspect issuer website and DART fund search fallback.")
+        if not verified_documents:
+            print("::warning::No original DART document identified KODEX 200 by fund name or ticker; use issuer official product documents as primary evidence.")
         else:
-            print("::notice::OpenDART fund-disclosure listing found an exact ETF prospectus filing.")
+            print("::notice::At least one DART original document identifies the sample ETF by fund name or ticker.")
         return 0
     except Exception as exc:
         report["result"] = "failed"
