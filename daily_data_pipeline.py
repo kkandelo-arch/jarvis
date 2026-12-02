@@ -11,7 +11,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-PIPELINE_VERSION = "1.6"
+PIPELINE_VERSION = "1.7"
 DATA = Path("data")
 STATUS_PATH = DATA / "daily_data_pipeline.json"
 DISCOVERY_PATH = DATA / "etf_discovery.json"
@@ -53,6 +53,7 @@ def source_availability(env=None):
         "krx_etf_daily": "configured_unverified" if env.get("KRX_OPEN_API_KEY") else "missing_api_key",
         "krx_etf_listing_master": "scheduled_unverified",
         "krx_etf_product_details": "scheduled_unverified",
+        "dc_etf_pre_screen": "scheduled_unverified",
         "dart_fundamentals_and_disclosures": "enabled" if env.get("DART_API_KEY") else "skipped_no_key",
         "issuer_holdings_pdf": "enabled" if env.get("KRX_ID") and env.get("KRX_PW") else "skipped_no_credentials",
         "fred_macro": "enabled" if env.get("FRED_API_KEY") else "fallback_or_partial",
@@ -178,6 +179,28 @@ def main():
                         f"{product_verified}/{product_master_count}, errors={product_errors}"
                     )
                 _save_status(status)
+                if product_verified == product_master_count and product_errors == 0:
+                    try:
+                        _run_step(
+                            "DC ETF 1차 적격성 검토대상 자동 분류",
+                            "build_dc_etf_pre_screen.py",
+                            status,
+                        )
+                        pre_screen = _load("data/dc_etf_pre_screen.json")
+                        status["dc_etf_pre_screen_count"] = int(pre_screen.get("review_required_count") or 0)
+                        status["source_availability"]["dc_etf_pre_screen"] = (
+                            "retrieved" if status["dc_etf_pre_screen_count"] == product_master_count
+                            else "partial"
+                        )
+                        _save_status(status)
+                    except Exception as prescreen_error:
+                        status["source_availability"]["dc_etf_pre_screen"] = "unavailable_or_partial"
+                        status["warnings"].append(
+                            "DC ETF 1차 검토대상 분류 실패: "
+                            f"{type(prescreen_error).__name__}: {str(prescreen_error)[:250]}"
+                        )
+                        status["skipped_steps"].append("DC ETF 1차 적격성 검토대상 자동 분류")
+                        _save_status(status)
             except Exception as product_error:
                 status["source_availability"]["krx_etf_product_details"] = "unavailable_or_partial"
                 status["warnings"].append(
