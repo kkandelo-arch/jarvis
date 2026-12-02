@@ -179,7 +179,7 @@ def summarize_viewer_landing(main_html):
             snippet_start = max(0, position - 500)
             snippet_end = min(len(html), position + len(token) + 700)
             snippets.append({"token": token, "position": position,
-                             "text": re.sub(r"\\s+", " ", html[snippet_start:snippet_end])})
+                             "text": re.sub(r"\s+", " ", html[snippet_start:snippet_end])})
     diagnostics["snippets"] = snippets
 
     iframe_sources = re.findall(
