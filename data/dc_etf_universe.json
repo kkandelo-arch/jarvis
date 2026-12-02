@@ -28,7 +28,6 @@
       "is_reit_etf",
       "listing_status",
       "listing_date",
-      "delisting_date",
       "legal_sources",
       "issuer_documents",
       "as_of",
@@ -102,7 +101,7 @@
     {
       "title": "KRX ETF instrument finder",
       "url": "https://data.krx.co.kr/comm/finder/finder_dataetfisu.jsp",
-      "role": "official ETF-only Finder used as an independent current-list cross-check. BLD dbms/comm/finder/finder_dataetfisu; default request delListIn='' and records with dellistDd are excluded. The UI exposes an include-delisted checkbox, but its checked parameter and historical output still require live validation.",
+      "role": "temporary independent current-list cross-check only until the primary KRX ETF basic-information collector is live-validated as a complete current population. No delisted history is collected.",
       "status": "current_list_collector_implemented_pending_live_validation",
       "automated_collector": "build_krx_etf_finder.py",
       "request_bld": "dbms/comm/finder/finder_dataetfisu",
