@@ -187,7 +187,7 @@ def main():
                             status,
                         )
                         pre_screen = _load("data/dc_etf_pre_screen.json")
-                        status["dc_etf_pre_screen_count"] = int(pre_screen.get("review_required_count") or 0)
+                        status["dc_etf_pre_screen_count"] = int(pre_screen.get("classified_count") or pre_screen.get("master_count") or 0)
                         status["source_availability"]["dc_etf_pre_screen"] = (
                             "retrieved" if status["dc_etf_pre_screen_count"] == product_master_count
                             else "partial"
