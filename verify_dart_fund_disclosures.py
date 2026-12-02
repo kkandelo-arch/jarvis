@@ -1,0 +1,149 @@
+"""Live discovery smoke test for OpenDART fund prospectus disclosures."""
+import io
+import json
+import os
+import re
+import sys
+import zipfile
+from datetime import date
+from xml.etree import ElementTree as ET
+
+import requests
+
+DART_BASE = "https://opendart.fss.or.kr/api"
+CORP_CODE_URL = f"{DART_BASE}/corpCode.xml"
+LIST_URL = f"{DART_BASE}/list.json"
+SAMPLE_ISSUER = "삼성자산운용"
+SAMPLE_ETF_NAME = "KODEX 200"
+SAMPLE_TICKER = "069500"
+START_DATE = "20200101"
+
+
+def normalize_name(value):
+    value = str(value or "").upper()
+    value = value.replace("(주)", "").replace("㈜", "").replace("주식회사", "")
+    return re.sub(r"[^0-9A-Z가-힣]", "", value)
+
+
+def fetch_corp_codes(api_key, timeout=30):
+    response = requests.get(CORP_CODE_URL, params={"crtfc_key": api_key}, timeout=timeout)
+    response.raise_for_status()
+    with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
+        xml_name = next(name for name in archive.namelist() if name.lower().endswith(".xml"))
+        root = ET.fromstring(archive.read(xml_name))
+    return [
+        {
+            "corp_code": node.findtext("corp_code", "").strip(),
+            "corp_name": node.findtext("corp_name", "").strip(),
+            "stock_code": node.findtext("stock_code", "").strip(),
+        }
+        for node in root.findall("list")
+    ]
+
+
+def find_issuer(corp_codes, issuer_name):
+    target = normalize_name(issuer_name)
+    matches = [item for item in corp_codes if normalize_name(item["corp_name"]) == target]
+    if len(matches) == 1:
+        return matches[0]
+    if not matches:
+        candidates = [
+            item for item in corp_codes
+            if target in normalize_name(item["corp_name"])
+            or normalize_name(item["corp_name"]) in target
+        ]
+        if len(candidates) == 1:
+            return candidates[0]
+        raise RuntimeError(
+            f"Could not uniquely map issuer '{issuer_name}' to DART corp_code; "
+            f"candidate_count={len(candidates)}"
+        )
+    raise RuntimeError(f"Multiple DART corp_code matches for issuer '{issuer_name}'")
+
+
+def fetch_fund_disclosures(api_key, corp_code, detail_type, timeout=30):
+    params = {
+        "crtfc_key": api_key,
+        "corp_code": corp_code,
+        "bgn_de": START_DATE,
+        "end_de": date.today().strftime("%Y%m%d"),
+        "last_reprt_at": "Y",
+        "pblntf_ty": "G",
+        "pblntf_detail_ty": detail_type,
+        "sort": "date",
+        "sort_mth": "desc",
+        "page_no": 1,
+        "page_count": 100,
+    }
+    all_rows = []
+    while True:
+        response = requests.get(LIST_URL, params=params, timeout=timeout)
+        response.raise_for_status()
+        payload = response.json()
+        status = str(payload.get("status") or "")
+        if status == "013":
+            break
+        if status != "000":
+            raise RuntimeError(
+                f"OpenDART list API failed: status={status}, message={payload.get('message', '')}"
+            )
+        all_rows.extend(payload.get("list") or [])
+        total_pages = int(payload.get("total_page") or 1)
+        if params["page_no"] >= total_pages:
+            break
+        params["page_no"] += 1
+    return all_rows
+
+
+def main():
+    api_key = os.environ.get("DART_API_KEY", "")
+    if not api_key:
+        print("::error::DART_API_KEY secret is missing.")
+        return 1
+    report = {
+        "issuer": SAMPLE_ISSUER,
+        "sample_etf": SAMPLE_ETF_NAME,
+        "ticker": SAMPLE_TICKER,
+        "period_start": START_DATE,
+    }
+    try:
+        corp_codes = fetch_corp_codes(api_key)
+        issuer = find_issuer(corp_codes, SAMPLE_ISSUER)
+        report["issuer_corp_code"] = issuer["corp_code"]
+        rows = []
+        for detail_type in ("G001", "G002"):
+            found = fetch_fund_disclosures(api_key, issuer["corp_code"], detail_type)
+            report[f"{detail_type}_count"] = len(found)
+            rows.extend(found)
+        token = normalize_name(SAMPLE_ETF_NAME)
+        matches = [
+            {
+                "report_nm": row.get("report_nm"),
+                "rcept_no": row.get("rcept_no"),
+                "rcept_dt": row.get("rcept_dt"),
+                "corp_name": row.get("corp_name"),
+                "flr_nm": row.get("flr_nm"),
+                "detail_type": "G001" if "신탁형" in str(row.get("report_nm")) else "G002",
+                "document_url": f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={row.get('rcept_no')}",
+            }
+            for row in rows
+            if token in normalize_name(row.get("report_nm"))
+        ]
+        report["sample_match_count"] = len(matches)
+        report["sample_matches"] = matches[:10]
+        report["result"] = "matched" if matches else "no_exact_name_match"
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        if not matches:
+            print("::warning::No exact KODEX 200 report-title match; inspect issuer website and DART fund search fallback.")
+        else:
+            print("::notice::OpenDART fund-disclosure listing found an exact ETF prospectus filing.")
+        return 0
+    except Exception as exc:
+        report["result"] = "failed"
+        report["error"] = f"{type(exc).__name__}: {str(exc)[:400]}"
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
