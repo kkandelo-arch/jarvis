@@ -893,3 +893,7 @@
 - 현재 data/etf_discovery.json은 구형 실행 결과이므로 status=unconfirmed 및 universe_count=0을 유지하고, scope와 note만 현행 기준 및 재실행 대기 상태로 정정했다. 성공 데이터로 위장하지 않는다.
 - 변경 커밋: system_health.py 55998c033cd09119971f9bb1981d96444a3079d9 및 91ed187944371f40152ceebfdbc828522eaf1e51; tests/test_system_health_freshness.py c6976e9adb1ce7ed8d05bb92164774137dd0656c; etf_discovery.py ac773585d217c04b473ab7bb605f0c86f2928024; docs/index.html 8e306cc6c9488291c3d9a8ffa23ba313e7bb4ddf; data/etf_discovery.json b7f70207d32ef0bfc4e6b3346af8360f704cb8d7.
 - UI·자가검증·일일 파이프라인의 실제 Actions 실행은 최신 head에서 아직 확인되지 않았다.
+### 실제 1,194개 스냅샷의 새 유니버스 스키마 대조
+- 현재 data/dc_etf_universe.json과 data/krx_etf_listing_master.json을 직접 읽어 새 검증 조건으로 전수 구조 대조했다.
+- KRX 마스터 기준일과 유니버스 감사 기준일 모두 2026-12-02로 일치했다. 분류 레코드 1,194개, 분석대상 1,045개, 레버리지 62·인버스 40·선물형 33·리츠 14 제외, 확인 필요 0개이며 카테고리 집계·포함목록 일치 오류 0건이었다.
+- 이 결과는 실제 저장 JSON의 구조·집계 일치 확인이다. Python 발굴 엔진 실행, 시장가격 데이터 수집, GitHub Actions 통과를 의미하지 않는다.
