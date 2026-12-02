@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from verify_dart_fund_disclosures import (
     document_matches_sample,
+    extract_viewer_requests,
     fetch_document_text,
     fetch_fund_disclosures,
     find_issuer,
@@ -69,6 +70,17 @@ class TestDartFundDisclosureDiscovery(unittest.TestCase):
         rows, truncated = fetch_fund_disclosures("key", "00123456", "G002")
         self.assertEqual(rows, [])
         self.assertFalse(truncated)
+
+    def test_extracts_dart_viewer_parameters_for_matching_receipt(self):
+        html = "viewDoc('20261202000001', '20261202000099', '1', '0', '0', 'dart3.xsd');"
+        found = extract_viewer_requests(html, "20261202000001")
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0]["dcmNo"], "20261202000099")
+        self.assertEqual(found[0]["dtd"], "dart3.xsd")
+
+    def test_viewer_parameter_extraction_ignores_other_receipts(self):
+        html = "viewDoc('20261202000002', '20261202000098', '1', '0', '0', 'dart3.xsd');"
+        self.assertEqual(extract_viewer_requests(html, "20261202000001"), [])
 
     def test_original_document_identity_requires_fund_name_or_ticker(self):
         self.assertTrue(document_matches_sample("투자신탁명: KODEX 200"))
