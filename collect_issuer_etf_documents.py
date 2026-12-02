@@ -226,7 +226,7 @@ def main():
     print(json.dumps({
         "requested_count": result["requested_count"],
         "found_count": result["found_count"],
-        "complete_document_set_count": sum(1 for x in result["records"] if x["source_status"] == "live_verified"),
+        "complete_document_set_count": sum(1 for x in result["records"] if x["source_status"] == "document_links_verified"),
         "error_count": result["error_count"],
         "errors": result["errors"][:10],
         "sample": result["records"][:3],
