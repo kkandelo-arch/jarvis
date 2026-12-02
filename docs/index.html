@@ -377,7 +377,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-12-02-22"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-12-02-23"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -612,11 +612,13 @@ async function loadDashboard() {
     const productErrorCount = Number.isFinite(Number(productDetails?.error_count)) ? Number(productDetails.error_count) : Number(pipelineStatus?.krx_etf_product_details_error_count || 0);
     const productCollected = productDetails?.collected_at ? displayDate(productDetails.collected_at) : null;
     const productSourceState = pipelineStatus?.source_availability?.krx_etf_product_details || "not_run";
-    const productStateLabel = productSourceState === "retrieved" && productMasterCount > 0 && productVerifiedCount === productMasterCount && productErrorCount === 0
+    const productStateLabel = productDetails?.scope === "full_current_krx_etf_population" && productMasterCount > 0 && productVerifiedCount === productMasterCount && productErrorCount === 0
       ? "전수 연결 완료"
-      : productSourceState === "partial" || productSourceState === "unavailable_or_partial" || productVerifiedCount > 0
+      : productVerifiedCount > 0
         ? "일부 연결·확인 필요"
-        : "수집 전";
+        : productSourceState === "not_run" || productSourceState === "scheduled_unverified"
+          ? "수집 전"
+          : "연결 확인 필요";
     const preScreenCount = Number(dcEtfPreScreen?.review_required_count || pipelineStatus?.dc_etf_pre_screen_count || 0);
     const preScreenPriority = dcEtfPreScreen?.priority_counts || {};
     html += `<div class="card" id="krxEtfListScope">
