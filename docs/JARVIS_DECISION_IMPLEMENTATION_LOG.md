@@ -140,3 +140,16 @@
 근거:
 - KRX ETF Finder: https://data.krx.co.kr/comm/finder/finder_dataetfisu.jsp
 - ETF/ETN 상장폐지 데이터 범위 관련 참고: https://wikidocs.net/231139
+
+
+### CI 정정 이력 — 2026-12-02
+
+- 데이터 화면에서 교차대조 상세를 표시하도록 보완하는 과정에서 `masterCrosscheck` 상수 중복 선언이 발생했고, UI workflow run `46780306717`이 JavaScript 구문검사에서 실패했다.
+- 중복 선언을 `masterCrosscheck` 데이터 객체와 `masterCrosscheckStatus` 상태값으로 분리해 수정했다.
+- 수정 커밋 `d0fee08c6626950dfc41a1655a5b0010de8d6151`에서 다음 5개 workflow가 모두 성공했다.
+  - UI validation: `46780336564`
+  - Data pipeline regression: `46780336461`
+  - Investment decision regression: `46780336432`
+  - Risk score regression: `46780336498`
+  - Company signal regression: `46780336487`
+- 따라서 이전 실패는 수정 완료다. 다만 이 결과는 코드·mock 회귀검사이며 KRX 실서버 응답을 확인한 결과가 아니다.
