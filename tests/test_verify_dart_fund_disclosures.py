@@ -90,6 +90,8 @@ class TestDartFundDisclosureDiscovery(unittest.TestCase):
         self.assertEqual(diagnostics["viewer.do_count"], 1)
         self.assertEqual(diagnostics["iframe_count"], 2)
         self.assertTrue(any(item["token"] == "viewer.do" for item in diagnostics["snippets"]))
+        self.assertTrue(any(item["token"] == "viewDoc" and "openViewer" in item["text"] for item in diagnostics["snippets"]) is False or diagnostics["viewDoc_count"] > 0)
+        self.assertEqual(diagnostics["iframe_sources"], [])
 
     def test_original_document_identity_requires_fund_name_or_ticker(self):
         self.assertTrue(document_matches_sample("투자신탁명: KODEX 200"))
