@@ -124,8 +124,8 @@ def evaluate_market_freshness(value, expected_trading_day):
 
 def evaluate_discovery_freshness(data, expected_trading_day):
     """A deliberately unconfirmed DC universe is informational, not a stale market feed."""
-    if data.get("universe_status") != "confirmed":
-        return "유니버스 미확정"
+    if data.get("universe_status") != "simplified_screen_ready":
+        return "분석 유니버스 확인 필요"
     return evaluate_market_freshness(data.get("market_data_as_of"), expected_trading_day)
 
 
