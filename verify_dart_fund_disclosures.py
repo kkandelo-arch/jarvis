@@ -46,22 +46,20 @@ def fetch_corp_codes(api_key, timeout=30):
 
 def find_issuer(corp_codes, issuer_name):
     target = normalize_name(issuer_name)
+    # DART corpCode.xml is the legal-entity identity source. Do not accept
+    # substring matches: an asset manager can have similarly named affiliates.
     matches = [item for item in corp_codes if normalize_name(item["corp_name"]) == target]
     if len(matches) == 1:
         return matches[0]
     if not matches:
-        candidates = [
-            item for item in corp_codes
-            if target in normalize_name(item["corp_name"])
-            or normalize_name(item["corp_name"]) in target
-        ]
-        if len(candidates) == 1:
-            return candidates[0]
         raise RuntimeError(
             f"Could not uniquely map issuer '{issuer_name}' to DART corp_code; "
-            f"candidate_count={len(candidates)}"
+            "no exact normalized legal-entity name match"
         )
-    raise RuntimeError(f"Multiple DART corp_code matches for issuer '{issuer_name}'")
+    raise RuntimeError(
+        f"Multiple DART corp_code matches for issuer '{issuer_name}'; "
+        f"candidate_count={len(matches)}"
+    )
 
 
 def fetch_fund_disclosures(api_key, corp_code, detail_type, timeout=20, max_pages=MAX_PAGES_PER_DETAIL_TYPE):
