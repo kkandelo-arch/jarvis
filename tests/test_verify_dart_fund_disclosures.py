@@ -45,15 +45,18 @@ class TestDartFundDisclosureDiscovery(unittest.TestCase):
             FakeResponse({"status": "000", "total_page": 2, "list": [{"rcept_no": "1"}]}),
             FakeResponse({"status": "000", "total_page": 2, "list": [{"rcept_no": "2"}]}),
         ]
-        rows = fetch_fund_disclosures("key", "00123456", "G001")
+        rows, truncated = fetch_fund_disclosures("key", "00123456", "G001")
         self.assertEqual([row["rcept_no"] for row in rows], ["1", "2"])
+        self.assertFalse(truncated)
         self.assertEqual(get.call_count, 2)
         self.assertEqual(get.call_args_list[0].kwargs["params"]["pblntf_detail_ty"], "G001")
 
     @patch("verify_dart_fund_disclosures.requests.get")
     def test_empty_fund_disclosure_result_is_not_an_error(self, get):
         get.return_value = FakeResponse({"status": "013", "message": "조회된 데이타가 없습니다."})
-        self.assertEqual(fetch_fund_disclosures("key", "00123456", "G002"), [])
+        rows, truncated = fetch_fund_disclosures("key", "00123456", "G002")
+        self.assertEqual(rows, [])
+        self.assertFalse(truncated)
 
 
 if __name__ == "__main__":
