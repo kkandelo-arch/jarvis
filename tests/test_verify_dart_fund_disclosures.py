@@ -10,6 +10,7 @@ from verify_dart_fund_disclosures import (
     fetch_fund_disclosures,
     find_issuer,
     normalize_name,
+    summarize_viewer_landing,
 )
 
 
@@ -81,6 +82,14 @@ class TestDartFundDisclosureDiscovery(unittest.TestCase):
     def test_viewer_parameter_extraction_ignores_other_receipts(self):
         html = "viewDoc('20261202000002', '20261202000098', '1', '0', '0', 'dart3.xsd');"
         self.assertEqual(extract_viewer_requests(html, "20261202000001"), [])
+
+    def test_viewer_landing_diagnostics_capture_markup_shape_with_bounded_snippets(self):
+        html = '<script>openViewer("/report/viewer.do?rcpNo=20261202000001")</script><iframe id="doc"></iframe>'
+        diagnostics = summarize_viewer_landing(html)
+        self.assertEqual(diagnostics["html_length"], len(html))
+        self.assertEqual(diagnostics["viewer.do_count"], 1)
+        self.assertEqual(diagnostics["iframe_count"], 1)
+        self.assertTrue(any(item["token"] == "viewer.do" for item in diagnostics["snippets"]))
 
     def test_original_document_identity_requires_fund_name_or_ticker(self):
         self.assertTrue(document_matches_sample("투자신탁명: KODEX 200"))
