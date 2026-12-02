@@ -95,7 +95,7 @@ KRX Data Marketplace는 ETF 메뉴에 '전종목 기본정보', '개별종목 �
 - `classification_records`: 전체 KRX ETF를 빠짐없이 담는 종목별 분류 기록
 - `etfs`: 분석엔진에 제공하는 eligible 종목만 포함
 - 종목별: ticker, name, eligibility_status, universe_inclusion_status, reason_code 및 설명
-- 종목별 상품구조: product_fund_type, legal_security_type, risk_assessment_ratio, risk_assessment_threshold, index_leverage_multiple, is_inverse, otc_derivative_important, derivative_exposure_type, real_estate_fund_status, real_estate_investment_method, real_estate_conflict_check, is_reit_etf
+- 종목별 상품구조: product_fund_type, legal_security_type, risk_assessment_ratio, risk_assessment_threshold, index_leverage_multiple, is_inverse, otc_derivative_important, derivative_exposure_type, real_estate_fund_status, real_estate_investment_method, real_estate_conflict_checks, real_estate_conflict_status, is_reit_etf
 - 종목별 `eligibility_evidence`: legal_source_url, legal_article, legal_effective_date, product_structure_source_url, issuer_document_url, product_structure_as_of, checked_at
 - 교차검증: cross_check_source, cross_check_as_of, confidence, unresolved_questions
 
@@ -158,7 +158,7 @@ KRX Data Marketplace는 ETF 메뉴에 '전종목 기본정보', '개별종목 �
 ## 11. 2026-12-02 추가 구현 및 테스트 기록
 
 - `etf_discovery.validate_universe_payload()`에 `exclude_reit_etfs=true` 정책 확인을 추가했다.
-- 모든 KRX ETF 분류기록에 `is_reit_etf` 명시를 요구하고, 리츠 ETF가 eligible로 분류되면 전체 유니버스 로드를 거부한다.
+- 모든 KRX ETF 분류기록에 `is_reit_etf`와 `universe_inclusion_status`를 명시한다. 리츠 ETF가 법령상 eligible인 것은 허용하되 `excluded_reit_policy`로 표시하고 `etfs` 분석목록에 포함되면 전체 유니버스 로드를 거부한다.
 - 분석목록(`etfs`)에 리츠 ETF가 포함되거나 리츠 여부가 누락된 경우에도 로드를 거부한다.
 - `tests/test_dc_etf_universe.py`에 정상 제외, 리츠 ETF의 eligible 오분류 차단, 리츠 분류 누락 차단, 실제 loader 반환 목록 검증을 추가했다.
 - 기존 `tests/test_etf_discovery_universe.py`는 과거의 단순 tradable 목록 구조를 사용해 최신 fail-closed 스키마와 충돌했으므로, 감사 완료 스키마 기반으로 갱신했다.
