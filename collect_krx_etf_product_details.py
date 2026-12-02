@@ -222,8 +222,11 @@ def main():
                     "error": f"{type(exc).__name__}: {str(exc)[:240]}",
                 })
                 if previous and str(previous.get("isin") or "").upper() == str(item.get("isin") or "").upper():
+                    # Keep the last identity-verified payload usable when a refresh
+                    # is temporarily blocked (e.g. HTTP 403). Its original
+                    # source_checked_at remains unchanged, so freshness checks
+                    # will retry it on the next run rather than treating it as new.
                     stale = dict(previous)
-                    stale["source_status"] = "stale_previous_verified"
                     stale["last_fetch_error"] = errors[-1]["error"]
                     stale["last_fetch_attempt_at"] = now.isoformat()
                     results.append(stale)
