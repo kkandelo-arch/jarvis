@@ -1,6 +1,6 @@
 import unittest
 
-from build_dc_etf_pre_screen import build_prescreen, classify_product
+from build_dc_etf_pre_screen import build_prescreen, build_universe_payload, classify_product
 
 
 class DcEtfPreScreenTests(unittest.TestCase):
@@ -72,6 +72,23 @@ class DcEtfPreScreenTests(unittest.TestCase):
         self.details["records"][0]["source_status"] = "stale_previous_verified"
         with self.assertRaisesRegex(ValueError, "not live verified"):
             build_prescreen(self.master, self.details)
+
+
+    def test_builds_discovery_universe_from_simplified_screen(self):
+        result = build_prescreen(self.master, self.details, "2026-12-02T06:00:00+00:00")
+        universe = build_universe_payload(result)
+        self.assertEqual(universe["scope"], "market_wide_current_krx_etf_population")
+        self.assertEqual(universe["status"], "simplified_screen_ready")
+        self.assertEqual(universe["audit"]["krx_master_count"], 5)
+        self.assertEqual({x["ticker"] for x in universe["etfs"]}, {"069500", "0000D0"})
+        self.assertFalse(universe["eligibility_policy"]["legal_eligibility_certification"])
+
+    def test_rejects_inconsistent_simplified_screen_counts(self):
+        result = build_prescreen(self.master, self.details, "2026-12-02T06:00:00+00:00")
+        result["included_count"] = 999
+        with self.assertRaisesRegex(ValueError, "counts are inconsistent"):
+            build_universe_payload(result)
+
 
 
 if __name__ == "__main__":
