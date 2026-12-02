@@ -87,7 +87,7 @@ class TestDartFundDisclosureDiscovery(unittest.TestCase):
         html = '<script>openViewer("/report/viewer.do?rcpNo=20261202000001")</script><iframe id="doc" src="/report/viewer.do?rcpNo=20261202000001"></iframe>'
         diagnostics = summarize_viewer_landing(html)
         self.assertEqual(diagnostics["html_length"], len(html))
-        self.assertEqual(diagnostics["viewer.do_count"], 1)
+        self.assertEqual(diagnostics["viewer.do_count"], 2)
         self.assertEqual(diagnostics["iframe_count"], 2)
         self.assertTrue(any(item["token"] == "viewer.do" for item in diagnostics["snippets"]))
         self.assertTrue(any(item["token"] == "viewDoc" and "openViewer" in item["text"] for item in diagnostics["snippets"]) is False or diagnostics["viewDoc_count"] > 0)
