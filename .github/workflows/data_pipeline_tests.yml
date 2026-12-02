@@ -17,6 +17,8 @@ on:
       - "collect_krx_etf_product_details.py"
       - "tests/test_dc_etf_pre_screen.py"
       - "build_dc_etf_pre_screen.py"
+      - "tests/test_collect_issuer_etf_documents.py"
+      - "collect_issuer_etf_documents.py"
       - "tests/test_verify_dart_fund_disclosures.py"
       - "tests/test_krx_etf_product_details.py"
       - "tests/test_krx_etf_finder.py"
@@ -53,6 +55,8 @@ on:
       - "collect_krx_etf_product_details.py"
       - "tests/test_dc_etf_pre_screen.py"
       - "build_dc_etf_pre_screen.py"
+      - "tests/test_collect_issuer_etf_documents.py"
+      - "collect_issuer_etf_documents.py"
       - "tests/test_verify_dart_fund_disclosures.py"
       - "tests/test_krx_etf_product_details.py"
       - "tests/test_krx_etf_finder.py"
@@ -87,7 +91,7 @@ jobs:
       - name: Install test dependencies
         run: python -m pip install pandas requests pywebpush pykrx
       - name: Compile collection and decision modules
-        run: python -m py_compile daily_data_pipeline.py system_health.py build_etf_master_list.py build_krx_etf_listing_master.py build_krx_etf_finder.py krx_web_session.py verify_krx_etf_reference_sources.py verify_dart_fund_disclosures.py collect_krx_etf_product_details.py build_dc_etf_pre_screen.py collect_etf_market_history.py etf_discovery.py investment_decisions.py
+        run: python -m py_compile daily_data_pipeline.py system_health.py build_etf_master_list.py build_krx_etf_listing_master.py build_krx_etf_finder.py krx_web_session.py verify_krx_etf_reference_sources.py verify_dart_fund_disclosures.py collect_krx_etf_product_details.py build_dc_etf_pre_screen.py collect_issuer_etf_documents.py collect_etf_market_history.py etf_discovery.py investment_decisions.py
       - name: Run collection and ETF decision regression tests
         run: |
           python -m unittest discover -s tests -p "test_daily_data_pipeline.py" -v
@@ -97,6 +101,7 @@ jobs:
           python -m unittest discover -s tests -p "test_verify_dart_fund_disclosures.py" -v
           python -m unittest discover -s tests -p "test_krx_etf_product_details.py" -v
           python -m unittest discover -s tests -p "test_dc_etf_pre_screen.py" -v
+          python -m unittest discover -s tests -p "test_collect_issuer_etf_documents.py" -v
           python -m unittest discover -s tests -p "test_daily_pipeline_krx_listing.py" -v
           python -m unittest discover -s tests -p "test_system_health_freshness.py" -v
           python -m unittest discover -s tests -p "test_collect_etf_market_history.py" -v
