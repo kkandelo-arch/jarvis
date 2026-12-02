@@ -3,7 +3,6 @@ import unittest
 from build_krx_etf_listing_master import (
     KRX_BLD,
     KRX_DATA_URL,
-    KRX_PAGE,
     build_payload,
     fetch_krx_etf_basic_info,
     parse_krx_etf_basic_payload,
@@ -76,7 +75,7 @@ class TestKrxEtfListingMaster(unittest.TestCase):
             parse_krx_etf_basic_payload(payload)
 
 
-    def test_fetch_bootstraps_krx_session_before_post(self):
+    def test_fetch_uses_supplied_authenticated_session(self):
         class Response:
             status_code = 200
             text = "{}"
@@ -103,11 +102,10 @@ class TestKrxEtfListingMaster(unittest.TestCase):
         session = Session()
         rows = fetch_krx_etf_basic_info(session=session)
         self.assertEqual(len(rows), 1)
-        self.assertEqual(session.calls[0][0], "GET")
-        self.assertEqual(session.calls[0][1], KRX_PAGE)
-        self.assertEqual(session.calls[1][0], "POST")
-        self.assertEqual(session.calls[1][1], KRX_DATA_URL)
-        self.assertEqual(session.calls[1][2]["data"]["bld"], KRX_BLD)
+        self.assertEqual(len(session.calls), 1)
+        self.assertEqual(session.calls[0][0], "POST")
+        self.assertEqual(session.calls[0][1], KRX_DATA_URL)
+        self.assertEqual(session.calls[0][2]["data"]["bld"], KRX_BLD)
 
     def test_fetch_reports_krx_logout_response_after_bootstrap(self):
         class Response:
@@ -129,7 +127,7 @@ class TestKrxEtfListingMaster(unittest.TestCase):
             def post(self, url, **kwargs):
                 return Response(400, "LOGOUT")
 
-        with self.assertRaisesRegex(RuntimeError, "LOGOUT after session bootstrap"):
+        with self.assertRaisesRegex(RuntimeError, "authenticated ETF basic-info request with LOGOUT"):
             fetch_krx_etf_basic_info(session=Session())
 
     def test_payload_does_not_claim_delisted_history_or_dc_eligibility(self):
