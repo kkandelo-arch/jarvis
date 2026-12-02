@@ -8,6 +8,7 @@ on:
       - "collect_issuer_etf_documents.py"
       - "tests/test_collect_issuer_etf_documents.py"
       - "data/krx_etf_product_details.json"
+      - "data/issuer_etf_documents.json"
       - ".github/workflows/issuer_document_live_check.yml"
   pull_request:
     branches: [main]
