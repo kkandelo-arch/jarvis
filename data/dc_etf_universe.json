@@ -102,8 +102,13 @@
     {
       "title": "KRX ETF instrument finder",
       "url": "https://data.krx.co.kr/comm/finder/finder_dataetfisu.jsp",
-      "role": "official code/name finder with include-delisted option and delisting-date field; separate automated delisting-history integration still pending",
-      "status": "identified_delisted_history_source_pending_automation"
+      "role": "official ETF-only Finder used as an independent current-list cross-check. BLD dbms/comm/finder/finder_dataetfisu; default request delListIn='' and records with dellistDd are excluded. The UI exposes an include-delisted checkbox, but its checked parameter and historical output still require live validation.",
+      "status": "current_list_collector_implemented_pending_live_validation",
+      "automated_collector": "build_krx_etf_finder.py",
+      "request_bld": "dbms/comm/finder/finder_dataetfisu",
+      "request_delListIn": "",
+      "output_file": "data/krx_etf_finder_current.json",
+      "delisted_history_included": false
     },
     {
       "title": "KRX Open API - service list",
