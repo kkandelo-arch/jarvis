@@ -6,6 +6,7 @@ import re
 import sys
 import zipfile
 from datetime import date
+from pathlib import Path
 from xml.etree import ElementTree as ET
 
 import requests
@@ -190,6 +191,13 @@ def document_matches_sample(document_text, ticker=SAMPLE_TICKER, fund_name=SAMPL
     return name_match or ticker_match
 
 
+def write_report(report):
+    output_path = os.environ.get("DART_REPORT_PATH", "").strip()
+    if output_path:
+        path = Path(output_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+
 def main():
     api_key = os.environ.get("DART_API_KEY", "")
     if not api_key:
@@ -246,6 +254,7 @@ def main():
         report["document_check_errors"] = document_errors[:5]
         report["sample_matches"] = verified_documents[:10]
         report["result"] = "document_matched" if verified_documents else "no_document_identity_match"
+        write_report(report)
         print(json.dumps(report, ensure_ascii=False, indent=2))
         if not verified_documents:
             print("::warning::No original DART document identified KODEX 200 by fund name or ticker; use issuer official product documents as primary evidence.")
@@ -255,6 +264,7 @@ def main():
     except Exception as exc:
         report["result"] = "failed"
         report["error"] = f"{type(exc).__name__}: {str(exc)[:400]}"
+        write_report(report)
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 1
 
