@@ -281,6 +281,25 @@ def fetch_pdf_with_browser_session(request_context, url, referer, timeout_ms=300
         response.dispose()
 
 
+
+def fetch_pdf_via_browser_navigation(browser_context, url, referer, timeout_ms=30000):
+    """Retry an issuer PDF through a real Chromium navigation after API-request denial."""
+    page = browser_context.new_page()
+    try:
+        page.set_extra_http_headers({
+            "Referer": referer,
+            "Accept": "application/pdf,application/octet-stream;q=0.9,*/*;q=0.8",
+        })
+        response = page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
+        if response is None:
+            return {"access_status": "no_http_response",
+                    "pdf_signature_verified": False}
+        headers = {str(k).lower(): str(v) for k, v in response.headers.items()}
+        return verify_pdf_response(response.status, headers, response.body())
+    finally:
+        page.close()
+
+
 def load_targets(master_path, details_path, tickers):
     master = json.loads(Path(master_path).read_text(encoding="utf-8"))
     details = json.loads(Path(details_path).read_text(encoding="utf-8"))
@@ -368,6 +387,16 @@ def main():
                     context.request, doc["url"], PRODUCT_URL_TEMPLATE,
                     timeout_ms=args.timeout * 1000,
                 ))
+                if not doc.get("pdf_signature_verified"):
+                    doc["api_request_attempt"] = {
+                        "access_status": doc.get("access_status"),
+                        "http_status": doc.get("http_status"),
+                    }
+                    doc.update(fetch_pdf_via_browser_navigation(
+                        context, doc["url"], PRODUCT_URL_TEMPLATE,
+                        timeout_ms=args.timeout * 1000,
+                    ))
+                    doc["browser_navigation_attempted"] = True
             except Exception as exc:
                 doc.update({"access_status": "request_failed",
                             "pdf_signature_verified": False,
