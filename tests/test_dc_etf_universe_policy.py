@@ -6,59 +6,42 @@ from pathlib import Path
 class TestDCEtfUniversePolicy(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.policy = json.loads(Path("data/dc_etf_universe.json").read_text(encoding="utf-8"))
-        cls.master = json.loads(Path("data/etf_master_list.json").read_text(encoding="utf-8"))
+        cls.policy = json.loads(Path('data/dc_etf_universe.json').read_text(encoding='utf-8'))
+        cls.prescreen = json.loads(Path('data/dc_etf_pre_screen.json').read_text(encoding='utf-8'))
+        cls.master = json.loads(Path('data/krx_etf_listing_master.json').read_text(encoding='utf-8'))
 
-    def test_krx_master_is_verified_but_dc_eligibility_remains_unconfirmed(self):
-        self.assertEqual(self.policy["status"], "unconfirmed")
-        self.assertIsNone(self.policy["as_of"])
-        self.assertEqual(self.policy["audit"]["krx_master_count"], 1194)
-        self.assertEqual(self.policy["audit"]["krx_master_as_of"], "2026-12-02")
+    def test_simplified_universe_covers_verified_current_population(self):
+        self.assertEqual(self.policy['status'], 'simplified_screen_ready')
+        self.assertEqual(self.policy['audit']['krx_master_count'], 1194)
+        self.assertEqual(self.policy['audit']['classified_count'], 1194)
+        self.assertEqual(len(self.policy['classification_records']), 1194)
+        self.assertEqual(self.policy['audit']['included_count'], len(self.policy['etfs']))
 
-    def test_reit_policy_exclusion_is_separate_from_legal_eligibility(self):
-        policy = self.policy["eligibility_policy"]
-        self.assertTrue(policy["exclude_reit_etfs"])
-        self.assertIn("universe_inclusion_status", policy["required_classification_fields"])
-        self.assertIn("eligibility_status", policy["required_classification_fields"])
-        self.assertIn("excluded_reit_policy", policy["universe_inclusion_statuses"])
-        self.assertIn("별도", policy["legal_reit_separation"])
-        self.assertIn("자동으로 ineligible로 바꾸지 않는다", policy["eligibility_vs_inclusion_rule"])
+    def test_excluded_categories_and_synthetic_default_inclusion(self):
+        categories = {x['ticker']: x['analysis_universe_status'] for x in self.policy['classification_records']}
+        self.assertEqual(categories['114800'], 'excluded_inverse')
+        self.assertEqual(categories['130680'], 'excluded_futures')
+        self.assertEqual(categories['329200'], 'excluded_reit')
+        self.assertEqual(categories['0000D0'], 'included')
 
-    def test_leverage_inverse_and_otc_derivative_rules_are_explicit(self):
-        policy = self.policy["eligibility_policy"]
-        self.assertIn("1배 초과", policy["leverage_inverse_rule"])
-        self.assertIn("음의 배율", policy["leverage_inverse_rule"])
-        self.assertIn("장외파생상품", policy["derivative_rule"])
-        self.assertEqual(policy["risk_assessment_rule"]["default_threshold_pct"], 40)
-        self.assertEqual(policy["risk_assessment_rule"]["synthetic_etf_exception_threshold_pct"], 100)
-        self.assertEqual(policy["risk_assessment_rule"]["threshold_operator"], "초과 시 ineligible; 기준값 이하 허용")
-        self.assertIn("management_and_improvement", policy["real_estate_fund_methods"]["dc_exception_methods"])
-        self.assertIn("leasing_and_operation", policy["real_estate_fund_methods"]["dc_exception_methods"])
-        self.assertEqual(policy["real_estate_fund_methods"]["minimum_investment_ratio_pct"], 50)
-        self.assertEqual(policy["real_estate_fund_methods"]["minimum_investment_ratio_operator"], "greater_than")
-        self.assertTrue(policy["real_estate_fund_methods"]["provider_context_required"])
-        self.assertEqual(len(policy["real_estate_fund_methods"]["dc_exception_conflict_checks"]), 4)
+    def test_legal_and_broker_validation_are_not_claimed(self):
+        rules = self.policy['eligibility_policy']
+        self.assertFalse(rules['legal_eligibility_certification'])
+        self.assertFalse(rules['broker_execution_validation'])
+        self.assertFalse(rules['provider_specific_universes'])
+        self.assertFalse(rules['account_level_limits_in_scope'])
 
-    def test_no_broker_specific_cross_check_source_is_retained(self):
-        self.assertEqual(len(self.policy["cross_check_sources"]), 1)
-        self.assertEqual(self.policy["cross_check_sources"][0]["status"], "live_verified_match")
-        self.assertEqual(self.policy["cross_check_sources"][0]["ticker_difference_count"], 0)
-        self.assertEqual(self.policy["cross_check_sources"][0]["isin_mismatch_count"], 0)
-        self.assertFalse(self.policy["eligibility_policy"]["provider_specific_universes"])
+    def test_pre_screen_counts_all_classified_records(self):
+        self.assertEqual(self.prescreen['status'], 'simplified_screen_ready')
+        self.assertEqual(self.prescreen['master_count'], 1194)
+        self.assertEqual(self.prescreen['classified_count'], 1194)
+        self.assertEqual(self.prescreen['included_count'] + self.prescreen['excluded_count'] + self.prescreen['needs_review_count'], 1194)
 
-    def test_current_etf_master_is_only_a_daily_trading_snapshot(self):
-        self.assertEqual(self.master["coverage_scope"], "daily_trading_records_only")
-        self.assertFalse(self.master["listing_status_included"])
-        self.assertIn("not the full listed ETF population", self.master["count_semantics"])
-
-    def test_official_krx_basic_info_and_current_list_crosscheck_are_recorded(self):
-        sources = {item["title"]: item for item in self.policy["krx_sources"]}
-        self.assertIn("KRX Data Marketplace - ETF 전종목 기본정보", sources)
-        self.assertNotIn("KRX ETF instrument finder", sources)
-        finder = self.policy["cross_check_sources"][0]
-        self.assertIn("finder_dataetfisu.jsp", finder["url"])
-        self.assertEqual(finder["count"], 1194)
+    def test_current_etf_master_is_full_listing_snapshot(self):
+        self.assertEqual(self.master['coverage_scope'], 'current_full_listing_population')
+        self.assertEqual(self.master['count'], 1194)
+        self.assertFalse(self.master['delisted_history_included'])
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     unittest.main()
