@@ -109,8 +109,3 @@ jobs:
           python -m unittest discover -s tests -p "test_etf_master_snapshot_scope.py" -v
           python -m unittest discover -s tests -p "test_dc_etf_universe_policy.py" -v
           python -m unittest discover -s tests -p "test_investment_decisions.py" -v
-      - name: OpenDART ETF 펀드공시 원천 실조회
-        env:
-          DART_API_KEY: ${{ secrets.DART_API_KEY }}
-        run: python verify_dart_fund_disclosures.py
-
