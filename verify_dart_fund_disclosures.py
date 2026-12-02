@@ -17,12 +17,12 @@ LIST_URL = f"{DART_BASE}/list.json"
 DOCUMENT_URL = f"{DART_BASE}/document.xml"
 DART_VIEWER_URL = "https://dart.fss.or.kr/report/viewer.do"
 DART_MAIN_URL = "https://dart.fss.or.kr/dsaf001/main.do"
-MAX_DOCUMENT_CHECKS = 20
+MAX_DOCUMENT_CHECKS = 10
 SAMPLE_ISSUER = "삼성자산운용"
 SAMPLE_ETF_NAME = "KODEX 200"
 SAMPLE_TICKER = "069500"
 START_DATE = "20250101"
-MAX_PAGES_PER_DETAIL_TYPE = 20
+MAX_PAGES_PER_DETAIL_TYPE = 8
 
 
 def normalize_name(value):
@@ -228,12 +228,12 @@ def main():
                 continue
             try:
                 try:
-                    body = fetch_document_text(api_key, receipt_no)
+                    body = fetch_document_text(api_key, receipt_no, timeout=10)
                     retrieval_method = "opendart_document_api"
                 except RuntimeError as api_error:
                     if "status=014" not in str(api_error):
                         raise
-                    body = fetch_dart_viewer_text(receipt_no)
+                    body = fetch_dart_viewer_text(receipt_no, timeout=10)
                     retrieval_method = "dart_public_viewer_fallback"
                 if document_matches_sample(body):
                     verified_documents.append({
