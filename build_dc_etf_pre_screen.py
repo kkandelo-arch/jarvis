@@ -159,10 +159,14 @@ def build_universe_payload(prescreen):
         counts.get(key, 0)
         for key in ("excluded_leverage", "excluded_inverse", "excluded_futures", "excluded_reit")
     )
+    actual_counts = Counter(item.get("analysis_universe_status") for item in records)
     if (prescreen.get("status") != "simplified_screen_ready"
             or not isinstance(master_count, int) or len(records) != master_count
+            or prescreen.get("classified_count") != master_count
+            or dict(sorted(actual_counts.items())) != counts
             or sum(counts.values()) != master_count
             or len(included) != counts.get("included", 0)
+            or prescreen.get("included_count") != counts.get("included", 0)
             or excluded_count != prescreen.get("excluded_count")
             or prescreen.get("needs_review_count") != counts.get("needs_review", 0)):
         raise ValueError("Simplified ETF pre-screen counts are inconsistent")
