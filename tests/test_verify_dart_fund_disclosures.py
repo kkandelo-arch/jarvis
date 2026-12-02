@@ -1,7 +1,11 @@
+import io
 import unittest
+import zipfile
 from unittest.mock import patch
 
 from verify_dart_fund_disclosures import (
+    document_matches_sample,
+    fetch_document_text,
     fetch_fund_disclosures,
     find_issuer,
     normalize_name,
@@ -59,6 +63,23 @@ class TestDartFundDisclosureDiscovery(unittest.TestCase):
         self.assertFalse(truncated)
 
     @patch("verify_dart_fund_disclosures.requests.get")
+
+    def test_original_document_identity_requires_fund_name_or_ticker(self):
+        self.assertTrue(document_matches_sample("투자신탁명: KODEX 200"))
+        self.assertTrue(document_matches_sample("종목코드 069500"))
+        self.assertFalse(document_matches_sample("증권신고서(집합투자증권)"))
+
+    @patch("verify_dart_fund_disclosures.requests.get")
+    def test_downloads_and_reads_original_document_zip(self, get):
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as archive:
+            archive.writestr("document.xml", "<root>KODEX 200</root>")
+        get.return_value = FakeResponse({})
+        get.return_value.content = buffer.getvalue()
+        text = fetch_document_text("key", "20261202000001")
+        self.assertIn("KODEX 200", text)
+        self.assertEqual(get.call_args.kwargs["params"]["rcept_no"], "20261202000001")
+
     def test_marks_sample_search_truncated_after_page_limit(self, get):
         get.return_value = FakeResponse({"status": "000", "total_page": 2, "list": [{"rcept_no": "1"}]})
         rows, truncated = fetch_fund_disclosures("key", "00123456", "G001", max_pages=1)
