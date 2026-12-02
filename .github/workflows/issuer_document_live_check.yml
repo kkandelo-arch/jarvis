@@ -16,7 +16,9 @@ on:
     branches: [main]
     paths:
       - "collect_issuer_etf_documents.py"
+      - "collect_samsung_issuer_etf_documents.py"
       - "tests/test_collect_issuer_etf_documents.py"
+      - "tests/test_collect_samsung_issuer_etf_documents.py"
       - "data/krx_etf_product_details.json"
       - ".github/workflows/issuer_document_live_check.yml"
       - "data/issuer_etf_documents.json"
