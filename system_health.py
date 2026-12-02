@@ -123,7 +123,7 @@ def evaluate_market_freshness(value, expected_trading_day):
     return "정상" if market_date >= expected_trading_day else "오래됨"
 
 def evaluate_discovery_freshness(data, expected_trading_day):
-    """A deliberately unconfirmed DC universe is informational, not a stale market feed."""
+    """A not-yet-ready ETF analysis universe is informational, not a stale market feed."""
     if data.get("universe_status") != "simplified_screen_ready":
         return "분석 유니버스 확인 필요"
     return evaluate_market_freshness(data.get("market_data_as_of"), expected_trading_day)
