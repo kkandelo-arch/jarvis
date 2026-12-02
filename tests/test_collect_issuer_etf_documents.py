@@ -26,7 +26,10 @@ class HanaroDocumentIndexTests(unittest.TestCase):
         }
         details = {
             "scope": "full_current_krx_etf_population",
+            "master_count": 1,
             "verified_count": 1,
+            "unverified_count": 0,
+            "error_count": 0,
             "records": [
                 {
                     "ticker": "293180",
@@ -48,7 +51,10 @@ class HanaroDocumentIndexTests(unittest.TestCase):
         master = {"etfs": [{"ticker": "293180", "isin": "KR7293180009"}]}
         details = {
             "scope": "full_current_krx_etf_population",
+            "master_count": 1,
             "verified_count": 1,
+            "unverified_count": 0,
+            "error_count": 0,
             "records": [{
                 "ticker": "293180", "isin": "KR7000000000",
                 "name": "HANARO 200", "issuer": "엔에이치아문디자산운용(주)",
