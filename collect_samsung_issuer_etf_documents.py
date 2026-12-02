@@ -13,7 +13,6 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
-import requests
 
 MASTER_PATH = Path("data/krx_etf_listing_master.json")
 DETAILS_PATH = Path("data/krx_etf_product_details.json")
@@ -249,25 +248,6 @@ def parse_samsung_product_page(html, products, checked_at=None):
 
 
 
-def verify_pdf_url(url, timeout=30):
-    response = requests.get(
-        url, headers={"User-Agent": "Mozilla/5.0 Jarvis ETF official-document index"},
-        timeout=timeout, stream=True,
-    )
-    try:
-        response.raise_for_status()
-        signature = next(response.iter_content(chunk_size=5), b"")[:5]
-        if signature != b"%PDF-":
-            raise ValueError(f"Official document URL did not return a PDF signature: {url}")
-        return {
-            "http_status": response.status_code,
-            "content_type": response.headers.get("Content-Type", ""),
-            "pdf_signature_verified": True,
-        }
-    finally:
-        response.close()
-
-
 def load_targets(master_path, details_path, tickers):
     master = json.loads(Path(master_path).read_text(encoding="utf-8"))
     details = json.loads(Path(details_path).read_text(encoding="utf-8"))
@@ -315,15 +295,10 @@ def main():
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
         page = browser.new_page(locale="ko-KR")
-        page.goto(LIBRARY_URL, wait_until="domcontentloaded", timeout=args.timeout * 1000)
+        page.goto(PRODUCT_URL_TEMPLATE, wait_until="domcontentloaded", timeout=args.timeout * 1000)
         page.wait_for_timeout(6000)
-        rendered_html = page.content()
-        result = parse_samsung_library(rendered_html, targets)
-        if result["found_count"] == 0:
-            page.goto(PRODUCT_URL_TEMPLATE, wait_until="domcontentloaded", timeout=args.timeout * 1000)
-            page.wait_for_timeout(6000)
-            product_html = page.content()
-            result = parse_samsung_product_page(product_html, targets)
+        product_html = page.content()
+        result = parse_samsung_product_page(product_html, targets)
             label_details = {}
             document_labels = {
                 "집합투자규약": "trust_agreement",
@@ -352,8 +327,6 @@ def main():
                                 "source_checked_at": result["source_checked_at"],
                             })
                     label_details[label]["download_href"] = href
-            for doc in verified_docs:
-                doc.update(verify_pdf_url(doc["url"], timeout=args.timeout))
             for record in result["records"]:
                 record["documents"] = verified_docs
                 required = {"trust_agreement", "prospectus", "simplified_prospectus"}
