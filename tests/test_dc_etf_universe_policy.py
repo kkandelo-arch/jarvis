@@ -38,7 +38,7 @@ class TestDCEtfUniversePolicy(unittest.TestCase):
         self.assertEqual(self.prescreen['included_count'] + self.prescreen['excluded_count'] + self.prescreen['needs_review_count'], 1194)
 
     def test_current_etf_master_is_full_listing_snapshot(self):
-        self.assertEqual(self.master['coverage_scope'], 'current_full_listing_population')
+        self.assertEqual(self.master['coverage_scope'], 'current_krx_etf_basic_information')
         self.assertEqual(self.master['count'], 1194)
         self.assertFalse(self.master['delisted_history_included'])
 
