@@ -854,3 +854,22 @@
 - job 0건으로 테스트 실행 증거 없음: 46883996314 프로덕션 UI 검증, 46883996319 데이터 파이프라인 회귀, 46883996567 투자판정 회귀, 46883996771 위험점수 회귀. 기존 run 상태 기록은 action_required였다.
 - 결론: 과거 6개 CI 전부 통과라는 보고는 잘못이었다. 확인 가능한 성공은 2개, 미실행/승인대기 상태는 4개다. 이 결과는 현재 최신 PR head의 CI 결과와 별개다.
 - 최신 PR head e75738aa42c6346426682168e01b5c7ab1eb02b3 기준 pull_request/push run 조회 결과는 각각 0건이었다. 이후 커밋이 추가되었으므로 최종 head의 결과도 별도로 재조회해야 한다.
+## 2026-12-03 — 단순화된 ETF 유니버스와 발굴 엔진의 구형 법령 게이트 제거
+
+### 발견한 실제 기능 차단
+- data/dc_etf_universe.json은 status=simplified_screen_ready, 기본 포함 1,045개 및 1,194개 전체 분류기록을 보유했지만 etf_discovery.validate_universe_payload()는 과거 status=confirmed, legal_sources/issuer_documents, 위험평가액 40%/100%, 부동산 이해상충 필드를 요구하고 있었다.
+- 이 구형 검증은 현재 단순화된 데이터 스키마를 거부해 load_universe()가 빈 목록을 반환할 수 있는 기능 차단이었다. 문서만 정정하는 것으로 해결되지 않는 코드 불일치다.
+
+### 수정
+- etf_discovery.py의 유니버스 검증을 사용자 확정 사전분류 스키마로 교체했다. KRX 현행 전체성, KIND 원천 live_verified, 코드/ISIN, 카테고리·집계 일치, 일반 1배 포함, 네 제외유형 및 실제 포함 ETF 목록의 일치만 검증한다.
+- 법적 적격성 증명서류·위험평가액·부동산 이해상충·증권사별 주문가능성은 더 이상 발굴 엔진의 로딩 게이트가 아니다. 분류는 분석대상 필터에만 사용한다.
+- data/dc_etf_universe.json의 scope를 market_wide_current_krx_etf_population으로 정정하고 status=simplified_screen_ready를 유지했다. 현재 스냅샷 1,194개 중 1,045개 포함.
+- build_dc_etf_pre_screen.py가 사전분류 JSON뿐 아니라 발굴 엔진이 읽는 dc_etf_universe.json도 같은 실행에서 생성하도록 확장했다. 두 출력은 각각 임시파일 작성 후 원자적 교체한다. 일일 파이프라인의 다음 실행부터 두 파일이 함께 갱신된다.
+- 기존 법령 중심 tests/test_dc_etf_universe.py를 단순화 스키마 테스트로 교체하고, 합성 1배 포함·4개 제외유형·집계 불일치·원천 검증·실제 1,194/1,045 스냅샷 로딩 테스트를 추가했다.
+- tests/test_dc_etf_pre_screen.py에 사전분류→발굴 유니버스 생성과 집계 불일치 테스트를 추가했다. tests/test_dc_etf_universe_policy.py에는 현재 저장소 스냅샷이 발굴 엔진에서 1,045개로 로드되는지 확인하는 검사를 추가했다.
+- 코드/데이터/테스트 커밋: etf_discovery.py 21a476a07d37719081f710f77950f590895cfa23; data/dc_etf_universe.json 898b63a6555d1140da0066bdbd1a07f19a968b82; build_dc_etf_pre_screen.py e4e673eca00106364cc5bae69db46131b936b7d6; tests/test_dc_etf_pre_screen.py 5bbd339b36af10e5a7fbd71d1cdd5549f8897534; tests/test_dc_etf_universe.py e53130dab76718401645bb0be5332cd89ca519ca; tests/test_dc_etf_universe_policy.py 04ccb366b141b78562d9a4b92d0d023e465d9ad4.
+
+### 검증 경계
+- validator 및 publisher의 새 simplified schema를 대상으로 별도 합성 fixture 검사를 수행했고 기대한 포함/제외 동작을 확인했다. 이것은 저장소 전체 unittest나 GitHub Actions CI 통과를 의미하지 않는다.
+- 최신 커밋에서 전체 데이터 파이프라인 CI 실행 및 실제 일일 파이프라인 재실행은 아직 확인되지 않았다. 따라서 1,045개가 런타임 발굴 결과로 실제 로드됐다고 최종 완료 처리하지 않는다.
+- 다음 단계: 최신 PR head의 workflow 실행을 확보하고, 실행 로그에서 test_dc_etf_universe.py 및 test_dc_etf_universe_policy.py 통과와 일일 파이프라인 실행 후 dc_etf_universe.json 재생성·1,045개 로드를 확인한다.
