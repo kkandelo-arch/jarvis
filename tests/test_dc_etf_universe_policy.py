@@ -2,6 +2,8 @@ import json
 import unittest
 from pathlib import Path
 
+from etf_discovery import validate_universe_payload
+
 
 class TestDCEtfUniversePolicy(unittest.TestCase):
     @classmethod
@@ -41,6 +43,12 @@ class TestDCEtfUniversePolicy(unittest.TestCase):
         self.assertEqual(self.master['coverage_scope'], 'current_krx_etf_basic_information')
         self.assertEqual(self.master['count'], 1194)
         self.assertFalse(self.master['delisted_history_included'])
+
+
+    def test_discovery_accepts_the_current_simplified_universe(self):
+        result = validate_universe_payload(self.policy)
+        self.assertEqual(len(result), 1045)
+        self.assertEqual(result[0][2], "Jarvis ETF 분석 유니버스")
 
 
 if __name__ == '__main__':
