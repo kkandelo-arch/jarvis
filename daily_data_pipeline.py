@@ -66,6 +66,27 @@ def _normalize_date(value):
     return raw[:10] if raw else None
 
 
+
+def validate_listing_master_snapshot(payload):
+    """Fail closed unless the saved KRX master proves row and identifier integrity."""
+    if not isinstance(payload, dict):
+        raise RuntimeError("KRX ETF master snapshot is not an object")
+    records = payload.get("etfs")
+    count = payload.get("count")
+    validation = payload.get("validation") or {}
+    if not isinstance(records, list) or not records or count != len(records):
+        raise RuntimeError("KRX ETF master snapshot count does not match its records")
+    if (
+        validation.get("all_rows_valid") is not True
+        or payload.get("raw_row_count") != count
+        or validation.get("unique_ticker_count") != count
+        or validation.get("unique_isin_count") != count
+        or validation.get("duplicate_rows_dropped") != 0
+    ):
+        raise RuntimeError("KRX ETF master snapshot failed full-row / unique-identifier validation")
+    return validation
+
+
 def compare_listing_masters(basic_info, finder_info):
     """Compare current ETF ticker populations from two independent KRX screens."""
     def codes(payload):
@@ -116,14 +137,7 @@ def main():
         try:
             _run_step("KRX ETF 전종목 기본정보 자동 수집", "build_krx_etf_listing_master.py", status)
             listing_master = _load("data/krx_etf_listing_master.json")
-            validation = listing_master.get("validation") or {}
-            if (
-                validation.get("all_rows_valid") is not True
-                or listing_master.get("count") != listing_master.get("raw_row_count")
-                or validation.get("unique_ticker_count") != listing_master.get("count")
-                or validation.get("unique_isin_count") != listing_master.get("count")
-            ):
-                raise RuntimeError("KRX ETF master snapshot failed full-row / unique-identifier validation")
+            validation = validate_listing_master_snapshot(listing_master)
             status["source_availability"]["krx_etf_listing_master"] = "retrieved"
             status["data_dates"]["krx_etf_listing_master"] = _normalize_date(listing_master.get("collected_at"))
             status["krx_etf_listing_master_count"] = listing_master.get("count")
