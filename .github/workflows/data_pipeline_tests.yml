@@ -31,7 +31,6 @@ on:
       - "tests/test_investment_decisions.py"
       - ".github/workflows/data_pipeline_tests.yml"
       - ".github/workflows/krx_etf_reference_live_check.yml"
-      - ".github/workflows/dart_etf_document_discovery.yml"
   push:
     branches: [main, "feat/**"]
     paths:
