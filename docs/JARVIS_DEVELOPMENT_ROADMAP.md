@@ -94,3 +94,4 @@ PR #13은 Draft로 유지하고 명시적 승인 전 병합·배포하지 않는
 - 일일 파이프라인과 ETF 발굴 엔진의 구형 status=confirmed / market_wide_dc_eligible 조건을 제거하고, 사용자 확정 simplified_screen_ready / market_wide_current_krx_etf_population 기준으로 통일했다.
 - 현재 KRX ETF 마스터 기준일과 분류 유니버스 기준일이 다르면 과거 스냅샷으로 발굴하지 않도록 fail-closed 처리했다.
 - 관련 테스트 추가. 최신 CI 및 일일 파이프라인 실실행 결과는 미확인.
+- system_health 및 데이터 탭도 simplified_screen_ready 기준으로 통일했다. 구형 confirmed 상태나 '공식 DC 공통 유니버스/확정 종목 수' 표현은 제거하고 Jarvis 분석 유니버스의 준비 여부와 분석대상 수로 표시한다. 실제 UI/자가검증 workflow 검증은 대기.
