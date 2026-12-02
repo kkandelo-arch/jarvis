@@ -9,6 +9,8 @@ on:
       - "krx_web_session.py"
       - "daily_data_pipeline.py"
       - "verify_krx_etf_reference_sources.py"
+      - "tests/test_krx_etf_product_details.py"
+      - "collect_krx_etf_product_details.py"
       - ".github/workflows/krx_etf_reference_live_check.yml"
   pull_request:
     branches: [main]
@@ -17,6 +19,8 @@ on:
       - "build_krx_etf_finder.py"
       - "daily_data_pipeline.py"
       - "verify_krx_etf_reference_sources.py"
+      - "tests/test_krx_etf_product_details.py"
+      - "collect_krx_etf_product_details.py"
       - ".github/workflows/krx_etf_reference_live_check.yml"
 
 permissions:
@@ -44,3 +48,5 @@ jobs:
           KRX_ID: ${{ secrets.KRX_ID }}
           KRX_PW: ${{ secrets.KRX_PW }}
         run: python verify_krx_etf_reference_sources.py
+      - name: KODEX 200 공식 KRX KIND 상품자료 실연결 검증
+        run: python collect_krx_etf_product_details.py --tickers 069500 --delay 0
