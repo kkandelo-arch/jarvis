@@ -17,7 +17,14 @@
 
 국가법령정보센터의 퇴직연금감독규정 페이지는 현재 확인 가능한 본문을 [시행 2023.11.16., 금융위원회고시 제2023-56호]로 표시한다. 제11조 제2항은 DC형 및 IRP의 운용방법 중 투자할 수 없는 유형을 규정한다. 공개 본문 검색결과에서 확인되는 제한 유형에는 개별 지분증권(집합투자증권인 지분증권 제외), 주식취득권 부여 채권 및 후순위채권, 사모집합투자기구 집합투자증권, 일정한 부동산집합투자기구 집합투자증권 등이 포함된다.
 
-ETF 종목별로 어떤 제한이 적용되는지는 상품의 법적 유형과 실제 운용구조를 확인해야 한다. 이름에 '레버리지', '인버스', '선물', '부동산'이 들어가는지 여부만으로 자동 확정하지 않는다.
+ETF 종목별 판정은 다음 규칙을 분리해 적용한다.
+
+- **위험평가액 기본 기준:** 제9조제1항제2호마목·제3호가목의 집합투자증권은 금융투자업규정 제4-54조에 따른 위험평가액이 집합투자기구 자산총액의 40%를 초과하면 원칙적으로 제외한다.
+- **합성 ETF 예외 기준:** 국내 증권시장 상장 ETF 중 목표지수 변화에 1배 초과 또는 음의 배율로 연동하지 않고, 기초자산 중 증권의 가격·지수 연동을 위해 장외파생상품을 중요한 운용수단으로 사용하는 경우에는 기준이 100%로 상향된다. 따라서 위험평가액이 100%를 초과하면 제외하며, 40% 기준으로 일괄 탈락시키지 않는다. 증권 외 기초자산·레버리지·인버스 상품에 이 예외를 확대 적용하지 않는다.
+- **레버리지·인버스:** 목표지수 연동배율이 1배 초과이거나 음의 배율이면 위 합성 ETF 예외 대상에서 제외한다. 실제 배율을 투자설명서·집합투자규약·지수 설명에서 확인한다.
+- **부동산집합투자기구:** 자본시장법 제229조제2호 및 시행령 제240조제3항에 따라 부동산 등에 대한 투자비율 50% 기준으로 법적 유형을 판정한다. DC 감독규정 제9조제2항제4호는 원칙적 제외와 함께 시행령 제240조제4항제2호(부동산 관리·개량) 또는 제3호(임대·운영) 방식의 예외를 두며, 발행·계열관계·투자대상 부동산 등 이해상충 사유를 추가 확인한다.
+
+상품명·기초지수 키워드만으로 결론 내리지 않는다. ETF 법적 증권유형, 집합투자기구 법적 유형, 위험평가액, 목표지수 배율, 장외파생상품의 중요 운용수단 여부, 부동산 투자방법과 이해상충 여부를 각각 공식 자료로 확인한다.
 
 공식 원문: https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000231486
 
@@ -64,7 +71,7 @@ KRX Data Marketplace는 ETF 메뉴에 '전종목 기본정보', '개별종목 �
 
 - 리츠 ETF는 DC 공통 분석 유니버스에서 제외한다. 이는 투자점수 감점이나 매도 신호가 아니라 분석대상 편입 단계의 제외다.
 - 종목명에 '리츠' 또는 'REIT'가 포함되는지 여부만으로 자동 분류하지 않는다. 공식 상품분류, 투자설명서·집합투자규약, 기초지수 및 운용사의 상품 설명을 근거로 `is_reit_etf`를 종목별 `true/false`로 기록한다.
-- `is_reit_etf=true`인 종목은 반드시 `ineligible`로 분류하고 `etfs` 분석목록에 포함하지 않는다. 이 규칙을 어긴 유니버스는 fail-closed로 로드를 거부한다.
+- `is_reit_etf=true`는 사용자 정책에 따른 분석대상 제외일 뿐, 법령상 DC 적격 여부를 자동으로 `ineligible`로 바꾸지 않는다. `eligibility_status`와 `universe_inclusion_status`를 별도 필드로 유지한다. 법적으로 적격이면서 리츠 ETF인 경우 `eligibility_status=eligible`, `universe_inclusion_status=excluded_reit_policy`로 기록하고 `etfs` 분석목록에서는 제외한다.
 - 부동산 일반 ETF, 인프라 ETF, 또는 분산형 ETF가 일부 리츠를 보유한다는 이유만으로 리츠 ETF로 분류하지 않는다. 리츠가 주된 투자대상인 상품인지 공식 자료로 판단한다.
 - 전체 분류 감사에는 `excluded_reit_etf_count`를 별도 집계한다. 리츠 ETF 제외 수를 전체 KRX ETF 수와 eligible/ineligible 집계에서 누락하지 않는다.
 - 이 제외정책은 계좌별 한도·증권사별 거래 가능 여부와 무관하며, DC 적격 점수 또는 ETF 투자판정 점수에 영향을 주지 않는다.
@@ -73,9 +80,11 @@ KRX Data Marketplace는 ETF 메뉴에 '전종목 기본정보', '개별종목 �
 
 | 상태 | 의미 | 유니버스 편입 |
 |---|---|---|
-| `eligible` | 공식 근거와 상품구조가 확인되어 DC 공통 대상임을 확인 | 포함 |
-| `ineligible` | 공식 근거로 투자 불가 유형임을 확인 | 제외 |
-| `review_required` | 자료 누락·불일치·구조 불명확 | 보류 |
+| `eligible` | 공식 근거와 상품구조가 확인되어 법령상 DC 투자 가능 | 정책 편입상태를 별도 판정 |
+| `ineligible` | 공식 근거로 법령상 투자 불가 유형임을 확인 | `excluded_legal` |
+| `review_required` | 자료 누락·불일치·구조 불명확 | `review_required` |
+| `universe_inclusion_status=included` | 법령상 eligible이며 리츠 ETF 정책 제외 등 별도 제외사유가 없음 | 분석목록 `etfs`에 포함 |
+| `universe_inclusion_status=excluded_reit_policy` | 법령상 적격일 수 있으나 사용자 정책상 리츠 ETF 제외 | 분석목록에서 제외 |
 | 전체 유니버스 `unconfirmed` | 기준일·전체 코드·종목별 근거 검증이 완료되지 않음 | 확정 목록으로 공개하지 않음 |
 
 판정 근거는 종목코드 단위로 기록한다. 최소 필드:
@@ -83,8 +92,9 @@ KRX Data Marketplace는 ETF 메뉴에 '전종목 기본정보', '개별종목 �
 - `audit`: KRX 마스터 기준일·전체 수, 분류 완료 수, eligible/ineligible/review_required 수
 - `classification_records`: 전체 KRX ETF를 빠짐없이 담는 종목별 분류 기록
 - `etfs`: 분석엔진에 제공하는 eligible 종목만 포함
-- 종목별: ticker, name, eligibility_status, reason_code 및 설명
-- 종목별 `eligibility_evidence`: legal_source_url, legal_article, legal_effective_date, product_structure_source_url, product_structure_as_of, checked_at
+- 종목별: ticker, name, eligibility_status, universe_inclusion_status, reason_code 및 설명
+- 종목별 상품구조: product_fund_type, legal_security_type, risk_assessment_ratio, risk_assessment_threshold, index_leverage_multiple, is_inverse, otc_derivative_important, derivative_exposure_type, real_estate_fund_status, real_estate_investment_method, real_estate_conflict_check, is_reit_etf
+- 종목별 `eligibility_evidence`: legal_source_url, legal_article, legal_effective_date, product_structure_source_url, issuer_document_url, product_structure_as_of, checked_at
 - 교차검증: cross_check_source, cross_check_as_of, confidence, unresolved_questions
 
 ## 5. 자동 판정 금지 규칙
@@ -98,11 +108,11 @@ KRX Data Marketplace는 ETF 메뉴에 '전종목 기본정보', '개별종목 �
 
 ## 6. 다음 기술 작업
 
-1. KRX 공식 ETF 기본정보/API에서 ETF별 상품구조를 설명할 필드를 확인한다.
-2. KRX 전체 상장 ETF 1,191개와 공개 교차검증 목록의 종목코드를 정규화해 차이를 계산한다.
-3. 교차검증 목록의 XLSX 원본을 자동으로 안정적으로 취득할 수 있는지와 사용조건을 확인한다.
-4. 법령 제한유형별로 공식 상품정보를 연결하고, 불명확한 종목은 review_required로 둔다.
-5. 전체 종목코드 커버리지와 차이 원인을 문서화한 뒤에만 유니버스를 확정한다.
+1. KRX 현행 전체목록 1,194개 확보 및 독립 KRX Finder 현행목록과 코드·ISIN 일치 검증은 완료했다.
+2. 법령 규칙을 40% 기본 위험평가액 기준, 증권기초 1배 합성 ETF의 100% 예외, 레버리지·인버스 제외, 법적 부동산집합투자기구의 제한·예외로 구조화한다.
+3. 운용사 공식 투자설명서·집합투자규약·상품개요·기초지수 자료를 종목코드/ISIN별로 자동 탐색·수집한다.
+4. 법적 집합투자기구 유형·증권유형·위험평가액·목표지수 배율·장외파생상품 중요성·부동산 펀드 예외요건·리츠 ETF 정책을 별도 필드로 분류한다.
+5. 공식 근거가 부족하거나 모호한 종목은 `review_required`로 남기고, 전체 1,194개 분류와 감사가 완료될 때까지 유니버스를 확정하지 않는다.
 
 ## 7. 출처 확인 메모
 
@@ -166,7 +176,7 @@ KRX Data Marketplace는 ETF 메뉴에 '전종목 기본정보', '개별종목 �
 - 상장폐지 종목의 과거 이력·상장폐지일 목록은 별도 수집하거나 저장하지 않는다.
 - 현행 모집단의 변화는 KRX 현행 전체목록을 주기적으로 다시 받아 반영한다.
 - 분류 레코드에는 현행 목록에 포함된 종목의 상장일은 유지할 수 있지만, 상장폐지 이력용 `delisting_date`는 요구하지 않는다.
-- 현행 목록의 실제 수집·전체성 검증이 끝나기 전까지 `status=unconfirmed`를 유지한다.
+- KRX 현행 목록의 실서버 수집·전체성 교차검증은 2026-12-02 기준 1,194개로 완료했다. 종목별 DC 적격성 분류가 완료되기 전까지 `status=unconfirmed`를 유지한다.
 
 
 ## 14. KRX 현행 전체목록 실서버 검증 완료 (2026-12-02)
@@ -184,3 +194,13 @@ KRX Data Marketplace는 ETF 메뉴에 '전종목 기본정보', '개별종목 �
 2. KRX 마스터의 ETF 1,194개를 기준으로 운용사 공식 투자설명서·집합투자규약·상품개요·기초지수 자료를 종목별로 자동 탐색·수집한다.
 3. 법적 집합투자기구 유형, 위험평가액, 레버리지/인버스 배율, 장외파생상품 중요 운용수단 여부, 부동산집합투자기구 해당·예외, 리츠 ETF 여부를 각각 별도 필드로 판정한다.
 4. 근거 문서가 없거나 구조가 모호한 종목은 `review_required`로 두고, 모든 1,194개 분류와 근거가 감사될 때까지 유니버스를 확정하지 않는다.
+
+
+## 16. 2026-12-02 법령 기준 재검토 — 위험평가액 예외와 부동산펀드 분리
+
+- 퇴직연금감독규정 제9조제1항제2호마목·제3호가목의 일반 집합투자증권 위험평가액 기준은 자산총액의 40% 초과 제외다.
+- 다만 국내 상장 ETF 중 1배 초과·음의 배율이 아니고, 증권의 가격 또는 지수에 연동하기 위해 장외파생상품을 중요한 운용수단으로 하는 경우에는 위험평가액 기준이 100%로 상향되는 예외가 적용된다. 이 예외를 모든 합성형·파생형 ETF에 일반화하지 않는다.
+- 퇴직연금감독규정 제9조제2항제4호의 부동산집합투자기구는 원칙적 제외이나, 자본시장법 시행령 제240조제4항제2호(관리·개량) 또는 제3호(임대·운영) 방식에 따른 집합투자증권은 이해상충 제외요건을 추가 확인해 예외 적용 가능성을 판정한다.
+- 자본시장법 제229조제2호 및 시행령 제240조제3항·제4항·제5항을 이용해 법적 부동산집합투자기구 여부를 판단한다. 법적 부동산펀드 분류와 사용자 정책상 `is_reit_etf`는 별개다.
+- 법적 적격성과 분석목록 포함을 분리한다. 리츠 ETF 정책 제외는 `universe_inclusion_status=excluded_reit_policy`로만 기록하고 법령상 `eligibility_status`를 임의로 `ineligible`로 바꾸지 않는다.
+- 법령 원문: https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000231486 ; https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lspttninfSeq=62120 ; https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1026827187
