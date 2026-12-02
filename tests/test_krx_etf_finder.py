@@ -2,7 +2,6 @@ import unittest
 
 from build_krx_etf_finder import (
     KRX_FINDER_BLD,
-    KRX_FINDER_PAGE,
     KRX_FINDER_URL,
     build_payload,
     fetch_krx_etf_finder,
@@ -41,7 +40,7 @@ class TestKrxEtfFinder(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "conflicting ISINs"):
             parse_krx_etf_finder_payload(payload)
 
-    def test_fetch_bootstraps_finder_page_before_post(self):
+    def test_fetch_uses_supplied_authenticated_session(self):
         self_payload = self.sample()
 
         class Response:
@@ -69,12 +68,11 @@ class TestKrxEtfFinder(unittest.TestCase):
         session = Session()
         rows = fetch_krx_etf_finder(session=session)
         self.assertEqual(len(rows), 2)
-        self.assertEqual(session.calls[0][0], "GET")
-        self.assertEqual(session.calls[0][1], KRX_FINDER_PAGE)
-        self.assertEqual(session.calls[1][0], "POST")
-        self.assertEqual(session.calls[1][1], KRX_FINDER_URL)
-        self.assertEqual(session.calls[1][2]["data"]["bld"], KRX_FINDER_BLD)
-        self.assertEqual(session.calls[1][2]["data"]["delListIn"], "")
+        self.assertEqual(len(session.calls), 1)
+        self.assertEqual(session.calls[0][0], "POST")
+        self.assertEqual(session.calls[0][1], KRX_FINDER_URL)
+        self.assertEqual(session.calls[0][2]["data"]["bld"], KRX_FINDER_BLD)
+        self.assertEqual(session.calls[0][2]["data"]["delListIn"], "")
 
     def test_payload_does_not_claim_delisted_history_or_dc_eligibility(self):
         payload = build_payload(parse_krx_etf_finder_payload(self.sample()), "2026-12-02T00:00:00+00:00")
