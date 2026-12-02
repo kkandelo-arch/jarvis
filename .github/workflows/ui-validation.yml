@@ -93,7 +93,7 @@ jobs:
           grep -q '손익금액</div>' docs/index.html
           grep -q '손익률</div>' docs/index.html
           grep -q '.holding-row>div:first-child' docs/index.html
-          grep -q 'raw.replace(/^(\d{4})(\d{2})(\d{2})$/' docs/index.html
+          grep -Fq 'raw.replace(/^(\d{4})(\d{2})(\d{2})$/' docs/index.html
           grep -q 'raw.slice(0, 10)' docs/index.html
           grep -q '시장 공통 DC 적격 유니버스' docs/index.html
           ! grep -q '미래에셋증권 DC 거래 가능 목록' docs/index.html
