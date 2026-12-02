@@ -1,6 +1,6 @@
 import unittest
 
-from daily_data_pipeline import compare_listing_masters, source_availability
+from daily_data_pipeline import compare_listing_masters, source_availability, validate_listing_master_snapshot
 
 
 class TestDailyPipelineKrxListingSource(unittest.TestCase):
@@ -34,6 +34,35 @@ class TestDailyPipelineKrxListingSource(unittest.TestCase):
     def test_listing_master_comparison_rejects_empty_source(self):
         with self.assertRaises(RuntimeError):
             compare_listing_masters({"etfs": []}, {"etfs": [{"ticker": "069500"}]})
+
+    def test_master_snapshot_requires_complete_unique_row_validation(self):
+        snapshot = {
+            "count": 2,
+            "raw_row_count": 2,
+            "etfs": [{"ticker": "069500", "isin": "KR7000690004"}, {"ticker": "0182R0", "isin": "KR70182R0005"}],
+            "validation": {
+                "all_rows_valid": True,
+                "unique_ticker_count": 2,
+                "unique_isin_count": 2,
+                "duplicate_rows_dropped": 0,
+            },
+        }
+        self.assertTrue(validate_listing_master_snapshot(snapshot)["all_rows_valid"])
+
+        invalid = dict(snapshot)
+        invalid["raw_row_count"] = 3
+        with self.assertRaisesRegex(RuntimeError, "full-row"):
+            validate_listing_master_snapshot(invalid)
+
+        invalid = dict(snapshot)
+        invalid["validation"] = dict(snapshot["validation"], unique_ticker_count=1)
+        with self.assertRaisesRegex(RuntimeError, "full-row"):
+            validate_listing_master_snapshot(invalid)
+
+        invalid = dict(snapshot)
+        invalid["count"] = 3
+        with self.assertRaisesRegex(RuntimeError, "count does not match"):
+            validate_listing_master_snapshot(invalid)
 
 
 if __name__ == "__main__":
