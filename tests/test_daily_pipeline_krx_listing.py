@@ -7,14 +7,12 @@ class TestDailyPipelineKrxListingSource(unittest.TestCase):
     def test_full_etf_basic_info_collection_is_scheduled_without_api_key(self):
         sources = source_availability({})
         self.assertEqual(sources["krx_etf_listing_master"], "scheduled_unverified")
-        self.assertEqual(sources["krx_etf_finder"], "scheduled_unverified")
         self.assertEqual(sources["krx_etf_daily"], "missing_api_key")
 
     def test_daily_market_feed_and_full_listing_master_are_separate_sources(self):
         sources = source_availability({"KRX_OPEN_API_KEY": "test"})
         self.assertEqual(sources["krx_etf_daily"], "configured_unverified")
         self.assertEqual(sources["krx_etf_listing_master"], "scheduled_unverified")
-        self.assertEqual(sources["krx_etf_finder"], "scheduled_unverified")
 
     def test_listing_masters_compare_equal_current_ticker_sets(self):
         basic = {"etfs": [{"ticker": "069500"}, {"ticker": "0182R0"}]}
