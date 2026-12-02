@@ -10,6 +10,8 @@ from pathlib import Path
 
 import requests
 
+from krx_web_session import create_krx_authenticated_session
+
 KRX_DATA_URL = "https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd"
 KRX_BLD = "dbms/MDC/STAT/standard/MDCSTAT04601"
 KRX_PAGE = "https://data.krx.co.kr/contents/MDC/MDI/mdiLoader/index.cmd?menuId=MDC0201020201"
@@ -82,31 +84,24 @@ def parse_krx_etf_basic_payload(payload):
     return records
 
 def fetch_krx_etf_basic_info(session=None, timeout=30):
-    client = session or requests.Session()
+    client = session or create_krx_authenticated_session(timeout=timeout)
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
         "Origin": "https://data.krx.co.kr",
         "Referer": KRX_PAGE,
         "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+        "X-Requested-With": "XMLHttpRequest",
+        "Accept": "application/json, text/javascript, */*; q=0.01",
     }
-    # Establish a first-party KRX web session before calling the BLD endpoint.
-    # Some KRX deployments reject a direct POST with HTTP 400 / LOGOUT when
-    # the browser session has not first loaded the relevant data page.
-    bootstrap = client.get(KRX_PAGE, headers={
-        "User-Agent": headers["User-Agent"],
-        "Referer": "https://data.krx.co.kr/",
-    }, timeout=timeout)
-    bootstrap.raise_for_status()
     response = client.post(
         KRX_DATA_URL,
         data={"bld": KRX_BLD, "locale": "ko_KR", "csvxls_isNo": "false"},
         headers=headers,
         timeout=timeout,
     )
-    if response.status_code == 400 and "LOGOUT" in response.text.upper():
+    if response.text.strip().upper() == "LOGOUT" or (response.status_code == 400 and "LOGOUT" in response.text.upper()):
         raise RuntimeError(
-            "KRX rejected the ETF basic-info request with LOGOUT after session bootstrap; "
-            "the public web endpoint may require an authorized browser session."
+            "KRX rejected the authenticated ETF basic-info request with LOGOUT; verify account login and KRX access policy."
         )
     response.raise_for_status()
     try:
