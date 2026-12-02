@@ -62,8 +62,6 @@ class TestDartFundDisclosureDiscovery(unittest.TestCase):
         self.assertEqual(rows, [])
         self.assertFalse(truncated)
 
-    @patch("verify_dart_fund_disclosures.requests.get")
-
     def test_original_document_identity_requires_fund_name_or_ticker(self):
         self.assertTrue(document_matches_sample("투자신탁명: KODEX 200"))
         self.assertTrue(document_matches_sample("종목코드 069500"))
@@ -80,6 +78,7 @@ class TestDartFundDisclosureDiscovery(unittest.TestCase):
         self.assertIn("KODEX 200", text)
         self.assertEqual(get.call_args.kwargs["params"]["rcept_no"], "20261202000001")
 
+    @patch("verify_dart_fund_disclosures.requests.get")
     def test_marks_sample_search_truncated_after_page_limit(self, get):
         get.return_value = FakeResponse({"status": "000", "total_page": 2, "list": [{"rcept_no": "1"}]})
         rows, truncated = fetch_fund_disclosures("key", "00123456", "G001", max_pages=1)
