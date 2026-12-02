@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from build_krx_etf_finder import fetch_krx_etf_finder
 from build_krx_etf_listing_master import fetch_krx_etf_basic_info
 from daily_data_pipeline import compare_listing_masters
+from krx_web_session import create_krx_authenticated_session
 
 
 def main():
@@ -20,23 +21,37 @@ def main():
         "crosscheck_source": "KRX ETF Finder current list",
     }
     try:
-        basic_rows = fetch_krx_etf_basic_info()
+        session = create_krx_authenticated_session()
+        report["login_status"] = "authenticated"
+    except Exception as exc:
+        report["login_status"] = "failed"
+        report["login_error"] = f"{type(exc).__name__}: {str(exc)[:300]}"
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 1
+
+    basic_rows = None
+    finder_rows = None
+    try:
+        basic_rows = fetch_krx_etf_basic_info(session=session)
         report["primary_status"] = "retrieved"
         report["primary_count"] = len(basic_rows)
     except Exception as exc:
         report["primary_status"] = "failed"
         report["primary_error"] = f"{type(exc).__name__}: {str(exc)[:300]}"
-        print(json.dumps(report, ensure_ascii=False, indent=2))
-        return 1
 
+    # Always test the Finder independently, even if the primary source fails.
     try:
-        finder_rows = fetch_krx_etf_finder()
+        finder_rows = fetch_krx_etf_finder(session=session)
         report["crosscheck_status"] = "retrieved"
         report["crosscheck_count"] = len(finder_rows)
     except Exception as exc:
         report["crosscheck_status"] = "failed"
         report["crosscheck_error"] = f"{type(exc).__name__}: {str(exc)[:300]}"
+
+    if basic_rows is None or finder_rows is None:
+        report["result"] = "partial_or_failed"
         print(json.dumps(report, ensure_ascii=False, indent=2))
+        print("::error::One or more KRX current-list sources could not be retrieved.")
         return 1
 
     comparison = compare_listing_masters(
@@ -66,7 +81,6 @@ def main():
         return 1
     print("::notice::KRX current ETF master sources retrieved and reconciled.")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
