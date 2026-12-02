@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""Build a conservative, evidence-linked first-pass review queue for DC ETF eligibility.
+"""Build Jarvis's simplified DC-oriented ETF analysis universe.
 
-This module does not make final legal eligibility decisions. Every product remains
-review_required until the issuer's official prospectus/rules and applicable legal
-evidence have been linked and reviewed.
+This is an analysis-universe screen, not a legal eligibility certification or
+broker execution-availability check. Standard 1x ETFs are included by default.
 """
-# Generated only from a full, live-verified KRX product-detail population.
 import argparse
 import json
 import re
@@ -17,6 +15,13 @@ MASTER_PATH = Path("data/krx_etf_listing_master.json")
 DETAILS_PATH = Path("data/krx_etf_product_details.json")
 OUTPUT_PATH = Path("data/dc_etf_pre_screen.json")
 
+EXCLUSION_RULES = {
+    "excluded_leverage": "레버리지 ETF",
+    "excluded_inverse": "인버스 ETF",
+    "excluded_futures": "선물형 ETF",
+    "excluded_reit": "리츠 ETF",
+}
+
 
 def read_json(path):
     with Path(path).open("r", encoding="utf-8") as handle:
@@ -24,79 +29,55 @@ def read_json(path):
 
 
 def normalize(value):
-    return re.sub(r"\s+", " ", str(value or "")).strip()
+    return re.sub(r"\\s+", " ", str(value or "")).strip()
+
+
+def classify_product(detail):
+    """Return one simple analysis-universe category using product identity fields."""
+    name = normalize(detail.get("name"))
+    index_name = normalize(detail.get("underlying_index"))
+    identity = f"{name} {index_name}"
+    multiple = detail.get("tracking_multiple")
+
+    # Explicit tracking multiple takes precedence over descriptive keywords.
+    if ((isinstance(multiple, (int, float)) and not isinstance(multiple, bool) and multiple > 1)
+            or re.search(r"레버리지|(?:^|\\s)[2-3]\\s*[xX배]|[2-3]배", identity, re.I)):
+        return "excluded_leverage", "레버리지 배율 또는 상품명·기초지수 확인"
+    if ((isinstance(multiple, (int, float)) and not isinstance(multiple, bool) and multiple < 0)
+            or re.search(r"인버스|inverse|곱버스", identity, re.I)):
+        return "excluded_inverse", "음의 추적배율 또는 인버스 상품 확인"
+    if re.search(r"선물|futures?", identity, re.I):
+        return "excluded_futures", "상품명 또는 기초지수에서 선물형 구조 확인"
+    if re.search(r"리츠|REIT", identity, re.I):
+        return "excluded_reit", "상품명 또는 기초지수에서 리츠 ETF 확인"
+
+    # Missing/non-standard tracking data is the only reason for manual review.
+    if not name or not index_name or not isinstance(multiple, (int, float)) or isinstance(multiple, bool) or multiple != 1:
+        return "needs_review", "상품명·기초지수·추적배수 중 확인이 필요한 항목 존재"
+    return "included", "일반 1배 ETF — Jarvis 분석 유니버스 기본 편입"
 
 
 def make_record(master, detail, checked_at):
+    category, reason = classify_product(detail)
     ticker = normalize(master.get("ticker") or master.get("short_code")).upper()
     isin = normalize(master.get("isin") or master.get("full_code")).upper()
-    name = normalize(detail.get("name"))
-    description = normalize(detail.get("product_description"))
-    index_name = normalize(detail.get("underlying_index"))
-    fund_type = normalize(detail.get("fund_type"))
-    multiplier = detail.get("tracking_multiple")
-
-    flags = []
-    if isinstance(multiplier, (int, float)) and not isinstance(multiplier, bool):
-        if multiplier > 1:
-            flags.append("leverage_multiple_over_one")
-        elif multiplier < 0:
-            flags.append("inverse_or_negative_multiple")
-        elif multiplier != 1:
-            flags.append("nonstandard_tracking_multiple")
-    else:
-        flags.append("tracking_multiple_missing")
-
-    combined = " ".join((name, index_name, description))
-    if "장외파생상품" in combined or re.search(r"\bOTC\b", combined, re.IGNORECASE):
-        flags.append("otc_derivative_explicit_reference")
-    if "스왑" in combined:
-        flags.append("swap_reference_review")
-    if "리츠" in name or "REIT" in name.upper() or "리츠" in index_name or "REIT" in index_name.upper():
-        flags.append("reit_policy_review_candidate")
-    if "부동산" in combined or "real estate" in combined.lower():
-        flags.append("real_estate_fund_review_candidate")
-    if "단일종목ETF" in fund_type or "단일종목" in name:
-        flags.append("single_stock_etf_review")
-    if fund_type == "투자회사형":
-        flags.append("investment_company_legal_form_review")
-    if "합성" in name or "합성" in description:
-        flags.append("synthetic_structure_review")
-    if not detail.get("issuer") or not detail.get("issuer_homepage"):
-        flags.append("issuer_identity_or_homepage_missing")
-
-    # A product page is useful evidence but does not replace the issuer's
-    # prospectus, simplified prospectus, or collective investment agreement.
-    flags.append("issuer_prospectus_and_trust_agreement_not_yet_linked")
-
     return {
         "ticker": ticker,
         "isin": isin,
-        "name": name,
+        "name": normalize(detail.get("name")),
         "issuer": normalize(detail.get("issuer")),
-        "fund_type": fund_type,
-        "underlying_index": index_name,
-        "tracking_multiple": multiplier,
-        "tracking_multiple_text": normalize(detail.get("tracking_multiple_text")),
-        "total_fee_pct": detail.get("total_fee_pct"),
-        "tax_type": normalize(detail.get("tax_type")),
-        "product_description": description,
+        "fund_type": normalize(detail.get("fund_type")),
+        "underlying_index": normalize(detail.get("underlying_index")),
+        "tracking_multiple": detail.get("tracking_multiple"),
         "source_url": normalize(detail.get("source_url")),
         "source_checked_at": normalize(detail.get("source_checked_at")),
         "source_status": normalize(detail.get("source_status")),
-        "review_flags": sorted(set(flags)),
-        "review_priority": "high" if any(flag in flags for flag in (
-            "leverage_multiple_over_one", "inverse_or_negative_multiple",
-            "otc_derivative_explicit_reference", "reit_policy_review_candidate",
-            "real_estate_fund_review_candidate", "investment_company_legal_form_review",
-        )) else "standard",
-        "eligibility_status": "review_required",
-        "universe_inclusion_status": "review_required",
-        "is_reit_etf": None,
-        "issuer_documents": [],
-        "legal_sources": [],
+        "analysis_universe_status": category,
+        "eligibility_status": "not_legally_assessed",
+        "universe_inclusion_status": "included" if category == "included" else category,
+        "is_reit_etf": category == "excluded_reit",
+        "decision_reason": reason,
         "checked_at": checked_at,
-        "decision_note": "KRX KIND 상품 기본자료만 연결됨. 운용사 투자설명서·집합투자규약 및 법령 적용 검토 전이므로 적격·부적격을 확정하지 않음.",
     }
 
 
@@ -142,14 +123,12 @@ def build_prescreen(master_payload, details_payload, checked_at=None):
             raise ValueError(f"ISIN mismatch for {ticker}")
         if detail.get("source_status") != "live_verified":
             raise ValueError(f"Product detail is not live verified for {ticker}")
-        record = make_record(master, detail, checked)
-        records.append(record)
+        records.append(make_record(master, detail, checked))
 
-    flag_counts = Counter(flag for record in records for flag in record["review_flags"])
-    priority_counts = Counter(record["review_priority"] for record in records)
+    counts = Counter(record["analysis_universe_status"] for record in records)
     return {
-        "schema_version": 1,
-        "status": "pre_screen_only",
+        "schema_version": 2,
+        "status": "simplified_screen_ready",
         "account_type": "DC",
         "scope": "market_wide_current_krx_etf_population",
         "as_of": details_payload.get("collected_at"),
@@ -157,14 +136,13 @@ def build_prescreen(master_payload, details_payload, checked_at=None):
         "source": "KRX current ETF master + KRX KIND official ETF product details",
         "master_count": len(master_rows),
         "product_details_verified_count": len(detail_rows),
-        "classified_count": 0,
-        "eligibility_confirmed_count": 0,
-        "ineligibility_confirmed_count": 0,
-        "review_required_count": len(records),
-        "priority_counts": dict(priority_counts),
-        "review_flag_counts": dict(sorted(flag_counts.items())),
+        "classified_count": len(records),
+        "included_count": counts["included"],
+        "excluded_count": sum(counts[key] for key in EXCLUSION_RULES),
+        "needs_review_count": counts["needs_review"],
+        "category_counts": dict(sorted(counts.items())),
         "records": records,
-        "note": "1차 자동 스크리닝 결과이며 최종 DC 적격성 판정이 아님. 공식 운용사 투자설명서·집합투자규약 및 법령 근거 확인 전 모든 종목은 review_required 상태를 유지한다.",
+        "note": "간소화된 DC 지향 분석 유니버스 분류이며 법률상 적격성 인증이나 증권사별 주문가능 확인이 아니다. 레버리지·인버스·선물형·리츠 ETF를 제외하고, 일반 1배 ETF는 기본 편입한다. 합성 여부만으로 제외하지 않는다. 분류가 불명확한 항목만 확인 필요로 둔다.",
     }
 
 
@@ -181,9 +159,10 @@ def main():
     print(json.dumps({
         "status": payload["status"],
         "master_count": payload["master_count"],
-        "review_required_count": payload["review_required_count"],
-        "priority_counts": payload["priority_counts"],
-        "review_flag_counts": payload["review_flag_counts"],
+        "included_count": payload["included_count"],
+        "excluded_count": payload["excluded_count"],
+        "needs_review_count": payload["needs_review_count"],
+        "category_counts": payload["category_counts"],
         "output": str(output),
     }, ensure_ascii=False, indent=2))
 
