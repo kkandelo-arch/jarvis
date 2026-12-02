@@ -85,7 +85,7 @@ def validate_universe_payload(payload):
         real_estate_method = item.get("real_estate_investment_method")
         real_estate_conflict = item.get("real_estate_conflict_check")
 
-        if (len(ticker) != 6 or not ticker.isalnum() or ticker != ticker.upper()
+        if (len(ticker) != 6 or not ticker.isascii() or not ticker.isalnum() or ticker != ticker.upper()
                 or status not in statuses or inclusion not in inclusion_statuses
                 or is_reit_etf is not True and is_reit_etf is not False
                 or ticker in record_by_ticker
@@ -100,7 +100,7 @@ def validate_universe_payload(payload):
                 or not evidence.get("checked_at")
                 or not isinstance(ratio, (int, float)) or isinstance(ratio, bool) or ratio < 0
                 or threshold not in (40, 100)
-                or not isinstance(multiplier, (int, float)) or isinstance(multiplier, bool)
+                or not isinstance(multiplier, (int, float)) or isinstance(multiplier, bool) or multiplier == 0
                 or not isinstance(is_inverse, bool)
                 or not isinstance(otc_important, bool)
                 or not item.get("derivative_exposure_type")
