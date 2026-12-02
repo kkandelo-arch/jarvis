@@ -6,6 +6,7 @@ on:
     paths:
       - "daily_data_pipeline.py"
       - "build_krx_etf_listing_master.py"
+      - "collect_krx_etf_product_details.py"
       - "krx_web_session.py"
       - "collect_etf_market_history.py"
       - "constituent_disclosure_monitor.py"
@@ -74,7 +75,7 @@ jobs:
           if [ "$PIPELINE_OUTCOME" = "success" ]; then
             git add -A -- data
           else
-            for file in data/daily_data_pipeline.json data/krx_etf_listing_master.json data/etf_holdings_cache.json data/company_financial_cache.json data/holdings_refresh_state.json; do
+            for file in data/daily_data_pipeline.json data/krx_etf_listing_master.json data/krx_etf_product_details.json data/etf_holdings_cache.json data/company_financial_cache.json data/holdings_refresh_state.json; do
               if [ -f "$file" ]; then git add -A -- "$file"; fi
             done
           fi
