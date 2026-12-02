@@ -102,7 +102,7 @@ def validate_universe_payload(payload):
         if category == "included" and multiple != 1:
             return []
         if category == "excluded_leverage" and not (
-            multiple > 1 or "레버리지" in identity or "2x" in identity or "3x" in identity
+            multiple > 1 or "레버리지" in identity or "2x" in identity or "3x" in identity or "2배" in identity or "3배" in identity or "2 x" in identity or "3 x" in identity
         ):
             return []
         if category == "excluded_inverse" and not (
