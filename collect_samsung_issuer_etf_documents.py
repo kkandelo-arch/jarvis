@@ -19,6 +19,7 @@ MASTER_PATH = Path("data/krx_etf_listing_master.json")
 DETAILS_PATH = Path("data/krx_etf_product_details.json")
 OUTPUT_PATH = Path("data/issuer_etf_documents.json")
 LIBRARY_URL = "https://www.samsungfund.com/etf/product/library/pdf.do"
+PRODUCT_URL_TEMPLATE = "https://www.samsungfund.com/etf/product/view.do?id=2ETF01"
 ISSUER_NAMES = {"삼성자산운용(주)", "삼성자산운용"}
 
 
@@ -165,6 +166,88 @@ def parse_samsung_library(html, products, checked_at=None):
     }
 
 
+
+class SamsungProductLinkParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.links = []
+        self.current = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag.lower() in {"a", "button"}:
+            self.current = {
+                "href": attrs.get("href") or attrs.get("data-href") or attrs.get("data-url") or "",
+                "title": attrs.get("title", ""),
+                "aria": attrs.get("aria-label", ""),
+                "onclick": attrs.get("onclick", ""),
+                "text": [],
+            }
+
+    def handle_data(self, data):
+        if self.current is not None:
+            self.current["text"].append(data)
+
+    def handle_endtag(self, tag):
+        if tag.lower() in {"a", "button"} and self.current is not None:
+            item = self.current
+            item["text"] = norm_text(" ".join(item["text"]))
+            self.links.append(item)
+            self.current = None
+
+
+def parse_samsung_product_page(html, products, checked_at=None):
+    checked = checked_at or datetime.now(timezone.utc).isoformat()
+    page_text = norm_text(re.sub(r"<[^>]+>", " ", html or ""))
+    records, errors = [], []
+    for ticker, product in products.items():
+        if norm_identity(product.get("name")) not in norm_identity(page_text) or ticker not in page_text:
+            errors.append({"ticker": ticker, "error": "product_page_identity_not_verified"})
+            continue
+        parser = SamsungProductLinkParser()
+        parser.feed(html or "")
+        docs = []
+        for link in parser.links:
+            doc_type = classify_document(link.get("text"), link.get("title"), link.get("aria"))
+            if not doc_type:
+                continue
+            href = link.get("href", "")
+            if not href or href.lower().startswith(("javascript:", "#")):
+                match = re.search(r"""['"]([^'"]+\.pdf(?:\?[^'"]*)?)['"]""", link.get("onclick", ""), flags=re.I)
+                href = match.group(1) if match else href
+            url = urljoin(PRODUCT_URL_TEMPLATE, href)
+            parsed = urlparse(url)
+            if parsed.scheme != "https" or parsed.netloc.lower() not in {"www.samsungfund.com", "samsungfund.com"}:
+                errors.append({"ticker": ticker, "error": "non_official_document_domain", "url": url})
+                continue
+            docs.append({
+                "document_type": doc_type, "url": url,
+                "label": link.get("text") or link.get("title") or link.get("aria"),
+                "source_page": PRODUCT_URL_TEMPLATE, "source_checked_at": checked,
+            })
+        unique = {}
+        for doc in docs:
+            unique.setdefault(doc["document_type"], doc)
+        required = {"trust_agreement", "prospectus", "simplified_prospectus"}
+        missing = sorted(required - set(unique))
+        records.append({
+            "ticker": ticker, "isin": product.get("isin"), "name": product.get("name"),
+            "issuer": product.get("issuer"), "source": "삼성자산운용 KODEX ETF 공식 상품페이지",
+            "source_page": PRODUCT_URL_TEMPLATE, "source_checked_at": checked,
+            "identity_match": True, "documents": [unique[k] for k in sorted(unique)],
+            "missing_document_types": missing,
+            "source_status": "document_links_verified" if not missing else "partial",
+            "document_content_status": "not_fetched", "eligibility_status": "review_required",
+        })
+    return {
+        "source": "삼성자산운용 KODEX ETF 공식 상품페이지",
+        "source_page": PRODUCT_URL_TEMPLATE, "source_checked_at": checked,
+        "scope": "issuer_subset", "requested_count": len(products),
+        "found_count": sum(x["source_status"] == "document_links_verified" for x in records),
+        "error_count": len(errors), "records": records, "errors": errors,
+    }
+
+
 def load_targets(master_path, details_path, tickers):
     master = json.loads(Path(master_path).read_text(encoding="utf-8"))
     details = json.loads(Path(details_path).read_text(encoding="utf-8"))
@@ -213,46 +296,24 @@ def main():
         browser = playwright.chromium.launch(headless=True)
         page = browser.new_page(locale="ko-KR")
         page.goto(LIBRARY_URL, wait_until="domcontentloaded", timeout=args.timeout * 1000)
-        page.wait_for_timeout(8000)
+        page.wait_for_timeout(6000)
         rendered_html = page.content()
+        result = parse_samsung_library(rendered_html, targets)
+        if result["found_count"] == 0:
+            page.goto(PRODUCT_URL_TEMPLATE, wait_until="domcontentloaded", timeout=args.timeout * 1000)
+            page.wait_for_timeout(6000)
+            product_html = page.content()
+            result = parse_samsung_product_page(product_html, targets)
+            result.setdefault("diagnostics", {}).update({
+                "rendered_page_url": page.url,
+                "rendered_page_title": page.title(),
+                "html_length": len(product_html),
+                "document_label_counts": {
+                    term: product_html.count(term)
+                    for term in ("집합투자규약", "투자설명서", "간이투자설명서")
+                },
+            })
         browser.close()
-    result = parse_samsung_library(rendered_html, targets)
-    if result["found_count"] == 0:
-        html = rendered_html
-        for needle in ("KODEX 200", "069500", "집합투자규약", "투자설명서"):
-            pos = html.casefold().find(needle.casefold())
-            if pos >= 0:
-                result.setdefault("diagnostics", {})[needle] = norm_text(html[max(0, pos - 300):pos + 900])
-        scripts = re.findall(r'<script[^>]+src=["\\\']([^"\\\']+)', html, flags=re.I)
-        product_script = next((x for x in scripts if "product.js" in x), None)
-        script_text = ""
-        if product_script:
-            js_response = requests.get(urljoin(LIBRARY_URL, product_script), headers={"User-Agent": "Mozilla/5.0 Jarvis ETF official-document index"}, timeout=args.timeout)
-            js_response.raise_for_status()
-            script_text = js_response.text
-        mobile_response = requests.get("https://m.samsungfund.com/etf/product/view.do?id=2ETF01", headers={"User-Agent": "Mozilla/5.0 Jarvis ETF official-document index"}, timeout=args.timeout)
-        mobile_response.raise_for_status()
-        mobile_html = mobile_response.text
-        result.setdefault("diagnostics", {})["mobile_product_page"] = {
-            "html_length": len(mobile_html),
-            "ticker_present": "069500" in mobile_html,
-            "name_present": "KODEX 200" in mobile_html,
-            "pdf_hrefs": re.findall(r'href=["\\\']([^"\\\']+\\.pdf[^"\\\']*)', mobile_html, flags=re.I)[:30],
-            "document_label_positions": {term: mobile_html.find(term) for term in ("집합투자규약", "투자설명서", "간이투자설명서")},
-            "anchor_snippets": [norm_text(x)[:500] for x in re.findall(r'<a[^>]*>.*?</a>', mobile_html, flags=re.I | re.S) if any(k in x for k in ("집합투자규약", "투자설명서", "간이투자설명서"))][:20],
-        }
-        result.setdefault("diagnostics", {}).update({
-            "html_length": len(html),
-            "table_count": html.lower().count("<table"),
-            "row_count": html.lower().count("<tr"),
-            "anchor_count": html.lower().count("<a "),
-            "script_srcs": scripts[:40],
-            "product_js_length": len(script_text),
-            "product_js_relevant_lines": [norm_text(x)[:1200] for x in script_text.splitlines() if any(k in x.casefold() for k in ("pdf", "library", "document", "etf"))][:80],
-            "product_js_endpoint_literals": re.findall(r'["\\\'](/[^"\\\']*(?:api/v1|pdf|download|file|list|search|etf)[^"\\\']*)["\\\']', script_text, flags=re.I)[:200],
-            "product_js_contexts": [script_text[max(0, m.start()-500):m.start()+1400] for m in list(re.finditer(r'pdf|집합투자규약|간이투자설명서|투자설명서|document|fileDown|fileDownload', script_text, flags=re.I))[-40:]],
-            "form_actions": re.findall(r'<form[^>]+action=["\\\']([^"\\\']+)', html, flags=re.I)[:20],
-        })
     # Merge with existing issuer index; keep unrelated verified records.
     output = Path(args.output)
     existing = json.loads(output.read_text(encoding="utf-8")) if output.exists() else {}
