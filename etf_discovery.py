@@ -178,7 +178,8 @@ def load_universe():
         return []
 
     try:
-        master = json.loads(open("data/krx_etf_listing_master.json", "r", encoding="utf-8").read())
+        with open("data/krx_etf_listing_master.json", "r", encoding="utf-8") as master_file:
+            master = json.load(master_file)
         master_as_of = str(master.get("collected_at") or "")[:10]
     except Exception:
         print("[중단] 최신 KRX ETF 마스터 기준일을 확인할 수 없습니다.")
