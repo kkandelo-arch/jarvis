@@ -1095,3 +1095,11 @@
 - `.github/workflows/ui-validation.yml`의 해당 grep 검증 문구를 정정한 뒤 run `46998576838` / job `143884618794`가 `completed/success`로 종료됐다. JavaScript syntax 및 필수 UI 컨트롤/상세 핸들러 검증 모두 통과했다.
 - 회귀검증 run `46998204000`도 `completed/success`로 확인됐다. UI 및 데이터 파이프라인 코드의 두 CI job 성공을 별도로 기록한다.
 - `.github/workflows/daily_data_pipeline.yml`의 push path에 `build_etf_master_list.py`를 추가했다. 해당 수집기 코드 변경이 일일 파이프라인 검증 실행을 놓치지 않도록 하기 위한 조치다. 이 workflow 변경 커밋은 `9ffea647`; 후속 Actions 실행 생성 여부와 결과는 별도 확인한다.
+
+
+
+## 2026-12-03 — 수정된 daily pipeline 실통합 실행
+
+- `.github/workflows/daily_data_pipeline.yml`의 path filter에 `build_etf_master_list.py`를 추가한 뒤, run `46998635443`가 생성됐다.
+- 마지막 조회 시 job `143884829153`는 패키지 설치를 완료하고 `최신 거래일 데이터 수집·분석·판정` step을 실행 중이었다. 완료/실패 결론과 최신 데이터 파일 검증은 아직 미확인이다.
+- 이 run은 timeout circuit breaker가 통합 daily pipeline에서도 작동하는지 확인하기 위한 실행이다. 완료 로그와 저장 JSON을 확인한 뒤에만 최종 상태를 기록한다.
