@@ -88,3 +88,4 @@ PR #13은 Draft로 유지하고 명시적 승인 전 병합·배포하지 않는
 - 수정: 발굴 엔진 검증을 simplified_screen_ready 스키마로 교체하고, build_dc_etf_pre_screen.py가 data/dc_etf_pre_screen.json과 data/dc_etf_universe.json을 함께 갱신하도록 했다.
 - 회귀테스트를 새 기준으로 교체·추가했다. 로컬 schema fixture 확인은 통과했으나 저장소 전체 테스트 및 GitHub Actions CI는 미확인이다.
 - 다음 완료 기준: 최신 CI의 유니버스 테스트 통과, 일일 파이프라인 실행 후 1,045개 ETF가 실제 발굴 엔진에 로드되는지 확인.
+- 추가 안전성: needs_review 항목의 필수 식별정보 누락이 검증된 포함 ETF 전체를 차단하지 않도록 분리했다. 확인 필요 항목은 분석목록에서 제외하고 카운트만 유지한다. 회귀테스트를 추가했으며 CI는 미확인이다.
