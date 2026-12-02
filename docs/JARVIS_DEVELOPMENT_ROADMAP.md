@@ -138,8 +138,8 @@ PR #13은 Draft로 유지하고 명시적 승인 전 병합·배포하지 않는
 - KRX 화면 BLD와 요청 파라미터를 설명하는 외부 구현 참고자료에서 기간합계 `MDCSTAT02301`, 일별추이 `MDCSTAT02303`, `isuCd`(ISIN), `isuCd2`(단축코드), `strtDd/endDd`, `askBid`(1 매도/2 매수/3 순매수), `trdVolVal`(1 거래량/2 거래대금)를 확인했다. 이는 KRX 공식 API 명세가 아닌 구현 참고자료이므로 실제 실서버 응답으로 재검증한다.
 - 저장소 KRX 마스터에서 KODEX 200 식별값을 확인했다: 단축코드 `069500`, ISIN `KR7069500007`.
 - `verify_krx_etf_investor_flow.py`와 전용 GitHub Actions workflow `.github/workflows/krx_etf_investor_flow_live_check.yml`을 feature branch에 추가했다. KRX 로그인 Secret을 사용해 KODEX 200의 기간합계·일별 순매수 거래대금 JSON을 조회하고, 원본 응답/필드 키/샘플 행을 artifact로 보존하도록 구성했다.
-- 코드 커밋: `8224f0c`; workflow 커밋: `8823e1f`. 두 커밋 SHA의 push workflow run 조회 결과는 현재 비어 있다. 따라서 실서버 호출·응답·파일 다운로드는 아직 **미실행/미확인**이며 데이터 수집 성공으로 표시하지 않는다.
-- 다음: GitHub Actions에서 전용 workflow를 실행해 인증/요청/응답을 검증한다. 응답 구조·헤더·단위·기준시각·다운로드 허용 조건을 확인하기 전에는 운영 수집기나 투자판정 입력으로 연결하지 않는다.
+- 코드 커밋: `8224f0c`; workflow 커밋: `8823e1f`. 이후 run `46984236387`에서 KRX 로그인 성공 후 일반 주식 화면의 기간합계 단계는 통과했으나 일별추이 결과가 비어 workflow가 실패했다. ETF 전용 화면 검증은 아니다. 세부 원인과 범위 정정은 아래 2026-12-03 실패 기록을 참조한다.
+- 운영 수집기나 투자판정 입력에는 연결하지 않았다.
 
 
 ## 2026-12-03 — KRX 투자자 수급 1차 실서버 시도 실패 및 ETF 전용 원천 재분리
