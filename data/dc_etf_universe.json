@@ -93,14 +93,17 @@
     {
       "title": "KRX Data Marketplace - ETF 전종목 기본정보",
       "url": "https://data.krx.co.kr/?scrnId=02080511",
-      "role": "official ETF basic-information population; export and verify all available identity and listing fields",
-      "status": "identified_export_required"
+      "role": "automatically collected current full ETF basic-information population via public KRX Data Marketplace BLD dbms/MDC/STAT/standard/MDCSTAT04601; daily refresh",
+      "status": "automated_collector_implemented_pending_live_validation",
+      "automated_collector": "build_krx_etf_listing_master.py",
+      "request_bld": "dbms/MDC/STAT/standard/MDCSTAT04601",
+      "output_file": "data/krx_etf_listing_master.json"
     },
     {
       "title": "KRX ETF instrument finder",
       "url": "https://data.krx.co.kr/comm/finder/finder_dataetfisu.jsp",
-      "role": "official code/name finder with include-delisted option and delisting-date field",
-      "status": "identified_export_required"
+      "role": "official code/name finder with include-delisted option and delisting-date field; separate automated delisting-history integration still pending",
+      "status": "identified_delisted_history_source_pending_automation"
     },
     {
       "title": "KRX Open API - service list",
