@@ -1,58 +1,61 @@
 import unittest
 
-from build_dc_etf_pre_screen import build_prescreen
+from build_dc_etf_pre_screen import build_prescreen, classify_product
 
 
 class DcEtfPreScreenTests(unittest.TestCase):
     def setUp(self):
-        self.master = {
-            "records": [
-                {"ticker": "069500", "isin": "KR7069500007"},
-                {"ticker": "0000D0", "isin": "KR70000D0009"},
-            ]
+        self.master = {"records": [
+            {"ticker": "069500", "isin": "KR7069500007"},
+            {"ticker": "0000D0", "isin": "KR70000D0009"},
+            {"ticker": "114800", "isin": "KR7114800001"},
+            {"ticker": "130680", "isin": "KR7130680004"},
+            {"ticker": "329200", "isin": "KR7329200001"},
+        ]}
+        base = {
+            "issuer": "운용사", "fund_type": "수익증권형",
+            "tracking_multiple": 1.0, "source_status": "live_verified",
+            "source_url": "https://kind.krx.co.kr/example",
         }
         self.details = {
-            "scope": "full_current_krx_etf_population",
-            "master_count": 2,
-            "verified_count": 2,
-            "unverified_count": 0,
-            "error_count": 0,
+            "scope": "full_current_krx_etf_population", "master_count": 5,
+            "verified_count": 5, "unverified_count": 0, "error_count": 0,
             "collected_at": "2026-12-02T05:30:00+00:00",
             "records": [
-                {
-                    "ticker": "069500", "isin": "KR7069500007", "name": "KODEX 200",
-                    "issuer": "삼성자산운용", "issuer_homepage": "www.kodex.com",
-                    "fund_type": "수익증권형", "underlying_index": "코스피 200",
-                    "tracking_multiple": 1.0, "tracking_multiple_text": "일반 (1)",
-                    "total_fee_pct": "0.15", "tax_type": "비과세",
-                    "product_description": "코스피200 지수 추종",
-                    "source_url": "https://kind.krx.co.kr/example/069500",
-                    "source_checked_at": "2026-12-02T05:00:00+00:00",
-                    "source_status": "live_verified",
-                },
-                {
-                    "ticker": "0000D0", "isin": "KR70000D0009", "name": "TIGER 합성 레버리지",
-                    "issuer": "미래에셋자산운용", "issuer_homepage": "www.tigeretf.com",
-                    "fund_type": "수익증권형", "underlying_index": "합성 지수",
-                    "tracking_multiple": 2.0, "tracking_multiple_text": "2X 레버리지 (2)",
-                    "total_fee_pct": "0.39", "tax_type": "과세",
-                    "product_description": "장외파생상품 스왑을 활용합니다.",
-                    "source_url": "https://kind.krx.co.kr/example/0000D0",
-                    "source_checked_at": "2026-12-02T05:00:00+00:00",
-                    "source_status": "live_verified",
-                },
+                {**base, "ticker": "069500", "isin": "KR7069500007", "name": "KODEX 200",
+                 "underlying_index": "코스피 200", "product_description": "일반 현물형 ETF"},
+                {**base, "ticker": "0000D0", "isin": "KR70000D0009", "name": "TIGER 합성 200",
+                 "underlying_index": "KOSPI 200", "product_description": "스왑을 활용하는 합성 ETF"},
+                {**base, "ticker": "114800", "isin": "KR7114800001", "name": "KODEX 인버스",
+                 "underlying_index": "코스피200 선물인버스", "tracking_multiple": -1.0},
+                {**base, "ticker": "130680", "isin": "KR7130680004", "name": "TIGER 원유선물",
+                 "underlying_index": "원유선물 지수"},
+                {**base, "ticker": "329200", "isin": "KR7329200001", "name": "TIGER 리츠부동산인프라",
+                 "underlying_index": "리츠부동산인프라 지수"},
             ],
         }
 
-    def test_all_products_remain_review_required(self):
+    def test_simple_categories_and_synthetic_default_inclusion(self):
         result = build_prescreen(self.master, self.details, "2026-12-02T06:00:00+00:00")
-        self.assertEqual(result["master_count"], 2)
-        self.assertEqual(result["review_required_count"], 2)
-        self.assertEqual(result["eligibility_confirmed_count"], 0)
-        self.assertTrue(all(x["eligibility_status"] == "review_required" for x in result["records"]))
-        leveraged = next(x for x in result["records"] if x["ticker"] == "0000D0")
-        self.assertIn("leverage_multiple_over_one", leveraged["review_flags"])
-        self.assertIn("otc_derivative_explicit_reference", leveraged["review_flags"])
+        self.assertEqual(result["master_count"], 5)
+        self.assertEqual(result["included_count"], 2)
+        self.assertEqual(result["excluded_count"], 3)
+        self.assertEqual(result["needs_review_count"], 0)
+        by_ticker = {x["ticker"]: x for x in result["records"]}
+        self.assertEqual(by_ticker["069500"]["analysis_universe_status"], "included")
+        self.assertEqual(by_ticker["0000D0"]["analysis_universe_status"], "included")
+        self.assertEqual(by_ticker["114800"]["analysis_universe_status"], "excluded_inverse")
+        self.assertEqual(by_ticker["130680"]["analysis_universe_status"], "excluded_futures")
+        self.assertEqual(by_ticker["329200"]["analysis_universe_status"], "excluded_reit")
+        self.assertEqual(by_ticker["0000D0"]["eligibility_status"], "not_legally_assessed")
+
+    def test_leverage_is_excluded(self):
+        category, _ = classify_product({"name": "KODEX 레버리지", "underlying_index": "KOSPI200", "tracking_multiple": 2})
+        self.assertEqual(category, "excluded_leverage")
+
+    def test_ambiguous_product_only_is_reviewed(self):
+        category, _ = classify_product({"name": "상품명", "underlying_index": "", "tracking_multiple": None})
+        self.assertEqual(category, "needs_review")
 
     def test_rejects_isin_mismatch(self):
         self.details["records"][0]["isin"] = "KR7000000000"
@@ -60,7 +63,7 @@ class DcEtfPreScreenTests(unittest.TestCase):
             build_prescreen(self.master, self.details)
 
     def test_rejects_partial_product_population(self):
-        self.details["verified_count"] = 1
+        self.details["verified_count"] = 4
         self.details["unverified_count"] = 1
         with self.assertRaisesRegex(ValueError, "not fully verified"):
             build_prescreen(self.master, self.details)
