@@ -11,6 +11,8 @@ from pathlib import Path
 
 import requests
 
+from krx_web_session import create_krx_authenticated_session
+
 KRX_FINDER_URL = "https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd"
 KRX_FINDER_PAGE = "https://data.krx.co.kr/comm/finder/finder_dataetfisu.jsp"
 KRX_FINDER_BLD = "dbms/comm/finder/finder_dataetfisu"
@@ -55,7 +57,7 @@ def parse_krx_etf_finder_payload(payload):
 
 
 def fetch_krx_etf_finder(session=None, timeout=30):
-    client = session or requests.Session()
+    client = session or create_krx_authenticated_session(timeout=timeout)
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
         "Origin": "https://data.krx.co.kr",
@@ -64,13 +66,6 @@ def fetch_krx_etf_finder(session=None, timeout=30):
         "X-Requested-With": "XMLHttpRequest",
         "Accept": "application/json, text/javascript, */*; q=0.01",
     }
-    # The Finder is an independent public lookup source; establish its own
-    # session rather than reusing the basic-info page's session/cookies.
-    bootstrap = client.get(KRX_FINDER_PAGE, headers={
-        "User-Agent": headers["User-Agent"],
-        "Referer": "https://data.krx.co.kr/",
-    }, timeout=timeout)
-    bootstrap.raise_for_status()
     response = client.post(
         KRX_FINDER_URL,
         data={
@@ -82,8 +77,8 @@ def fetch_krx_etf_finder(session=None, timeout=30):
         headers=headers,
         timeout=timeout,
     )
-    if response.status_code == 400 and "LOGOUT" in response.text.upper():
-        raise RuntimeError("KRX ETF Finder rejected the request with HTTP 400 LOGOUT")
+    if response.text.strip().upper() == "LOGOUT" or (response.status_code == 400 and "LOGOUT" in response.text.upper()):
+        raise RuntimeError("KRX rejected the authenticated ETF Finder request with LOGOUT; verify account login and KRX access policy.")
     response.raise_for_status()
     try:
         payload = response.json()
