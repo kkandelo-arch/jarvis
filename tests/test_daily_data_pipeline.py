@@ -1,6 +1,6 @@
 import unittest
 
-from daily_data_pipeline import source_availability
+from daily_data_pipeline import is_analysis_universe_ready, source_availability
 
 
 class DailyDataPipelineTests(unittest.TestCase):
@@ -61,6 +61,24 @@ class DailyDataPipelineTests(unittest.TestCase):
     def test_partial_issuer_credentials_do_not_enable_pdf_collection(self):
         sources = source_availability({"KRX_ID": "configured"})
         self.assertEqual(sources["issuer_holdings_pdf"], "skipped_no_credentials")
+
+
+    def test_pipeline_accepts_only_simplified_etf_analysis_universe(self):
+        self.assertTrue(is_analysis_universe_ready({
+            "status": "simplified_screen_ready",
+            "scope": "market_wide_current_krx_etf_population",
+            "account_type": "DC",
+        }))
+        self.assertFalse(is_analysis_universe_ready({
+            "status": "confirmed",
+            "scope": "market_wide_dc_eligible",
+            "account_type": "DC",
+        }))
+        self.assertFalse(is_analysis_universe_ready({
+            "status": "simplified_screen_ready",
+            "scope": "market_wide_dc_eligible",
+            "account_type": "DC",
+        }))
 
 
 if __name__ == "__main__":
