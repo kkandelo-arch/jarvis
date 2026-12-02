@@ -1,6 +1,9 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
-from collect_issuer_etf_documents import parse_hanaro_library
+from collect_issuer_etf_documents import load_hanaro_targets, parse_hanaro_library
 
 
 class HanaroDocumentIndexTests(unittest.TestCase):
@@ -13,6 +16,51 @@ class HanaroDocumentIndexTests(unittest.TestCase):
                 "issuer": "엔에이치아문디자산운용(주)",
             }
         }
+
+
+    def test_loads_current_krx_master_etfs_schema_and_checks_isin(self):
+        master = {
+            "etfs": [
+                {"ticker": "293180", "isin": "KR7293180009"},
+            ]
+        }
+        details = {
+            "scope": "full_current_krx_etf_population",
+            "verified_count": 1,
+            "records": [
+                {
+                    "ticker": "293180",
+                    "isin": "KR7293180009",
+                    "name": "HANARO 200",
+                    "issuer": "엔에이치아문디자산운용(주)",
+                }
+            ],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            master_path = Path(directory) / "master.json"
+            details_path = Path(directory) / "details.json"
+            master_path.write_text(json.dumps(master, ensure_ascii=False), encoding="utf-8")
+            details_path.write_text(json.dumps(details, ensure_ascii=False), encoding="utf-8")
+            targets = load_hanaro_targets(master_path, details_path)
+        self.assertEqual(set(targets), {"293180"})
+
+    def test_rejects_master_detail_isin_mismatch(self):
+        master = {"etfs": [{"ticker": "293180", "isin": "KR7293180009"}]}
+        details = {
+            "scope": "full_current_krx_etf_population",
+            "verified_count": 1,
+            "records": [{
+                "ticker": "293180", "isin": "KR7000000000",
+                "name": "HANARO 200", "issuer": "엔에이치아문디자산운용(주)",
+            }],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            master_path = Path(directory) / "master.json"
+            details_path = Path(directory) / "details.json"
+            master_path.write_text(json.dumps(master, ensure_ascii=False), encoding="utf-8")
+            details_path.write_text(json.dumps(details, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "identity mismatch"):
+                load_hanaro_targets(master_path, details_path)
 
     def test_matches_ticker_and_name_and_indexes_three_official_documents(self):
         html = """
