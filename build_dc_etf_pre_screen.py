@@ -6,6 +6,7 @@ broker execution-availability check. Standard 1x ETFs are included by default.
 """
 import argparse
 import json
+import os
 import re
 from collections import Counter
 from datetime import datetime, timezone
@@ -14,6 +15,7 @@ from pathlib import Path
 MASTER_PATH = Path("data/krx_etf_listing_master.json")
 DETAILS_PATH = Path("data/krx_etf_product_details.json")
 OUTPUT_PATH = Path("data/dc_etf_pre_screen.json")
+UNIVERSE_OUTPUT_PATH = Path("data/dc_etf_universe.json")
 
 EXCLUSION_RULES = {
     "excluded_leverage": "레버리지 ETF",
@@ -146,16 +148,82 @@ def build_prescreen(master_payload, details_payload, checked_at=None):
     }
 
 
+
+def build_universe_payload(prescreen):
+    """Build the discovery engine's simplified ETF universe snapshot."""
+    records = prescreen.get("records") or []
+    counts = prescreen.get("category_counts") or {}
+    master_count = prescreen.get("master_count")
+    included = [item for item in records if item.get("analysis_universe_status") == "included"]
+    excluded_count = sum(
+        counts.get(key, 0)
+        for key in ("excluded_leverage", "excluded_inverse", "excluded_futures", "excluded_reit")
+    )
+    if (prescreen.get("status") != "simplified_screen_ready"
+            or not isinstance(master_count, int) or len(records) != master_count
+            or sum(counts.values()) != master_count
+            or len(included) != counts.get("included", 0)
+            or excluded_count != prescreen.get("excluded_count")
+            or prescreen.get("needs_review_count") != counts.get("needs_review", 0)):
+        raise ValueError("Simplified ETF pre-screen counts are inconsistent")
+
+    as_of = str(prescreen.get("as_of") or "")
+    if not as_of or not prescreen.get("source"):
+        raise ValueError("Simplified ETF pre-screen source or as_of is missing")
+    return {
+        "schema_version": 2,
+        "scope": "market_wide_current_krx_etf_population",
+        "account_type": "DC",
+        "status": "simplified_screen_ready",
+        "as_of": as_of,
+        "source": prescreen["source"],
+        "eligibility_policy": {
+            "classification_mode": "simplified_analysis_universe_screen",
+            "legal_eligibility_certification": False,
+            "broker_execution_validation": False,
+            "default_rule": "일반 1배 ETF는 기본 편입",
+            "excluded_categories": ["leverage", "inverse", "futures_based", "reit_etf"],
+            "synthetic_etf_policy": "합성이라는 이유만으로 제외하지 않는다.",
+            "manual_review_rule": "상품명·기초지수·추적배수 중 분류가 불명확한 항목만 확인 필요로 남긴다.",
+            "investment_decision_separation": "분석 유니버스 분류는 ETF 투자점수 및 행동판정 점수에 반영하지 않는다.",
+            "provider_specific_universes": False,
+            "account_level_limits_in_scope": False,
+        },
+        "audit": {
+            "krx_master_as_of": as_of[:10],
+            "krx_master_count": master_count,
+            "classified_count": len(records),
+            "included_count": len(included),
+            "excluded_count": excluded_count,
+            "needs_review_count": counts.get("needs_review", 0),
+            "category_counts": counts,
+            "checked_at": prescreen.get("checked_at"),
+        },
+        "classification_records": records,
+        "etfs": included,
+        "note": "Jarvis 분석 유니버스 사전분류이며 법률상 적격성 인증이나 증권사별 주문가능 보증이 아닙니다. 레버리지·인버스·선물형·리츠 ETF를 제외하고 일반 1배 ETF를 기본 편입합니다.",
+    }
+
+
+def _atomic_write_json(path, payload):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(path.suffix + ".tmp")
+    temp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(temp, path)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--master", default=str(MASTER_PATH))
     parser.add_argument("--details", default=str(DETAILS_PATH))
     parser.add_argument("--output", default=str(OUTPUT_PATH))
+    parser.add_argument("--universe-output", default=str(UNIVERSE_OUTPUT_PATH))
     args = parser.parse_args()
     payload = build_prescreen(read_json(args.master), read_json(args.details))
-    output = Path(args.output)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    universe = build_universe_payload(payload)
+    _atomic_write_json(args.output, payload)
+    _atomic_write_json(args.universe_output, universe)
     print(json.dumps({
         "status": payload["status"],
         "master_count": payload["master_count"],
@@ -163,7 +231,8 @@ def main():
         "excluded_count": payload["excluded_count"],
         "needs_review_count": payload["needs_review_count"],
         "category_counts": payload["category_counts"],
-        "output": str(output),
+        "pre_screen_output": args.output,
+        "universe_output": args.universe_output,
     }, ensure_ascii=False, indent=2))
 
 
