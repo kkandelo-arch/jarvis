@@ -47,10 +47,33 @@ class TestKrxEtfListingMaster(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             parse_krx_etf_basic_payload({"output": [{"ISU_SRT_CD": "000001"}]})
 
-    def test_deduplicates_by_ticker(self):
+    def test_rejects_duplicate_ticker_instead_of_silently_dropping_a_row(self):
         payload = self.sample()
         payload["output"].append(dict(payload["output"][0]))
-        self.assertEqual(len(parse_krx_etf_basic_payload(payload)), 1)
+        with self.assertRaisesRegex(RuntimeError, "duplicate ticker"):
+            parse_krx_etf_basic_payload(payload)
+
+    def test_rejects_invalid_ticker_isin_or_missing_listing_date(self):
+        payload = self.sample()
+        payload["output"][0]["ISU_SRT_CD"] = "123"
+        with self.assertRaisesRegex(RuntimeError, "invalid 6-character ticker"):
+            parse_krx_etf_basic_payload(payload)
+
+        payload = self.sample()
+        payload["output"][0]["ISU_CD"] = "NOT-ISIN"
+        with self.assertRaisesRegex(RuntimeError, "invalid ISIN"):
+            parse_krx_etf_basic_payload(payload)
+
+        payload = self.sample()
+        payload["output"][0]["LIST_DD"] = ""
+        with self.assertRaisesRegex(RuntimeError, "missing name or listing date"):
+            parse_krx_etf_basic_payload(payload)
+
+    def test_rejects_incomplete_later_row_not_only_first_row(self):
+        payload = self.sample()
+        payload["output"].append({"ISU_CD": "KR7000000002", "ISU_SRT_CD": "000002"})
+        with self.assertRaisesRegex(RuntimeError, "row 1 missing required fields"):
+            parse_krx_etf_basic_payload(payload)
 
 
     def test_fetch_bootstraps_krx_session_before_post(self):
@@ -114,6 +137,10 @@ class TestKrxEtfListingMaster(unittest.TestCase):
         self.assertEqual(payload["coverage_scope"], "current_krx_etf_basic_information")
         self.assertTrue(payload["listing_status_included"])
         self.assertFalse(payload["delisted_history_included"])
+        self.assertNotIn("delisted_history_note", payload)
+        self.assertEqual(payload["raw_row_count"], 1)
+        self.assertTrue(payload["validation"]["all_rows_valid"])
+        self.assertEqual(payload["validation"]["duplicate_rows_dropped"], 0)
         self.assertIn("not a DC-eligible count", payload["count_semantics"])
 
 
