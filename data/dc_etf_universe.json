@@ -10475,32 +10475,6 @@
     "provider_specific_universes": false,
     "account_level_limits_in_scope": false
   },
-  "legal_sources": [
-    {
-      "title": "근로자퇴직급여 보장법 시행령 제26조",
-      "effective_date": "2026-03-24",
-      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=284693",
-      "note": "DC 적립금 운용방법 및 투자위험 관련 기준의 상위 근거"
-    },
-    {
-      "title": "퇴직연금감독규정 제9조·제11조",
-      "effective_date": "2023-11-16",
-      "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000231486",
-      "note": "제9조 제1항 제2호·제3호의 집합투자증권 위험평가액 40% 및 레버리지·인버스·장외파생상품 제한, 제11조 제2항의 DC·IRP 금지 운용방법을 대조"
-    },
-    {
-      "title": "자본시장과 금융투자업에 관한 법률 제229조·제234조",
-      "effective_date": "2026-11-13",
-      "url": "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1026827187",
-      "note": "집합투자기구의 법적 유형 및 ETF(상장지수집합투자기구) 구조 확인"
-    },
-    {
-      "title": "퇴직연금감독규정시행세칙 제5조의2",
-      "effective_date": "2026-04-01",
-      "url": "https://www.law.go.kr/admRulLsInfoP.do?admRulSeq=2200000108661",
-      "note": "해당 상품에 적용되는 경우 적격 집합투자증권 인정기준 확인"
-    }
-  ],
   "cross_check_sources": [
     {
       "title": "KRX ETF Finder — current ETF list",
