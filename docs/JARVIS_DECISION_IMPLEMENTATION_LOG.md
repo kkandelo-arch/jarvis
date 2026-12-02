@@ -301,3 +301,23 @@
 - OpenDART discovery 단위 테스트 파일을 생성하는 과정에서 branch 인자를 누락해 동일 파일이 기본 브랜치에 잠시 생성됐다.
 - 즉시 기본 브랜치에서 해당 파일을 삭제하는 정정 커밋 `062a196bef3a0c756407cbe547d1a844e47acb79`를 만들었고, 의도한 파일은 feature branch `feat/stock-first-signal-prioritization`에 별도 생성했다.
 - 기본 브랜치에 남아 있는 기능 코드·데이터 변경은 없으며, PR #13은 계속 Draft·미병합이다. 이후 모든 GitHub 파일 변경은 대상 브랜치를 명시한다.
+
+
+## 2026-12-02 — OpenDART 표본 검증 경로 점검
+
+### 공식 API 규격 확인
+- OpenDART 공식 공시검색 가이드에서 `list.json`의 `pblntf_ty=G`가 펀드공시이며, 세부유형 `G001`은 집합투자증권 신탁형, `G002`는 회사형, `G003`은 집합투자증권 합병으로 확인했다.
+- 공시검색은 운용사 `corp_code`, 접수일 범위, 세부공시유형, 페이지 번호·페이지 크기(최대 100)를 지원한다. `corpCode.xml`은 DART 고유번호·회사명·종목코드 매핑 원천이다.
+- 공식 가이드: https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019001 및 https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019018
+
+### 구현 상태 재점검
+- `verify_dart_fund_disclosures.py`는 운용사 고유번호 매핑, G001/G002 페이지 조회, API 상태코드 처리, 페이지 상한 초과 표시, KODEX 200 표본명 검색을 수행한다.
+- `tests/test_verify_dart_fund_disclosures.py`에 운용사 매핑·모호한 매핑 거부·다중 페이지·빈 결과·페이지 상한 테스트가 추가돼 있다.
+- 단, 공시검색 목록의 `report_nm`에 ETF 상품명이 반드시 포함된다고 공식 규격이 보장하지는 않는다. 따라서 `report_nm` 문자열 일치만으로 투자설명서 연결 성공으로 확정하지 않는다. 표본 원문(document.xml) 또는 DART 뷰어의 실제 문서에서 펀드명·종목코드가 확인돼야 상품별 연결로 인정한다.
+- 현재 이 대화에서 확인 가능한 GitHub connector는 PR 이벤트에 한정된 workflow 조회만 제공하며, OpenDART push 실조회 run의 실행 결과/로그는 반환하지 않았다. 따라서 삼성자산운용 코드 매핑, G001/G002 실제 응답 건수, KODEX 200 원문 매칭은 아직 **미검증**이다. CI mock 테스트 통과와 실서버 API 검증을 구분한다.
+
+### 다음 실행 순서
+1. GitHub Actions의 OpenDART 표본 실조회 결과에서 운용사 매핑 및 G001/G002 응답을 확인한다. 실행 로그를 확인할 수 없으면 결과를 성공으로 간주하지 않는다.
+2. 공시검색 목록에서 후보 접수번호를 얻은 뒤, 후보 원문을 온디맨드로 열어 실제 펀드명·종목코드·문서유형을 확인한다. 원문 일치가 확인된 경우에만 ETF에 연결한다.
+3. DART에서 상품별 연결이 안 되는 경우 운용사 공식 상품페이지·투자설명서의 상품코드/ISIN으로 연결하고, DART 공시목록은 보조 근거로만 둔다.
+4. 표본 검증 완료 전에는 1,194개 전수 공시 인덱스 수집이나 DC 적격 판정을 시작하지 않는다. 미확인 ETF는 `review_required`로 유지한다.
