@@ -116,9 +116,18 @@ def main():
         try:
             _run_step("KRX ETF 전종목 기본정보 자동 수집", "build_krx_etf_listing_master.py", status)
             listing_master = _load("data/krx_etf_listing_master.json")
+            validation = listing_master.get("validation") or {}
+            if (
+                validation.get("all_rows_valid") is not True
+                or listing_master.get("count") != listing_master.get("raw_row_count")
+                or validation.get("unique_ticker_count") != listing_master.get("count")
+                or validation.get("unique_isin_count") != listing_master.get("count")
+            ):
+                raise RuntimeError("KRX ETF master snapshot failed full-row / unique-identifier validation")
             status["source_availability"]["krx_etf_listing_master"] = "retrieved"
             status["data_dates"]["krx_etf_listing_master"] = _normalize_date(listing_master.get("collected_at"))
             status["krx_etf_listing_master_count"] = listing_master.get("count")
+            status["krx_etf_listing_master_validation"] = validation
             _save_status(status)
         except Exception as listing_error:
             status["source_availability"]["krx_etf_listing_master"] = "unavailable"
