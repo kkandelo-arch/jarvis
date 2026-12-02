@@ -4,6 +4,7 @@ This is a separate reference-data feed from KRX Open API etf_bydd_trd.
 The KRX web BLD is the same public query used by the ETF "전종목 기본정보" page.
 """
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -13,11 +14,13 @@ KRX_DATA_URL = "https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd"
 KRX_BLD = "dbms/MDC/STAT/standard/MDCSTAT04601"
 KRX_PAGE = "https://data.krx.co.kr/contents/MDC/MDI/mdiLoader/index.cmd?menuId=MDC0201020201"
 REQUIRED_FIELDS = {"ISU_CD", "ISU_SRT_CD", "ISU_NM", "LIST_DD"}
+TICKER_PATTERN = re.compile(r"^[A-Z0-9]{6}$")
+ISIN_PATTERN = re.compile(r"^KR[A-Z0-9]{10}$")
 OUTPUT_PATH = Path("data/krx_etf_listing_master.json")
 
 
 def parse_krx_etf_basic_payload(payload):
-    """Validate and normalize KRX's full ETF basic-info response."""
+    """Validate every returned row; never silently drop rows from the master."""
     if not isinstance(payload, dict):
         raise RuntimeError("KRX ETF basic-info response is not a JSON object")
     rows = payload.get("output")
@@ -26,28 +29,43 @@ def parse_krx_etf_basic_payload(payload):
     if not isinstance(rows, list) or not rows:
         message = payload.get("message") or payload.get("msg") or payload.get("error") or str(payload)[:300]
         raise RuntimeError(f"KRX ETF basic-info response has no non-empty output list: {message}")
-    missing = REQUIRED_FIELDS.difference(rows[0].keys())
-    if missing:
-        raise RuntimeError("KRX ETF basic-info schema missing required fields: " + ", ".join(sorted(missing)))
 
     records = []
-    seen = set()
-    for row in rows:
-        ticker = str(row.get("ISU_SRT_CD") or "").strip()
-        isin = str(row.get("ISU_CD") or "").strip()
+    seen_tickers = set()
+    seen_isins = set()
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            raise RuntimeError(f"KRX ETF basic-info row {index} is not an object")
+        missing = REQUIRED_FIELDS.difference(row.keys())
+        if missing:
+            raise RuntimeError(
+                f"KRX ETF basic-info row {index} missing required fields: "
+                + ", ".join(sorted(missing))
+            )
+
+        ticker = str(row.get("ISU_SRT_CD") or "").strip().upper()
+        isin = str(row.get("ISU_CD") or "").strip().upper()
         name = str(row.get("ISU_NM") or "").strip()
-        if not ticker or not isin or not name:
-            continue
-        if ticker in seen:
-            continue
-        seen.add(ticker)
+        listing_date = str(row.get("LIST_DD") or "").strip()
+        if not TICKER_PATTERN.fullmatch(ticker):
+            raise RuntimeError(f"KRX ETF basic-info row {index} has invalid 6-character ticker: {ticker!r}")
+        if not ISIN_PATTERN.fullmatch(isin):
+            raise RuntimeError(f"KRX ETF basic-info row {index} has invalid ISIN: {isin!r}")
+        if not name or not listing_date:
+            raise RuntimeError(f"KRX ETF basic-info row {index} is missing name or listing date")
+        if ticker in seen_tickers:
+            raise RuntimeError(f"KRX ETF basic-info response contains duplicate ticker: {ticker}")
+        if isin in seen_isins:
+            raise RuntimeError(f"KRX ETF basic-info response contains duplicate ISIN: {isin}")
+        seen_tickers.add(ticker)
+        seen_isins.add(isin)
         records.append({
             "ticker": ticker,
             "isin": isin,
             "name": name,
             "short_name": str(row.get("ISU_ABBRV") or "").strip() or None,
             "english_name": str(row.get("ISU_ENG_NM") or "").strip() or None,
-            "listing_date": str(row.get("LIST_DD") or "").strip() or None,
+            "listing_date": listing_date,
             "underlying_index": str(row.get("ETF_OBJ_IDX_NM") or "").strip() or None,
             "index_calculation_institution_1": str(row.get("IDX_CALC_INST_NM1") or "").strip() or None,
             "index_calculation_institution_2": str(row.get("IDX_CALC_INST_NM2") or "").strip() or None,
@@ -61,10 +79,7 @@ def parse_krx_etf_basic_payload(payload):
             "tax_type": str(row.get("TAX_TP_CD") or "").strip() or None,
             "listing_status": "listed",
         })
-    if not records:
-        raise RuntimeError("KRX ETF basic-info response contained no valid ETF identifiers")
     return records
-
 
 def fetch_krx_etf_basic_info(session=None, timeout=30):
     client = session or requests.Session()
@@ -110,10 +125,16 @@ def build_payload(records, collected_at=None):
         "request_bld": KRX_BLD,
         "coverage_scope": "current_krx_etf_basic_information",
         "count": len(records),
-        "count_semantics": "Rows returned by the KRX ETF 전종목 기본정보 page at collection time; not a DC-eligible count",
+        "raw_row_count": len(records),
+        "validation": {
+            "all_rows_valid": True,
+            "unique_ticker_count": len({row["ticker"] for row in records}),
+            "unique_isin_count": len({row["isin"] for row in records}),
+            "duplicate_rows_dropped": 0,
+        },
+        "count_semantics": "All validated rows returned by the KRX ETF 전종목 기본정보 page at collection time; not a DC-eligible count",
         "listing_status_included": True,
         "delisted_history_included": False,
-        "delisted_history_note": "This current basic-information response does not establish historical delisting dates. Use the KRX ETF Finder with delisted instruments included or snapshot history for that purpose.",
         "etfs": records,
     }
 
