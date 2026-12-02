@@ -14,12 +14,14 @@ DART_BASE = "https://opendart.fss.or.kr/api"
 CORP_CODE_URL = f"{DART_BASE}/corpCode.xml"
 LIST_URL = f"{DART_BASE}/list.json"
 DOCUMENT_URL = f"{DART_BASE}/document.xml"
-MAX_DOCUMENT_CHECKS = 10
+DART_VIEWER_URL = "https://dart.fss.or.kr/report/viewer.do"
+DART_MAIN_URL = "https://dart.fss.or.kr/dsaf001/main.do"
+MAX_DOCUMENT_CHECKS = 20
 SAMPLE_ISSUER = "삼성자산운용"
 SAMPLE_ETF_NAME = "KODEX 200"
 SAMPLE_TICKER = "069500"
 START_DATE = "20250101"
-MAX_PAGES_PER_DETAIL_TYPE = 5
+MAX_PAGES_PER_DETAIL_TYPE = 20
 
 
 def normalize_name(value):
@@ -143,6 +145,43 @@ def fetch_document_text(api_key, receipt_no, timeout=30):
     return "\n".join(chunks)
 
 
+def extract_viewer_requests(main_html, receipt_no):
+    """Extract DART's own viewer parameters from the filing landing page."""
+    pattern = re.compile(
+        r"viewDoc\s*\(\s*['\"]([^'\"]+)['\"]\s*,\s*"
+        r"['\"]([^'\"]+)['\"]\s*,\s*['\"]([^'\"]+)['\"]\s*,\s*"
+        r"['\"]([^'\"]*)['\"]\s*,\s*['\"]([^'\"]*)['\"]\s*,\s*"
+        r"['\"]([^'\"]+)['\"]\s*\)"
+    )
+    found = []
+    for match in pattern.finditer(main_html or ""):
+        rcp_no, dcm_no, ele_id, offset, length, dtd = match.groups()
+        if rcp_no == receipt_no:
+            found.append({"rcpNo": rcp_no, "dcmNo": dcm_no, "eleId": ele_id,
+                          "offset": offset, "length": length, "dtd": dtd})
+    return found
+
+
+def fetch_dart_viewer_text(receipt_no, timeout=30):
+    """Fallback to the public DART filing viewer when document.xml has no archive."""
+    landing = requests.get(DART_MAIN_URL, params={"rcpNo": receipt_no}, timeout=timeout)
+    landing.raise_for_status()
+    viewer_requests = extract_viewer_requests(landing.text, receipt_no)
+    if not viewer_requests:
+        raise RuntimeError(
+            f"DART viewer landing page has no extractable viewDoc parameters for {receipt_no}; "
+            f"html_length={len(landing.text)}"
+        )
+    chunks = []
+    for params in viewer_requests:
+        response = requests.get(DART_VIEWER_URL, params=params, timeout=timeout)
+        response.raise_for_status()
+        if response.text.strip():
+            chunks.append(response.text)
+    if not chunks:
+        raise RuntimeError(f"DART viewer returned no document body for {receipt_no}")
+    return "\n".join(chunks)
+
 def document_matches_sample(document_text, ticker=SAMPLE_TICKER, fund_name=SAMPLE_ETF_NAME):
     """Require the actual filing body, not just its generic report title, to identify the ETF."""
     normalized_document = normalize_name(document_text)
@@ -180,7 +219,14 @@ def main():
             if not receipt_no:
                 continue
             try:
-                body = fetch_document_text(api_key, receipt_no)
+                try:
+                    body = fetch_document_text(api_key, receipt_no)
+                    retrieval_method = "opendart_document_api"
+                except RuntimeError as api_error:
+                    if "status=014" not in str(api_error):
+                        raise
+                    body = fetch_dart_viewer_text(receipt_no)
+                    retrieval_method = "dart_public_viewer_fallback"
                 if document_matches_sample(body):
                     verified_documents.append({
                         "report_nm": row.get("report_nm"),
@@ -191,9 +237,10 @@ def main():
                         "detail_type": row.get("detail_type"),
                         "document_url": f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={receipt_no}",
                         "identity_match": "fund_name_or_ticker_in_original_document",
+                        "retrieval_method": retrieval_method,
                     })
             except Exception as exc:
-                document_errors.append({"rcept_no": receipt_no, "error": f"{type(exc).__name__}: {str(exc)[:200]}"})
+                document_errors.append({"rcept_no": receipt_no, "error": f"{type(exc).__name__}: {str(exc)[:300]}"})
         report["document_candidates_checked"] = len(candidates)
         report["document_identity_match_count"] = len(verified_documents)
         report["document_check_errors"] = document_errors[:5]
