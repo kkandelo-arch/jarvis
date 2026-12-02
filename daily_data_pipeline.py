@@ -52,6 +52,7 @@ def source_availability(env=None):
     return {
         "krx_etf_daily": "configured_unverified" if env.get("KRX_OPEN_API_KEY") else "missing_api_key",
         "krx_etf_listing_master": "scheduled_unverified",
+        "krx_etf_finder": "scheduled_unverified",
         "dart_fundamentals_and_disclosures": "enabled" if env.get("DART_API_KEY") else "skipped_no_key",
         "issuer_holdings_pdf": "enabled" if env.get("KRX_ID") and env.get("KRX_PW") else "skipped_no_credentials",
         "fred_macro": "enabled" if env.get("FRED_API_KEY") else "fallback_or_partial",
@@ -63,6 +64,33 @@ def _normalize_date(value):
     if len(raw) == 8 and raw.isdigit():
         return f"{raw[:4]}-{raw[4:6]}-{raw[6:]}"
     return raw[:10] if raw else None
+
+
+def compare_listing_masters(basic_info, finder_info):
+    """Compare current ETF ticker populations from two independent KRX screens."""
+    def codes(payload):
+        return {
+            str(row.get("ticker") or "").strip().upper()
+            for row in payload.get("etfs", [])
+            if isinstance(row, dict) and str(row.get("ticker") or "").strip()
+        }
+
+    basic_codes = codes(basic_info)
+    finder_codes = codes(finder_info)
+    if not basic_codes or not finder_codes:
+        raise RuntimeError("Cannot compare empty KRX ETF listing populations")
+    only_basic = sorted(basic_codes - finder_codes)
+    only_finder = sorted(finder_codes - basic_codes)
+    return {
+        "status": "matched" if not only_basic and not only_finder else "mismatch",
+        "basic_info_count": len(basic_codes),
+        "finder_count": len(finder_codes),
+        "matched_count": len(basic_codes & finder_codes),
+        "only_in_basic_info_count": len(only_basic),
+        "only_in_finder_count": len(only_finder),
+        "only_in_basic_info_sample": only_basic[:20],
+        "only_in_finder_sample": only_finder[:20],
+    }
 
 
 def main():
@@ -101,6 +129,33 @@ def main():
                 f"{type(listing_error).__name__}: {str(listing_error)[:250]}"
             )
             status["skipped_steps"].append("KRX ETF 전종목 기본정보 자동 수집 (원천 조회 실패)")
+            _save_status(status)
+        # Independently query the ETF Finder and reconcile current ticker populations.
+        try:
+            _run_step("KRX ETF Finder 현행목록 교차확인 수집", "build_krx_etf_finder.py", status)
+            finder_master = _load("data/krx_etf_finder_current.json")
+            status["source_availability"]["krx_etf_finder"] = "retrieved"
+            status["data_dates"]["krx_etf_finder"] = _normalize_date(finder_master.get("collected_at"))
+            status["krx_etf_finder_count"] = finder_master.get("count")
+            if status["source_availability"]["krx_etf_listing_master"] == "retrieved":
+                basic_master = _load("data/krx_etf_listing_master.json")
+                status["krx_etf_master_crosscheck"] = compare_listing_masters(basic_master, finder_master)
+                if status["krx_etf_master_crosscheck"]["status"] != "matched":
+                    status["warnings"].append(
+                        "KRX 전종목 기본정보와 ETF Finder 종목코드 대조 불일치: "
+                        f"기본정보만 {status['krx_etf_master_crosscheck']['only_in_basic_info_count']}개, "
+                        f"Finder만 {status['krx_etf_master_crosscheck']['only_in_finder_count']}개"
+                    )
+            else:
+                status["krx_etf_master_crosscheck"] = {"status": "not_compared_primary_unavailable"}
+            _save_status(status)
+        except Exception as finder_error:
+            status["source_availability"]["krx_etf_finder"] = "unavailable"
+            status["warnings"].append(
+                "KRX ETF Finder 자동 교차수집 실패: "
+                f"{type(finder_error).__name__}: {str(finder_error)[:250]}"
+            )
+            status["skipped_steps"].append("KRX ETF Finder 현행목록 교차확인 수집 (원천 조회 실패)")
             _save_status(status)
         # DART is an optional secondary source; core ETF collection must run without it.
         _run_step("KRX ETF 일별매매자료 기준일 갱신", "build_etf_master_list.py", status)
