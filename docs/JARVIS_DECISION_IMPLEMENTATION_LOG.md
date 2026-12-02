@@ -658,3 +658,14 @@
 - 보고서 artifact: `dart-original-filing-verification-6` (ID `15592956710`).
 - 판정: **실서버 접속 및 API 조회 성공 / 공시 원문 매칭 미확인**. 검색 한도 및 10건 샘플 제한 때문에 원문 부재 결론 불가.
 - 다음 단계: artifact에 잘린 진단 문자열을 보완하고 실제 HTML의 함수 호출·iframe src 구조를 확인한 뒤, DART 뷰어 인자 추출 로직을 수정. 그 후 동일 실서버 검증을 재실행. 원문 매칭이 확인되기 전까지 완료 처리하지 않음.
+
+
+### 2026-12-02 — DART 뷰어 실제 HTML 구조 확인 및 7개 인자 파서 수정
+
+- 진단 artifact `dart-original-filing-verification-8` (run `46873945914`, artifact `15598997900`)의 원문 주변 문자열을 확인했다. 실제 DART HTML은 최초 문서 로딩 시 `viewDoc("접수번호", "문서번호", "요소ID", "offset", "length", "dart4.xsd", "")` 형태로 **7개 인자**를 전달한다. 기존 파서는 6개 인자만 허용해 호출을 추출하지 못했다.
+- DART 뷰어는 iframe 태그에 정적 `src`를 넣는 구조가 아니라 JavaScript에서 `document.getElementById("ifrm").src = "/report/viewer.do" + params`로 본문 주소를 동적으로 설정한다. 따라서 iframe src 추출만으로는 부족하고 JS 내 viewer URL 패턴을 읽어야 한다는 점도 확인했다.
+- 진단 데이터에서 접수번호별 문서번호·요소ID·offset·length·DTD 값이 확인되어, 7번째 `tocNo`를 선택 인자로 처리하도록 `extract_viewer_requests` 정규식을 수정했다. 6개 인자 형식과 7개 인자 형식을 모두 수용하도록 구성했다.
+- 테스트에 실제 7개 인자 형태를 모사한 회귀 테스트를 추가했다. 최신 커밋 `dcdd651c2e9215cc29e5a2a3bf33a4447f58f503` 기준 DART 테스트 단계 통과(14개 테스트).
+- 실서버 재검증 workflow run `46874363368` 및 최신 테스트 커밋 run `46874369981`은 기록 시점에 OpenDART/DART viewer 단계 진행 중이다. 결과 artifact 확인 전까지 KODEX 200 원문 매칭 성공으로 처리하지 않는다.
+- 앞선 진단 재실행 run `46873945914`는 workflow success였으나 원문 identity match 0건이었고, G001/G002 각 800건 조회가 모두 페이지 상한으로 잘렸다. 이 상태는 검색범위 미완전으로 유지한다.
+- 다음 단계: 7개 인자 파서의 실서버 동작 및 viewer.do 원문 응답을 검증하고, 원문에서 KODEX 200/069500 식별 여부를 확인한다. 매칭 이후에만 DART 원문 확보 완료를 표시한다.
