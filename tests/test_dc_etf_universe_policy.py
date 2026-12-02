@@ -12,7 +12,8 @@ class TestDCEtfUniversePolicy(unittest.TestCase):
     def test_universe_remains_unconfirmed_until_full_master_is_verified(self):
         self.assertEqual(self.policy["status"], "unconfirmed")
         self.assertIsNone(self.policy["as_of"])
-        self.assertEqual(self.policy["audit"]["krx_master_count"], 0)
+        self.assertEqual(self.policy["audit"]["krx_master_count"], 1194)
+        self.assertEqual(self.policy["audit"]["krx_master_as_of"], "2026-12-02")
 
     def test_reit_policy_exclusion_is_separate_from_legal_eligibility(self):
         policy = self.policy["eligibility_policy"]
@@ -21,15 +22,24 @@ class TestDCEtfUniversePolicy(unittest.TestCase):
         self.assertIn("eligibility_status", policy["required_classification_fields"])
         self.assertIn("excluded_reit_policy", policy["universe_inclusion_statuses"])
         self.assertIn("별도", policy["legal_reit_separation"])
+        self.assertIn("자동으로 ineligible로 바꾸지 않는다", policy["eligibility_vs_inclusion_rule"])
 
     def test_leverage_inverse_and_otc_derivative_rules_are_explicit(self):
         policy = self.policy["eligibility_policy"]
         self.assertIn("1배 초과", policy["leverage_inverse_rule"])
         self.assertIn("음의 배율", policy["leverage_inverse_rule"])
         self.assertIn("장외파생상품", policy["derivative_rule"])
+        self.assertEqual(policy["risk_assessment_rule"]["default_threshold_pct"], 40)
+        self.assertEqual(policy["risk_assessment_rule"]["synthetic_etf_exception_threshold_pct"], 100)
+        self.assertEqual(policy["risk_assessment_rule"]["threshold_operator"], "초과 시 ineligible; 기준값 이하 허용")
+        self.assertIn("management_and_improvement", policy["real_estate_fund_methods"]["dc_exception_methods"])
+        self.assertIn("leasing_and_operation", policy["real_estate_fund_methods"]["dc_exception_methods"])
 
     def test_no_broker_specific_cross_check_source_is_retained(self):
-        self.assertEqual(self.policy["cross_check_sources"], [])
+        self.assertEqual(len(self.policy["cross_check_sources"]), 1)
+        self.assertEqual(self.policy["cross_check_sources"][0]["status"], "live_verified_match")
+        self.assertEqual(self.policy["cross_check_sources"][0]["ticker_difference_count"], 0)
+        self.assertEqual(self.policy["cross_check_sources"][0]["isin_mismatch_count"], 0)
         self.assertFalse(self.policy["eligibility_policy"]["provider_specific_universes"])
 
     def test_current_etf_master_is_only_a_daily_trading_snapshot(self):
@@ -40,8 +50,10 @@ class TestDCEtfUniversePolicy(unittest.TestCase):
     def test_official_krx_basic_info_and_delisted_finder_sources_are_recorded(self):
         sources = {item["title"]: item for item in self.policy["krx_sources"]}
         self.assertIn("KRX Data Marketplace - ETF 전종목 기본정보", sources)
-        self.assertIn("KRX ETF instrument finder", sources)
-        self.assertIn("finder_dataetfisu.jsp", sources["KRX ETF instrument finder"]["url"])
+        self.assertNotIn("KRX ETF instrument finder", sources)
+        finder = self.policy["cross_check_sources"][0]
+        self.assertIn("finder_dataetfisu.jsp", finder["url"])
+        self.assertEqual(finder["count"], 1194)
 
 
 if __name__ == "__main__":
