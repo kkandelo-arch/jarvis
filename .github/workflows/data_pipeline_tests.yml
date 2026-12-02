@@ -14,6 +14,7 @@ on:
       - "tests/test_krx_web_session.py"
       - "verify_krx_etf_reference_sources.py"
       - "verify_dart_fund_disclosures.py"
+      - "tests/test_verify_dart_fund_disclosures.py"
       - "tests/test_krx_etf_finder.py"
       - "tests/test_krx_etf_listing_master.py"
       - "tests/test_daily_pipeline_krx_listing.py"
@@ -83,6 +84,7 @@ jobs:
           python -m unittest discover -s tests -p "test_krx_etf_listing_master.py" -v
           python -m unittest discover -s tests -p "test_krx_etf_finder.py" -v
           python -m unittest discover -s tests -p "test_krx_web_session.py" -v
+          python -m unittest discover -s tests -p "test_verify_dart_fund_disclosures.py" -v
           python -m unittest discover -s tests -p "test_daily_pipeline_krx_listing.py" -v
           python -m unittest discover -s tests -p "test_system_health_freshness.py" -v
           python -m unittest discover -s tests -p "test_collect_etf_market_history.py" -v
