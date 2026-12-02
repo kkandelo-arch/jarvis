@@ -1,8 +1,8 @@
 {
   "pipeline_version": "1.1",
-  "timestamp": "2026-12-01T14:17:05.739893+00:00",
-  "updated_at": "2026-12-01T14:18:00.241734+00:00",
-  "status": "success",
+  "timestamp": "2026-12-02T21:48:19.567106+00:00",
+  "updated_at": "2026-12-02T21:49:28.901148+00:00",
+  "status": "success_with_warnings",
   "current_step": null,
   "completed_steps": [
     "ETF 전체목록 공식 기준일 갱신",
@@ -18,15 +18,17 @@
     "최종 투자 행동 의견 재생성",
     "최종 데이터 기준일 자가검증"
   ],
-  "target_market_date": "2026-11-30",
+  "target_market_date": "2026-12-01",
   "data_dates": {
-    "etf_master": "2026-11-30",
-    "etf_discovery": "2026-11-30",
-    "portfolio": "2026-12-01",
-    "health_expected_trading_day": "2026-11-30"
+    "etf_master": "2026-12-01",
+    "etf_discovery": "2026-12-01",
+    "portfolio": "2026-12-02",
+    "health_expected_trading_day": "2026-12-02"
   },
-  "warnings": [],
+  "warnings": [
+    "최종 자가검증에서 최신성 미충족: data/etf_master_list.json, data/etf_discovery.json, data/risk_score.json"
+  ],
   "error": null,
   "discovery_attempts": 1,
-  "completed_at": "2026-12-01T14:18:00.241734+00:00"
+  "completed_at": "2026-12-02T21:49:28.901148+00:00"
 }

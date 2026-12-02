@@ -1,14 +1,9 @@
 {
   "attempts": {
-    "185680": {
-      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
-      "status": "인증/조회오류",
-      "retry_after_hours": 24
-    },
     "192090": {
-      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
-      "status": "인증/조회오류",
-      "retry_after_hours": 24
+      "last_attempt_at": "2026-12-02T21:48:41.571282+00:00",
+      "status": "가중치 미제공",
+      "retry_after_hours": 72
     },
     "228790": {
       "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
@@ -16,11 +11,6 @@
       "retry_after_hours": 24
     },
     "309230": {
-      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
-      "status": "인증/조회오류",
-      "retry_after_hours": 24
-    },
-    "360150": {
       "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
       "status": "인증/조회오류",
       "retry_after_hours": 24
@@ -55,11 +45,6 @@
       "status": "PDF없음",
       "retry_after_hours": 72
     },
-    "439860": {
-      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
-      "status": "인증/조회오류",
-      "retry_after_hours": 24
-    },
     "445290": {
       "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
       "status": "인증/조회오류",
@@ -91,9 +76,9 @@
       "retry_after_hours": 72
     },
     "458730": {
-      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
-      "status": "인증/조회오류",
-      "retry_after_hours": 24
+      "last_attempt_at": "2026-12-02T21:48:41.571282+00:00",
+      "status": "가중치 미제공",
+      "retry_after_hours": 72
     },
     "458750": {
       "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
@@ -121,9 +106,9 @@
       "retry_after_hours": 72
     },
     "477730": {
-      "last_attempt_at": "2026-11-30T22:52:27.390332+00:00",
-      "status": "조회오류",
-      "retry_after_hours": 24
+      "last_attempt_at": "2026-12-02T21:48:41.571282+00:00",
+      "status": "가중치 미제공",
+      "retry_after_hours": 72
     },
     "479730": {
       "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
@@ -136,9 +121,9 @@
       "retry_after_hours": 24
     },
     "485810": {
-      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
-      "status": "인증/조회오류",
-      "retry_after_hours": 24
+      "last_attempt_at": "2026-12-02T21:48:41.571282+00:00",
+      "status": "가중치 미제공",
+      "retry_after_hours": 72
     },
     "487910": {
       "last_attempt_at": "2026-11-30T22:22:08.291235+00:00",
@@ -180,17 +165,7 @@
       "status": "인증/조회오류",
       "retry_after_hours": 24
     },
-    "0214M0": {
-      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
-      "status": "인증/조회오류",
-      "retry_after_hours": 24
-    },
     "0115C0": {
-      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
-      "status": "인증/조회오류",
-      "retry_after_hours": 24
-    },
-    "0120J0": {
       "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
       "status": "인증/조회오류",
       "retry_after_hours": 24
@@ -206,12 +181,12 @@
       "retry_after_hours": 24
     },
     "0183J0": {
-      "last_attempt_at": "2026-12-01T14:17:25.977442+00:00",
+      "last_attempt_at": "2026-12-02T21:48:41.571282+00:00",
       "status": "가중치 미제공",
       "retry_after_hours": 12
     },
     "0218J0": {
-      "last_attempt_at": "2026-12-01T14:17:25.977442+00:00",
+      "last_attempt_at": "2026-12-02T21:48:41.571282+00:00",
       "status": "가중치 미제공",
       "retry_after_hours": 12
     },
@@ -374,8 +349,13 @@
       "last_attempt_at": "2026-12-01T13:57:05.530300+00:00",
       "status": "가중치 미제공",
       "retry_after_hours": 72
+    },
+    "371470": {
+      "last_attempt_at": "2026-12-02T21:48:41.571282+00:00",
+      "status": "가중치 미제공",
+      "retry_after_hours": 72
     }
   },
-  "updated_at": "2026-12-01T14:17:48.527264+00:00",
+  "updated_at": "2026-12-02T21:49:17.294534+00:00",
   "manual_retry_reason": "Retry held ETFs after official constituent ratio fallback implementation"
 }
