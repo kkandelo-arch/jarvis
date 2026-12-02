@@ -11,7 +11,7 @@ class HanaroDocumentIndexTests(unittest.TestCase):
         self.products = {
             "293180": {
                 "ticker": "293180",
-                "isin": "KR7293180009",
+                "isin": "KR7293180006",
                 "name": "HANARO 200",
                 "issuer": "엔에이치아문디자산운용(주)",
             }
@@ -21,7 +21,7 @@ class HanaroDocumentIndexTests(unittest.TestCase):
     def test_loads_current_krx_master_etfs_schema_and_checks_isin(self):
         master = {
             "etfs": [
-                {"ticker": "293180", "isin": "KR7293180009"},
+                {"ticker": "293180", "isin": "KR7293180006"},
             ]
         }
         details = {
@@ -33,7 +33,7 @@ class HanaroDocumentIndexTests(unittest.TestCase):
             "records": [
                 {
                     "ticker": "293180",
-                    "isin": "KR7293180009",
+                    "isin": "KR7293180006",
                     "name": "HANARO 200",
                     "issuer": "엔에이치아문디자산운용(주)",
                 }
@@ -48,7 +48,7 @@ class HanaroDocumentIndexTests(unittest.TestCase):
         self.assertEqual(set(targets), {"293180"})
 
     def test_rejects_master_detail_isin_mismatch(self):
-        master = {"etfs": [{"ticker": "293180", "isin": "KR7293180009"}]}
+        master = {"etfs": [{"ticker": "293180", "isin": "KR7293180006"}]}
         details = {
             "scope": "full_current_krx_etf_population",
             "master_count": 1,
@@ -70,7 +70,7 @@ class HanaroDocumentIndexTests(unittest.TestCase):
 
 
     def test_rejects_partial_or_error_containing_product_population(self):
-        master = {"etfs": [{"ticker": "293180", "isin": "KR7293180009"}]}
+        master = {"etfs": [{"ticker": "293180", "isin": "KR7293180006"}]}
         details = {
             "scope": "full_current_krx_etf_population",
             "master_count": 1,
@@ -78,7 +78,7 @@ class HanaroDocumentIndexTests(unittest.TestCase):
             "unverified_count": 0,
             "error_count": 1,
             "records": [{
-                "ticker": "293180", "isin": "KR7293180009",
+                "ticker": "293180", "isin": "KR7293180006",
                 "name": "HANARO 200", "issuer": "엔에이치아문디자산운용(주)",
             }],
         }
@@ -91,7 +91,7 @@ class HanaroDocumentIndexTests(unittest.TestCase):
                 load_hanaro_targets(master_path, details_path)
 
     def test_rejects_different_master_and_detail_ticker_sets(self):
-        master = {"etfs": [{"ticker": "293180", "isin": "KR7293180009"}]}
+        master = {"etfs": [{"ticker": "293180", "isin": "KR7293180006"}]}
         details = {
             "scope": "full_current_krx_etf_population",
             "master_count": 1,
