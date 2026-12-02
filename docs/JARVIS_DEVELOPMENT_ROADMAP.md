@@ -181,3 +181,15 @@ PR #13은 Draft로 유지하고 명시적 승인 전 병합·배포하지 않는
 - 개발 결정: KRX가 명시적으로 허용한 API/데이터 상품 계약 또는 자동수집 권한을 확인하기 전까지 KRX 화면 스크래핑, 비공개 BLD 직접 호출, 대량 백필, 스케줄러 구현을 보류한다. 사용자 승인 없이 유료 데이터 상품을 신청·구매하지 않는다.
 - 다음 실행: KRX 계정의 기존 API 신청·승인 목록에서 ETF 투자자별 거래실적 서비스가 실제 승인되어 있는지 확인하고, 없다면 KRX에 비상업적 개인 연구/개인용 Jarvis 목적의 자동수집 가능 여부와 해당 데이터 상품 가격·이용범위·개인용 계약 가능 여부를 확인한다. 허용된 방식이 확인되면 KODEX 200 단일 표본의 원본·응답 스키마·단위·기준시각을 검증한다. 접근권한이 없으면 ETF 수급은 결측으로 유지하고 가격·거래량·NAV/AUM 등 다른 독립 신호만 별도 검증한다.
 - 공식 출처: KRX 데이터 상품 목록(증권상품 투자자별 거래실적 1분·10분·일별), KRX Data Marketplace 홈페이지 이용약관 제10조·제12조, KRX OPEN API 서비스 목록·이용방법·약관.
+
+
+## 2026-12-03 — ETF 가격·NAV·AUM 파이프라인 상태 감사 및 실행경로 보완
+
+- 실제 feature branch JSON을 다시 읽어 확인했다. `data/krx_etf_listing_master.json`은 2026-12-02 기준 1,194개, 전체 행·티커·ISIN 유효성 검사 통과다. `data/dc_etf_universe.json`은 같은 기준일로 1,194개 분류, 1,045개 분석대상, 제외 149개(레버리지 62·인버스 40·선물형 33·리츠 14), 확인 필요 0개다.
+- 반면 `data/etf_master_list.json`은 2026-12-01 기준이고, `data/etf_market_history_manifest.json`은 2026-11-30 기준·1,191개다. `data/daily_data_pipeline.json`도 2026-12-01 실행의 구버전 pipeline_version 1.2이며, `data/system_health.json` 역시 2026-12-01 기준이다.
+- `data/etf_discovery.json`은 timestamp 2026-12-02 00:00 KST, `scanned_count=0`, `universe_count=0`, `top5=[]`인 차단 결과다. 12월 2일 12:42 KST에 분석 유니버스가 준비된 뒤 최신 파이프라인 재실행 증거가 없다. 따라서 현재 1,045개 ETF에 대한 최신 투자판단은 **미생성**이며, 화면에 표시할 최신 매수·매도 판단이 있다고 간주하지 않는다.
+- `etf_discovery.py`의 `calculate_fund_flow`는 `AUM_t - AUM_(t-1) × NAV_t / NAV_(t-1)` 방식으로 ETF 전체 순설정/순환매를 추정한다. 코드에서 투자자 유형별 순매매가 아니라고 명시하고, 화면도 "설정·환매 추정"으로 표시한다. 이 정의와 구분은 유지한다. KRX 투자자별 실제 순매수 데이터로 혼동하거나 이름을 바꾸지 않는다.
+- 일일 파이프라인 workflow는 기존에 push 대상이 main뿐이고 평일 schedule도 main에서만 실행된다. feature branch의 최신 코드를 실제 검증할 경로가 없어, `.github/workflows/daily_data_pipeline.yml`의 push 대상에 `feat/**`를 추가했다. feature branch 검증 실행에서는 VAPID 키를 비워 사용자 푸시 알림을 발송하지 않도록 분리했다. main 운영 스케줄과 main의 알림 동작은 변경하지 않는다.
+- workflow 수정 커밋: `6b8fd12d59ea23ffe55139cac365613a22923ab1`. 이 커밋 SHA에 대해 push/pull_request run을 조회했으나 현재 run이 반환되지 않았다. 따라서 실제 pipeline 실행·데이터 최신화는 아직 **미실행/미확인**이다. workflow 파일 수정 자체는 pipeline 성공을 의미하지 않는다.
+- 다음 단계: GitHub Actions에서 `daily_data_pipeline.yml`을 feature branch에 대해 수동 dispatch하거나, 해당 branch push 이벤트가 실제로 생성되는지 확인한다. 실행 후 KRX 기준일·전종목 가격/NAV/AUM 이력 커버리지·1,045개 분석대상 스캔 수·DART 보조자료 연결·system_health 결과를 job 로그와 JSON으로 검증한다. 실패 시 실패한 단계부터 재개하고 성공한 수집을 무조건 반복하지 않는다.
+- KRX investor-flow 자동화는 별도 권한 확인이 끝날 때까지 계속 보류한다. 이 보류가 허용된 ETF 가격/NAV/AUM 분석까지 막지는 않는다.
