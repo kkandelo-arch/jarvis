@@ -226,25 +226,26 @@ def main():
         _save_status(status)
 
         universe = _load("data/dc_etf_universe.json") if Path("data/dc_etf_universe.json").exists() else {}
-        if universe.get("status") != "confirmed":
+        if (universe.get("status") != "simplified_screen_ready"
+                or universe.get("scope") != "market_wide_current_krx_etf_population"):
             _run_step("전체 KRX 상장 ETF 가격·NAV 이력 사전수집 (적격 여부 판정과 분리)",
                       "collect_etf_market_history.py", status)
             history_manifest = _load("data/etf_market_history_manifest.json")
             status["data_dates"]["market_history_master"] = history_manifest.get("master_as_of")
             status["warnings"].append(
-                "DC 공통 적격 ETF 목록이 미확정입니다. KRX ETF 일별매매정보만 수집하고 전체 상장 마스터 확정·DC 적격 판정·투자판단은 실행하지 않았습니다."
+                "Jarvis ETF 분석 유니버스가 준비되지 않았습니다. KRX ETF 일별매매정보만 수집하고 ETF별 발굴·투자판단은 실행하지 않았습니다."
             )
             status["skipped_steps"].extend([
-                "시장 위험지표 및 DC 적격 ETF별 분석 (유니버스 미확정)",
-                "구성기업 보조자료·DART 분석 (DC 적격 ETF 분석 대기)",
-                "ETF별 투자 행동 의견 생성 (유니버스 미확정)",
+                "시장 위험지표 및 ETF별 분석 (분석 유니버스 미확정)",
+                "구성기업 보조자료·DART 분석 (ETF 분석 대기)",
+                "ETF별 투자 행동 의견 생성 (분석 유니버스 미확정)",
             ])
             status["status"] = "success_with_warnings"
             status["current_step"] = None
             status["completed_at"] = _now()
             status["updated_at"] = status["completed_at"]
             _save_status(status)
-            # Even when the DC universe is unconfirmed, refresh the health report.
+            # Even when the ETF analysis universe is not ready, refresh the health report.
             # Its discovery status is recorded as informational, not as a stale feed.
             try:
                 status["current_step"] = "최종 데이터 기준일 자가검증"
