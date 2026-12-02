@@ -61,13 +61,15 @@ def source_availability(env=None):
 
 
 
-def is_analysis_universe_ready(payload):
+def is_analysis_universe_ready(payload, expected_master_as_of=None):
     """Accept only the current simplified Jarvis ETF analysis-universe snapshot."""
     return (
         isinstance(payload, dict)
         and payload.get("status") == "simplified_screen_ready"
         and payload.get("scope") == "market_wide_current_krx_etf_population"
         and payload.get("account_type") == "DC"
+        and bool(expected_master_as_of)
+        and (payload.get("audit") or {}).get("krx_master_as_of") == expected_master_as_of
     )
 
 
@@ -238,8 +240,8 @@ def main():
         _save_status(status)
 
         universe = _load("data/dc_etf_universe.json") if Path("data/dc_etf_universe.json").exists() else {}
-        if not is_analysis_universe_ready(universe):
-            _run_step("전체 KRX 상장 ETF 가격·NAV 이력 사전수집 (적격 여부 판정과 분리)",
+        if not is_analysis_universe_ready(universe, status["data_dates"].get("krx_etf_listing_master")):
+            _run_step("전체 KRX 상장 ETF 가격·NAV 이력 사전수집 (분석 유니버스 분류와 분리)",
                       "collect_etf_market_history.py", status)
             history_manifest = _load("data/etf_market_history_manifest.json")
             status["data_dates"]["market_history_master"] = history_manifest.get("master_as_of")
