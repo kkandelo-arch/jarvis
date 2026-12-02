@@ -131,6 +131,9 @@ jobs:
           grep -q 'krx_etf_listing_master.json' docs/index.html
           grep -q 'krx_etf_finder_current.json' docs/index.html
           grep -q '두 원천 코드' docs/index.html
+          grep -q 'finderCollected' docs/index.html
+          grep -q 'masterCrosscheckDetails' docs/index.html
+          grep -q 'APP_VERSION = "2026-12-02-19"' docs/index.html
           grep -q 'finder_dataetfisu' build_krx_etf_finder.py
           grep -q 'krx_etf_master_crosscheck' daily_data_pipeline.py
           grep -q '전종목 기본정보 자동수집' docs/index.html
