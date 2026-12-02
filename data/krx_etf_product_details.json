@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "collected_at": "2026-12-02T12:37:01.688010+00:00",
+  "collected_at": "2026-12-02T12:37:20.122838+00:00",
   "source": "KRX KIND ETF 상품 상세",
   "scope": "full_current_krx_etf_population",
   "master_count": 1194,
@@ -6824,7 +6824,7 @@
       "product_description": "1좌당 순자산가치의 변동률을 기초지수인 KOSPI200의 변동률과 유사하도록 투자신탁재산을 운용하는 것을 목표로 합니다. 한국거래소가 산출하는 KOSPI200 지수는 한국을 대표하는 200개 종목의 시가총액을 지수화한 것입니다. 200개 종목은 시장 대표성, 유동성, 업종 대표성을 고려하여 선정하는데, 전체 종목을 9개업 군으로 분류하여 시가총액과 거래량 비중이 높은 종목들을 우선 선정합니다.",
       "source": "KRX KIND ETF 상품 상세",
       "source_url": "https://kind.krx.co.kr/disclosure/etfisudetail.do?isuCd=KR7069500007&menuIndex=0&method=searchEftIsuDetail",
-      "source_checked_at": "2026-12-02T12:37:01.374910+00:00",
+      "source_checked_at": "2026-12-02T12:37:19.840106+00:00",
       "source_status": "live_verified"
     },
     {
