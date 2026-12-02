@@ -1,5 +1,5 @@
 import unittest
-from collect_samsung_issuer_etf_documents import parse_samsung_library
+from collect_samsung_issuer_etf_documents import parse_samsung_library, parse_samsung_product_page
 
 
 class SamsungLibraryTests(unittest.TestCase):
@@ -27,6 +27,23 @@ class SamsungLibraryTests(unittest.TestCase):
         self.assertEqual({x["document_type"] for x in record["documents"]},
                          {"trust_agreement", "prospectus", "simplified_prospectus"})
         self.assertTrue(all(x["url"].startswith("https://www.samsungfund.com/") for x in record["documents"]))
+
+
+    def test_product_page_indexes_three_verified_document_links(self):
+        html = """
+        <html><body>
+          <h1>KODEX 200</h1><div>종목코드 : 069500</div>
+          <a href="/docs/rules.pdf">집합투자규약</a>
+          <a href="/docs/prospectus.pdf">투자설명서</a>
+          <a href="/docs/simple.pdf">간이투자설명서</a>
+        </body></html>
+        """
+        result = parse_samsung_product_page(html, self.products, "2026-12-02")
+        self.assertEqual(result["found_count"], 1)
+        record = result["records"][0]
+        self.assertEqual(record["source_status"], "document_links_verified")
+        self.assertEqual({x["document_type"] for x in record["documents"]},
+                         {"trust_agreement", "prospectus", "simplified_prospectus"})
 
     def test_rejects_wrong_ticker_even_if_name_matches(self):
         html = """
