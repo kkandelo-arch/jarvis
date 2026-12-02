@@ -78,4 +78,6 @@ jobs:
             exit 0
           fi
           git commit -m "Add verified KRX ETF product details and DC pre-screen"
+          git fetch origin "$TARGET_BRANCH"
+          git rebase "origin/$TARGET_BRANCH"
           git push origin "HEAD:$TARGET_BRANCH"
