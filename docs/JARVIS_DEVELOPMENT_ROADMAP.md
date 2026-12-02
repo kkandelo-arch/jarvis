@@ -42,7 +42,7 @@ Jarvis는 DC형 퇴직연금 ETF를 대상으로 ETF 자체의 위기와 기회�
 - 기존 실서버 실패 run `46921312089`: DART 응답 175 bytes, XML, status 800(시스템 점검)으로 실패했다. Python 설정·의존성 설치·DART_API_KEY 전달은 성공했다. `BadZipFile`은 오류 XML을 ZIP으로 해석한 2차 예외다.
 - `build_dart_corp_map.py`는 오류 XML의 status/message 판별, ZIP 내부 XML 확인, 상장 종목코드 매핑 0건 저장 차단, 임시 파일 후 원자적 교체를 수행한다.
 - `tests/test_dart_corp_map.py`에 6개 mock 기반 회귀테스트가 추가됐고 `.github/workflows/data_pipeline_tests.yml`의 PR/push 경로, 컴파일, unittest 단계에 연결했다.
-- 테스트가 실제 GitHub Actions에서 실행·통과했다는 run/job 로그는 아직 확인되지 않았다. 따라서 테스트 통과로 표시하지 않는다.
+- 로컬 격리 실행에서 전용 unittest 6개 모두 통과했다(모의 응답 기반, 실제 DART 연결 없음). GitHub Actions의 해당 최신 head run/job 로그는 아직 확인되지 않았다. 따라서 CI 통과로 표시하지 않는다.
 - OpenDART 공식 개발가이드는 corpCode.xml을 ZIP 출력으로 규정하고 status 800을 점검 중 서비스 중단으로 설명한다. 현재 공지에도 고유번호 API의 점검 중단 항목이 표시되므로 실서버 재수집은 공식 복구 확인 후 수행한다.
 
 ### 4.3 ETF 자체 투자자 수급
