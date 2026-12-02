@@ -212,14 +212,23 @@ def main():
             pos = html.casefold().find(needle.casefold())
             if pos >= 0:
                 result.setdefault("diagnostics", {})[needle] = norm_text(html[max(0, pos - 300):pos + 900])
+        scripts = re.findall(r'<script[^>]+src=["\\\']([^"\\\']+)', html, flags=re.I)
+        product_script = next((x for x in scripts if "product.js" in x), None)
+        script_text = ""
+        if product_script:
+            js_response = requests.get(urljoin(LIBRARY_URL, product_script), headers={"User-Agent": "Mozilla/5.0 Jarvis ETF official-document index"}, timeout=args.timeout)
+            js_response.raise_for_status()
+            script_text = js_response.text
         result.setdefault("diagnostics", {}).update({
             "html_length": len(html),
             "table_count": html.lower().count("<table"),
             "row_count": html.lower().count("<tr"),
             "anchor_count": html.lower().count("<a "),
-            "script_srcs": re.findall(r'<script[^>]+src=["\\\']([^"\\\']+)', html, flags=re.I)[:40],
+            "script_srcs": scripts[:40],
+            "product_js_length": len(script_text),
+            "product_js_relevant_lines": [norm_text(x)[:1200] for x in script_text.splitlines() if any(k in x.casefold() for k in ("pdf", "library", "document", "etf"))][:80],
+            "product_js_endpoint_literals": re.findall(r'["\\\'](/[^"\\\']*(?:pdf|list|search|etf)[^"\\\']*)["\\\']', script_text, flags=re.I)[:100],
             "form_actions": re.findall(r'<form[^>]+action=["\\\']([^"\\\']+)', html, flags=re.I)[:20],
-            "interesting_script_fragments": [norm_text(x)[:1200] for x in re.findall(r'<script[^>]*>(.*?)</script>', html, flags=re.I | re.S) if any(k in x.casefold() for k in ("pdf", "library", "etf", "document"))][:10],
         })
     # Merge with existing issuer index; keep unrelated verified records.
     output = Path(args.output)
