@@ -6,6 +6,7 @@ on:
     paths:
       - "daily_data_pipeline.py"
       - "build_krx_etf_listing_master.py"
+      - "build_krx_etf_finder.py"
       - "collect_etf_market_history.py"
       - "constituent_disclosure_monitor.py"
       - "investment_decisions.py"
