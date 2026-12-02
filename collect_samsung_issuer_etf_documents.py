@@ -299,50 +299,50 @@ def main():
         page.wait_for_timeout(6000)
         product_html = page.content()
         result = parse_samsung_product_page(product_html, targets)
-            label_details = {}
-            document_labels = {
-                "집합투자규약": "trust_agreement",
-                "투자설명서": "prospectus",
-                "간이투자설명서": "simplified_prospectus",
-            }
-            verified_docs = []
-            for label, doc_type in document_labels.items():
-                locator = page.get_by_text(label, exact=True)
-                label_details[label] = {"visible_count": locator.count()}
-                if locator.count() == 1:
-                    link_data = locator.first.evaluate("""(el) => {
-                        const box = el.closest('.down-box');
-                        const anchor = box ? box.querySelector('a[href]') : null;
-                        return {href: anchor ? anchor.getAttribute('href') : null,
-                                boxText: box ? box.innerText : null};
-                    }""")
-                    href = link_data.get("href")
-                    if href:
-                        url = urljoin(PRODUCT_URL_TEMPLATE, href)
-                        parsed = urlparse(url)
-                        if parsed.scheme == "https" and parsed.netloc.lower() in {"www.samsungfund.com", "samsungfund.com"}:
-                            verified_docs.append({
-                                "document_type": doc_type, "url": url, "label": label,
-                                "source_page": PRODUCT_URL_TEMPLATE,
-                                "source_checked_at": result["source_checked_at"],
-                            })
-                    label_details[label]["download_href"] = href
-            for record in result["records"]:
-                record["documents"] = verified_docs
-                required = {"trust_agreement", "prospectus", "simplified_prospectus"}
-                missing = sorted(required - {x["document_type"] for x in verified_docs})
-                record["missing_document_types"] = missing
-                record["source_status"] = "document_links_verified" if not missing else "partial"
-            result["found_count"] = sum(x["source_status"] == "document_links_verified" for x in result["records"])
-            result["error_count"] = 0 if result["found_count"] == len(targets) else 1
-            if result["error_count"]:
-                result["errors"] = [{"ticker": ",".join(targets), "error": "one_or_more_official_document_links_missing"}]
-            result.setdefault("diagnostics", {}).update({
-                "rendered_page_url": page.url,
-                "rendered_page_title": page.title(),
-                "html_length": len(product_html),
-                "document_labels": label_details,
-            })
+        label_details = {}
+        document_labels = {
+            "집합투자규약": "trust_agreement",
+            "투자설명서": "prospectus",
+            "간이투자설명서": "simplified_prospectus",
+        }
+        verified_docs = []
+        for label, doc_type in document_labels.items():
+            locator = page.get_by_text(label, exact=True)
+            label_details[label] = {"visible_count": locator.count()}
+            if locator.count() == 1:
+                link_data = locator.first.evaluate("""(el) => {
+                    const box = el.closest('.down-box');
+                    const anchor = box ? box.querySelector('a[href]') : null;
+                    return {href: anchor ? anchor.getAttribute('href') : null,
+                            boxText: box ? box.innerText : null};
+                }""")
+                href = link_data.get("href")
+                if href:
+                    url = urljoin(PRODUCT_URL_TEMPLATE, href)
+                    parsed = urlparse(url)
+                    if parsed.scheme == "https" and parsed.netloc.lower() in {"www.samsungfund.com", "samsungfund.com"}:
+                        verified_docs.append({
+                            "document_type": doc_type, "url": url, "label": label,
+                            "source_page": PRODUCT_URL_TEMPLATE,
+                            "source_checked_at": result["source_checked_at"],
+                        })
+                label_details[label]["download_href"] = href
+        for record in result["records"]:
+            record["documents"] = verified_docs
+            required = {"trust_agreement", "prospectus", "simplified_prospectus"}
+            missing = sorted(required - {x["document_type"] for x in verified_docs})
+            record["missing_document_types"] = missing
+            record["source_status"] = "document_links_verified" if not missing else "partial"
+        result["found_count"] = sum(x["source_status"] == "document_links_verified" for x in result["records"])
+        result["error_count"] = 0 if result["found_count"] == len(targets) else 1
+        if result["error_count"]:
+            result["errors"] = [{"ticker": ",".join(targets), "error": "one_or_more_official_document_links_missing"}]
+        result.setdefault("diagnostics", {}).update({
+            "rendered_page_url": page.url,
+            "rendered_page_title": page.title(),
+            "html_length": len(product_html),
+            "document_labels": label_details,
+        })
         browser.close()
     # Merge with existing issuer index; keep unrelated verified records.
     output = Path(args.output)
