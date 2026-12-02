@@ -6,11 +6,12 @@ ETF Finder list, then compares ticker and ISIN populations.
 """
 import json
 import sys
+from pathlib import Path
 from datetime import datetime, timezone
 
 from build_krx_etf_finder import fetch_krx_etf_finder
-from build_krx_etf_listing_master import fetch_krx_etf_basic_info
-from daily_data_pipeline import compare_listing_masters
+from build_krx_etf_listing_master import build_payload, fetch_krx_etf_basic_info, write_payload
+from daily_data_pipeline import compare_listing_masters, validate_listing_master_snapshot
 from krx_web_session import create_krx_authenticated_session
 
 
@@ -33,8 +34,14 @@ def main():
     finder_rows = None
     try:
         basic_rows = fetch_krx_etf_basic_info(session=session)
-        report["primary_status"] = "retrieved"
+        snapshot = build_payload(basic_rows)
+        write_payload(snapshot)
+        saved_snapshot = json.loads(Path("data/krx_etf_listing_master.json").read_text(encoding="utf-8"))
+        snapshot_validation = validate_listing_master_snapshot(saved_snapshot)
+        report["primary_status"] = "retrieved_and_saved"
         report["primary_count"] = len(basic_rows)
+        report["snapshot_saved"] = True
+        report["snapshot_validation"] = snapshot_validation
     except Exception as exc:
         report["primary_status"] = "failed"
         report["primary_error"] = f"{type(exc).__name__}: {str(exc)[:300]}"
