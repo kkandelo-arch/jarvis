@@ -62,6 +62,49 @@ class HanaroDocumentIndexTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "identity mismatch"):
                 load_hanaro_targets(master_path, details_path)
 
+
+    def test_rejects_partial_or_error_containing_product_population(self):
+        master = {"etfs": [{"ticker": "293180", "isin": "KR7293180009"}]}
+        details = {
+            "scope": "full_current_krx_etf_population",
+            "master_count": 1,
+            "verified_count": 1,
+            "unverified_count": 0,
+            "error_count": 1,
+            "records": [{
+                "ticker": "293180", "isin": "KR7293180009",
+                "name": "HANARO 200", "issuer": "엔에이치아문디자산운용(주)",
+            }],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            master_path = Path(directory) / "master.json"
+            details_path = Path(directory) / "details.json"
+            master_path.write_text(json.dumps(master, ensure_ascii=False), encoding="utf-8")
+            details_path.write_text(json.dumps(details, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "error-free"):
+                load_hanaro_targets(master_path, details_path)
+
+    def test_rejects_different_master_and_detail_ticker_sets(self):
+        master = {"etfs": [{"ticker": "293180", "isin": "KR7293180009"}]}
+        details = {
+            "scope": "full_current_krx_etf_population",
+            "master_count": 1,
+            "verified_count": 1,
+            "unverified_count": 0,
+            "error_count": 0,
+            "records": [{
+                "ticker": "000000", "isin": "KR7000000000",
+                "name": "OTHER", "issuer": "엔에이치아문디자산운용(주)",
+            }],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            master_path = Path(directory) / "master.json"
+            details_path = Path(directory) / "details.json"
+            master_path.write_text(json.dumps(master, ensure_ascii=False), encoding="utf-8")
+            details_path.write_text(json.dumps(details, ensure_ascii=False), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "ticker sets differ"):
+                load_hanaro_targets(master_path, details_path)
+
     def test_matches_ticker_and_name_and_indexes_three_official_documents(self):
         html = """
         <section>
