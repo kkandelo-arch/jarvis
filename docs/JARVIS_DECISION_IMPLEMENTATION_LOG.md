@@ -604,14 +604,14 @@
 - 삼성자산운용 공식 상품페이지에서 추출한 KODEX 200 문서 3종 URL은 확인됐으나, HTTP 403으로 PDF 본문 접근이 차단됐다. 동일 주소 반복 호출은 중단한다.
 - 대체 원천은 금융감독원 OpenDART 공시검색·공시원문 API 및 DART 공개 공시뷰어로 전환한다. DART 개발가이드상 공시검색 API는 list.json, 공시원문 API는 document.xml을 제공하며 펀드공시 G001(집합투자증권-신탁형), G002(회사형), G003(합병)을 구분한다.
 - verify_dart_fund_disclosures.py에 OpenDART document.xml이 014(파일 없음)를 반환할 때 DART 공개 공시뷰어 main.do에서 viewDoc 파라미터를 추출하고 viewer.do 원문을 조회하는 fallback을 추가했다.
-- 공시목록 검색 상한을 유형별 5페이지에서 20페이지로 늘리고 원문 후보 검증 수를 10건에서 20건으로 확대했다. 상품명 또는 6자리 ETF 코드가 실제 원문에 있는 경우만 identity match로 인정한다.
+- 최초 대체 실행에서는 공시목록 검색 상한을 유형별 20페이지, 원문 후보 20건으로 확장했으나, 외부 원문 뷰어의 응답 지연을 고려해 후속 커밋에서 페이지 상한 8, 원문 후보 10건, 원문 요청 timeout 10초로 제한했다. 상품명 또는 6자리 ETF 코드가 실제 원문에 있는 경우만 identity match로 인정한다.
 - 실행 결과를 DART_REPORT_PATH로 JSON 파일에 기록하도록 추가하고, 별도 workflow .github/workflows/dart_original_filing_live_check.yml을 만들어 단위테스트·실서버 확인·artifact 저장을 자동화했다.
 - 변경 커밋: collector 98305aed9a945f63791f6fd14e3d7c9aaecf7f3a, 테스트 ee1d66f7a23088a516102e7754c1e0aefe1e711a, 보고서 저장 0a51bf750aa68950391abe639156d437d94ec18d, live workflow cc41b8f490895e30e7c07277ff26f1184d7f8cb2.
 
 ### 검증 상태
 - DART viewer 파라미터 추출 및 다른 접수번호 배제 테스트를 추가했다.
 - 데이터 파이프라인 회귀 workflow run 46841082879 success.
-- DART 대체 경로 전용 workflow run 46841173959에서 DART 단위테스트 단계 success. OpenDART/DART viewer 실서버 확인은 실행 중이므로 아직 결과 미확정.
+- DART 대체 경로 전용 workflow run 46841173959에서 DART 단위테스트 단계 success. 최초 실서버 확인이 장시간 진행되어 검색·원문 요청 상한을 보수적으로 조정했고, 제한을 적용한 후속 run 46841525055에서도 단위테스트 단계 success; OpenDART/DART viewer 실서버 확인은 실행 중이므로 아직 결과 미확정.
 - 기존 DART 실조회는 삼성자산운용 corp code 00260453 식별 성공, G001/G002 각 500건 조회(각 5페이지 상한으로 truncated), 최근 후보 10건 원문 식별 0건, document API 014가 다수였다. 이번 변경은 검색 범위와 원문 조회 fallback을 확장한 것이며, 원문 일치가 검증되기 전까지 성공으로 표시하지 않는다.
 - DART 공식 개발가이드에서 공시검색 API list.json, 페이지당 최대 100건, 펀드공시 G001/G002/G003 및 문서 원문 제공범위를 확인했다.
 
@@ -619,3 +619,5 @@
 - KODEX 200 원문 identity match 및 문서 내용 추출은 실서버 실행 결과를 확인해야 한다.
 - DART 원문 일치가 확인되지 않으면 KODEX 200 법적 문서 확보 완료로 표시하지 않고, 다음 단계에서 삼성 ETF 라이브러리의 별도 공개 문서 경로(상품별 PDF/자료실)를 검증한다.
 - 1,194개 DC ETF 적격성은 기존대로 모두 review_required; DART 검색 성공만으로 적격 확정하지 않는다.
+
+- 실행시간 상한 보완 커밋: 280b0ef57d2bc1297e6cebab7570edc016475783.
