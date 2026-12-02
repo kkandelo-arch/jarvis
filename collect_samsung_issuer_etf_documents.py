@@ -236,6 +236,7 @@ def main():
         "requested_count": result["requested_count"], "found_count": result["found_count"],
         "complete_document_set_count": sum(x["source_status"] == "document_links_verified" for x in result["records"]),
         "error_count": result["error_count"], "errors": result["errors"],
+        "diagnostics": result.get("diagnostics"),
         "sample": result["records"][:2], "output": str(output),
     }, ensure_ascii=False, indent=2))
     return 0 if result["found_count"] == len(targets) and result["error_count"] == 0 and all(x["source_status"] == "document_links_verified" for x in result["records"]) else 1
