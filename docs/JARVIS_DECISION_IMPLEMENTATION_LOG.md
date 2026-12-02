@@ -1086,3 +1086,20 @@
 - ETF 투자자별 일별 수급의 공식 API ID/endpoint, 기존 인증키의 서비스별 승인 추가, 개인 1인 비상업적 비공개 앱의 자동수집·저장·파생지표 계산·화면 표시 허용범위, 투자자 구분/매수·매도/순매수 필드, 과거 데이터·비용·갱신시각을 묻도록 구성했다.
 - 동시에 `etf_bydd_trd`의 2026-12-02/12-01 45초 read timeout을 전달하고 endpoint 정상 운영·서비스 승인 상태·공식 대체 경로를 문의하도록 했다.
 - 공개 데이터 문의 이메일 `krxdata@krx.co.kr`를 기록했다. 초안은 아직 발송하지 않았고, KRX 응답을 받은 상태도 아니다. 유료 신청·구매는 하지 않았다.
+
+
+
+## 2026-12-03 — UI 검증 기준 정합성 수정 및 통과
+
+- UI validation run `46998063715`는 화면 문구 `공식 DC 공통 유니버스`를 찾지 못해 실패했다. 실제 UI 문구는 `시장 공통 DC 적격 유니버스`였고, 법적·증권사별 거래 가능성 인증을 했다는 의미가 아니므로 검증 스크립트를 실제 화면 문구에 맞췄다. UI에 과도한 적격성 보증 문구를 추가하지 않았다.
+- `.github/workflows/ui-validation.yml`의 해당 grep 검증 문구를 정정한 뒤 run `46998576838` / job `143884618794`가 `completed/success`로 종료됐다. JavaScript syntax 및 필수 UI 컨트롤/상세 핸들러 검증 모두 통과했다.
+- 회귀검증 run `46998204000`도 `completed/success`로 확인됐다. UI 및 데이터 파이프라인 코드의 두 CI job 성공을 별도로 기록한다.
+- `.github/workflows/daily_data_pipeline.yml`의 push path에 `build_etf_master_list.py`를 추가했다. 해당 수집기 코드 변경이 일일 파이프라인 검증 실행을 놓치지 않도록 하기 위한 조치다. 이 workflow 변경 커밋은 `9ffea647`; 후속 Actions 실행 생성 여부와 결과는 별도 확인한다.
+
+
+
+## 2026-12-03 — 수정된 daily pipeline 실통합 실행
+
+- `.github/workflows/daily_data_pipeline.yml`의 path filter에 `build_etf_master_list.py`를 추가한 뒤, run `46998635443`가 생성됐다.
+- 마지막 조회 시 job `143884829153`는 패키지 설치를 완료하고 `최신 거래일 데이터 수집·분석·판정` step을 실행 중이었다. 완료/실패 결론과 최신 데이터 파일 검증은 아직 미확인이다.
+- 이 run은 timeout circuit breaker가 통합 daily pipeline에서도 작동하는지 확인하기 위한 실행이다. 완료 로그와 저장 JSON을 확인한 뒤에만 최종 상태를 기록한다.
