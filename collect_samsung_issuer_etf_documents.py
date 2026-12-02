@@ -219,6 +219,17 @@ def main():
             js_response = requests.get(urljoin(LIBRARY_URL, product_script), headers={"User-Agent": "Mozilla/5.0 Jarvis ETF official-document index"}, timeout=args.timeout)
             js_response.raise_for_status()
             script_text = js_response.text
+        mobile_response = requests.get("https://m.samsungfund.com/etf/product/view.do?id=2ETF01", headers={"User-Agent": "Mozilla/5.0 Jarvis ETF official-document index"}, timeout=args.timeout)
+        mobile_response.raise_for_status()
+        mobile_html = mobile_response.text
+        result.setdefault("diagnostics", {})["mobile_product_page"] = {
+            "html_length": len(mobile_html),
+            "ticker_present": "069500" in mobile_html,
+            "name_present": "KODEX 200" in mobile_html,
+            "pdf_hrefs": re.findall(r'href=["\\\']([^"\\\']+\\.pdf[^"\\\']*)', mobile_html, flags=re.I)[:30],
+            "document_label_positions": {term: mobile_html.find(term) for term in ("집합투자규약", "투자설명서", "간이투자설명서")},
+            "anchor_snippets": [norm_text(x)[:500] for x in re.findall(r'<a[^>]*>.*?</a>', mobile_html, flags=re.I | re.S) if any(k in x for k in ("집합투자규약", "투자설명서", "간이투자설명서"))][:20],
+        }
         result.setdefault("diagnostics", {}).update({
             "html_length": len(html),
             "table_count": html.lower().count("<table"),
