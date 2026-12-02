@@ -147,7 +147,7 @@ def main():
     temp_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     temp_path.replace(OUTPUT_PATH)
     print(f"[완료] KRX ETF 전종목 기본정보 {len(records)}개 자동 수집")
-    print(f"[저장] {OUTPUT_PATH} (상장폐지 이력은 별도 원천 확인 필요)")
+    print(f"[저장] {OUTPUT_PATH} (현행 ETF 목록만 수집; 과거 상장폐지 이력은 수집하지 않음)")
 
 
 if __name__ == "__main__":
