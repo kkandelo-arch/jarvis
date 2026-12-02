@@ -152,14 +152,15 @@ def extract_viewer_requests(main_html, receipt_no):
         r"viewDoc\s*\(\s*['\"]([^'\"]+)['\"]\s*,\s*"
         r"['\"]([^'\"]+)['\"]\s*,\s*['\"]([^'\"]+)['\"]\s*,\s*"
         r"['\"]([^'\"]*)['\"]\s*,\s*['\"]([^'\"]*)['\"]\s*,\s*"
-        r"['\"]([^'\"]+)['\"]\s*\)"
+        r"['\"]([^'\"]+)['\"]\s*(?:,\s*['\"]([^'\"]*)['\"]\s*)?\)"
     )
     found = []
     for match in pattern.finditer(main_html or ""):
-        rcp_no, dcm_no, ele_id, offset, length, dtd = match.groups()
+        rcp_no, dcm_no, ele_id, offset, length, dtd, toc_no = match.groups()
         if rcp_no == receipt_no:
             found.append({"rcpNo": rcp_no, "dcmNo": dcm_no, "eleId": ele_id,
-                          "offset": offset, "length": length, "dtd": dtd})
+                          "offset": offset, "length": length, "dtd": dtd,
+                          "tocNo": toc_no or ""})
     return found
 
 
