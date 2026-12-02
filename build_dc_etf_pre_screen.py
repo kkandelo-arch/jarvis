@@ -23,7 +23,7 @@ def read_json(path):
 
 
 def normalize(value):
-    return re.sub(r"\\s+", " ", str(value or "")).strip()
+    return re.sub(r"\s+", " ", str(value or "")).strip()
 
 
 def make_record(master, detail, checked_at):
@@ -47,7 +47,7 @@ def make_record(master, detail, checked_at):
         flags.append("tracking_multiple_missing")
 
     combined = " ".join((name, index_name, description))
-    if "장외파생상품" in combined or re.search(r"\\bOTC\\b", combined, re.IGNORECASE):
+    if "장외파생상품" in combined or re.search(r"\bOTC\b", combined, re.IGNORECASE):
         flags.append("otc_derivative_explicit_reference")
     if "스왑" in combined:
         flags.append("swap_reference_review")
