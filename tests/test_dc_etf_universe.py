@@ -18,15 +18,15 @@ def record(ticker, *, is_reit=False, fund_type="securities", status="eligible",
            inclusion=None, ratio=10, threshold=40, multiplier=1,
            is_inverse=False, otc=False, derivative_type="none",
            derivative_underlying="none", real_estate=False,
-           real_estate_method=None, real_estate_conflict=False):
+           real_estate_method=None, real_estate_conflict=False, real_estate_provider_context=False):
     if real_estate:
         conflict_checks = {
-            "issued_by_pension_provider_user_or_affiliated_group": bool(real_estate_conflict),
+            "issued_by_pension_provider_user_or_affiliated_group": None if real_estate_provider_context else bool(real_estate_conflict),
             "invested_by_pension_provider_user_or_affiliated_group": False,
             "invests_in_real_estate_invested_by_pension_provider_user_or_affiliated_group": False,
             "other_supervisory_conflict_of_interest": False,
         }
-        conflict_status = "conflict_found" if real_estate_conflict else "clear"
+        conflict_status = "provider_context_required" if real_estate_provider_context else "conflict_found" if real_estate_conflict else "clear"
     else:
         conflict_checks = {
             "issued_by_pension_provider_user_or_affiliated_group": None,
@@ -220,6 +220,30 @@ class DcEtfUniverseTests(unittest.TestCase):
             real_estate_method="development", real_estate_conflict=False,
         )
         self.assertEqual(validate_universe_payload(payload), [])
+
+    def test_real_estate_exception_requires_provider_context_to_clear_all_four_conflicts(self):
+        payload = valid_payload()
+        payload["classification_records"][0] = record(
+            "069500", fund_type="real_estate", real_estate=True,
+            real_estate_method="leasing_and_operation", real_estate_provider_context=True,
+            status="review_required", inclusion="review_required",
+        )
+        payload["audit"]["review_required_count"] = 1
+        payload["audit"]["eligible_count"] = 1
+        payload["audit"]["ineligible_count"] = 0
+        payload["status"] = "unconfirmed"
+        self.assertEqual(validate_universe_payload(payload), [])
+
+    def test_broad_real_estate_and_infrastructure_securities_fund_is_not_auto_excluded(self):
+        payload = valid_payload()
+        payload["classification_records"][0]["name"] = "글로벌 부동산·인프라 ETF"
+        payload["etfs"][0]["name"] = "글로벌 부동산·인프라 ETF"
+        self.assertEqual(validate_universe_payload(payload)[0][0], "069500")
+
+    def test_special_asset_fund_is_not_blanket_excluded_by_real_estate_rule(self):
+        payload = valid_payload()
+        payload["classification_records"][0] = record("069500", fund_type="special_asset")
+        self.assertEqual(validate_universe_payload(payload)[0][0], "069500")
 
     def test_rejects_universe_that_uses_eligibility_as_a_score(self):
         payload = valid_payload()
