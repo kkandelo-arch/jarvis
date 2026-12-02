@@ -9,7 +9,7 @@ class TestDCEtfUniversePolicy(unittest.TestCase):
         cls.policy = json.loads(Path("data/dc_etf_universe.json").read_text(encoding="utf-8"))
         cls.master = json.loads(Path("data/etf_master_list.json").read_text(encoding="utf-8"))
 
-    def test_universe_remains_unconfirmed_until_full_master_is_verified(self):
+    def test_krx_master_is_verified_but_dc_eligibility_remains_unconfirmed(self):
         self.assertEqual(self.policy["status"], "unconfirmed")
         self.assertIsNone(self.policy["as_of"])
         self.assertEqual(self.policy["audit"]["krx_master_count"], 1194)
@@ -34,6 +34,10 @@ class TestDCEtfUniversePolicy(unittest.TestCase):
         self.assertEqual(policy["risk_assessment_rule"]["threshold_operator"], "초과 시 ineligible; 기준값 이하 허용")
         self.assertIn("management_and_improvement", policy["real_estate_fund_methods"]["dc_exception_methods"])
         self.assertIn("leasing_and_operation", policy["real_estate_fund_methods"]["dc_exception_methods"])
+        self.assertEqual(policy["real_estate_fund_methods"]["minimum_investment_ratio_pct"], 50)
+        self.assertEqual(policy["real_estate_fund_methods"]["minimum_investment_ratio_operator"], "greater_than")
+        self.assertTrue(policy["real_estate_fund_methods"]["provider_context_required"])
+        self.assertEqual(len(policy["real_estate_fund_methods"]["dc_exception_conflict_checks"]), 4)
 
     def test_no_broker_specific_cross_check_source_is_retained(self):
         self.assertEqual(len(self.policy["cross_check_sources"]), 1)
@@ -47,7 +51,7 @@ class TestDCEtfUniversePolicy(unittest.TestCase):
         self.assertFalse(self.master["listing_status_included"])
         self.assertIn("not the full listed ETF population", self.master["count_semantics"])
 
-    def test_official_krx_basic_info_and_delisted_finder_sources_are_recorded(self):
+    def test_official_krx_basic_info_and_current_list_crosscheck_are_recorded(self):
         sources = {item["title"]: item for item in self.policy["krx_sources"]}
         self.assertIn("KRX Data Marketplace - ETF 전종목 기본정보", sources)
         self.assertNotIn("KRX ETF instrument finder", sources)
