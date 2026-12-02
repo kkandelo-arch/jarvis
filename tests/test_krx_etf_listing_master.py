@@ -1,4 +1,7 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 from build_krx_etf_listing_master import (
     KRX_BLD,
@@ -6,6 +9,7 @@ from build_krx_etf_listing_master import (
     build_payload,
     fetch_krx_etf_basic_info,
     parse_krx_etf_basic_payload,
+    write_payload,
 )
 
 
@@ -140,6 +144,17 @@ class TestKrxEtfListingMaster(unittest.TestCase):
         self.assertTrue(payload["validation"]["all_rows_valid"])
         self.assertEqual(payload["validation"]["duplicate_rows_dropped"], 0)
         self.assertIn("not a DC-eligible count", payload["count_semantics"])
+
+    def test_write_payload_creates_complete_atomic_json_snapshot(self):
+        records = parse_krx_etf_basic_payload(self.sample())
+        payload = build_payload(records, "2026-12-02T00:00:00+00:00")
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "data" / "krx_etf_listing_master.json"
+            write_payload(payload, target)
+            saved = json.loads(target.read_text(encoding="utf-8"))
+            self.assertEqual(saved["count"], 1)
+            self.assertEqual(saved["etfs"][0]["ticker"], "000001")
+            self.assertFalse(target.with_suffix(".json.tmp").exists())
 
 
 if __name__ == "__main__":
