@@ -73,11 +73,22 @@ class TestDartFundDisclosureDiscovery(unittest.TestCase):
         self.assertFalse(truncated)
 
     def test_extracts_dart_viewer_parameters_for_matching_receipt(self):
-        html = "viewDoc('20261202000001', '20261202000099', '1', '0', '0', 'dart3.xsd');"
+        html = "viewDoc('20261202000001', '20261202000099', '1', '0', '0', 'dart3.xsd', '');"
         found = extract_viewer_requests(html, "20261202000001")
         self.assertEqual(len(found), 1)
         self.assertEqual(found[0]["dcmNo"], "20261202000099")
         self.assertEqual(found[0]["dtd"], "dart3.xsd")
+        self.assertEqual(found[0]["tocNo"], "")
+
+    def test_extracts_seventh_dart_viewer_argument(self):
+        html = 'viewDoc("20261202000001", "11673176", "1", "622", "3930", "dart4.xsd", "");'
+        found = extract_viewer_requests(html, "20261202000001")
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0]["dcmNo"], "11673176")
+        self.assertEqual(found[0]["offset"], "622")
+        self.assertEqual(found[0]["length"], "3930")
+        self.assertEqual(found[0]["dtd"], "dart4.xsd")
+        self.assertEqual(found[0]["tocNo"], "")
 
     def test_viewer_parameter_extraction_ignores_other_receipts(self):
         html = "viewDoc('20261202000002', '20261202000098', '1', '0', '0', 'dart3.xsd');"
