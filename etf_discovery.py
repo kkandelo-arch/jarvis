@@ -545,11 +545,11 @@ def main():
 
     if not universe:
         # 거래 가능 유니버스가 미확정이면 과거 KRX 전체 ETF 결과를 남겨
-        # DC 거래 가능 ETF 결과처럼 보이게 하지 않는다.
+        # 미검증 분석 유니버스를 유효한 ETF 분석목록처럼 사용하지 않는다.
         blocked_output = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "universe_status": "unconfirmed",
-            "universe_scope": "market_wide_dc_eligible",
+            "universe_scope": "market_wide_current_krx_etf_population",
             "universe_account_type": "DC",
             "universe_as_of": universe_meta.get("as_of"),
             "universe_source": universe_meta.get("source"),
@@ -558,12 +558,12 @@ def main():
             "eligible_count": 0,
             "top5": [],
             "all_results": [],
-            "note": "DC 공통 거래 가능 ETF 목록이 아직 확인되지 않아 분석을 중단했습니다. KRX 전체 ETF를 적격 목록으로 간주하지 않습니다.",
+            "note": "Jarvis의 간소화 ETF 분석 유니버스가 준비되지 않아 분석을 중단했습니다. 검증되지 않은 KRX 전체 ETF를 분석대상으로 사용하지 않습니다.",
         }
         os.makedirs("data", exist_ok=True)
         with open("data/etf_discovery.json", "w", encoding="utf-8") as f:
             json.dump(blocked_output, f, ensure_ascii=False, indent=2)
-        raise SystemExit("[중단] DC 공통 거래 가능 ETF 유니버스가 미확정입니다.")
+        raise SystemExit("[중단] Jarvis ETF 분석 유니버스가 준비되지 않았습니다.")
     print(f"[디버그] 총 스캔 대상 {len(universe)}개")
 
     market_history = load_etf_market_history([ticker for ticker, _, _ in universe])
@@ -711,7 +711,7 @@ def main():
 
     output = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "universe_status": "confirmed",
+        "universe_status": "simplified_screen_ready",
         "universe_scope": "market_wide_dc_eligible",
         "universe_account_type": "DC",
         "universe_as_of": universe_meta.get("as_of"),
