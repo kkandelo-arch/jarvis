@@ -31,7 +31,7 @@ FROM_20D = (TODAY - timedelta(days=40)).strftime("%Y%m%d")
 TO = TODAY.strftime("%Y%m%d")
 
 
-def validate_universe_payload(payload):
+def validate_universe_payload(payload, expected_master_as_of=None):
     """Validate Jarvis's simplified ETF analysis-universe screen.
 
     This is not a legal DC-eligibility certification or broker execution check.
@@ -55,6 +55,8 @@ def validate_universe_payload(payload):
         return []
 
     audit = payload.get("audit") or {}
+    if expected_master_as_of and audit.get("krx_master_as_of") != expected_master_as_of:
+        return []
     records = payload.get("classification_records")
     listed = payload.get("etfs")
     master_count = audit.get("krx_master_count")
@@ -175,7 +177,17 @@ def load_universe():
         print(f"[중단] ETF 분석 유니버스를 읽을 수 없습니다: {exc}")
         return []
 
-    universe = validate_universe_payload(payload)
+    try:
+        master = json.loads(open("data/krx_etf_listing_master.json", "r", encoding="utf-8").read())
+        master_as_of = str(master.get("collected_at") or "")[:10]
+    except Exception:
+        print("[중단] 최신 KRX ETF 마스터 기준일을 확인할 수 없습니다.")
+        return []
+    if not master_as_of:
+        print("[중단] KRX ETF 마스터 기준일이 없습니다.")
+        return []
+
+    universe = validate_universe_payload(payload, expected_master_as_of=master_as_of)
     if not universe:
         print("[중단] 간소화 ETF 분석 유니버스의 원천·전체성·분류 검증에 실패했습니다.")
         return []
@@ -544,7 +556,7 @@ def main():
         universe_meta = {}
 
     if not universe:
-        # 거래 가능 유니버스가 미확정이면 과거 KRX 전체 ETF 결과를 남겨
+        # 분석 유니버스가 준비되지 않으면 과거 KRX 전체 ETF 결과를 남겨
         # 미검증 분석 유니버스를 유효한 ETF 분석목록처럼 사용하지 않는다.
         blocked_output = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
