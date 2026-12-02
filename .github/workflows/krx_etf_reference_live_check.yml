@@ -68,7 +68,7 @@ jobs:
       - name: 검증된 공식 상품자료를 작업 브랜치에 반영
         if: success() && (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
         env:
-          TARGET_BRANCH: \${{ github.event_name == 'push' && github.ref_name || github.head_ref }}
+          TARGET_BRANCH: ${{ github.event_name == 'push' && github.ref_name || github.head_ref }}
         run: |
           git config user.name "jarvis-data-bot"
           git config user.email "actions@github.com"
