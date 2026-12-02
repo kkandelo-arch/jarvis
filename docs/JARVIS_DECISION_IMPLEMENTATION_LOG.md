@@ -1,0 +1,63 @@
+# Jarvis 결정·실시 이력
+
+이 문서는 Jarvis 개발 과정에서 확정한 사용자 요구·기술 결정과 실제 코드/문서 변경, 검증 결과, 미완료 사항을 시간순으로 기록한다. 구현하지 않은 작업은 실시 완료로 표시하지 않는다.
+
+## 2026-12-02 — KRX ETF 전체 기본정보 자동 수집
+
+### 결정 사항
+
+- **D-20261202-01 | 자동 수집 우선:** KRX 원천 자료를 사용자가 내려받아 업로드하는 절차를 Jarvis의 정상 운영 방식으로 요구하지 않는다. Jarvis의 일일 데이터 파이프라인이 공식 원천을 직접 조회·저장·검증한다.
+- **D-20261202-02 | 모집단과 일별 시세 분리:** 기존 `data/etf_master_list.json`의 1,191개는 KRX ETF 일별매매정보 응답 행 수다. 이를 전체 상장 ETF 기본정보 모집단으로 간주하지 않는다. 기존 일별 시세 파일은 시세 수집용으로 유지하고, 전체 기본정보를 별도 마스터로 관리한다.
+- **D-20261202-03 | 기본정보 원천:** KRX Data Marketplace의 ETF 전종목 기본정보 BLD `dbms/MDC/STAT/standard/MDCSTAT04601`을 현행 ETF 기본정보 조회 경로로 사용한다. 결과는 DC 적격 ETF 수와 구분한다.
+- **D-20261202-04 | 실패 안전성:** 자동 수집 실패 시 마지막 정상 마스터를 덮어쓰지 않는다. 전체 기본정보 조회 실패가 기존 ETF 일별 시세 수집을 막지 않도록 한다. 수집 성공 여부·수집일·종목 수를 상태로 표시한다.
+- **D-20261202-05 | 상장폐지 이력 분리:** 현행 ETF 기본정보 응답만으로 과거 상장폐지 종목·상장폐지일이 확인됐다고 간주하지 않는다. 별도 KRX 원천을 확인·자동화하기 전까지 해당 이력과 전체 유니버스는 미확정으로 둔다.
+- **D-20261202-06 | 검증 원칙:** 코드 구현, 자동 테스트 통과, KRX 실서버 응답 성공, 전체 모집단 대조, DC 법적 적격성 분류를 각각 별도 단계로 관리한다. 앞 단계의 완료를 뒤 단계의 완료로 확대 해석하지 않는다.
+
+### 실시 사항
+
+- `build_krx_etf_listing_master.py` 추가: KRX ETF 전종목 기본정보 BLD 호출, 필드 정규화, 중복 단축코드 제거, 빈 응답/필수 필드 누락 거부, 임시 파일 작성 후 원자적 교체.
+- 수집 결과 파일 경로를 `data/krx_etf_listing_master.json`으로 분리하고 원천·BLD·기준 범위·종목 수·상장폐지 이력 미포함 메타데이터 기록.
+- `daily_data_pipeline.py`에 일일 자동 수집 연결. 수집 실패는 경고/미수집 상태로 기록하고 기존 파일을 보존하며, 핵심 ETF 일별 시세 수집은 계속하도록 처리.
+- `docs/index.html` 데이터 화면에 전체 기본정보 자동 수집 상태·종목 수·수집일 표시.
+- `tests/test_krx_etf_listing_master.py`, `tests/test_daily_pipeline_krx_listing.py` 추가. 파싱, 빈 응답, 스키마 누락, 중복, 메타데이터 범위, 파이프라인 소스 상태 테스트 포함.
+- `.github/workflows/data_pipeline_tests.yml`에 새 테스트와 컴파일 대상 추가.
+- `.github/workflows/ui-validation.yml`에 자동 수집 상태 UI 회귀검사 추가.
+- `docs/DC_ETF_UNIVERSE_METHOD.md`, `data/dc_etf_universe.json`, `docs/JARVIS_DEVELOPMENT_ROADMAP.md`, PR #13 설명에 자동 수집 방식과 미검증 경계 기록.
+- KRX 공개 화면 조회의 세션 선행 요구 가능성을 반영해 collector에서 공식 ETF 화면 GET으로 세션을 연 뒤 BLD POST를 호출하도록 수정. HTTP 400 `LOGOUT` 응답은 명시적 수집 실패로 처리한다.
+
+### 검증 및 현재 상태
+
+- BLD `MDCSTAT04601` 및 응답 필드(ISU_CD, ISU_SRT_CD, ISU_NM, LIST_DD 등)는 공개된 KRX 화면 호출 구현 사례와 대조했다.
+- 세션 부트스트랩 후에도 KRX가 `HTTP 400 LOGOUT`을 반환할 수 있다는 공개 사례가 확인됐다. 따라서 단순 POST 또는 코드상 요청 구성만으로 실수집 가능성을 확정하지 않는다.
+- 단위 테스트는 mock 응답 기반이며 실제 KRX 서버 접근성·운영 응답을 증명하지 않는다.
+- 최신 변경 커밋의 GitHub Actions 실행/상태는 아직 확인되지 않았다. CI 통과로 보고하지 않는다.
+- 현재 KRX 전체 기본정보 실제 응답·전체 종목 수 대조·상장폐지 이력 자동 수집·종목별 DC 적격성 검증은 미완료다. `data/dc_etf_universe.json`의 `status`는 `unconfirmed`로 유지한다.
+- PR #13은 Draft, 미병합 상태를 유지한다.
+
+### 다음 실행 순서
+
+1. GitHub Actions의 일일 파이프라인 실행 로그에서 KRX 세션 GET 및 BLD POST 결과를 확인한다. 필요하면 workflow_dispatch로 별도 실행한다.
+2. `HTTP 400 LOGOUT`이면 무한 재시도하지 않고 KRX의 공식 인증/접근 허용 절차 및 세션·요청 파라미터를 추가 조사한다. 인증 우회나 비공식 데이터 대체를 하지 않는다.
+3. 성공 응답의 실제 필드·종목 수·단축코드/표준코드 중복·기존 1,191개 일별 목록과의 차이를 검증한다.
+4. 상장폐지 이력에 사용할 KRX ETF 전용 공식 조회 원천과 파라미터를 검증하고 자동 수집을 별도 구현한다.
+5. 공식 전체 모집단과 상장폐지 상태가 검증된 뒤 상품별 공식 문서로 DC 적격성을 분류한다.
+
+### 근거 자료
+
+- KRX Data Marketplace ETF 전종목 기본정보: https://data.krx.co.kr/?scrnId=02080511
+- KRX BLD 호출 및 ETF 필드 예시: https://github.com/finterstellar/finterstellar/blob/main/krx.py
+- KRX 웹 BLD·세션·CSV/JSON 호출 사례 및 LOGOUT 이슈 참고: https://github.com/jsu0107-sudo/ETF-Finder
+- KRX Open API 공식 서비스 목록(ETF 일별매매정보 제공 범위): https://openapi.krx.co.kr/contents/OPP/INFO/service/OPPINFO004.cmd
+
+---
+
+## 이후 기록 형식
+
+각 후속 작업은 다음 항목으로 추가한다.
+
+- 날짜 및 결정/실시 ID
+- 사용자 확정 요구 또는 기술 결정
+- 변경 파일과 구체적인 변경 내용
+- 테스트 종류 및 실행 결과
+- 실제 원천/기기/운영 환경 검증 여부
+- 남은 작업·차단 사유·다음 순서
