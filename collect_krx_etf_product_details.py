@@ -204,12 +204,14 @@ def main():
     cached_count = 0
     now = datetime.now(timezone.utc)
     for index, item in enumerate(targets):
+        did_fetch = False
         ticker = str(item.get("ticker") or "").upper()
         previous = existing.get(ticker)
         if not args.force and is_fresh(previous, item, max(0, args.refresh_days)):
             results.append(previous)
             cached_count += 1
         else:
+            did_fetch = True
             fetched_count += 1
             try:
                 results.append(fetch_product_detail(session, item))
@@ -225,7 +227,7 @@ def main():
                     stale["last_fetch_error"] = errors[-1]["error"]
                     stale["last_fetch_attempt_at"] = now.isoformat()
                     results.append(stale)
-        if index + 1 < len(targets) and args.delay > 0 and fetched_count:
+        if did_fetch and index + 1 < len(targets) and args.delay > 0:
             time.sleep(args.delay)
 
     # Merge the selected refresh into the prior cache, retaining only ETFs
