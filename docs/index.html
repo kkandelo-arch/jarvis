@@ -608,10 +608,10 @@ async function loadDashboard() {
     const finderCollected = listingFinder?.collected_at ? displayDate(listingFinder.collected_at) : null;
     const finderState = pipelineStatus?.source_availability?.krx_etf_finder || "not_run";
     const finderStateLabel = finderState === "retrieved" ? "자동 수집 성공" : finderState === "unavailable" ? "최근 수집 실패" : "실행 전";
-    const masterCrosscheck = pipelineStatus?.krx_etf_master_crosscheck?.status || "not_run";
-    const masterCrosscheckLabel = masterCrosscheck === "matched" ? "두 원천 코드 일치" : masterCrosscheck === "mismatch" ? "두 원천 코드 불일치" : masterCrosscheck === "not_compared_primary_unavailable" ? "기본정보 수집 실패로 대조 보류" : "대조 전";
     const masterCrosscheck = pipelineStatus?.krx_etf_master_crosscheck || {};
-    const masterCrosscheckDetails = masterCrosscheck.status === "matched" ? `${masterCrosscheck.matched_count ?? 0}개 코드 일치` : masterCrosscheck.status === "mismatch" ? `기본정보만 ${masterCrosscheck.only_in_basic_info_count ?? 0}개 · Finder만 ${masterCrosscheck.only_in_finder_count ?? 0}개` : "대조 자료 없음";
+    const masterCrosscheckStatus = masterCrosscheck.status || "not_run";
+    const masterCrosscheckLabel = masterCrosscheckStatus === "matched" ? "두 원천 코드 일치" : masterCrosscheckStatus === "mismatch" ? "두 원천 코드 불일치" : masterCrosscheckStatus === "not_compared_primary_unavailable" ? "기본정보 수집 실패로 대조 보류" : "대조 전";
+    const masterCrosscheckDetails = masterCrosscheckStatus === "matched" ? `${masterCrosscheck.matched_count ?? 0}개 코드 일치` : masterCrosscheckStatus === "mismatch" ? `기본정보만 ${masterCrosscheck.only_in_basic_info_count ?? 0}개 · Finder만 ${masterCrosscheck.only_in_finder_count ?? 0}개` : "대조 자료 없음";
     html += `<div class="card" id="krxEtfListScope">
       <p class="card-title">KRX ETF 종목목록 범위</p>
       <div class="component-row"><span class="component-label">전종목 기본정보 자동수집</span><span class="component-value">${listingStateLabel}</span></div>
