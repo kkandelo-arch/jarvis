@@ -6,6 +6,7 @@ on:
     paths:
       - "build_krx_etf_listing_master.py"
       - "build_krx_etf_finder.py"
+      - "krx_web_session.py"
       - "daily_data_pipeline.py"
       - "verify_krx_etf_reference_sources.py"
       - ".github/workflows/krx_etf_reference_live_check.yml"
