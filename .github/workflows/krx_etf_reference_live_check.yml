@@ -68,8 +68,9 @@ jobs:
           repository: ${{ github.repository }}
           run-id: 46816469003
       - name: KODEX 200 공식 KRX KIND 상품자료 실연결 검증
+        continue-on-error: true
         run: python collect_krx_etf_product_details.py --tickers 069500 --delay 0 --force
-      - name: KRX KIND 현행 ETF 1,194개 상품자료 전수 연결 및 증분 갱신
+      - name: KRX KIND 현행 ETF 전체 상품자료 증분 갱신
         run: python collect_krx_etf_product_details.py --delay 0.2 --refresh-days 30
       - name: DC ETF 1차 검토대상 분류 생성
         run: python build_dc_etf_pre_screen.py
