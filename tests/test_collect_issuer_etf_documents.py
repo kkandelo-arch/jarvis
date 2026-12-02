@@ -28,12 +28,13 @@ class HanaroDocumentIndexTests(unittest.TestCase):
         self.assertEqual(result["found_count"], 1)
         record = result["records"][0]
         self.assertEqual(record["ticker"], "293180")
-        self.assertEqual(record["source_status"], "live_verified")
+        self.assertEqual(record["source_status"], "document_links_verified")
         self.assertEqual(
             {x["document_type"] for x in record["documents"]},
             {"trust_agreement", "prospectus", "simplified_prospectus"},
         )
         self.assertTrue(all(x["url"].startswith("https://www.hanaroetf.com/") for x in record["documents"]))
+        self.assertEqual(record["document_content_status"], "not_fetched")
 
     def test_rejects_name_mismatch_for_same_ticker(self):
         html = """
