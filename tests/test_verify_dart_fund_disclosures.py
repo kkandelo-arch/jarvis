@@ -88,7 +88,7 @@ class TestDartFundDisclosureDiscovery(unittest.TestCase):
         diagnostics = summarize_viewer_landing(html)
         self.assertEqual(diagnostics["html_length"], len(html))
         self.assertEqual(diagnostics["viewer.do_count"], 1)
-        self.assertEqual(diagnostics["iframe_count"], 1)
+        self.assertEqual(diagnostics["iframe_count"], 2)
         self.assertTrue(any(item["token"] == "viewer.do" for item in diagnostics["snippets"]))
 
     def test_original_document_identity_requires_fund_name_or_ticker(self):
