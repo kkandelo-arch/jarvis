@@ -129,7 +129,7 @@ jobs:
           grep -q 'id="discoveryDataStatus"' docs/index.html
           grep -q 'id="krxEtfListScope"' docs/index.html
           grep -q 'krx_etf_listing_master.json' docs/index.html
-          grep -q 'APP_VERSION = "2026-12-02-20"' docs/index.html
+          grep -q 'APP_VERSION = "2026-12-02-22"' docs/index.html
           grep -q 'finder_dataetfisu' build_krx_etf_finder.py
           grep -q '전종목 기본정보 자동수집' docs/index.html
           grep -q '전체 행·코드 무결성' docs/index.html
