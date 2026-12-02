@@ -29,7 +29,7 @@ def read_json(path):
 
 
 def normalize(value):
-    return re.sub(r"\\s+", " ", str(value or "")).strip()
+    return re.sub(r"\s+", " ", str(value or "")).strip()
 
 
 def classify_product(detail):
