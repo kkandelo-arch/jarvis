@@ -551,3 +551,41 @@
 - 이후 GitHub 브랜치/PR #13에서 세 데이터 파일을 다시 읽어 확인했다. 현재 브랜치 파일은 마스터 count 1,194, 상품 상세 master_count 1,194 / verified_count 1,194 / unverified_count 0 / error_count 0, DC pre-screen master_count 1,194 / review_required_count 1,194로 확인된다. 따라서 데이터 파일 3개의 브랜치 반영은 완료된 상태다.
 - 수정 후 PR 이벤트로 자동 실행된 workflow들은 GitHub가 `action_required`로 종료해 실제 job을 시작하지 않았다. 이 상태는 코드/데이터 검증 실패가 아니라 GitHub Actions 승인 대기다. UI 및 회귀검사는 직전 동일 변경 커밋에서 통과했다. 운용사 문서 workflow의 실제 실행은 아직 확인되지 않았다.
 - 다음 단계는 GitHub Actions 승인 후 HANARO 200 운용사 공식 문서 링크 검증을 실제 실행하고, 이어 DART 원문 공시 매칭을 별도로 확인하는 것이다. 링크 발견과 문서 원문 내용 검증은 구분한다.
+
+
+## 2026-12-02 — 운용사 공식 문서 자동연결 1차 실검증 완료 및 DART 원문 매칭 결과 확정
+
+### HANARO 200 공식 문서 자동연결 — 완료
+- KRX 전수 상품자료에서 HANARO 200의 ticker `293180`, ISIN `KR7293180006`, 상품명, 운용사 식별값을 다시 확인했다.
+- NH-Amundi 공식 ETF 자료실의 실서버 페이지를 조회해 동일 종목코드·상품명 아래 문서 3종을 확인했다.
+  - 집합투자규약
+  - 투자설명서
+  - 간이투자설명서
+- GitHub Actions 운용사 문서 workflow run `46836672819` (push event): 최종 success. collector 실행 결과 requested 1 / found 1 / complete document set 1 / error 0. 종목코드·ISIN·상품명 identity match true, 누락 문서 0.
+- Artifact `15583230545` 업로드 성공. 이어서 `data/issuer_etf_documents.json`을 작업 브랜치에 자동 게시하는 단계도 success.
+- 현재 브랜치의 `data/issuer_etf_documents.json`을 다시 읽어 확인했다. HANARO 200 1건, 문서 3종, `source_status=document_links_verified`, `missing_document_types=[]`, `error_count=0`.
+- 공식 PDF 원문도 별도로 열어 확인했다. 투자설명서에는 펀드명·운용사·작성기준일 2026-01-01·효력발생일 2026-11-03이 표시되고, 간이투자설명서에는 펀드명·펀드코드 C5776·작성기준일 2026-01-01이 표시된다. 집합투자규약은 동일 펀드명·펀드코드 C5776 및 KOSPI 200 지수 추종 목적을 확인했다.
+- 이 단계의 완료 범위는 공식 URL 3종 연결과 PDF 텍스트에서의 상품 식별 확인이다. PDF 원문을 자동으로 내려받아 저장하는 기능, 전 문서 항목 추출, DC 법적 적격성 최종판정은 아직 미완료다.
+
+### 자동화·게시 안정성 보완
+- `.github/workflows/issuer_document_live_check.yml`에 `workflow_dispatch`를 추가해 필요 시 수동 실행할 수 있도록 했다.
+- 운용사 문서 인덱스 게시 방식을 기존 rebase 방식에서 최신 원격 브랜치 reset 후 생성파일만 반영하는 방식으로 변경했다.
+- 기존 PR 이벤트 run `46836649293`은 구버전 게시 단계에서 merge/rebase 충돌로 실패했지만, 새 workflow commit의 push run `46836672819`에서는 새 게시 절차가 전체 성공했다. 실패 원인과 수정 후 성공을 구분해 기록한다.
+
+### 회귀 및 KRX 전수 재검증
+- 데이터 파이프라인 회귀 run `46836649252` success. Python 컴파일 및 지정 회귀 테스트 모두 성공. DART 단위 테스트는 10개 모두 `OK`, 운용사 문서 인덱스 테스트는 7개 모두 `OK`.
+- KRX live verification run `46836649277` success. 인증 후 현행 ETF 마스터 수집, KODEX 200 상품 상세 실연결, 1,194개 전수 상품자료 증분 갱신, DC 1차 사전분류, artifact 저장, 세 데이터 파일 브랜치 반영까지 성공.
+- 최신 브랜치 파일 재확인: KRX 마스터 1,194개, 상품 상세 1,194개 / verified 1,194 / unverified 0 / errors 0, DC 사전분류 1,194개 / review_required 1,194.
+- 따라서 KRX 모집단·상품 상세 연결과 HANARO 200 운용사 문서 링크 자동 연결은 각자의 검증 범위에서 완료다. DC 최종 적격 판정은 여전히 0건 확정이며 1,194건 모두 검토필요다.
+
+### DART KODEX 200 원문 매칭 — 미완료(실조회 결과 불일치)
+- DART 실조회 run `46816400826`은 workflow 자체는 success였지만, 실제 판정은 `no_document_identity_match`. 삼성자산운용 DART corp code `00260453`는 정확히 매칭됐다.
+- G001 500건, G002 500건을 조회했으나 두 유형 모두 페이지 상한에 걸려 `search_truncated=true`. 최근 후보 10건을 원문 다운로드했지만 identity match 0건. 일부 접수번호는 OpenDART document API가 status 014(파일이 존재하지 않음)를 반환했다.
+- 따라서 DART 원문에서 KODEX 200을 식별했다고 표시하지 않는다. DART는 공시 인덱스·접수정보 대조 보조원천으로 유지하고, 투자설명서·집합투자규약 원문은 운용사 공식 자료실을 1차 원천으로 사용한다. DART 미매칭은 원문이 존재하지 않는다는 뜻이 아니라, 현재 검색범위·문서 API 경로에서 식별 검증이 성립하지 않았다는 뜻이다.
+
+### 다음 단계
+1. 운용사 문서 수집기를 NH-Amundi 전체 ETF로 확장하고, 자료실 페이지네이션/현행 상품코드 누락 여부를 검사한다. 1회 표본 성공을 운용사 전체 커버리지로 확대 해석하지 않는다.
+2. 삼성자산운용 KODEX 공식 자료실 어댑터를 추가하고 KODEX 200(069500)에서 집합투자규약·투자설명서·간이투자설명서 링크를 실검증한다.
+3. 이후 다른 운용사 어댑터를 단계적으로 추가한다. 운용사별 요청·성공·누락·오류를 별도 집계하고 ETF 코드/ISIN/상품명 일치가 확인된 자료만 인덱싱한다.
+4. 운용사 공식 문서의 원문 텍스트 수집·추출을 구현하고, 법적 유형·위험평가액·파생상품 중요성·부동산/리츠 여부를 근거 문장과 함께 구조화한다.
+5. 1,194개 전체 법적 검토가 끝날 때까지 DC 유니버스는 `unconfirmed` 유지.
