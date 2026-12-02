@@ -58,6 +58,13 @@ class TestDartFundDisclosureDiscovery(unittest.TestCase):
         self.assertEqual(rows, [])
         self.assertFalse(truncated)
 
+    @patch("verify_dart_fund_disclosures.requests.get")
+    def test_marks_sample_search_truncated_after_page_limit(self, get):
+        get.return_value = FakeResponse({"status": "000", "total_page": 2, "list": [{"rcept_no": "1"}]})
+        rows, truncated = fetch_fund_disclosures("key", "00123456", "G001", max_pages=1)
+        self.assertEqual(len(rows), 1)
+        self.assertTrue(truncated)
+
 
 if __name__ == "__main__":
     unittest.main()
