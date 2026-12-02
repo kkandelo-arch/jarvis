@@ -4,7 +4,6 @@ This is a separate reference-data feed from KRX Open API etf_bydd_trd.
 The KRX web BLD is the same public query used by the ETF "전종목 기본정보" page.
 """
 import json
-import os
 from datetime import datetime, timezone
 from pathlib import Path
 
