@@ -150,13 +150,15 @@ def parse_hanaro_library(html, product_by_ticker, checked_at=None):
             "identity_match": True,
             "documents": [unique[key] for key in sorted(unique)],
             "missing_document_types": missing,
-            "source_status": "live_verified" if not missing else "partial",
+            "source_status": "document_links_verified" if not missing else "partial",
+            "document_content_status": "not_fetched",
             "eligibility_status": "review_required",
         })
     return {
         "source": "NH-Amundi HANARO ETF 공식 자료실",
         "source_page": HANARO_LIBRARY_URL,
         "source_checked_at": checked,
+        "scope": "issuer_subset",
         "requested_count": len(product_by_ticker),
         "found_count": len(results),
         "error_count": len(errors),
