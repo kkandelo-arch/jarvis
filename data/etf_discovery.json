@@ -1,7 +1,7 @@
 {
   "timestamp": "2026-12-02T00:00:00+09:00",
   "universe_status": "unconfirmed",
-  "universe_scope": "market_wide_dc_eligible",
+  "universe_scope": "market_wide_current_krx_etf_population",
   "universe_account_type": "DC",
   "universe_as_of": null,
   "universe_source": null,
@@ -10,5 +10,6 @@
   "eligible_count": 0,
   "top5": [],
   "all_results": [],
-  "note": "DC 공통 거래 가능 ETF의 최신 전체 목록이 아직 확인되지 않아 분석 대상이 미확정입니다. KRX 전체 상장 ETF를 적격 목록으로 간주하지 않습니다."
+  "note": "이 결과 파일은 구형 유니버스 게이트로 생성된 미확정 상태입니다. 분류 엔진·일일 파이프라인 수정 후 실제 재실행과 데이터 기준일 검증이 완료되기 전까지 투자판단 결과로 사용하지 않습니다.",
+  "universe_note": "Jarvis 분석 유니버스 사전분류이며 법률상 적격성 인증이나 증권사별 주문가능 보증이 아닙니다."
 }
