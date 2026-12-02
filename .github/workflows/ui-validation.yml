@@ -152,7 +152,7 @@ jobs:
           grep -q 'listing_status_included' data/etf_master_list.json
           grep -q 'ETF 전종목 기본정보' docs/DC_ETF_UNIVERSE_METHOD.md
           ! grep -q 'koreainvestment.com' data/dc_etf_universe.json
-          grep -q '공식 DC 공통 유니버스' docs/index.html
+          grep -q '시장 공통 DC 적격 유니버스' docs/index.html
           grep -q 'id="todayDecision" class="decision-dashboard"' docs/index.html
           grep -q 'function setActiveTab' docs/index.html
           grep -q 'history.pushState' docs/index.html
