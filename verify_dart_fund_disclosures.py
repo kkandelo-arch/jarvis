@@ -163,15 +163,33 @@ def extract_viewer_requests(main_html, receipt_no):
     return found
 
 
+def summarize_viewer_landing(main_html):
+    """Return bounded structural diagnostics without storing the full public HTML page."""
+    html = main_html or ""
+    diagnostics = {"html_length": len(html)}
+    for token in ("viewDoc", "viewer.do", "rcpNo", "dcmNo", "iframe", "report/viewer"):
+        diagnostics[f"{token}_count"] = html.count(token)
+    snippets = []
+    for token in ("viewDoc", "viewer.do", "rcpNo", "dcmNo", "iframe"):
+        position = html.find(token)
+        if position >= 0:
+            start = max(0, position - 100)
+            end = min(len(html), position + len(token) + 180)
+            snippets.append({"token": token, "text": re.sub(r"\\s+", " ", html[start:end])})
+    diagnostics["snippets"] = snippets
+    return diagnostics
+
+
 def fetch_dart_viewer_text(receipt_no, timeout=30):
     """Fallback to the public DART filing viewer when document.xml has no archive."""
     landing = requests.get(DART_MAIN_URL, params={"rcpNo": receipt_no}, timeout=timeout)
     landing.raise_for_status()
     viewer_requests = extract_viewer_requests(landing.text, receipt_no)
     if not viewer_requests:
+        diagnostics = summarize_viewer_landing(landing.text)
         raise RuntimeError(
             f"DART viewer landing page has no extractable viewDoc parameters for {receipt_no}; "
-            f"html_length={len(landing.text)}"
+            f"diagnostics={json.dumps(diagnostics, ensure_ascii=False)[:1800]}"
         )
     chunks = []
     for params in viewer_requests:
