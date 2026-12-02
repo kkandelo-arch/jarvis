@@ -16,7 +16,8 @@ LIST_URL = f"{DART_BASE}/list.json"
 SAMPLE_ISSUER = "삼성자산운용"
 SAMPLE_ETF_NAME = "KODEX 200"
 SAMPLE_TICKER = "069500"
-START_DATE = "20200101"
+START_DATE = "20250101"
+MAX_PAGES_PER_DETAIL_TYPE = 15
 
 
 def normalize_name(value):
@@ -61,7 +62,7 @@ def find_issuer(corp_codes, issuer_name):
     raise RuntimeError(f"Multiple DART corp_code matches for issuer '{issuer_name}'")
 
 
-def fetch_fund_disclosures(api_key, corp_code, detail_type, timeout=30):
+def fetch_fund_disclosures(api_key, corp_code, detail_type, timeout=20, max_pages=MAX_PAGES_PER_DETAIL_TYPE):
     params = {
         "crtfc_key": api_key,
         "corp_code": corp_code,
@@ -76,6 +77,7 @@ def fetch_fund_disclosures(api_key, corp_code, detail_type, timeout=30):
         "page_count": 100,
     }
     all_rows = []
+    truncated = False
     while True:
         response = requests.get(LIST_URL, params=params, timeout=timeout)
         response.raise_for_status()
@@ -91,8 +93,11 @@ def fetch_fund_disclosures(api_key, corp_code, detail_type, timeout=30):
         total_pages = int(payload.get("total_page") or 1)
         if params["page_no"] >= total_pages:
             break
+        if params["page_no"] >= max_pages:
+            truncated = True
+            break
         params["page_no"] += 1
-    return all_rows
+    return all_rows, truncated
 
 
 def main():
@@ -112,8 +117,9 @@ def main():
         report["issuer_corp_code"] = issuer["corp_code"]
         rows = []
         for detail_type in ("G001", "G002"):
-            found = fetch_fund_disclosures(api_key, issuer["corp_code"], detail_type)
+            found, truncated = fetch_fund_disclosures(api_key, issuer["corp_code"], detail_type)
             report[f"{detail_type}_count"] = len(found)
+            report[f"{detail_type}_search_truncated"] = truncated
             rows.extend({**row, "detail_type": detail_type} for row in found)
         token = normalize_name(SAMPLE_ETF_NAME)
         matches = [
