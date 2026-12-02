@@ -40,17 +40,15 @@ class DailyDataPipelineTests(unittest.TestCase):
         from pathlib import Path
         source = Path("daily_data_pipeline.py").read_text(encoding="utf-8")
         basic_step = source.index('_run_step("KRX ETF 전종목 기본정보 자동 수집"')
-        finder_step = source.index('_run_step("KRX ETF Finder 현행목록 교차확인 수집"')
         api_key_gate = source.index('if not os.environ.get("KRX_OPEN_API_KEY"):')
         self.assertLess(basic_step, api_key_gate)
-        self.assertLess(finder_step, api_key_gate)
+        self.assertNotIn("KRX ETF Finder 현행목록 교차확인 수집", source)
 
     def test_reference_snapshots_are_persisted_even_if_market_pipeline_fails(self):
         from pathlib import Path
         workflow = Path(".github/workflows/daily_data_pipeline.yml").read_text(encoding="utf-8")
         failure_save = workflow.split('if [ "$PIPELINE_OUTCOME" = "success" ]; then', 1)[1]
         self.assertIn("data/krx_etf_listing_master.json", failure_save)
-        self.assertIn("data/krx_etf_finder_current.json", failure_save)
 
     def test_partial_issuer_credentials_do_not_enable_pdf_collection(self):
         sources = source_availability({"KRX_ID": "configured"})
