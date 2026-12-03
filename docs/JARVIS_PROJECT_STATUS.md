@@ -177,3 +177,10 @@ Jarvis는 한국 퇴직연금 DC 제도에서 실제 거래대상으로 삼을 �
 - 테스트 입력의 `timestamp` → `fetched_at` 수정 및 테스트 파일 변경 후 push CI가 생성됐다: run `47006098863`, job `143911521188`, workflow `Jarvis data pipeline regression tests`.
 - 마지막 조회 시 job은 `in_progress`. checkout/setup-python은 완료, dependency 설치가 진행 중이며 compile/test 단계는 대기 중이다. 최종 결과를 아직 확인하지 못했으므로 통과로 처리하지 않는다.
 - 현재 PR #13 head: `4437eab51adae90a758af18235efae75a2113ef1`, Draft/open/unmerged.
+
+
+## 12. 후속 CI 재실패 및 최신 재실행 (2026-12-03)
+
+- run `47006098863` / job `143911521188` 최종 `completed/failure`. 통합 system_health 테스트 8/8 통과, 기본 신선도 테스트 5개 중 2개 실패.
+- 실패 테스트: `test_future_fetch_timestamp_is_unknown`, `test_separates_source_date_from_fetch_time`. 두 테스트가 기존 일반 `timestamp` 입력을 실제 수집시각으로 기대했으나, helper는 명시적 `fetched_at`만 인정하도록 강화된 상태였다. 구현 계약에 맞게 두 테스트의 입력을 `fetched_at`으로 수정했다(커밋 `e8d4f01`). 일반 timestamp를 무시하는 테스트는 계속 유지한다.
+- 수정 후 최신 run `47006309378` / job `143912260073` 생성. 마지막 확인 시 dependency 설치 중이며 compile/test 단계 대기. 최종 상태는 미확인.
