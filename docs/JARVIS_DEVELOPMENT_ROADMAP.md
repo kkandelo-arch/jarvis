@@ -326,3 +326,10 @@ PR #13은 Draft로 유지하고 명시적 승인 전 병합·배포하지 않는
 
 - run `47006098863`에서 명시적 `fetched_at` 계약과 맞지 않는 기존 테스트 입력 2건이 실패했다. 두 테스트를 `fetched_at` 사용으로 수정했다(커밋 `e8d4f01`).
 - 최신 run `47006309378` / job `143912260073`은 dependency 설치 중으로 마지막 확인됐다. 최종 CI 통과 여부 확인이 다음 선행 작업이다.
+
+
+## 2026-12-03 — 신선도 CI 및 UI 정적 검증 통과
+
+- 데이터 파이프라인 회귀 run `47006309378` 성공: compile, system_health freshness 8개, data_freshness 5개 및 전체 지정 회귀 테스트 통과.
+- UI run `47000097262`의 버전 grep 실패를 앱 버전 `2026-12-03-01`과 workflow 기대값 정합성 수정으로 해결. 후속 UI run `47000108023` 성공.
+- 다음은 system_health 실제 산출 JSON 검증, 각 수집기에 명시적 fetched_at/source_as_of 기록 연결, ETF 상세 UI 신선도 표시, KRX 일별 API timeout 해결 순이다.
