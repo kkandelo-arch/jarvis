@@ -1149,3 +1149,11 @@
 - run `47006098863` / job `143911521188`은 실패했다. system_health freshness 통합 테스트 8개는 통과했으나 `test_future_fetch_timestamp_is_unknown`과 `test_separates_source_date_from_fetch_time` 2개가 실패했다.
 - 두 테스트가 일반 `timestamp` 필드를 실제 fetch time으로 사용한 것이 원인이다. 일반 timestamp를 fetch time으로 인정하지 않는 구현이 올바르므로 테스트 입력을 명시적 `fetched_at`으로 변경했다. 수정 커밋 `e8d4f01`.
 - 수정 후 run `47006309378` / job `143912260073`이 시작됐다. 마지막 확인 시 dependency 설치 중, 최종 결과 미확인.
+
+
+## 2026-12-03 — 신선도 회귀 CI 및 UI validation 최종 재검증 성공
+
+- run `47006309378` / job `143912260073`: 최종 `completed/success`. py_compile 성공, `test_system_health_freshness.py` 8/8, `test_data_freshness.py` 5/5, 나머지 데이터 수집·ETF 판단 회귀 테스트 단계 성공.
+- freshness helper의 명시적 `fetched_at` 입력 계약과 미래시각/누락/파일 수정시각 혼동 방지 테스트가 통과했다.
+- UI run `47000097262`는 앱 버전 문자열 기대값 불일치(`2026-12-02-25` 기대, 실제 `2026-12-03-01`)로 실패했다. workflow grep 기준을 실제 앱 버전에 맞춘 후 run `47000108023`이 `completed/success`로 종료됐다.
+- 이 결과는 코드 컴파일·단위/회귀 테스트·UI 정적 검증의 성공이다. 실서버 데이터 최신화나 모바일 브라우저 실제 동작 검증으로 확대 해석하지 않는다.
