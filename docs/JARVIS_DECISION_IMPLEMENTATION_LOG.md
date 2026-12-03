@@ -1142,3 +1142,10 @@
 - 테스트의 수집시각 입력을 명시적 `fetched_at`으로 수정하고 테스트 파일을 갱신한 뒤 run `47006098863` / job `143911521188`이 생성됐다.
 - 마지막 조회 시 checkout/setup-python 완료, dependency 설치 중, compile 및 테스트 단계 대기 상태다. 최종 결과는 미확인.
 - 통합 현황과 API/실패/미완료 순서는 `docs/JARVIS_PROJECT_STATUS.md`에 정리했다. PR #13은 Draft/open/unmerged 유지.
+
+
+## 2026-12-03 — freshness CI 후속 실패 2건 및 테스트 계약 정정
+
+- run `47006098863` / job `143911521188`은 실패했다. system_health freshness 통합 테스트 8개는 통과했으나 `test_future_fetch_timestamp_is_unknown`과 `test_separates_source_date_from_fetch_time` 2개가 실패했다.
+- 두 테스트가 일반 `timestamp` 필드를 실제 fetch time으로 사용한 것이 원인이다. 일반 timestamp를 fetch time으로 인정하지 않는 구현이 올바르므로 테스트 입력을 명시적 `fetched_at`으로 변경했다. 수정 커밋 `e8d4f01`.
+- 수정 후 run `47006309378` / job `143912260073`이 시작됐다. 마지막 확인 시 dependency 설치 중, 최종 결과 미확인.
