@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-02T21:49:28.789032+00:00",
+  "timestamp": "2026-12-03T00:08:42.058364+00:00",
   "expected_trading_day": "2026-12-02",
   "previous_trading_day": "2026-12-01",
   "force_all": false,
@@ -14,7 +14,7 @@
       "expected_trading_day": "2026-12-02",
       "previous_trading_day": "2026-12-01",
       "status": "오래됨",
-      "retrigger_requested": false,
+      "retrigger_requested": true,
       "retrigger_reason": "시장 데이터 기준일/수집상태 미충족"
     },
     {
@@ -26,7 +26,7 @@
       "expected_trading_day": "2026-12-02",
       "previous_trading_day": "2026-12-01",
       "status": "오래됨",
-      "retrigger_requested": false,
+      "retrigger_requested": true,
       "retrigger_reason": "시장 데이터 기준일/수집상태 미충족"
     },
     {
@@ -48,7 +48,7 @@
       "expected_trading_day": "2026-12-02",
       "previous_trading_day": "2026-12-01",
       "status": "오래됨",
-      "retrigger_requested": false,
+      "retrigger_requested": true,
       "retrigger_reason": "시장 데이터 기준일/수집상태 미충족"
     },
     {
