@@ -27,7 +27,7 @@ class DataFreshnessMetadataTests(unittest.TestCase):
         self.assertEqual(result["freshness_status"], "오래됨")
 
     def test_missing_fetch_timestamp_is_unknown_not_fresh(self):
-        result = build_freshness_metadata({"market_data_as_of": "2026-12-02"}, now=self.now)
+        result = build_freshness_metadata({"market_data_as_of": "2026-12-02", "timestamp": "2026-12-03T00:00:00Z", "updated_at": "2026-12-03T00:00:00Z"}, now=self.now)
         self.assertEqual(result["freshness_status"], "확인불가(수집시각 없음)")
         self.assertIsNone(result["data_age_hours"])
 
