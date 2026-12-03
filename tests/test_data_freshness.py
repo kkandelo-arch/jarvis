@@ -11,7 +11,7 @@ class DataFreshnessMetadataTests(unittest.TestCase):
     def test_separates_source_date_from_fetch_time(self):
         result = build_freshness_metadata({
             "market_data_as_of": "2026-12-02",
-            "timestamp": "2026-12-03T00:00:00Z",
+            "fetched_at": "2026-12-03T00:00:00Z",
         }, now=self.now, max_age_hours=24)
         self.assertEqual(result["source_as_of"], "2026-12-02")
         self.assertEqual(result["fetched_at"], "2026-12-03T00:00:00+00:00")
@@ -37,7 +37,7 @@ class DataFreshnessMetadataTests(unittest.TestCase):
 
     def test_future_fetch_timestamp_is_unknown(self):
         result = build_freshness_metadata({
-            "timestamp": "2026-12-04T00:00:00Z",
+            "fetched_at": "2026-12-04T00:00:00Z",
         }, now=self.now)
         self.assertEqual(result["freshness_status"], "확인불가(미래 수집시각)")
 
