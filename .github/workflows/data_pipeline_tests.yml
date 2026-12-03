@@ -1,4 +1,5 @@
 name: Jarvis data pipeline regression tests
+# Freshness timestamp semantics and integration tests are part of the push gate.
 
 on:
   pull_request:
