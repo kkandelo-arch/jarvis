@@ -1,12 +1,14 @@
-# Jarvis 개발 로드맵 — 현재 유효 기준
+# Jarvis 개발 로드맵 — 제품 목적 구현 순서
 
 기준일: 2026-12-03 (KST)  
 브랜치: `feat/stock-first-signal-prioritization`  
 PR: #13, Draft 유지. 병합·배포하지 않는다.  
-상위 기준: `docs/JARVIS_CORE_PURPOSE.md`, 유니버스 기준: `docs/DC_ETF_UNIVERSE_METHOD.md`  
+최상위 제품 기준: `docs/JARVIS_CORE_PURPOSE.md` (개발·데이터·화면·테스트는 이 목적을 구현하는 하위 작업). 유니버스 유형 필터: `docs/DC_ETF_UNIVERSE_METHOD.md`  
 누적 이력: `docs/JARVIS_DECISION_IMPLEMENTATION_LOG.md`
 
-## 1. 목적 — 확정
+## 1. 제품 목적 — 최상위 기준을 구현
+
+이 로드맵은 기능·기술 작업의 순서만 정한다. 제품의 목적이나 판단 원칙을 변경하지 않는다. 우선순위는 ETF별 위기·기회 포착과 다섯 가지 판단을 실제 데이터로 제공하는 데 기여하는 정도로 결정한다.
 
 Jarvis는 DC형 퇴직연금 ETF를 대상으로 ETF 자체의 위기와 기회를 포착하고, ETF별 **매수·매도·비중 유지·비중 확대·비중 축소** 판단과 근거를 제공한다. 최종 판단 단위는 개별 ETF다. 자동 주문·자동 매매는 하지 않는다.
 
