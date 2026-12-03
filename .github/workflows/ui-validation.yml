@@ -124,6 +124,9 @@ jobs:
           grep -q '["discoverySection", "marketIndicesSection", "marketRiskSection"]' docs/index.html
           grep -q '["watchlistSection", "riskSection", "rebalanceSection"]' docs/index.html
           grep -q 'healthOutdated' docs/index.html
+          grep -q 'item.fetched_at' docs/index.html
+          grep -q 'item.data_age_hours' docs/index.html
+          grep -q 'freshness_status' docs/index.html
           grep -q '"유니버스 미확정"].includes' docs/index.html
           grep -q 'pipelineWarnings' docs/index.html
           grep -q 'id="discoveryDataStatus"' docs/index.html
@@ -133,7 +136,7 @@ jobs:
           grep -q 'dc_etf_pre_screen.json' docs/index.html
           grep -q 'id="krxEtfProductDetails"' docs/index.html
           grep -q 'id="dcEtfPreScreen"' docs/index.html
-          grep -q 'APP_VERSION = "2026-12-02-25"' docs/index.html
+          grep -q 'APP_VERSION = "2026-12-03-01"' docs/index.html
           grep -q 'finder_dataetfisu' build_krx_etf_finder.py
           grep -q '전종목 기본정보 자동수집' docs/index.html
           grep -q '전체 행·코드 무결성' docs/index.html
