@@ -305,3 +305,12 @@ PR #13은 Draft로 유지하고 명시적 승인 전 병합·배포하지 않는
 - `.github/workflows/ui-validation.yml`에 수집시각·데이터 연령·신선도 상태 표시 검증을 추가했다.
 - 주의: run `46999893090`은 system_health/UI 통합 수정 이전의 helper 코드와 회귀 테스트를 검증한 결과다. 후속 통합 커밋에 대한 Actions run 조회는 현재 확인되지 않았다. 따라서 통합 이후 테스트 및 UI 검증은 **대기/미확인**이며 전체 1단계 완료로 처리하지 않는다.
 - 현재 상태: 신선도 helper 및 전용 CI 검증 **완료** / system_health 통합 코드 **반영** / 데이터 화면 통합 코드 **반영** / 통합 이후 CI·UI 검증 **미확인**.
+
+
+## 2026-12-03 — 통합 기준서 및 전체 작업단계 재정리
+
+- 전체 프로젝트 상태를 `docs/JARVIS_PROJECT_STATUS.md`로 통합했다. 제품 범위, 단계별 완료조건, 데이터 스냅샷, API/원천, 성공·실패 이력, 미완료 오류, 다음 순서를 이 문서를 현재 기준으로 삼는다.
+- 우선 다음 실행은 신선도 안전성 수정 이후 CI 재검증이다. run `47005629623`에서 freshness 통합 테스트가 1건 실패했고, 테스트가 `timestamp`를 사용한 오류를 `fetched_at`으로 수정했다. 수정 후 새 Actions run/통과는 아직 확인되지 않았다.
+- 수집시각은 명시적 `fetched_at`/`collected_at`/`source_checked_at`만 인정한다. 일반 `timestamp`나 `updated_at`를 fetch time으로 해석하지 않는다. 수집기별 명시 필드 연결은 다음 단계에서 수행한다.
+- 이후 순서: system_health 실제 JSON 확인 → 데이터 탭 및 ETF 상세 신선도 UI 검증 → KRX `etf_bydd_trd` timeout 해결 → 가격/NAV 이력 coverage → 1,045개 ETF 발굴/판정 → KRX 투자자 수급 공식 권한/원본 → DART·구성종목 연결 → 통합 운영 검증.
+- 과거 실패 run은 실패 이력으로 유지하고, CI 성공·API 응답·실데이터 수집·판단 산출을 각각 별도 검증한다. PR #13 Draft 유지.
