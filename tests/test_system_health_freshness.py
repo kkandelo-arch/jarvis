@@ -9,7 +9,7 @@ class MarketDataFreshnessTests(unittest.TestCase):
     def test_health_freshness_metadata_exposes_fetch_age(self):
         result = build_freshness_metadata({
             "market_data_as_of": "2026-12-02",
-            "timestamp": "2026-12-03T00:00:00Z",
+            "fetched_at": "2026-12-03T00:00:00Z",
         }, now=datetime(2026, 12, 3, 1, 0, tzinfo=timezone.utc), max_age_hours=24)
         self.assertEqual(result["source_as_of"], "2026-12-02")
         self.assertEqual(result["data_age_hours"], 1.0)
