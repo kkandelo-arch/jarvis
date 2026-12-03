@@ -48,6 +48,8 @@ on:
     paths:
       - "daily_data_pipeline.py"
       - "system_health.py"
+      - "data_freshness.py"
+      - "tests/test_data_freshness.py"
       - "tests/test_system_health_freshness.py"
       - "data/system_health.json"
       - "build_etf_master_list.py"
