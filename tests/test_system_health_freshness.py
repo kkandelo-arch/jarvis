@@ -1,3 +1,4 @@
+"""Regression tests for market-date and explicit fetch-time freshness."""
 import unittest
 from datetime import date, datetime, timezone
 
