@@ -9,6 +9,8 @@ from datetime import datetime, timezone, timedelta
 import requests
 from pykrx import stock
 
+from data_freshness import build_freshness_metadata
+
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN")
 REPO = os.environ.get("GITHUB_REPOSITORY")
 FORCE_ALL = os.environ.get("FORCE_ALL", "false").lower() == "true"
@@ -154,10 +156,12 @@ def main():
         path = check["file"]
         ts = None
         market_value = None
+        freshness = {}
         try:
             with open(path, "r", encoding="utf-8") as f:
                 data = json.load(f)
             ts = get_timestamp(data)
+            freshness = build_freshness_metadata(data, now=datetime.now(timezone.utc), max_age_hours=check.get("max_age_hours"))
             if check.get("date_field"):
                 market_value = data.get(check["date_field"])
                 if path == "data/etf_discovery.json":
@@ -180,6 +184,7 @@ def main():
             "last_updated_utc": ts.isoformat() if ts else None,
             "last_updated_kst": ts.astimezone(KST).isoformat() if ts else None,
             "data_as_of": market_value,
+            **freshness,
             "date_field": check.get("date_field"),
             "expected_trading_day": expected_trading_day.isoformat(),
             "previous_trading_day": previous_trading_day.isoformat(),
