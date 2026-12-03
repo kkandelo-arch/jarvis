@@ -1135,3 +1135,10 @@
 - CI run `47005629623` / job `143909883496` 실패: 컴파일 및 앞선 테스트는 통과했으나 `test_health_freshness_metadata_exposes_fetch_age`가 `timestamp`를 사용해 기대 연령 1시간 대신 None을 반환했다. 구현의 명시적 fetch time 기준이 맞으며 테스트를 `fetched_at`으로 수정했다(커밋 `bade992`).
 - 최신 workflow 파일 변경 커밋 `1e9f4e5` 후 새 run은 확인되지 않았다. 따라서 수정 후 CI 통과는 미확인이다. 최신 CI run 확보 및 통과를 완료 조건으로 남긴다.
 - 현재 PR #13은 Draft/open/unmerged이며 병합·배포하지 않는다.
+
+
+## 2026-12-03 — 최신 신선도 회귀 CI 재실행 중
+
+- 테스트의 수집시각 입력을 명시적 `fetched_at`으로 수정하고 테스트 파일을 갱신한 뒤 run `47006098863` / job `143911521188`이 생성됐다.
+- 마지막 조회 시 checkout/setup-python 완료, dependency 설치 중, compile 및 테스트 단계 대기 상태다. 최종 결과는 미확인.
+- 통합 현황과 API/실패/미완료 순서는 `docs/JARVIS_PROJECT_STATUS.md`에 정리했다. PR #13은 Draft/open/unmerged 유지.
