@@ -589,7 +589,7 @@ async function loadDashboard() {
     const healthCheckedMs = health.timestamp ? Date.parse(health.timestamp) : NaN;
     const healthOutdated = Boolean(pipelineStatus?.completed_at && health.timestamp
       && (!Number.isFinite(pipelineCompletedMs) || !Number.isFinite(healthCheckedMs) || pipelineCompletedMs > healthCheckedMs));
-    const stale = healthOutdated || marketChecks.some(item => !["normal", "ok", "fresh", "정상", "유니버스 미확정"].includes(String(item.status || "").toLowerCase()));
+    const stale = healthOutdated || marketChecks.some(item => !["normal", "ok", "fresh", "정상", "유니버스 미확정"].includes(String(item.status || "").toLowerCase()) || ["오래됨", "확인불가(수집시각 없음)", "확인불가(미래 수집시각)"].includes(String(item.freshness_status || "")));
     const displayDate = value => {
       const raw = String(value ?? "-").trim();
       // 숫자형/문자형 YYYYMMDD 모두 YYYY-MM-DD로 통일한다.
@@ -599,7 +599,10 @@ async function loadDashboard() {
     };
     const marketStatus = marketChecks.map(item => {
       const label = healthOutdated ? "검증 갱신 필요" : (item.status || "상태 미확인");
-      return `${item.file.replace("data/", "")}: ${displayDate(item.data_as_of)} (${label})`;
+      const fetched = item.fetched_at ? new Date(item.fetched_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }) : "수집시각 미확인";
+      const age = Number.isFinite(Number(item.data_age_hours)) ? " · 수집 후 " + item.data_age_hours + "시간" : "";
+      const freshness = item.freshness_status && item.freshness_status !== "정상" ? " · " + item.freshness_status : "";
+      return item.file.replace("data/", "") + ": 원천 " + displayDate(item.data_as_of || item.source_as_of) + " · 수집 " + fetched + age + " (" + label + freshness + ")";
     }).join(" · ");
     const listingCount = Number.isFinite(Number(listingMaster?.count)) ? Number(listingMaster.count) : null;
     const listingCollected = listingMaster?.collected_at ? displayDate(listingMaster.collected_at) : null;
