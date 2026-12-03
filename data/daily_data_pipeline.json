@@ -1,34 +1,13 @@
 {
   "pipeline_version": "1.1",
-  "timestamp": "2026-12-02T21:48:19.567106+00:00",
-  "updated_at": "2026-12-02T21:49:28.901148+00:00",
-  "status": "success_with_warnings",
-  "current_step": null,
-  "completed_steps": [
-    "ETF 전체목록 공식 기준일 갱신",
-    "시장 위험지표 수집",
-    "전 ETF 일별 시세·NAV·수급 추정 수집 (1/3)",
-    "보유 ETF 최신 평가",
-    "최신 발굴·포트폴리오 기반 우선순위 생성",
-    "보유·매수검토 ETF 구성자료 갱신 (회당 최대 20개)",
-    "편입자산 출처·커버리지 감사",
-    "검증된 국내 편입기업 주가·거래활동 분석",
-    "DART·SEC 기업 재무 및 공시 기반 분석",
-    "실제 편입기업 주요공시 감시",
-    "최종 투자 행동 의견 재생성",
-    "최종 데이터 기준일 자가검증"
-  ],
-  "target_market_date": "2026-12-01",
-  "data_dates": {
-    "etf_master": "2026-12-01",
-    "etf_discovery": "2026-12-01",
-    "portfolio": "2026-12-02",
-    "health_expected_trading_day": "2026-12-02"
-  },
-  "warnings": [
-    "최종 자가검증에서 최신성 미충족: data/etf_master_list.json, data/etf_discovery.json, data/risk_score.json"
-  ],
-  "error": null,
-  "discovery_attempts": 1,
-  "completed_at": "2026-12-02T21:49:28.901148+00:00"
+  "timestamp": "2026-12-03T00:09:07.854344+00:00",
+  "updated_at": "2026-12-03T00:12:39.766218+00:00",
+  "status": "failed",
+  "current_step": "ETF 전체목록 공식 기준일 갱신",
+  "completed_steps": [],
+  "target_market_date": null,
+  "data_dates": {},
+  "warnings": [],
+  "error": "CalledProcessError: Command '['/opt/hostedtoolcache/Python/3.11.18/x64/bin/python', 'build_etf_master_list.py']' returned non-zero exit status 1.",
+  "failed_at": "2026-12-03T00:12:39.766218+00:00"
 }
