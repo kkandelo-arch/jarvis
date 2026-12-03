@@ -184,3 +184,12 @@ Jarvis는 한국 퇴직연금 DC 제도에서 실제 거래대상으로 삼을 �
 - run `47006098863` / job `143911521188` 최종 `completed/failure`. 통합 system_health 테스트 8/8 통과, 기본 신선도 테스트 5개 중 2개 실패.
 - 실패 테스트: `test_future_fetch_timestamp_is_unknown`, `test_separates_source_date_from_fetch_time`. 두 테스트가 기존 일반 `timestamp` 입력을 실제 수집시각으로 기대했으나, helper는 명시적 `fetched_at`만 인정하도록 강화된 상태였다. 구현 계약에 맞게 두 테스트의 입력을 `fetched_at`으로 수정했다(커밋 `e8d4f01`). 일반 timestamp를 무시하는 테스트는 계속 유지한다.
 - 수정 후 최신 run `47006309378` / job `143912260073` 생성. 마지막 확인 시 dependency 설치 중이며 compile/test 단계 대기. 최종 상태는 미확인.
+
+
+## 13. 최신 CI 검증 결과 확정 (2026-12-03)
+
+- 데이터 파이프라인 회귀 run `47006309378` / job `143912260073`: `completed/success`. py_compile 성공, system_health freshness 8개 통과, data_freshness 5개 통과, 전체 수집·ETF 판단 회귀 테스트 단계 성공.
+- UI validation run `47000097262`는 앱 버전 문자열 기대값이 이전 버전 `2026-12-02-25`로 남아 실패했다. JavaScript syntax 단계는 통과했고 필수 UI 문자열 검증에서 실패했다.
+- workflow 기대 버전을 실제 앱 버전 `2026-12-03-01`로 정정한 후 UI validation run `47000108023` / job `143890... `(run-level success)로 `completed/success` 확인. 따라서 데이터 신선도 화면 필드 및 UI 정적 검증은 통과.
+- UI 정적 검증은 브라우저에서 실제 화면 동작, 실제 system_health JSON 값, ETF 상세 화면 신선도 표시를 증명하지 않는다. 이들은 여전히 별도 미완료다.
+- PR #13은 Draft/open/unmerged 상태를 유지한다. 상세 head SHA는 GitHub PR에서 재확인한다.
