@@ -1124,3 +1124,14 @@
 - `.github/workflows/ui-validation.yml`에 수집시각·데이터 연령·신선도 상태 표시 검증을 추가했다.
 - 주의: run `46999893090`은 system_health/UI 통합 수정 이전의 helper 코드와 회귀 테스트를 검증한 결과다. 후속 통합 커밋에 대한 Actions run 조회는 현재 확인되지 않았다. 따라서 통합 이후 테스트 및 UI 검증은 **대기/미확인**이며 전체 1단계 완료로 처리하지 않는다.
 - 현재 상태: 신선도 helper 및 전용 CI 검증 **완료** / system_health 통합 코드 **반영** / 데이터 화면 통합 코드 **반영** / 통합 이후 CI·UI 검증 **미확인**.
+
+
+## 2026-12-03 — 전체 개발 이력 통합 감사 및 신선도 의미 오류 수정
+
+- 전체 단계·API/데이터원천·성공/실패/미검증·오류 수정·다음 실행 순서를 단일 기준서 `docs/JARVIS_PROJECT_STATUS.md`로 통합했다. 기존 시점별 기록은 삭제하지 않고 이력으로 보존한다.
+- 기준서에는 제품 범위(ETF only, DC 70%·사전심의 제외, 레버리지/인버스/선물/리츠 제외, 합성 1배 포함), 현재 유니버스 1,194/1,045/149, 데이터 상태, KRX/DART/KIND/FRED/운용사 PDF/pykrx/GitHub Actions 사용 현황, 실패 run과 미완료 단계를 정리했다.
+- 재감사 중 신선도 helper가 일반 `timestamp`와 `updated_at`를 수집시각으로 오인할 수 있음을 발견했다. `data_freshness.py`의 인정 필드를 명시적 `fetched_at`, `collected_at`, `source_checked_at`로 제한했다(커밋 `18c58ba`).
+- 누락 수집시각 테스트를 보강했다(커밋 `160d273`). CI push path에 helper/test가 빠진 점도 발견해 추가했다(커밋 `11cbdd8`).
+- CI run `47005629623` / job `143909883496` 실패: 컴파일 및 앞선 테스트는 통과했으나 `test_health_freshness_metadata_exposes_fetch_age`가 `timestamp`를 사용해 기대 연령 1시간 대신 None을 반환했다. 구현의 명시적 fetch time 기준이 맞으며 테스트를 `fetched_at`으로 수정했다(커밋 `bade992`).
+- 최신 workflow 파일 변경 커밋 `1e9f4e5` 후 새 run은 확인되지 않았다. 따라서 수정 후 CI 통과는 미확인이다. 최신 CI run 확보 및 통과를 완료 조건으로 남긴다.
+- 현재 PR #13은 Draft/open/unmerged이며 병합·배포하지 않는다.
