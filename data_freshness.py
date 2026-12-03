@@ -6,7 +6,7 @@ collection time (when Jarvis fetched or wrote the payload).
 from datetime import datetime, timezone
 
 
-FETCH_TIME_FIELDS = ("fetched_at", "collected_at", "source_checked_at", "updated_at", "timestamp")
+FETCH_TIME_FIELDS = ("fetched_at", "collected_at", "source_checked_at")
 SOURCE_TIME_FIELDS = ("source_as_of", "market_data_as_of", "data_as_of", "date_used")
 
 
