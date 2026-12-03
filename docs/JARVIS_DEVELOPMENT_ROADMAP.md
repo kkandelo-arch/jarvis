@@ -314,3 +314,9 @@ PR #13은 Draft로 유지하고 명시적 승인 전 병합·배포하지 않는
 - 수집시각은 명시적 `fetched_at`/`collected_at`/`source_checked_at`만 인정한다. 일반 `timestamp`나 `updated_at`를 fetch time으로 해석하지 않는다. 수집기별 명시 필드 연결은 다음 단계에서 수행한다.
 - 이후 순서: system_health 실제 JSON 확인 → 데이터 탭 및 ETF 상세 신선도 UI 검증 → KRX `etf_bydd_trd` timeout 해결 → 가격/NAV 이력 coverage → 1,045개 ETF 발굴/판정 → KRX 투자자 수급 공식 권한/원본 → DART·구성종목 연결 → 통합 운영 검증.
 - 과거 실패 run은 실패 이력으로 유지하고, CI 성공·API 응답·실데이터 수집·판단 산출을 각각 별도 검증한다. PR #13 Draft 유지.
+
+
+## 2026-12-03 — 최신 CI 실행 대기
+
+- freshness timestamp 의미 오류를 수정한 최신 head에서 run `47006098863` / job `143911521188` 실행 중이다. dependency 설치 단계 진행 중이며 최종 테스트 결과는 아직 없다.
+- 통과 확인 후 system_health 실데이터 생성과 UI 통합 검증을 진행한다. 상세 전체 현황은 `docs/JARVIS_PROJECT_STATUS.md`를 기준으로 한다.
