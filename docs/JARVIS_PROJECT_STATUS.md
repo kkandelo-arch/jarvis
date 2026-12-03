@@ -160,3 +160,13 @@ Jarvis는 한국 퇴직연금 DC 제도에서 실제 거래대상으로 삼을 �
 - API key/secret 값은 로그·문서에 절대 기록하지 않는다.
 - 모바일 기기만 사용한다는 제약을 존중하며 사용자에게 로컬 개발환경 설치를 요구하지 않는다.
 - 모든 다음 작업은 순서대로 수행하고 단계별로 코드, 테스트, Actions, 실데이터 검증, 문서 갱신 결과를 남긴다.
+
+
+## 10. 통합 기록 갱신 시 추가 발견사항 (2026-12-03)
+
+- helper 안전성 수정 커밋 `18c58ba`: 수집시각 필드에서 일반 `timestamp` 및 `updated_at` 제거. 명시적 `fetched_at`, `collected_at`, `source_checked_at`만 인정.
+- 회귀테스트 커밋 `160d273`: `timestamp`와 `updated_at`만 존재하면 수집시각을 확인불가로 판정하는 테스트 입력으로 보강.
+- CI push path filter 누락 수정 커밋 `11cbdd8`: `data_freshness.py`, `tests/test_data_freshness.py` 추가.
+- 이 수정으로 실행된 run `47005629623` / job `143909883496`는 실패. py_compile 및 앞선 여러 회귀 테스트는 통과했으나 `test_health_freshness_metadata_exposes_fetch_age`에서 AssertionError(None != 1.0) 발생. 테스트가 명시적 `fetched_at` 대신 `timestamp`를 사용한 것이 원인이다.
+- 테스트 수정 커밋 `bade992`: 해당 테스트를 `fetched_at` 사용으로 수정. 후속 workflow 파일 변경 커밋 `1e9f4e5`까지 반영했으나, 해당 최신 커밋에 대한 새 Actions run은 조회되지 않았다. 따라서 최신 통합 CI는 미확인/미통과 상태로 둔다.
+- 이 과정에서 발견된 잠재적 의미 오류도 기록한다. `system_health.py`는 `build_freshness_metadata`를 결과 JSON에 추가하지만, 일부 기존 데이터 파일에는 명시적 fetch time 필드가 없을 수 있다. 이 경우 화면은 확인불가를 표시해야 하며, 실제 수집기가 명시적 필드를 기록하기 전에는 최신 수집 완료로 표시하지 않는다.
