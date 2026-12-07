@@ -88,6 +88,11 @@
   .decision-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:11px 0;border-top:1px solid var(--border)}
   .decision-main{min-width:0;flex:1}
   .decision-name{font-size:13px;font-weight:750;line-height:1.4}
+  .decision-action-line{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:5px}
+  .decision-freshness{font-size:9px;line-height:1.4;color:#475569}
+  .decision-freshness.stale{color:#b45309;font-weight:700}
+  .decision-freshness.unknown{color:#64748b;font-weight:700}
+  .decision-badge-historical{opacity:.55;filter:grayscale(1)}
   .decision-meta{font-size:10px;color:var(--text-sub);margin-top:3px;line-height:1.45}
   .decision-reason{font-size:11px;color:#334155;margin-top:5px;line-height:1.45;white-space:normal}
   .decision-empty{padding:13px 5px;color:var(--text-sub);font-size:11px;line-height:1.5}
@@ -116,7 +121,43 @@
   .target-save-btn{width:100%;border:0;border-radius:10px;padding:11px;background:#2563eb;color:#fff;font-weight:750;margin-top:10px}
   .target-save-btn:disabled{opacity:.45}
   .target-preview{font-size:11px;line-height:1.55;padding:9px;margin-top:8px;background:#eff6ff;border-radius:9px;color:#1e40af;white-space:pre-line}
-  @media(max-width:360px){.decision-stats{gap:4px}.decision-stats strong{font-size:18px}.decision-stats span{font-size:8px}.decision-row{gap:5px}.decision-row .badge{font-size:10px;padding:3px 7px}}
+   @media(max-width:420px){.decision-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.decision-stats strong{font-size:19px}.decision-stats span{font-size:10px;white-space:normal;line-height:1.25}.decision-row{gap:7px}.decision-main{overflow-wrap:anywhere}.decision-row .badge{font-size:10px;padding:3px 7px}}
+   @media(max-width:380px){header{padding:10px 10px;gap:6px}header h1{font-size:15px;white-space:nowrap}.manage-btn#quickAddHoldingBtn{font-size:10px;padding:5px 7px}.icon-btn{width:34px;height:34px;flex:0 0 34px}.decision-dashboard{padding:14px}.decision-heading{gap:7px}.decision-heading h2{font-size:18px}.decision-live{font-size:9px;padding:5px 7px}}
+   #stockDetailTitle{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal;line-height:1.3}
+  #stockDetailOverlay [role="dialog"]{width:min(100%,640px);min-width:0;box-sizing:border-box}
+   #closeStockDetailBtn{width:auto;min-width:78px;padding:0 10px;font-size:12px;white-space:nowrap;flex:0 0 auto}
+   #stockDetailContent .component-row{align-items:flex-start;gap:10px;width:100%;min-width:0;flex-wrap:wrap}
+   #stockDetailContent .component-label{flex:1 1 38%;min-width:0;overflow-wrap:anywhere;white-space:normal}
+   #stockDetailContent .component-value{flex:0 1 58%;max-width:58%;min-width:0;justify-content:flex-end;flex-wrap:wrap;text-align:right;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+
+
+  .tab-screen-heading{min-width:0}
+  .tab-screen-heading h1,.tab-screen-heading p{overflow-wrap:anywhere;white-space:normal}
+  .freshness{max-width:100%;overflow-wrap:anywhere;white-space:normal;line-height:1.45}
+  .data-detail-card{max-width:100%;min-width:0}
+  .data-detail-card summary{cursor:pointer;overflow-wrap:anywhere}
+  .decision-heading>div:first-child{min-width:0;flex:1}
+  .decision-heading p{overflow-wrap:anywhere;white-space:normal}
+  .decision-live{flex:0 1 auto;white-space:normal;text-align:center;letter-spacing:0}
+  .decision-section-title{min-width:0;flex-wrap:wrap}
+  .decision-section-title small{white-space:normal;overflow-wrap:anywhere}
+  .decision-name,.decision-meta,.decision-reason,.item-name,.item-reason{overflow-wrap:anywhere;white-space:normal}
+  .tab-screen-heading{min-width:0}
+  .tab-screen-heading h1,.tab-screen-heading p{white-space:normal;overflow-wrap:anywhere}
+  .holding-row{min-width:0}
+  .holding-row>div:first-child{min-width:0;max-width:100%;overflow-wrap:anywhere}
+  @media(max-width:420px){
+    .decision-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .decision-stats span{white-space:normal}
+    .decision-dashboard{max-width:100%;min-width:0}
+    .decision-row{min-width:0}
+    .decision-name{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0;overflow-wrap:anywhere;white-space:normal}
+    .decision-name .tag{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+    .decision-meta,.decision-reason,.item-name,.item-reason{overflow-wrap:anywhere;white-space:normal}
+    .decision-action-line{min-width:0}
+    .decision-action-line .badge,.nav-price-notice,.decision-freshness{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+    #dataStatus{font-size:12px}
+  }
 
   .component-row {
     display: flex; justify-content: space-between; align-items: center;
@@ -125,6 +166,9 @@
   .component-row:first-child { border-top: none; }
   .component-label { color: var(--text-sub); }
   .component-value { font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .stock-detail-key-evidence{margin:8px 0 12px;padding:10px;border:1px solid var(--border);border-radius:10px;background:#f8fafc;min-width:0}
+  .stock-detail-key-evidence .card-title{margin:0 0 4px}
+  .stock-detail-key-evidence .component-row{padding:6px 0}
   .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
   .dot.ok { background: #16a34a; }
   .dot.warn { background: #ca8a04; }
@@ -329,7 +373,7 @@
 
 <nav id="bottomNav" class="bottom-nav" aria-label="주요 화면">
   <div class="bottom-nav-inner" role="tablist" aria-label="자비스 주요 화면">
-    <button type="button" class="active" data-tab="holdings" role="tab" aria-selected="true" aria-controls="screen-holdings"><strong>💼</strong><span>보유현황</span></button>
+     <button type="button" class="active" data-tab="holdings" role="tab" aria-selected="true" aria-controls="screen-holdings"><strong>🏠</strong><span>홈</span></button>
     <button type="button" data-tab="decisions" role="tab" aria-selected="false" aria-controls="screen-decisions"><strong>📌</strong><span>판단</span></button>
     <button type="button" data-tab="discovery" role="tab" aria-selected="false" aria-controls="screen-discovery"><strong>🔎</strong><span>발굴</span></button>
     <button type="button" data-tab="watch" role="tab" aria-selected="false" aria-controls="screen-watch"><strong>⚠️</strong><span>감시</span></button>
@@ -362,7 +406,7 @@
   <section role="dialog" aria-modal="true" aria-labelledby="stockDetailTitle" style="position:relative;background:white;color:var(--text);width:100%;max-width:640px;max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;border-radius:16px;padding:18px;box-shadow:0 18px 60px rgba(15,23,42,.28);isolation:isolate">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
       <div><h2 id="stockDetailTitle" style="margin:0;font-size:18px">종목 상세</h2><div id="stockDetailTicker" class="item-reason"></div></div>
-      <button class="icon-btn" id="closeStockDetailBtn" type="button" aria-label="상세 닫기">✕</button>
+      <button class="icon-btn" id="closeStockDetailBtn" type="button" aria-label="목록으로 돌아가기">← 목록</button>
     </div>
     <div id="stockDetailContent" style="margin-top:14px"></div>
   </section>
@@ -585,11 +629,15 @@ async function loadDashboard() {
   // 상단 상태줄 + 전체갱신 트리거
   if (health) {
     const marketChecks = (health.checks || []).filter(item => item.date_field);
+    const krxChecks = (health.checks || []).filter(item => ["KRX 가격(종가)", "KRX NAV"].includes(item.data_type));
+    const krxLatestAttempt = krxChecks.find(item => item.data_type === "KRX 가격(종가)")?.latest_attempt
+      || krxChecks.find(item => item.latest_attempt)?.latest_attempt || null;
+    const krxAttemptFailed = hasFailedKrxAttempt(krxLatestAttempt);
     const pipelineCompletedMs = pipelineStatus?.completed_at ? Date.parse(pipelineStatus.completed_at) : NaN;
     const healthCheckedMs = health.timestamp ? Date.parse(health.timestamp) : NaN;
     const healthOutdated = Boolean(pipelineStatus?.completed_at && health.timestamp
       && (!Number.isFinite(pipelineCompletedMs) || !Number.isFinite(healthCheckedMs) || pipelineCompletedMs > healthCheckedMs));
-    const stale = healthOutdated || marketChecks.some(item => !["normal", "ok", "fresh", "정상", "유니버스 미확정"].includes(String(item.status || "").toLowerCase()) || ["오래됨", "확인불가(수집시각 없음)", "확인불가(미래 수집시각)"].includes(String(item.freshness_status || "")));
+    const stale = healthOutdated || krxAttemptFailed || marketChecks.some(item => !["normal", "ok", "fresh", "정상", "유니버스 미확정"].includes(String(item.status || "").toLowerCase()) || ["오래됨", "확인불가(수집시각 없음)", "확인불가(미래 수집시각)"].includes(String(item.freshness_status || "")));
     const displayDate = value => {
       const raw = String(value ?? "-").trim();
       // 숫자형/문자형 YYYYMMDD 모두 YYYY-MM-DD로 통일한다.
@@ -597,13 +645,53 @@ async function loadDashboard() {
       if (/^\d{4}-\d{2}-\d{2}(?:$|T)/.test(raw)) return raw.slice(0, 10);
       return raw;
     };
-    const marketStatus = marketChecks.map(item => {
+    const marketStatus = marketChecks.filter(item => !["KRX 가격(종가)", "KRX NAV"].includes(item.data_type)).map(item => {
       const label = healthOutdated ? "검증 갱신 필요" : (item.status || "상태 미확인");
       const fetched = item.fetched_at ? new Date(item.fetched_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }) : "수집시각 미확인";
       const age = Number.isFinite(Number(item.data_age_hours)) ? " · 수집 후 " + item.data_age_hours + "시간" : "";
       const freshness = item.freshness_status && item.freshness_status !== "정상" ? " · " + item.freshness_status : "";
       return item.file.replace("data/", "") + ": 원천 " + displayDate(item.data_as_of || item.source_as_of) + " · 수집 " + fetched + age + " (" + label + freshness + ")";
     }).join(" · ");
+    // BEGIN KRX HEALTH UI RENDERER
+    function hasFailedKrxAttempt(latestAttempt) {
+      return ["failed", "실패"].includes(String(latestAttempt?.status || "").toLowerCase());
+    }
+    function renderKrxHealthSection(checks, latestAttempt) {
+      const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+      const unknown = "확인 불가";
+      const dateLabel = value => {
+        const raw = String(value ?? "").trim();
+        if (!raw) return unknown;
+        if (/^(\d{4})(\d{2})(\d{2})$/.test(raw)) return raw.replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3");
+        if (/^\d{4}-\d{2}-\d{2}(?:$|T)/.test(raw)) return raw.slice(0, 10);
+        return raw;
+      };
+      const timeLabel = value => {
+        if (!value) return unknown;
+        const parsed = new Date(value);
+        return Number.isNaN(parsed.getTime()) ? unknown : parsed.toLocaleString("ko-KR", { timeZone: "Asia/Seoul" });
+      };
+      const countLabel = value => Number.isFinite(Number(value)) && value !== null && value !== "" ? String(value) : unknown;
+      const qualityLabel = value => value === "normal" ? "정상" : value === "partial" ? "부분" : value || unknown;
+      const row = (label, item) => {
+        const valid = countLabel(item?.valid_ticker_count);
+        const total = countLabel(item?.total_ticker_count);
+        const ratio = valid === unknown || total === unknown ? unknown : `${valid}/${total}`;
+        return `<tr><th scope="row">${label}</th><td>${escape(dateLabel(item?.source_as_of || item?.data_as_of))}</td><td title="${escape(item?.fetched_at || unknown)}">${escape(timeLabel(item?.fetched_at))}</td><td>${escape(ratio)}</td><td>${escape(qualityLabel(item?.quality_status))}</td></tr>`;
+      };
+      const byType = new Map((Array.isArray(checks) ? checks : []).map(item => [item.data_type, item]));
+      const price = byType.get("KRX 가격(종가)");
+      const nav = byType.get("KRX NAV");
+      const attemptStatus = hasFailedKrxAttempt(latestAttempt) ? "실패" : latestAttempt?.status === "success" ? "성공" : latestAttempt?.status || unknown;
+      const attemptWhen = timeLabel(latestAttempt?.at);
+      const attemptError = latestAttempt?.error ? ` · 오류: ${escape(latestAttempt.error)}` : "";
+      const attempt = latestAttempt
+        ? `<div class="krx-latest-attempt ${hasFailedKrxAttempt(latestAttempt) ? "failed" : ""}" role="status">최근 KRX 갱신 시도: ${escape(attemptStatus)} · ${escape(attemptWhen)}${attemptError}</div>`
+        : `<div class="krx-latest-attempt" role="status">최근 KRX 갱신 시도: ${unknown}</div>`;
+      return `<section id="krxMarketHealth"><h4>KRX 시장 데이터</h4><table style="width:100%;font-size:10px;text-align:left"><thead><tr><th>항목</th><th>원천 기준일</th><th>마지막 성공 수집 시각</th><th>유효/전체 종목 수</th><th>데이터 품질</th></tr></thead><tbody>${row("KRX 가격(종가)", price)}${row("KRX NAV", nav)}</tbody></table>${attempt}</section>`;
+    }
+    // END KRX HEALTH UI RENDERER
+    const krxMarketStatus = renderKrxHealthSection(krxChecks, krxLatestAttempt);
     const listingCount = Number.isFinite(Number(listingMaster?.count)) ? Number(listingMaster.count) : null;
     const listingCollected = listingMaster?.collected_at ? displayDate(listingMaster.collected_at) : null;
     const listingSourceState = pipelineStatus?.source_availability?.krx_etf_listing_master || "not_run";
@@ -655,16 +743,22 @@ async function loadDashboard() {
       '<div class="component-row"><span class="component-label">세부 제외</span><span class="component-value">레버리지 ' + Number(categoryCounts.excluded_leverage || 0) + ' · 인버스 ' + Number(categoryCounts.excluded_inverse || 0) + ' · 선물 ' + Number(categoryCounts.excluded_futures || 0) + ' · 리츠 ' + Number(categoryCounts.excluded_reit || 0) + '</span></div>' +
       '<div class="item-reason">레버리지·인버스·선물형·리츠 ETF는 제외하고 일반 1배 ETF는 기본 편입합니다. 합성 ETF는 합성이라는 이유만으로 제외하지 않습니다. 이는 Jarvis 분석 유니버스 분류이며 법률상 적격성 인증이나 증권사별 주문가능 검증이 아닙니다.</div>' +
     '</div>';
+    const judgementTargetDate = (investmentActions?.actions || []).map(item => item.judgment_target_date).find(Boolean) || null;
+    const dataStatusLabel = healthOutdated ? "⚠️ 최신 수집 후 검증 미갱신" : stale ? "⚠️ 원천 데이터 확인 필요" : "✅ 원천 기준일 확인 완료";
     html += `<div id="dataStatus" class="freshness ${stale ? 'stale' : ''}">
-      ${healthOutdated ? '⚠️ 최신 데이터 수집 이후 자가검증이 갱신되지 않았습니다' : stale ? '⚠️ 일부 원천 데이터 기준일 확인 필요' : '✅ 원천 데이터 기준일 확인 완료'} · 기대 거래일 ${health.expected_trading_day || "-"} · 마지막 검증 ${timeAgo(health.timestamp)}
-      ${healthOutdated ? `<div style="font-size:10px;line-height:1.5;margin-top:4px">최근 수집 완료 ${timeAgo(pipelineStatus.completed_at)} · 아래 파일별 상태는 마지막 검증 시점의 결과입니다.</div>` : ""}
-      ${marketStatus ? `<div style="font-size:10px;line-height:1.5;margin-top:4px">${marketStatus}</div>` : ""}
+      <div>데이터 상태: ${dataStatusLabel}</div>
+      <div>판단 기준일 ${judgementTargetDate ? displayDate(judgementTargetDate) : "기준일 확인 불가"} · 기대 거래일 ${displayDate(health.expected_trading_day || "")}</div>
+      ${healthOutdated ? `<div class="item-reason">최근 수집 완료 ${timeAgo(pipelineStatus.completed_at)} · 검증 필요 ${timeAgo(health.timestamp)}</div>` : ""}
     </div>`;
+    html += `<details id="krxMarketHealthDetails" class="card data-detail-card"><summary>데이터 상태 상세 · KRX 가격·NAV 기준일과 품질</summary>${krxMarketStatus}${marketStatus ? `<div class="item-reason data-source-summary">${marketStatus}</div>` : ""}</details>`;
+  }
+  if (!health) {
+    html += `<div id="dataStatus" class="freshness stale">최신 판단 보류 · 기준일 확인 불가 · 저장된 원천 상태 자료 없음</div>`;
   }
   if (pipelineStatus) {
     const pipelineLabel = pipelineStatus.status === "success" ? "완료" : pipelineStatus.status === "success_with_warnings" ? "완료(확인사항 있음)" : pipelineStatus.status === "failed" ? "실패" : "진행 중";
     const pipelineWarnings = Array.isArray(pipelineStatus.warnings) ? pipelineStatus.warnings.filter(Boolean) : [];
-    html += `<div class="item-reason" style="margin:4px 0 10px">자동 수집 파이프라인: ${pipelineLabel} · 목표 거래일 ${pipelineStatus.target_market_date || "-"} · ${pipelineStatus.completed_at ? timeAgo(pipelineStatus.completed_at) : pipelineStatus.failed_at ? timeAgo(pipelineStatus.failed_at) : "완료 이력 확인 중"}
+    html += `<div id="pipelineStatusSummary" class="item-reason" style="margin:4px 0 10px">자동 수집 파이프라인: ${pipelineLabel} · 목표 거래일 ${pipelineStatus.target_market_date || "-"} · ${pipelineStatus.completed_at ? timeAgo(pipelineStatus.completed_at) : pipelineStatus.failed_at ? timeAgo(pipelineStatus.failed_at) : "완료 이력 확인 중"}
       ${pipelineWarnings.length ? `<div style="margin-top:4px;color:var(--warning,#b45309)">확인사항: ${pipelineWarnings.map(escapeHtml).join(" · ")}</div>` : ""}
       ${pipelineStatus.error ? `<div style="margin-top:4px;color:var(--danger,#dc2626)">오류: ${escapeHtml(pipelineStatus.error)}</div>` : ""}
     </div>`;
@@ -682,28 +776,31 @@ async function loadDashboard() {
   // KRX CU 바스켓 구성수량 추적: 실제 펀드 보유량·비중·투자자 자금흐름과 구분
   if (holdingsRefresh && Array.isArray(holdingsRefresh.results)) {
     const tracked = holdingsRefresh.results;
-    const statusText = `${holdingsRefresh.success ?? 0}건 원본 조회 성공 · ${holdingsRefresh.weighted_success ?? 0}건 비중 확보 · ${holdingsRefresh.weight_unavailable ?? 0}건 비중 미제공 · ${holdingsRefresh.failed ?? 0}건 조회 실패`;
+    const successText = "성공";
+    const sourceSuccessCount = tracked.filter(item => item.status === successText).length;
+    const comparisonReadyCount = tracked.filter(item => Boolean(item.quantity_change?.compared_to)).length;
+    const statusText = `${sourceSuccessCount}건 원본 조회 성공 ? ${comparisonReadyCount}건 직전 자료와 비교 가능 ? ${Math.max(0, sourceSuccessCount - comparisonReadyCount)}건 비교 대기 ? ${holdingsRefresh.failed ?? 0}건 조회 실패`;
     const rows = tracked.map(item => {
       const q = item.quantity_change || {};
-      const count = Number(item.unweighted_row_count || 0);
       const hasCompare = Boolean(q.compared_to);
-      const changeText = hasCompare ? `직전 ${q.compared_to} 대비 ${q.change_count || 0}건 변화` : "비교할 이전 거래일 데이터 수집 대기";
+      const sourceLabel = item.status === successText ? "원본 조회 성공" : (item.status || "원본 조회 상태 확인 불가");
+      const changeText = hasCompare ? `비교 가능 ? 직전 ${q.compared_to} 대비 ${q.change_count || 0}건 변화` : "원본 조회와 별개로 비교 가능한 이전 거래일 자료가 없습니다";
       return `<div class="item-row">
-        <div><div class="item-name">${item.name || item.ticker}</div>
-        <div class="item-reason">${item.ticker} · 기준일 ${q.as_of || item.diagnostics?.trade_date || "-"} · 원본 ${item.unweighted_row_count ?? "-"}행</div>
-        <div class="item-reason">${changeText}</div></div>
-        <span class="badge ${item.status === "성공" ? "안정" : "주의"}">${item.status || "상태 미확인"}</span>
+        <div class="decision-main"><div class="item-name">${escapeHtml(item.name || item.ticker || "-")}</div>
+        <div class="item-reason">${escapeHtml(item.ticker || "-")} ? 기준일 ${escapeHtml(q.as_of || item.diagnostics?.trade_date || "확인 불가")} ? 원본 ${item.unweighted_row_count ?? "-"}행</div>
+        <div class="item-reason">${escapeHtml(sourceLabel)} ? ${escapeHtml(changeText)}</div></div>
+        <span class="badge ${item.status === successText ? "안정" : "주의"}">${escapeHtml(item.status || "상태 미확인")}</span>
       </div>`;
     }).join("");
-    html += `<div class="card">
+    html += `<div class="card" id="cuDataDetails">
       <p class="card-title">KRX CU 바스켓 구성수량 추적 <span>${holdingsRefresh.timestamp ? timeAgo(holdingsRefresh.timestamp) : ""}</span></p>
       <div class="item-reason" style="margin-bottom:8px">${statusText}</div>
-      ${rows || '<div class="empty">추적 대상 데이터가 없습니다</div>'}
-      <div class="item-reason" style="margin-top:8px;line-height:1.5">CU당 구성수량 기준입니다. 실제 ETF 전체 보유량·구성비중·투자자 자금 유입/유출을 뜻하지 않습니다. 구성비중이 없는 경우 투자판단 가중치로 사용하지 않습니다.</div>
+      ${rows || '<div class="empty">추적 대상 자료가 없습니다</div>'}
+      <div class="item-reason" style="margin-top:8px;line-height:1.5">CU는 구성수량 기준입니다. 실제 ETF 전체 보유내역·투자자 자금흐름과 다를 수 있으며, 비중이 없으면 투자 판단에 쓰지 않습니다.</div>
     </div>`;
   }
 
-  // 종목별 실적·공시·가격 신호를 통합하고, ETF 비중이 아닌 근거의 방향으로 정렬
+  // 투자 행동 중심 첫 화면: 보유/신규/판단보류를 분리해 우선순위 표시
   const marketCompanies = Array.isArray(companySignals?.companies) ? companySignals.companies : [];
   const integratedCompanies = Array.isArray(investmentActions?.company_signals) ? investmentActions.company_signals : [];
   const stockSignals = integratedCompanies.length ? integratedCompanies : marketCompanies;
@@ -747,7 +844,7 @@ async function loadDashboard() {
       : `가격·거래활동 확인 종목 ${stockSignals.length}개 · 위기 ${crisisCompanies.length}개 · 기회 ${opportunityCompanies.length}개`;
 
 
-  html += `<div style="text-align:center;margin-bottom:12px">
+  html += `<div id="refreshRequestPanel" style="text-align:center;margin-bottom:12px">
     <button id="triggerBtn" style="font-size:11px;padding:6px 14px;border:1px solid var(--border);border-radius:999px;background:white;color:var(--blue);cursor:pointer">
       🔄 최신 거래일 기준 전체 데이터 갱신 요청 (최대 45분)
     </button>
@@ -756,6 +853,81 @@ async function loadDashboard() {
 
   // 투자 행동 중심 첫 화면: 보유/신규/판단보류를 분리해 우선순위 표시
   if (investmentActions && Array.isArray(investmentActions.actions)) {
+    // BEGIN DECISION FRESHNESS UI HELPERS
+    function getDecisionFreshnessView(action, latestPipeline, actionsTimestamp) {
+      const target = action?.judgment_target_date || null;
+      const observation = action?.observation_date || null;
+      const pipelineTarget = latestPipeline?.target_market_date || null;
+      const result = (state, label) => ({ state, label, isCurrent: state === "current" });
+      const runStatus = latestPipeline?.status;
+      if (!["success", "success_with_warnings"].includes(runStatus)) {
+        return result("unknown", "\ub9c8\uc9c0\ub9c9 \uae30\ub85d \ud310\ub2e8 \xb7 \ucd5c\uc2e0\uc131 \ud655\uc778 \ubd88\uac00");
+      }
+      if (action?.market_data_freshness_status === "stale"
+          || (target && observation && observation !== target)
+          || (target && action?.close_as_of && action.close_as_of !== target)) {
+        return result("stale", "최신 판단 보류");
+      }
+      if (action?.market_data_freshness_status !== "current" || !target || !observation
+          || !action?.close_as_of) {
+        return result("unknown", "최신 판단 보류");
+      }
+      if (pipelineTarget && pipelineTarget !== target) return result("stale", "최신 판단 보류");
+
+      if (!pipelineTarget || pipelineTarget !== target) return result("unknown", "최신 판단 보류");
+      const startedAt = Date.parse(latestPipeline?.timestamp || "");
+      const completedAt = Date.parse(latestPipeline?.completed_at || "");
+      const decisionAt = Date.parse(actionsTimestamp || "");
+      if (![startedAt, completedAt, decisionAt].every(Number.isFinite)) {
+        return result("unknown", "최신 판단 보류");
+      }
+      if (decisionAt < startedAt) return result("stale", "최신 판단 보류");
+      if (decisionAt > completedAt) return result("unknown", "최신 판단 보류");
+      return result("current", "현재 판단");
+    }
+
+    window.__getDecisionFreshnessForUi = getDecisionFreshnessView;
+
+    function renderDecisionFreshness(action, latestPipeline, actionsTimestamp) {
+      const freshness = getDecisionFreshnessView(action, latestPipeline, actionsTimestamp);
+      const shownDate = value => {
+        const raw = String(value ?? "").trim();
+        if (!raw) return "기준일 확인 불가";
+        if (/^\d{8}$/.test(raw)) return `${raw.slice(0, 4)}-${raw.slice(4, 6)}-${raw.slice(6, 8)}`;
+        return raw.slice(0, 10);
+      };
+      const recheck = freshness.isCurrent ? "" : `<span class="decision-recheck">다시 확인할 데이터: 대상 거래일 종가·거래량·자금흐름</span>`;
+      return `<span class="decision-freshness ${freshness.state}">${freshness.label} · 종목 마지막 관측일 ${shownDate(action?.observation_date)} · 판단 기준일 ${shownDate(action?.judgment_target_date)}</span>${recheck}`;
+    }
+
+    function renderDecisionActionLine(action, latestPipeline, actionsTimestamp, badgeClass) {
+      const freshness = getDecisionFreshnessView(action, latestPipeline, actionsTimestamp);
+      const navNotice = action?.nav_price_notice || "NAV 대비 매매 가격 미검증: 기준일 자료 없음";
+      return `<div class="decision-action-line">
+        <span class="badge ${badgeClass} ${freshness.isCurrent ? "" : "decision-badge-historical"}">${freshness.isCurrent ? (action.action_label || action.action) : "마지막으로 저장된 판단: " + (action.action_label || action.action)}</span>
+        <span class="nav-price-notice">${escapeHtml(navNotice)}</span>
+        ${renderDecisionFreshness(action, latestPipeline, actionsTimestamp)}
+      </div>`;
+    }
+
+    function hasVerifiedNavPrice(action) {
+      return action?.nav_price_status === "verified" && action?.premium_discount_pct != null;
+    }
+
+    function splitCurrentNewOpportunities(actions, heldTickerSet, latestPipeline, actionsTimestamp) {
+      const candidates = (Array.isArray(actions) ? actions : []).filter(action =>
+        !heldTickerSet.has(String(action.ticker)) && ["매수 검토", "분할 매수 검토", "매수 대기"].includes(action.action)
+      );
+      const current = candidates.filter(action => getDecisionFreshnessView(action, latestPipeline, actionsTimestamp).isCurrent);
+      const recorded = candidates.filter(action => !getDecisionFreshnessView(action, latestPipeline, actionsTimestamp).isCurrent);
+      return {
+        current,
+        recorded,
+        currentBuyReviewCount: current.filter(action => ["매수 검토", "분할 매수 검토"].includes(action.action)).length,
+      };
+    }
+    // END DECISION FRESHNESS UI HELPERS
+
     const actionOrder = { "매도 검토": 0, "비중 축소 검토": 1, "분할 매수 검토": 2, "매수 검토": 3, "비중 확대 검토": 4, "보유 유지": 5, "매수 대기": 6, "관망": 7, "신규 투자 제외": 8, "판단보류": 9 };
     const actionBadge = (action) => {
       if (["매도 검토", "비중 축소 검토"].includes(action)) return "경고lv";
@@ -781,12 +953,18 @@ async function loadDashboard() {
         reason: a.holding_reason || (a.holding ? a.reason : "보유 ETF 판정 자료가 아직 연결되지 않았습니다.")
       };
     }).sort((a,b)=>(actionOrder[a.action]??99)-(actionOrder[b.action]??99));
-    const newActions = investmentActions.actions
-      .filter(a => !heldTickers.has(String(a.ticker)) && ["매수 검토","분할 매수 검토","매수 대기"].includes(a.action))
+    const opportunityGroups = splitCurrentNewOpportunities(
+      investmentActions.actions, heldTickers, pipelineStatus, investmentActions.timestamp
+    );
+    const newActions = opportunityGroups.current
+      .sort((a,b)=>(actionOrder[a.action]??99)-(actionOrder[b.action]??99));
+    const recordedNewActions = opportunityGroups.recorded
       .sort((a,b)=>(actionOrder[a.action]??99)-(actionOrder[b.action]??99));
     const pendingActions = investmentActions.actions.filter(a =>
       (heldTickers.has(String(a.ticker)) ? (a.holding_action || (a.holding ? a.action : null)) : a.action) === "판단보류"
     );
+    const currentHeldActions = heldActions.filter(a => getDecisionFreshnessView(a, pipelineStatus, investmentActions.timestamp).isCurrent);
+    const currentPendingActions = pendingActions.filter(a => getDecisionFreshnessView(a, pipelineStatus, investmentActions.timestamp).isCurrent);
     const constituentSummary = (a) => {
       const s = a.constituent_signals || {};
       if (!s.verified) return (s.status || "실제 편입기업 분석 대기") + " · " + (s.reason || "원천 검증 전에는 기업 실적을 판정에 반영하지 않습니다.");
@@ -818,17 +996,25 @@ async function loadDashboard() {
         (marketRows || '<div class="decision-meta">주가·거래량 이력 축적 중이거나 가격 신호가 뚜렷하지 않습니다.</div>') +
         (disclosureRows || '<div class="decision-meta">최근 주요공시 신호가 없거나 수집 대기 중입니다.</div>');
     };
-    const actionRow = (a) => `<div class="decision-row">
+    const actionRow = (a) => {
+      const targetDate = a.judgment_target_date
+        ? (/^\d{8}$/.test(String(a.judgment_target_date))
+          ? `${String(a.judgment_target_date).slice(0,4)}-${String(a.judgment_target_date).slice(4,6)}-${String(a.judgment_target_date).slice(6,8)}`
+          : String(a.judgment_target_date).slice(0,10))
+        : "기준일 확인 불가";
+      return `<div class="decision-row">
       <div class="decision-main">
         <div class="decision-name">${a.name || a.ticker} <span class="tag">${a.holding ? "보유 중" : "신규 후보"}</span></div>
-        <div class="decision-meta">${a.ticker} · ${a.score == null ? "평가 점수 산출 불가" : "기회 평가 " + a.score + "점"} · 자료 확보율 ${a.coverage_pct ?? 0}%</div>
         <div class="decision-reason">${a.reason || "판정 근거가 아직 없습니다."}</div>
+        <div class="decision-meta decision-target-date">실제 판단 기준일: ${targetDate}</div>
+        ${renderDecisionActionLine(a, pipelineStatus, investmentActions.timestamp, actionBadge(a.action))}
+        <div class="decision-meta">${a.ticker} · ${a.score == null ? "평가 점수 산출 불가" : "기회 평가 " + a.score + "점"} · 자료 확보율 ${a.coverage_pct ?? 0}%</div>
         <div class="decision-meta">기초기업 실적·공시: ${constituentSummary(a)}</div>
         <details class="decision-evidence">
           <summary>수치와 세부 근거 보기</summary>
           <div class="decision-evidence-body">
             ${a.holding && a.opportunity_action ? `<div class="decision-meta">신규 진입 기준으로 보면: ${a.opportunity_action}</div>` : ""}
-            <div class="decision-meta">${a.fund_flow_net_eok == null ? "ETF 설정·환매 추정자료 미확보" : "최근 20일 추정 순설정 " + fmtNum(a.fund_flow_net_eok) + "억원 · 순설정률 " + (a.fund_flow_pct_20d > 0 ? "+" : "") + a.fund_flow_pct_20d + "%"}${a.premium_discount_pct == null ? "" : " · NAV 괴리율 " + (a.premium_discount_pct > 0 ? "+" : "") + a.premium_discount_pct + "%"}</div>
+            <div class="decision-meta">${a.fund_flow_net_eok == null ? "ETF 설정·환매 추정자료 미확보" : "최근 20일 추정 순설정 " + fmtNum(a.fund_flow_net_eok) + "억원 · 순설정률 " + (a.fund_flow_pct_20d > 0 ? "+" : "") + a.fund_flow_pct_20d + "%"}${!hasVerifiedNavPrice(a) ? "" : " · NAV 괴리율 " + (a.premium_discount_pct > 0 ? "+" : "") + a.premium_discount_pct + "%"}</div>
             <div class="decision-meta">${a.dart_score != null ? "DART 재무품질 " + a.dart_score + "점 · 구성종목 " + (a.dart_coverage_pct ?? 0) + "% · 공시 신선도 " + (a.dart_freshness_coverage_pct ?? 0) + "% · 분석 " + (a.dart_scored_holdings_count ?? 0) + "개" : "DART 재무점수는 신뢰도 기준 미충족으로 미반영"}</div>
             ${a.dart_holdings_definition ? `<div class="decision-meta">재무 분석에 사용한 편입자료: ${a.dart_holdings_definition} · 비중 자료 ${a.dart_holdings_weight_coverage_pct ?? "-"}% (${a.dart_holdings_weight_source || "출처 미확인"})</div>` : ""}
             ${a.dart_score != null ? `<div class="decision-meta">재무 기준기간: ${(a.dart_report_periods || []).join(", ") || "확인 불가"} · 가장 오래된 공시 접수일: ${a.dart_oldest_filing_date || "확인 불가"}</div>` : ""}
@@ -836,8 +1022,8 @@ async function loadDashboard() {
           </div>
         </details>
       </div>
-      <span class="badge ${actionBadge(a.action)}">${a.action_label || a.action}</span>
     </div>`;
+    };
     const pf = investmentActions.portfolio || {};
     const allocationRows = (pf.items || []).map(x => `<div class="allocation-row">
       <div class="allocation-head"><strong>${escapeHtml(x.name || x.ticker)}</strong><span>${x.current_weight_pct == null ? "비중 미확정" : x.current_weight_pct + "%"} </span></div>
@@ -847,22 +1033,23 @@ async function loadDashboard() {
     const analysisLabel = "ETF 자체 데이터 기준";
     html += `<section id="todayDecision" class="decision-dashboard">
       <div class="decision-heading">
-        <div><div class="eyebrow">TODAY'S INVESTMENT PLAN</div><h2>오늘 먼저 확인할 투자 판단</h2><p>${analysisLabel} · 분석 기준 ${batchBadge(investmentActions.timestamp)}</p></div>
-        <span class="decision-live">ACTION</span>
+        <div><div class="eyebrow">ETF JUDGEMENT</div><h2>오늘 먼저 확인할 투자 판단</h2><p>${analysisLabel} · 분석 기준 ${batchBadge(investmentActions.timestamp)}</p></div>
+        <span class="decision-live">기준일 확인</span>
+      </div>
+      <div class="decision-section">
+        <div class="decision-section-title"><span>먼저 확인할 보유 ETF</span><small>이유와 실제 판단 기준일</small></div>
+        ${heldActions.length ? heldActions.map(actionRow).join("") : '<div class="decision-empty">등록된 보유종목이 없습니다.</div>'}
       </div>
       <div class="decision-stats">
-        <div><strong>${investmentActions.summary?.new_buy_review_count ?? 0}</strong><span>새로 살펴볼 후보</span></div>
-        <div><strong>${heldActions.length}</strong><span>내 보유종목</span></div>
-        <div><strong>${heldActions.filter(a => ["비중 축소 검토","매도 검토"].includes(a.action)).length}</strong><span>투자논리 훼손 점검</span></div>
-        <div><strong>${pendingActions.length}</strong><span>자료 부족</span></div>
+        <div><strong>${opportunityGroups.currentBuyReviewCount}</strong><span>현재 신규 후보</span></div>
+        <div><strong>${currentHeldActions.length}</strong><span>최신성 확인된 보유 판단</span></div>
+        <div><strong>${currentHeldActions.filter(a => ["비중 축소 검토","매도 검토"].includes(a.action)).length}</strong><span>현재 투자논리 점검</span></div>
+        <div><strong>${currentPendingActions.length}</strong><span>현재 자료 부족</span></div>
       </div>
       <div class="decision-section">
-        <div class="decision-section-title"><span>새로 살펴볼 ETF</span><small>매수 후보 · 나눠서 진입 · 대기</small></div>
-        ${newActions.length ? newActions.slice(0,5).map(actionRow).join("") : '<div class="decision-empty">현재 신규 매수 확정 검토 대상이 없습니다.</div>'}
-      </div>
-      <div class="decision-section">
-        <div class="decision-section-title"><span>보유 ETF 위기·기회 점검</span><small>ETF 자체 수급 · 가격 · 상품 변화</small></div>
-        ${heldActions.length ? heldActions.map(actionRow).join("") : '<div class="decision-empty">등록된 보유종목이 없습니다.</div>'}
+        <div class="decision-section-title"><span>현재 확인된 신규 판단</span><small>최신성 확인된 매수 후보 · 나눠서 진입 · 대기</small></div>
+        ${newActions.length ? newActions.slice(0,5).map(actionRow).join("") : '<div class="decision-empty">현재 최신성이 확인된 신규 판단이 없습니다.</div>'}
+        ${recordedNewActions.length ? `<details class="decision-evidence"><summary>마지막 기록된 신규 기회 ${recordedNewActions.length}개 (과거 또는 최신성 확인 불가)</summary><div class="decision-evidence-body">${recordedNewActions.slice(0,10).map(actionRow).join("")}</div></details>` : ""}
       </div>
       <details class="decision-details">
         <summary>보유 현황 (참고정보)</summary>
@@ -880,11 +1067,11 @@ async function loadDashboard() {
           <div class="decision-note">CU 바스켓은 설정·환매용 납부자산 구성자료로, ETF가 실제 보유한 전체 자산과 같다고 볼 수 없습니다. 실제 보유내역으로 검증되지 않은 자료는 기업 재무 가중분석에 사용하지 않습니다.</div>
         </div>
       </details>
-      ${pendingActions.length ? `<details class="decision-details"><summary>자료가 부족해 판단을 보류한 종목 ${pendingActions.length}개</summary><div class="decision-details-body">${pendingActions.slice(0,10).map(actionRow).join("")}</div></details>` : ""}
+      ${pendingActions.length ? `<details class="decision-details"><summary>자료가 부족해 판단을 보류한 기록 ${pendingActions.length}개</summary><div class="decision-details-body">${pendingActions.slice(0,10).map(actionRow).join("")}</div></details>` : ""}
       <div class="decision-disclaimer">${investmentActions.disclaimer || ""}</div>
     </section>`;
   } else {
-    html += `<section id="todayDecision" class="decision-dashboard"><div class="decision-heading"><div><div class="eyebrow">TODAY'S INVESTMENT PLAN</div><h2>오늘의 투자 판단</h2><p>투자 행동 분석 결과를 기다리고 있습니다.</p></div></div><div class="decision-empty">투자 의견 데이터가 아직 생성되지 않았습니다. 데이터 갱신 후 다시 확인하세요.</div></section>`;
+    html += `<section id="todayDecision" class="decision-dashboard"><div class="decision-heading"><div><div class="eyebrow">ETF JUDGEMENT</div><h2>오늘의 투자 판단</h2><p>투자 행동 분석 결과를 기다리고 있습니다.</p></div></div><div class="decision-empty">투자 의견 데이터가 아직 생성되지 않았습니다. 데이터 갱신 후 다시 확인하세요.</div></section>`;
   }
 
   html += `<section class="card" id="companySignalsSection">
@@ -928,15 +1115,19 @@ async function loadDashboard() {
     const itemsHtml = rows.map(it => {
       const judgement = actionByTicker.get(String(it.ticker));
       const judgementLabel = judgement?.holding_action_label || (judgement?.holding_action || "판정 자료 미확보");
+      const freshness = judgement ? (window.__getDecisionFreshnessForUi?.(judgement, pipelineStatus, investmentActions?.timestamp) || {isCurrent:false}) : {isCurrent:false};
+      const freshnessLabel = freshness.isCurrent ? "최신 판단" : "최신 판단 보류";
+      const savedLabel = judgement?.holding_action_label || judgement?.holding_action || "판정 자료 없음";
       return `
       <div class="item-row stock-open-row holding-row" data-ticker="${it.ticker}" data-name="${it.name}" role="button" tabindex="0" aria-label="${it.name} 상세보기" style="cursor:pointer">
         <div>
           <div class="item-name">${it.name} <span style="color:var(--blue);font-size:10px">상세보기 ›</span></div>
           <div class="item-reason">${it.ticker} · ${it.quantityValue !== null ? it.quantityValue + "주" : "수량 자료 없음"} · 평단 ${it.avgPriceValue !== null ? fmtNum(it.avgPriceValue) + "원" : "자료 없음"}</div>
           <div class="item-reason">매수금액 ${it.cost !== null ? fmtNum(it.cost) + "원" : "자료 없음"}</div>
-          <div class="item-reason">자비스 판정: <strong>${judgementLabel}</strong></div>
+          <div class="item-reason">자비스 판정: <strong>${freshnessLabel}: ${freshness.isCurrent ? judgementLabel : "마지막으로 저장된 판단 · " + savedLabel}</strong></div>
+          <div class="item-reason">판단 기준일: ${judgement?.judgment_target_date || "기준일 확인 불가"} ? 종목 마지막 관측일: ${judgement?.observation_date || "기준일 확인 불가"}</div>
           <div class="item-reason">판정 근거: ${escapeHtml(judgement?.holding_reason || judgement?.reason || "판정 사유 자료 미확보")}</div>
-          <div class="item-reason">${it.currentPrice !== null ? `현재가 ${fmtNum(it.currentPrice)}원${it.hasLive ? " (실시간)" : " (최근 저장값)"}` : "현재가 조회 대기 · 보유정보는 정상 등록됨"}</div>
+          <div class="item-reason">${it.currentPrice !== null ? `${it.hasLive ? "실시간 시세" : "최근 저장 가격 기준"} ${fmtNum(it.currentPrice)}?` : "최근 저장 가격 기준 확인 불가 · 보유정보는 정상 등록됨"}</div>
         </div>
         <div style="text-align:right">
           <div class="item-reason">평가금액</div>
@@ -950,9 +1141,9 @@ async function loadDashboard() {
     `;
     }).join("");
     html += `<div class="card" id="portfolioSection">
-      <p class="card-title">보유종목 (${rows.length}개) <span>${liveData ? liveBadge(liveData.fetched_at) : "🕐 현재가 확인 중"}</span></p>
+      <p class="card-title">보유종목 (${rows.length}개) <span>${liveData ? liveBadge(liveData.fetched_at) : "🕐 저장 가격 기준 중"}</span></p>
       <button class="manage-add-btn" id="dashboardAddHoldingBtn" type="button" style="width:100%;margin:0 0 8px">＋ 보유종목 추가</button>
-      ${pricedRows.length ? `<div class="risk-score"><span class="num ${totalPct !== null ? pnlClass(totalPct) : ""}">${totalPct !== null ? pnlSign(totalPct) : "-"}</span><span style="color:var(--text-sub);font-size:13px">${totalPct !== null ? (totalPnl>=0?"+":"")+fmtNum(Math.round(totalPnl))+"원" : "손익 계산 미확정"}</span></div><div style="font-size:12px;color:var(--text-sub);margin-top:2px">현재가 확인 ${pricedRows.length}/${rows.length}개 · 손익 계산 가능 ${pnlRows.length}/${rows.length}개 · 평가금액 ${fmtNum(totalEval)}원</div>` : ""}
+      ${pricedRows.length ? `<div class="risk-score"><span class="num ${totalPct !== null ? pnlClass(totalPct) : ""}">${totalPct !== null ? pnlSign(totalPct) : "-"}</span><span style="color:var(--text-sub);font-size:13px">${totalPct !== null ? (totalPnl>=0?"+":"")+fmtNum(Math.round(totalPnl))+"원" : "손익 계산 미확정"}</span></div><div style="font-size:12px;color:var(--text-sub);margin-top:2px">저장 가격 기준 ${pricedRows.length}/${rows.length}개 · 손익 계산 가능 ${pnlRows.length}/${rows.length}개 · 평가금액 ${fmtNum(totalEval)}원</div>` : ""}
       ${itemsHtml}
     </div>`;
   } else {
@@ -1266,7 +1457,8 @@ async function loadDashboard() {
     ranking: rankingConfig || {},
     alerts: Array.isArray(alerts?.alerts) ? alerts.alerts : [],
     actions: Array.isArray(investmentActions?.actions) ? investmentActions.actions : [],
-    investmentActionsTimestamp: investmentActions?.timestamp || null
+    investmentActionsTimestamp: investmentActions?.timestamp || null,
+    pipelineStatus: pipelineStatus || null
   };
 
   const toggleBtn = document.getElementById("toggleAllBtn");
@@ -1346,7 +1538,7 @@ function openStockDetail(ticker, name) {
   const records = [...(discovery.top5 || []), ...(discovery.all_results || [])];
   const analysis = records.find((item) => String(item.ticker) === String(ticker));
   const holding = (index.holdings || []).find((item) => String(item.ticker) === String(ticker));
-  const alert = (index.alerts || []).find((item) => String(item.ticker) === String(ticker));
+  const tickerAlerts = (index.alerts || []).filter((item) => String(item.ticker) === String(ticker));
   const actionRecord = (index.actions || []).find((item) => String(item.ticker) === String(ticker));
   const overlay = document.getElementById("stockDetailOverlay");
   const content = document.getElementById("stockDetailContent");
@@ -1356,6 +1548,7 @@ function openStockDetail(ticker, name) {
   document.getElementById("stockDetailTicker").textContent = ticker;
   content.replaceChildren();
 
+  let lineTarget = content;
   const addLine = (label, value) => {
     if (value === undefined || value === null || value === "") return;
     const row = document.createElement("div");
@@ -1367,7 +1560,7 @@ function openStockDetail(ticker, name) {
     right.className = "component-value";
     right.textContent = String(value);
     row.append(left, right);
-    content.appendChild(row);
+    lineTarget.appendChild(row);
   };
   addLine("종목코드", ticker);
   if (actionRecord) {
@@ -1378,11 +1571,37 @@ function openStockDetail(ticker, name) {
     const selectedReason = heldDecision
       ? (actionRecord.holding_reason || (actionRecord.holding ? actionRecord.reason : "보유 ETF 판정 자료가 아직 연결되지 않았습니다."))
       : actionRecord.reason;
-    addLine(heldDecision ? "보유 ETF 판정" : "신규 진입 판정", actionRecord.holding_action_label && heldDecision
+    const freshnessView = window.__getDecisionFreshnessForUi?.(actionRecord, index.pipelineStatus, index.investmentActionsTimestamp) || { isCurrent: false };
+    addLine("현재 판정 상태", freshnessView.isCurrent ? "최신 판정" : "최신 판단 보류");
+    addLine("마지막으로 저장된 판단", actionRecord.holding_action_label && heldDecision
       ? actionRecord.holding_action_label : (selectedAction || "판정 자료 없음"));
+    addLine("종목 마지막 관측일", actionRecord.observation_date || "기준일 확인 불가");
+    addLine("판단 기준일", actionRecord.judgment_target_date || "기준일 확인 불가");
+    if (!freshnessView.isCurrent) addLine("다시 확인할 데이터", "판단 대상 거래일의 종가·거래량·자금흐름");
+    addLine("판정 근거", selectedReason || "판정 근거 미제공");
+    const keyEvidence = document.createElement("div");
+    keyEvidence.className = "stock-detail-key-evidence";
+    const keyEvidenceTitle = document.createElement("p");
+    keyEvidenceTitle.className = "card-title";
+    keyEvidenceTitle.textContent = "이유를 뒷받침하는 실제 수치";
+    content.appendChild(keyEvidence);
+    keyEvidence.appendChild(keyEvidenceTitle);
+    lineTarget = keyEvidence;
+    addLine("관측일", actionRecord.observation_date || "기준일 확인 불가");
+    addLine("종가 기준일", actionRecord.close_as_of || "기준일 확인 불가");
     addLine("ETF 기회점수", actionRecord.score == null ? "산출 불가" : `${actionRecord.score}점`);
     addLine("ETF 데이터 충족률", actionRecord.coverage_pct == null ? "자료 미확보" : `${actionRecord.coverage_pct}%`);
-    addLine("판정 근거", selectedReason || "판정 근거 미제공");
+    addLine("최근 20일 추정 순설정", actionRecord.fund_flow_net_eok == null ? "자료 미확보" : `${fmtNum(actionRecord.fund_flow_net_eok)}억원`);
+    addLine("NAV 괴리율", actionRecord.nav_price_status !== "verified" || actionRecord.premium_discount_pct == null ? "검증되지 않음" : `${actionRecord.premium_discount_pct}% · 기준일 ${actionRecord.nav_as_of || "확인 불가"}`);
+    const evidence = document.createElement("details");
+    evidence.className = "stock-detail-evidence";
+    const summary = document.createElement("summary");
+    summary.textContent = "수치와 세부 근거 보기";
+    const evidenceBody = document.createElement("div");
+    evidenceBody.className = "stock-detail-evidence-body";
+    evidence.append(summary, evidenceBody);
+    content.appendChild(evidence);
+    lineTarget = evidenceBody;
     if (heldDecision && actionRecord.opportunity_action) {
       addLine("신규 진입 관점", actionRecord.opportunity_action);
       addLine("신규 진입 근거", actionRecord.opportunity_reason);
@@ -1415,7 +1634,7 @@ function openStockDetail(ticker, name) {
     addLine("60일 추세", components.trend_60d_pct == null ? null : `${components.trend_60d_pct}%`);
     addLine("52주 고점 대비 위치", components.band_position_pct == null ? null : `${components.band_position_pct}%`);
     addLine("ETF 설정·환매 추정", components.fund_flow_net_eok == null && components.supply_net_eok == null ? "자료 미확보" : `${fmtNum(Number(components.fund_flow_net_eok ?? components.supply_net_eok))}억원`);
-    addLine("NAV 괴리율", components.premium_discount_pct == null ? "자료 미확보" : `${components.premium_discount_pct}%`);
+    addLine("NAV 괴리율", components.premium_discount_status !== "normal" || components.premium_discount_pct == null ? "자료 미확보" : `${components.premium_discount_pct}%`);
     addLine("NAV", components.nav == null ? "자료 미확보" : `${fmtNum(Number(components.nav))}원`);
     addLine("ETF 자체 기관 순매수", components.etf_institution_net_buy == null ? "자료 미확보" : `${fmtNum(Number(components.etf_institution_net_buy))}원`);
     addLine("ETF 자체 외국인 순매수", components.etf_foreign_net_buy == null ? "자료 미확보" : `${fmtNum(Number(components.etf_foreign_net_buy))}원`);
@@ -1426,7 +1645,7 @@ function openStockDetail(ticker, name) {
     addLine("구성 종목 보조자료", constituent.status || "보조자료 미확보");
     addLine("구성 종목 자료 기준일", constituent.as_of || "기준일 미제공");
   }
-  if (alert) addLine("최근 경보", alert.message || alert.level);
+  if (tickerAlerts.length) addLine("최근 경보", tickerAlerts.map(item => item.message || item.level).filter(Boolean).join(" · "));
   const analysisAsOf = index.discovery?.timestamp || null;
   const rankingAsOf = index.ranking?.data_as_of || index.top30DataAsOf || null;
   addLine("발굴·분석 자료 기준시각", analysisAsOf ? new Date(analysisAsOf).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }) : "자료 기준시각 미제공");
@@ -1499,11 +1718,11 @@ function organizeDashboardScreens() {
   if (!main) return;
   const selectedTab = document.querySelector("#bottomNav button.active[data-tab]")?.dataset.tab || "holdings";
   const definitions = [
-    ["holdings", "보유현황", "직접 관리하는 ETF 보유상태와 종목별 최신 판정"],
+    ["holdings", "홈", "판단 기준일과 보유 ETF 점검을 먼저 확인하세요"],
     ["decisions", "판단", "보유 여부와 관계없이 ETF별 다섯 가지 행동판정과 근거"],
     ["discovery", "발굴", "새로운 ETF 기회와 시장 환경을 함께 검토"],
     ["watch", "감시", "보유·관심 ETF의 위기 신호와 확인이 필요한 변화"],
-    ["data", "데이터", "수집 기준일·자료 상태·최신성·누락 및 오류 확인"],
+    ["data", "데이터 상태 상세", "원천 조회·비교 \?능 여부·수집 \?류를 \?인"],
   ];
   const screens = new Map();
   definitions.forEach(([key, label, description]) => {
@@ -1525,11 +1744,11 @@ function organizeDashboardScreens() {
     const id = node.id || "";
     const content = node.textContent || "";
     let key = "data";
-    if (id === "portfolioSection") key = "holdings";
-    else if (["todayDecision", "companySignalsSection"].includes(id)) key = "decisions";
+    if (["portfolioSection", "todayDecision", "dataStatus"].includes(id)) key = "holdings";
+    else if (["companySignalsSection"].includes(id)) key = "decisions";
     else if (["discoverySection", "marketIndicesSection", "marketRiskSection"].includes(id)) key = "discovery";
     else if (["watchlistSection", "riskSection", "rebalanceSection"].includes(id)) key = "watch";
-    else if (["dataStatus", "discoveryDataStatus", "krxEtfListScope"].includes(id) || content.includes("자동 수집 파이프라인") || content.includes("KRX CU 바스켓 구성수량 추적")) key = "data";
+    else if (["discoveryDataStatus", "krxEtfListScope", "cuDataDetails", "refreshRequestPanel", "krxMarketHealthDetails", "pipelineStatusSummary"].includes(id) || content.includes("자동 수집 파이프라인") || content.includes("KRX CU 바스켓 구성수량 추적")) key = "data";
     screens.get(key).appendChild(node);
   });
   main.replaceChildren(...definitions.map(([key]) => screens.get(key)));
