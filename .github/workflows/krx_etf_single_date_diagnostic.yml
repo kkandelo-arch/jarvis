@@ -1,0 +1,466 @@
+name: KRX ETF single-date read-only diagnostic
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install project dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run mock checks and one KRX request
+        env:
+          KRX_OPEN_API_KEY: ${{ secrets.KRX_OPEN_API_KEY }}
+          EXPECTED_KEY_LENGTH: ${{ vars.KRX_OPEN_API_KEY_LENGTH }}
+        run: |
+          python - <<'PY'
+          import errno
+          import io
+          import socket
+          import ssl
+          import unittest
+          from unittest import mock
+
+          import requests
+          import urllib3
+
+          from krx_openapi import fetch_etf_daily_trade
+
+          REQUESTED_DATE = "20261130"
+
+
+          def normalize_date(value):
+              value = str(value or "").strip().replace("-", "")
+              return value if len(value) == 8 and value.isdigit() else None
+
+
+          def new_state():
+              return {
+                  "request_count": 0,
+                  "http_status": None,
+                  "rows": None,
+                  "dates": None,
+                  "failure_stage": None,
+                  "body_bytes_received": False,
+              }
+
+
+          def exception_chain(error):
+              pending = [error]
+              seen = set()
+
+              while pending:
+                  current = pending.pop()
+                  if id(current) in seen:
+                      continue
+                  seen.add(id(current))
+                  yield current
+
+                  for attr in ("__cause__", "__context__", "reason"):
+                      nested = getattr(current, attr, None)
+                      if isinstance(nested, BaseException):
+                          pending.append(nested)
+
+                  for nested in getattr(current, "args", ()):
+                      if isinstance(nested, BaseException):
+                          pending.append(nested)
+
+
+          def has_read_timeout(error):
+              return any(
+                  isinstance(
+                      item,
+                      (
+                          requests.exceptions.ReadTimeout,
+                          urllib3.exceptions.ReadTimeoutError,
+                      ),
+                  )
+                  for item in exception_chain(error)
+              )
+
+
+          def connection_failure_stage(error):
+              chain = list(exception_chain(error))
+
+              if any(
+                  isinstance(item, (ssl.SSLError, requests.exceptions.SSLError))
+                  for item in chain
+              ):
+                  return "TLS"
+
+              if any(isinstance(item, socket.gaierror) for item in chain):
+                  return "DNS"
+
+              tcp_errors = {
+                  errno.ECONNREFUSED,
+                  errno.ECONNRESET,
+                  errno.ENETUNREACH,
+                  errno.EHOSTUNREACH,
+              }
+              if any(
+                  isinstance(item, OSError)
+                  and getattr(item, "errno", None) in tcp_errors
+                  for item in chain
+              ):
+                  return "TCP"
+
+              return "연결 단계 미확인"
+
+
+          def capture_response(response, state):
+              state["http_status"] = response.status_code
+
+              raw = getattr(response, "raw", None)
+              if raw is not None and hasattr(raw, "stream"):
+                  original_stream = raw.stream
+
+                  def observed_stream(*args, **kwargs):
+                      for chunk in original_stream(*args, **kwargs):
+                          if chunk:
+                              state["body_bytes_received"] = True
+                          yield chunk
+
+                  raw.stream = observed_stream
+
+              original_json = response.json
+
+              def observed_json(*args, **kwargs):
+                  payload = original_json(*args, **kwargs)
+                  records = (
+                      payload.get("OutBlock_1")
+                      if isinstance(payload, dict)
+                      else None
+                  )
+                  if isinstance(records, list):
+                      state["rows"] = len(records)
+                      state["dates"] = [
+                          row.get("BAS_DD") if isinstance(row, dict) else None
+                          for row in records
+                      ]
+                  return payload
+
+              response.json = observed_json
+              return response
+
+
+          class SecondRequestBlocked(Exception):
+              pass
+
+
+          class OneRequestSession(requests.Session):
+              def __init__(self, state):
+                  super().__init__()
+                  self.state = state
+                  adapter = requests.adapters.HTTPAdapter(max_retries=0)
+                  self.mount("http://", adapter)
+                  self.mount("https://", adapter)
+
+              def get(self, *args, **kwargs):
+                  if self.state["request_count"] >= 1:
+                      raise SecondRequestBlocked()
+
+                  self.state["request_count"] += 1
+                  self.state["failure_stage"] = "연결 단계 미확인"
+                  kwargs["allow_redirects"] = False
+                  kwargs["stream"] = True
+
+                  try:
+                      response = super().get(*args, **kwargs)
+                  except requests.exceptions.SSLError as error:
+                      self.state["failure_stage"] = connection_failure_stage(error)
+                      raise
+                  except requests.exceptions.ConnectionError as error:
+                      self.state["failure_stage"] = connection_failure_stage(error)
+                      raise
+
+                  return capture_response(response, self.state)
+
+
+          class FakeResponse:
+              def __init__(self, status, payload=None, error=None):
+                  self.status_code = status
+                  self.payload = payload
+                  self.error = error
+                  self.raw = None
+
+              def raise_for_status(self):
+                  if self.status_code >= 400:
+                      raise requests.HTTPError(response=self)
+
+              def json(self):
+                  if self.error is not None:
+                      raise self.error
+                  return self.payload
+
+
+          class FakeSession:
+              def __init__(self, state, status, payload=None, error=None):
+                  self.state = state
+                  self.status = status
+                  self.payload = payload
+                  self.error = error
+
+              def get(self, *args, **kwargs):
+                  self.state["request_count"] += 1
+                  response = FakeResponse(
+                      self.status,
+                      self.payload,
+                      self.error,
+                  )
+                  return capture_response(response, self.state)
+
+              def close(self):
+                  pass
+
+
+          def run_once(key, expected_length, session_factory=OneRequestSession):
+              state = new_state()
+
+              if (
+                  not key
+                  or not expected_length
+                  or not str(expected_length).isdigit()
+                  or int(expected_length) < 1
+                  or len(key) != int(expected_length)
+              ):
+                  return {
+                      "ok": False,
+                      "stage": "credential_preflight",
+                      "state": state,
+                  }
+
+              session = session_factory(state)
+              try:
+                  fetch_etf_daily_trade(
+                      REQUESTED_DATE,
+                      api_key=key,
+                      session=session,
+                      timeout=(10, 45),
+                  )
+
+                  if state["http_status"] != 200:
+                      return {
+                          "ok": False,
+                          "stage": "http_response",
+                          "state": state,
+                      }
+
+                  if not state["rows"]:
+                      return {
+                          "ok": False,
+                          "stage": "empty_response",
+                          "state": state,
+                      }
+
+                  dates = state["dates"] or []
+                  if len(dates) != state["rows"] or any(
+                      normalize_date(value) != REQUESTED_DATE
+                      for value in dates
+                  ):
+                      return {
+                          "ok": False,
+                          "stage": "basis_date_validation",
+                          "state": state,
+                      }
+
+                  return {"ok": True, "stage": "complete", "state": state}
+
+              except Exception as error:
+                  if has_read_timeout(error):
+                      stage = (
+                          "response_body_read_timeout"
+                          if state["http_status"] is not None
+                          else "response_wait_timeout"
+                      )
+                  elif (
+                      state["http_status"] is not None
+                      and state["http_status"] != 200
+                  ):
+                      stage = "http_response"
+                  elif isinstance(error, requests.exceptions.ConnectionError):
+                      stage = connection_failure_stage(error)
+                  elif state["http_status"] == 200:
+                      stage = "response_body_or_parse"
+                  else:
+                      stage = (
+                          state["failure_stage"]
+                          or "연결 단계 미확인"
+                      )
+
+                  return {"ok": False, "stage": stage, "state": state}
+
+              finally:
+                  session.close()
+
+
+          def output_lines(result):
+              state = result["state"]
+              lines = [
+                  "RESULT=" + ("SUCCESS" if result["ok"] else "FAILED"),
+                  "REQUEST_COUNT=" + str(state["request_count"]),
+                  "HTTP_STATUS=" + (
+                      str(state["http_status"])
+                      if state["http_status"] is not None
+                      else "none"
+                  ),
+              ]
+
+              if result["ok"]:
+                  lines.extend([
+                      "ROW_COUNT=" + str(state["rows"]),
+                      "REQUEST_DATE_MATCH=true",
+                  ])
+              else:
+                  lines.append("FAILURE_STAGE=" + result["stage"])
+
+              return lines
+
+
+          class DiagnosticMockTests(unittest.TestCase):
+              def test_missing_key_and_length_mismatch_make_zero_requests(self):
+                  for key, length in (("", "5"), ("dummy", "6")):
+                      result = run_once(key, length)
+                      self.assertEqual(result["stage"], "credential_preflight")
+                      self.assertEqual(result["state"]["request_count"], 0)
+                      self.assertIn("REQUEST_COUNT=0", output_lines(result))
+
+              def test_second_get_is_blocked_before_transport(self):
+                  state = new_state()
+                  session = OneRequestSession(state)
+                  transport_calls = []
+
+                  def fake_transport(self, *args, **kwargs):
+                      transport_calls.append(1)
+                      return FakeResponse(200, {})
+
+                  with mock.patch.object(
+                      requests.Session,
+                      "get",
+                      fake_transport,
+                  ):
+                      session.get("https://mock.invalid")
+                      with self.assertRaises(SecondRequestBlocked):
+                          session.get("https://mock.invalid")
+
+                  self.assertEqual(len(transport_calls), 1)
+                  self.assertEqual(state["request_count"], 1)
+                  session.close()
+
+              def test_401_status_is_kept_in_failure_output(self):
+                  factory = lambda state: FakeSession(state, 401, {})
+                  result = run_once("dummy", "5", factory)
+                  self.assertEqual(result["stage"], "http_response")
+                  self.assertIn("HTTP_STATUS=401", output_lines(result))
+
+              def test_http_200_empty_response_fails(self):
+                  factory = lambda state: FakeSession(
+                      state,
+                      200,
+                      {"OutBlock_1": []},
+                  )
+                  result = run_once("dummy", "5", factory)
+                  self.assertEqual(result["stage"], "empty_response")
+
+              def test_http_200_basis_date_mismatch_fails(self):
+                  payload = {
+                      "OutBlock_1": [{
+                          "BAS_DD": "20261129",
+                          "ISU_CD": "000001",
+                          "ISU_NM": "mock",
+                      }]
+                  }
+                  factory = lambda state: FakeSession(state, 200, payload)
+                  result = run_once("dummy", "5", factory)
+                  self.assertEqual(result["state"]["http_status"], 200)
+                  self.assertEqual(
+                      result["stage"],
+                      "basis_date_validation",
+                  )
+
+              def test_http_200_matching_nonempty_response_succeeds(self):
+                  payload = {
+                      "OutBlock_1": [{
+                          "BAS_DD": "20261130",
+                          "ISU_CD": "000001",
+                          "ISU_NM": "mock",
+                      }]
+                  }
+                  factory = lambda state: FakeSession(state, 200, payload)
+                  result = run_once("dummy", "5", factory)
+                  self.assertTrue(result["ok"])
+                  self.assertIn(
+                      "REQUEST_DATE_MATCH=true",
+                      output_lines(result),
+                  )
+
+              def test_unclassified_connection_is_not_reported_as_dns(self):
+                  self.assertEqual(
+                      connection_failure_stage(
+                          requests.ConnectionError()
+                      ),
+                      "연결 단계 미확인",
+                  )
+
+              def test_wrapped_body_read_timeout_keeps_http_status(self):
+                  timeout = urllib3.exceptions.ReadTimeoutError(
+                      None,
+                      "/svc/apis/etp/etf_bydd_trd",
+                      "Read timed out",
+                  )
+                  error = requests.ConnectionError(timeout)
+                  factory = lambda state: FakeSession(
+                      state,
+                      200,
+                      error=error,
+                  )
+
+                  result = run_once("dummy", "5", factory)
+
+                  self.assertEqual(result["state"]["http_status"], 200)
+                  self.assertEqual(
+                      result["stage"],
+                      "response_body_read_timeout",
+                  )
+                  self.assertIn("HTTP_STATUS=200", output_lines(result))
+
+
+          suite = unittest.defaultTestLoader.loadTestsFromTestCase(
+              DiagnosticMockTests
+          )
+          test_result = unittest.TextTestRunner(
+              stream=io.StringIO(),
+              verbosity=0,
+          ).run(suite)
+
+          if not test_result.wasSuccessful():
+              print("MOCK_TESTS=FAILED")
+              raise SystemExit(1)
+
+          print("MOCK_TESTS=8_PASSED")
+
+          import os
+
+          result = run_once(
+              os.environ.get("KRX_OPEN_API_KEY", ""),
+              os.environ.get("EXPECTED_KEY_LENGTH", ""),
+          )
+
+          for line in output_lines(result):
+              print(line)
+
+          if not result["ok"]:
+              raise SystemExit(1)
+          PY
