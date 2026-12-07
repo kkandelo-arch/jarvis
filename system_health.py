@@ -24,6 +24,7 @@ CHECKS = [
     {"file": "data/dart_smart_scores.json", "max_age_hours": 36},
 ]
 RECOVERY_WORKFLOW = "daily_data_pipeline.yml"
+KRX_REFRESH_STEP = "KRX ETF 일별매매자료 기준일 갱신"
 
 KST = timezone(timedelta(hours=9))
 MARKET_CLOSE_HOUR_KST = 16
@@ -142,6 +143,116 @@ def evaluate_freshness(file_ts_utc, expected_trading_day, previous_trading_day, 
     return "오래됨"
 
 
+def _first_source_date(discovery, master):
+    """Use market/source dates only; never infer a source date from a timestamp."""
+    candidates = (
+        (discovery, "source_as_of"),
+        (discovery, "market_data_as_of"),
+        (discovery, "date_used"),
+        (master, "date_used"),
+    )
+    for payload, field in candidates:
+        value = payload.get(field)
+        parsed = parse_market_date(value)
+        if parsed is not None:
+            return parsed.isoformat(), field
+    return None, None
+
+
+def _count_value(value):
+    if value in (None, "") or isinstance(value, bool):
+        return None
+    try:
+        result = int(value)
+    except (TypeError, ValueError):
+        return None
+    return result if result >= 0 else None
+
+
+def _latest_krx_attempt(pipeline):
+    """Describe the most recent KRX daily-feed step independently of saved success."""
+    current_step = pipeline.get("current_step")
+    completed_steps = pipeline.get("completed_steps") or []
+    pipeline_status = pipeline.get("status")
+    if current_step == KRX_REFRESH_STEP and pipeline_status == "failed":
+        return {
+            "status": "failed",
+            "at": pipeline.get("failed_at"),
+            "step": current_step,
+            "error": pipeline.get("error"),
+        }
+    if current_step == KRX_REFRESH_STEP and pipeline_status in ("running", "in_progress"):
+        return {"status": "in_progress", "at": None, "step": current_step, "error": None}
+    if KRX_REFRESH_STEP in completed_steps:
+        return {"status": "success", "at": None, "step": KRX_REFRESH_STEP, "error": None}
+    return {"status": "확인 불가", "at": None, "step": current_step, "error": None}
+
+
+def build_krx_market_checks(discovery, master, pipeline, expected_trading_day,
+                            previous_trading_day, now=None):
+    """Build separate price/NAV checks while retaining source success and latest attempt."""
+    discovery = discovery if isinstance(discovery, dict) else {}
+    master = master if isinstance(master, dict) else {}
+    pipeline = pipeline if isinstance(pipeline, dict) else {}
+    source_as_of, source_date_field = _first_source_date(discovery, master)
+    fetched_at_value = discovery.get("fetched_at")
+    freshness = build_freshness_metadata(
+        {"source_as_of": source_as_of, "fetched_at": fetched_at_value},
+        now=now or datetime.now(timezone.utc),
+    )
+    source_date_status = discovery.get("market_data_source_date_status")
+    if source_date_status not in (None, "", "normal"):
+        market_date_status = "확인 불가"
+    else:
+        market_date_status = evaluate_market_freshness(source_as_of, expected_trading_day)
+    fetched_at = freshness.get("fetched_at")
+    fetched_dt = datetime.fromisoformat(fetched_at) if fetched_at else None
+    latest_attempt = _latest_krx_attempt(pipeline)
+
+    definitions = (
+        ("KRX 가격(종가)", "market_data_valid_close_ticker_count", "market_data_close_status"),
+        ("KRX NAV", "market_data_valid_nav_ticker_count", "market_data_nav_status"),
+    )
+    checks = []
+    for label, count_field, status_field in definitions:
+        valid_count = _count_value(discovery.get(count_field))
+        quality_status = discovery.get(status_field)
+        if quality_status in (None, ""):
+            quality_status = "확인 불가"
+        if quality_status == "normal":
+            status = market_date_status if fetched_at else "확인 불가"
+        else:
+            status = quality_status
+
+        checks.append({
+            "file": "data/etf_discovery.json",
+            "data_type": label,
+            "last_updated_utc": fetched_dt.isoformat() if fetched_dt else None,
+            "last_updated_kst": fetched_dt.astimezone(KST).isoformat() if fetched_dt else None,
+            "data_as_of": source_as_of,
+            **freshness,
+            "date_field": source_date_field,
+            "expected_trading_day": expected_trading_day.isoformat(),
+            "previous_trading_day": previous_trading_day.isoformat(),
+            "valid_ticker_count": valid_count,
+            "total_ticker_count": _count_value(discovery.get("market_data_total_ticker_count")),
+            "quality_status": quality_status,
+            "market_data_source_date_status": source_date_status or "확인 불가",
+            "latest_attempt": dict(latest_attempt),
+            "status": status,
+        })
+    return checks
+
+
+def _read_optional_json(path):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
 def main():
     now_kst = datetime.now(KST)
     expected_trading_day = get_latest_trading_day()
@@ -151,6 +262,7 @@ def main():
 
     results = []
     any_stale = False
+    loaded_payloads = {}
 
     for check in CHECKS:
         path = check["file"]
@@ -160,6 +272,7 @@ def main():
         try:
             with open(path, "r", encoding="utf-8") as f:
                 data = json.load(f)
+            loaded_payloads[path] = data
             ts = get_timestamp(data)
             freshness = build_freshness_metadata(data, now=datetime.now(timezone.utc), max_age_hours=check.get("max_age_hours"))
             if check.get("date_field"):
@@ -194,6 +307,18 @@ def main():
         if FORCE_ALL or status in ("오래됨", "파일없음") or status.startswith("확인불가"):
             any_stale = True
         results.append(result)
+
+    krx_checks = build_krx_market_checks(
+        loaded_payloads.get("data/etf_discovery.json", {}),
+        loaded_payloads.get("data/etf_master_list.json", {}),
+        _read_optional_json("data/daily_data_pipeline.json"),
+        expected_trading_day,
+        previous_trading_day,
+        now=datetime.now(timezone.utc),
+    )
+    results.extend(krx_checks)
+    if any(item["status"] == "오래됨" or item["status"].startswith("확인 불가") for item in krx_checks):
+        any_stale = True
 
     if any_stale or FORCE_ALL:
         triggered = False if CHECK_ONLY else trigger_workflow(RECOVERY_WORKFLOW)
