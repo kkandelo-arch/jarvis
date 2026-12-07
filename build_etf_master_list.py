@@ -5,6 +5,7 @@ Brand classification is derived from the KRX name; no issuer-specific ticker lis
 """
 import json
 import os
+import re
 from datetime import datetime, timedelta, timezone
 
 import requests
@@ -17,6 +18,38 @@ LOOKBACK_CALENDAR_DAYS = 7
 CONNECT_TIMEOUT_SECONDS = 10
 READ_TIMEOUT_SECONDS = 45
 MAX_CONSECUTIVE_READ_TIMEOUTS = 2
+
+
+def _normalize_krx_date(value):
+    """Return a KRX row date as YYYYMMDD, or None when it cannot be read."""
+    raw = str(value).strip()
+    if re.fullmatch(r"\d{8}", raw):
+        try:
+            return datetime.strptime(raw, "%Y%m%d").strftime("%Y%m%d")
+        except ValueError:
+            return None
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw):
+        try:
+            return datetime.strptime(raw, "%Y-%m-%d").strftime("%Y%m%d")
+        except ValueError:
+            return None
+    return None
+
+
+def _verified_response_date(candidate, frame):
+    """Require every returned KRX record to identify exactly the requested date."""
+    if "기준일" not in frame.columns:
+        raise ValueError(f"KRX response for {candidate} is missing 기준일.")
+    dates = [_normalize_krx_date(value) for value in frame["기준일"].tolist()]
+    if not dates or any(value is None for value in dates):
+        raise ValueError(f"KRX response for {candidate} has a missing or unreadable 기준일.")
+    unique_dates = set(dates)
+    if len(unique_dates) != 1:
+        raise ValueError(f"KRX response for {candidate} mixes 기준일 values: {sorted(unique_dates)}.")
+    response_date = next(iter(unique_dates))
+    if response_date != candidate:
+        raise ValueError(f"KRX response date mismatch: requested {candidate}, received {response_date}.")
+    return response_date
 
 
 def find_recent_trading_date(api_fetcher=None, session=None, now=None):
@@ -56,18 +89,25 @@ def find_recent_trading_date(api_fetcher=None, session=None, now=None):
 
         consecutive_timeouts = 0
         if frame is not None and not frame.empty:
+            # A non-empty response for another date is not evidence that the
+            # requested date was a holiday. Stop rather than looking farther back.
+            verified_date = _verified_response_date(candidate, frame)
             print(f"[정보] {candidate} 기준 KRX ETF 일별매매정보 응답 {len(frame)}개 확인")
-            return candidate, frame
+            return verified_date, frame
 
     return None, None
 
 
-def build_etf_master_payload(date_used, etfs):
+def build_etf_master_payload(date_used, etfs, response_source_date=None):
     """Build an explicitly scoped daily-trading snapshot, never a full listing master."""
+    if not date_used or response_source_date != date_used:
+        raise ValueError("Cannot save KRX ETF snapshot without a matching verified response date.")
     brand_counts = summarize_brands(etfs)
     return {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "date_used": date_used,
+        "response_source_date": response_source_date,
+        "date_verification_status": "verified",
         "count": len(etfs),
         "count_semantics": "KRX ETF daily-trading response rows for date_used; not the full listed ETF population",
         "coverage_scope": "daily_trading_records_only",
@@ -95,7 +135,7 @@ def main():
     if not etfs:
         raise SystemExit("[중단] KRX Open API 응답에서 ETF 종목을 확인하지 못했습니다.")
 
-    result = build_etf_master_payload(date_used, etfs)
+    result = build_etf_master_payload(date_used, etfs, response_source_date=date_used)
     brand_counts = result["brand_counts"]
 
     os.makedirs("data", exist_ok=True)

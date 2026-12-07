@@ -206,8 +206,160 @@ def _market_day_cache_path(date_key):
     return os.path.join(MARKET_HISTORY_CACHE_DIR, f"{date_key}.json")
 
 
-def _load_or_fetch_market_day(date_key, wanted):
+def _normalize_market_source_date(value):
+    if value is None or pd.isna(value) or str(value).strip() == "":
+        return None
+    raw = str(value).strip()
+    if len(raw) == 8 and raw.isdigit():
+        return f"{raw[:4]}-{raw[4:6]}-{raw[6:]}"
+    try:
+        parsed = pd.Timestamp(raw)
+        return None if pd.isna(parsed) else parsed.date().isoformat()
+    except (TypeError, ValueError):
+        return None
+
+
+def _latest_market_value_metadata(history, judgment_target_date=None):
+    """Return per-ticker values and freshness against an independently supplied target date."""
+    if history is None or history.empty:
+        return {
+            "close": None, "nav": None, "close_as_of": None, "nav_as_of": None,
+            "observation_date": None, "judgment_target_date": _normalize_market_source_date(judgment_target_date),
+            "market_data_freshness_status": "unknown", "premium_discount_pct": None,
+            "premium_discount_status": "market_data_unavailable",
+        }
+
+    latest = history.iloc[-1]
+    observation_date = _normalize_market_source_date(history.index[-1])
+    target_date = _normalize_market_source_date(judgment_target_date)
+    if target_date is None or observation_date is None:
+        freshness_status = "unknown"
+    elif observation_date == target_date:
+        freshness_status = "current"
+    else:
+        freshness_status = "stale"
+
+    def field_source_date(field_date_column):
+        raw = latest[field_date_column] if field_date_column in latest.index else latest.get("기준일")
+        return _normalize_market_source_date(raw)
+
+    close = float(latest["종가"]) if "종가" in latest and pd.notna(latest["종가"]) else None
+    nav = float(latest["NAV"]) if "NAV" in latest and pd.notna(latest["NAV"]) else None
+    close_as_of = field_source_date("종가 기준일") if close is not None else None
+    nav_as_of = field_source_date("NAV 기준일") if nav is not None else None
+
+    status = "normal"
+    premium = None
+    if target_date is None:
+        status = "judgment_target_date_unavailable"
+    elif observation_date is None:
+        status = "observation_date_unavailable"
+    elif observation_date != target_date:
+        status = "observation_date_mismatch"
+    elif close is None:
+        status = "close_unavailable"
+    elif nav is None or nav <= 0:
+        status = "nav_unavailable"
+    elif close_as_of is None:
+        status = "close_source_date_unavailable"
+    elif nav_as_of is None:
+        status = "nav_source_date_unavailable"
+    elif close_as_of != target_date:
+        status = "close_source_date_mismatch"
+    elif nav_as_of != target_date:
+        status = "nav_source_date_mismatch"
+    else:
+        premium = round((close / nav - 1) * 100, 3)
+
+    return {
+        "close": close,
+        "nav": nav,
+        "close_as_of": close_as_of,
+        "nav_as_of": nav_as_of,
+        "observation_date": observation_date,
+        "judgment_target_date": target_date,
+        "market_data_freshness_status": freshness_status,
+        "premium_discount_pct": premium,
+        "premium_discount_status": status,
+    }
+
+
+def _market_field_status(valid_count, total_count, source_date_status):
+    if total_count <= 0:
+        return "no_data"
+    if valid_count <= 0:
+        return "unavailable"
+    if valid_count < total_count:
+        return "partial"
+    if source_date_status != "normal":
+        return "source_date_unverified"
+    return "normal"
+
+
+def _market_response_metadata(date_key, daily, fetched_at):
+    """Summarize the returned KRX response without conflating price and NAV."""
+    total_count = int(len(daily)) if daily is not None else 0
+    source_dates = []
+    source_date_value_count = 0
+    if daily is not None and not daily.empty and "기준일" in daily.columns:
+        normalized_dates = [
+            _normalize_market_source_date(value)
+            for value in daily["기준일"].tolist()
+        ]
+        source_date_value_count = sum(value is not None for value in normalized_dates)
+        source_dates = sorted({value for value in normalized_dates if value is not None})
+    source_as_of = source_dates[0] if len(source_dates) == 1 else None
+    requested_as_of = _normalize_market_source_date(date_key)
+    if len(source_dates) > 1 or (source_dates and source_date_value_count != total_count):
+        source_date_status = "mismatch"
+    elif source_as_of is None:
+        source_date_status = "unverified"
+    elif source_as_of != requested_as_of:
+        source_date_status = "mismatch"
+    else:
+        source_date_status = "normal"
+
+    def valid_count(field):
+        if daily is None or daily.empty or field not in daily.columns:
+            return 0
+        return int(pd.to_numeric(daily[field], errors="coerce").notna().sum())
+
+    valid_close_count = valid_count("종가")
+    valid_nav_count = valid_count("NAV")
+    return {
+        "requested_date": requested_as_of,
+        "source_as_of": source_as_of,
+        "fetched_at": fetched_at,
+        "total_ticker_count": total_count,
+        "valid_close_ticker_count": valid_close_count,
+        "valid_nav_ticker_count": valid_nav_count,
+        "source_date_status": source_date_status,
+        "close_status": _market_field_status(valid_close_count, total_count, source_date_status),
+        "nav_status": _market_field_status(valid_nav_count, total_count, source_date_status),
+    }
+
+
+def _cached_market_metadata(payload, date_key):
+    """Read only metadata explicitly saved in a cache; never infer fetch time from mtime."""
+    requested_date = _normalize_market_source_date(date_key)
+    return {
+        "requested_date": payload.get("requested_date", requested_date),
+        "source_as_of": payload.get("source_as_of"),
+        "fetched_at": payload.get("fetched_at"),
+        "total_ticker_count": payload.get("total_ticker_count"),
+        "valid_close_ticker_count": payload.get("valid_close_ticker_count"),
+        "valid_nav_ticker_count": payload.get("valid_nav_ticker_count"),
+        "source_date_status": payload.get("source_date_status"),
+        "close_status": payload.get("close_status"),
+        "nav_status": payload.get("nav_status"),
+    }
+
+
+def _load_or_fetch_market_day(date_key, wanted, include_metadata=False):
     """하루치 전종목 데이터를 캐시에서 읽고, 없으면 KRX API로 수집한다."""
+    def result(rows, success, metadata):
+        return (rows, success, metadata) if include_metadata else (rows, success)
+
     os.makedirs(MARKET_HISTORY_CACHE_DIR, exist_ok=True)
     path = _market_day_cache_path(date_key)
     if os.path.isfile(path):
@@ -215,14 +367,15 @@ def _load_or_fetch_market_day(date_key, wanted):
             with open(path, "r", encoding="utf-8") as f:
                 payload = json.load(f)
             rows = payload.get("rows", {})
+            metadata = _cached_market_metadata(payload, date_key)
             if payload.get("success"):
-                return rows, True
+                return result(rows, True, metadata)
             # A recent empty response may mean KRX has not published the day's
             # finalized data yet. Retry it on the next run; only age out old
             # empty dates as non-trading days to avoid repeated holiday calls.
             retry_cutoff = (TODAY - timedelta(days=MARKET_HISTORY_CACHE_RETRY_DAYS)).strftime("%Y%m%d")
             if date_key < retry_cutoff:
-                return rows, False
+                return result(rows, False, metadata)
             print(f"[정보] 최근 미게시/빈 KRX 응답 {date_key}, 다음 수집에서 재시도")
         except Exception as exc:
             print(f"[경고] ETF 일별 캐시 {date_key} 손상, 재수집: {exc}")
@@ -231,19 +384,21 @@ def _load_or_fetch_market_day(date_key, wanted):
     for attempt in range(2):
         try:
             daily = fetch_etf_daily_trade(date_key, timeout=12)
+            fetched_at = datetime.now(timezone.utc).isoformat()
+            metadata = _market_response_metadata(date_key, daily, fetched_at)
             if daily is None or daily.empty:
-                payload = {"success": False, "rows": {}}
+                payload = {"success": False, **metadata, "rows": {}}
             else:
                 daily = daily.copy()
                 daily.index = daily.index.astype(str)
                 selected = daily.loc[daily.index.intersection(wanted)]
                 rows = json.loads(selected.to_json(orient="index"))
-                payload = {"success": True, "rows": rows}
+                payload = {"success": True, **metadata, "rows": rows}
             temp = path + ".tmp"
             with open(temp, "w", encoding="utf-8") as f:
                 json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
             os.replace(temp, path)
-            return payload["rows"], payload["success"]
+            return result(payload["rows"], payload["success"], metadata)
         except Exception as exc:
             last_error = exc
             if attempt == 0:
@@ -261,7 +416,7 @@ def _prune_market_history_cache():
         pass
 
 
-def load_etf_market_history(tickers, lookback_days=380):
+def load_etf_market_history(tickers, lookback_days=380, include_collection_metadata=False):
     """KRX ETF 일별 데이터를 4개 병렬 요청으로 수집하고 날짜별 캐시를 재사용한다."""
     wanted = {str(t) for t in tickers}
     rows_by_ticker = defaultdict(list)
@@ -273,15 +428,23 @@ def load_etf_market_history(tickers, lookback_days=380):
 
     successful_days = 0
     failed_days = 0
+    metadata_by_date = {}
+    successful_date_keys = set()
     with ThreadPoolExecutor(max_workers=MARKET_HISTORY_WORKERS) as pool:
-        futures = {pool.submit(_load_or_fetch_market_day, date_key, wanted): (day, date_key)
+        futures = {pool.submit(_load_or_fetch_market_day, date_key, wanted, include_collection_metadata): (day, date_key)
                    for day, date_key in dates}
         for future in as_completed(futures):
             day, date_key = futures[future]
             try:
-                rows, success = future.result()
+                result = future.result()
+                if include_collection_metadata:
+                    rows, success, metadata = result
+                    metadata_by_date[date_key] = metadata
+                else:
+                    rows, success = result
                 if success:
                     successful_days += 1
+                    successful_date_keys.add(date_key)
                 for ticker, row in rows.items():
                     rows_by_ticker[str(ticker)].append((pd.Timestamp(day), row))
             except Exception as exc:
@@ -308,6 +471,19 @@ def load_etf_market_history(tickers, lookback_days=380):
         f"오류 {failed_days}일, 병렬 {MARKET_HISTORY_WORKERS}개, "
         f"캐시파일 {cache_files}일, 대상 ETF 시계열 {len(frames)}개"
     )
+    if include_collection_metadata:
+        latest_metadata = metadata_by_date[max(successful_date_keys)] if successful_date_keys else {
+            "requested_date": None,
+            "source_as_of": None,
+            "fetched_at": None,
+            "total_ticker_count": None,
+            "valid_close_ticker_count": None,
+            "valid_nav_ticker_count": None,
+            "source_date_status": "unverified",
+            "close_status": "unavailable",
+            "nav_status": "unavailable",
+        }
+        return frames, latest_metadata
     return frames
 
 
@@ -401,6 +577,41 @@ def score_momentum(ohlcv):
     ret_20d = (closes.iloc[-1] / closes.iloc[-21] - 1) * 100
     score = max(0, min(100, (ret_20d + 10) * 5))
     return round(ret_20d, 2), round(score)
+
+
+def _period_metadata(history, column, observations):
+    """Describe the exact valid observations used by a rolling market metric."""
+    if history is None or history.empty or column not in history:
+        return None
+    values = pd.to_numeric(history[column], errors="coerce").dropna()
+    if len(values) < observations:
+        return None
+    sample = values.tail(observations)
+    return {
+        "start": _normalize_market_source_date(sample.index[0]),
+        "end": _normalize_market_source_date(sample.index[-1]),
+        "observations": int(len(sample)),
+    }
+
+
+def _fund_flow_period_metadata(history, window=20):
+    """Return the actual source-date span for the 20 valid daily AUM/NAV flows."""
+    if history is None or history.empty or not {"NAV", "순자산총액"}.issubset(history.columns):
+        return None
+    nav = pd.to_numeric(history["NAV"], errors="coerce")
+    aum = pd.to_numeric(history["순자산총액"], errors="coerce")
+    flows = (aum - aum.shift(1) * nav.div(nav.shift(1))).dropna().tail(window)
+    if len(flows) < window:
+        return None
+    first_position = history.index.get_loc(flows.index[0])
+    if isinstance(first_position, slice) or first_position == 0:
+        return None
+    return {
+        "start": _normalize_market_source_date(history.index[first_position - 1]),
+        "end": _normalize_market_source_date(flows.index[-1]),
+        "observations": int(len(flows)),
+        "window": window,
+    }
 
 
 def score_52w_band(ohlcv):
@@ -547,6 +758,7 @@ def build_reason(mom_raw, band_raw, supply_raw, smart_score, smart_available, co
 
 
 def main():
+    judgment_target_date = _normalize_market_source_date(os.environ.get("JARVIS_JUDGMENT_TARGET_DATE"))
     confidence_map = load_backtest_confidence()
     smart_score_map = load_smart_scores()
     universe = load_universe()
@@ -580,7 +792,10 @@ def main():
         raise SystemExit("[중단] Jarvis ETF 분석 유니버스가 준비되지 않았습니다.")
     print(f"[디버그] 총 스캔 대상 {len(universe)}개")
 
-    market_history = load_etf_market_history([ticker for ticker, _, _ in universe])
+    market_history, market_collection = load_etf_market_history(
+        [ticker for ticker, _, _ in universe],
+        include_collection_metadata=True,
+    )
     flow_pct_map = {}
     flow_amount_map = {}
     for ticker, history in market_history.items():
@@ -601,6 +816,9 @@ def main():
             mom_raw, mom_score = score_momentum(ohlcv)
             band_raw, band_score = score_52w_band(ohlcv)
             mom60_raw, mom60_score = score_60d_trend(ohlcv)
+            momentum_period = _period_metadata(ohlcv, "종가", 21) if mom_raw is not None else None
+            band_period = _period_metadata(ohlcv, "종가", 252) if band_raw is not None else None
+            trend_60d_period = _period_metadata(ohlcv, "종가", 61) if mom60_raw is not None else None
             # 252거래일 미만 ETF는 60거래일 추세를 같은 15% 추세 가중치의 대체 지표로 사용한다.
             trend_score = band_score if band_raw is not None else mom60_score
             trend_available = band_raw is not None or mom60_raw is not None
@@ -608,18 +826,18 @@ def main():
             supply_raw = flow_amount_map.get(ticker)
             supply_score = flow_score_map.get(ticker)
             flow_pct_20d = flow_pct_map.get(ticker)
+            flow_period = _fund_flow_period_metadata(ohlcv) if flow_pct_20d is not None else None
             leading_actor = (
                 "ETF 순설정 추정" if flow_pct_20d is not None and flow_pct_20d > 0
                 else ("ETF 순환매 추정" if flow_pct_20d is not None and flow_pct_20d < 0 else "중립/자료부족")
             )
             volume_label = evaluate_volume(ohlcv)
-            latest = ohlcv.iloc[-1]
-            nav = float(latest["NAV"]) if "NAV" in latest and pd.notna(latest["NAV"]) else None
-            last_price = float(latest["종가"]) if "종가" in latest and pd.notna(latest["종가"]) else None
-            premium_discount_pct = (
-                round((last_price / nav - 1) * 100, 3)
-                if nav and last_price is not None else None
+            market_values = _latest_market_value_metadata(
+                ohlcv, judgment_target_date
             )
+            nav = market_values["nav"]
+            last_price = market_values["close"]
+            premium_discount_pct = market_values["premium_discount_pct"]
 
             smart_entry = smart_score_map.get(ticker, {})
             smart_score = smart_entry.get("smart_score")
@@ -673,10 +891,13 @@ def main():
                     "components": {
                         "momentum_20d_pct": mom_raw,
                         "momentum_score": mom_score,
+                        "momentum_20d_period": momentum_period,
                         "band_position_pct": band_raw,
                         "band_score": band_score,
+                        "band_252d_period": band_period,
                         "momentum_60d_pct": mom60_raw,
                         "momentum_60d_score": mom60_score,
+                        "momentum_60d_period": trend_60d_period,
                         "trend_metric_basis": trend_basis,
                         "supply_net_eok": supply_raw,
                         "fund_flow_net_eok": supply_raw,
@@ -685,7 +906,15 @@ def main():
                         "fund_flow_method": "AUM/NAV adjusted net creation-redemption estimate",
                         "fund_flow_pct_20d": flow_pct_20d,
                         "fund_flow_score": supply_score,
+                        "fund_flow_period": flow_period,
+                        "close": last_price,
                         "nav": nav,
+                        "close_as_of": market_values["close_as_of"],
+                        "nav_as_of": market_values["nav_as_of"],
+                        "observation_date": market_values["observation_date"],
+                        "judgment_target_date": market_values["judgment_target_date"],
+                        "market_data_freshness_status": market_values["market_data_freshness_status"],
+                        "premium_discount_status": market_values["premium_discount_status"],
                         "premium_discount_pct": premium_discount_pct,
                         "smart_score": smart_score,
                         "smart_score_available": smart_available,
@@ -733,7 +962,17 @@ def main():
         "universe_note": "Jarvis 분석 유니버스 사전분류이며 법률상 적격성 인증이나 증권사별 주문가능 보증이 아닙니다.",
         "universe_count": len(universe),
         "market_data_as_of": market_data_as_of,
+        "judgment_target_date": judgment_target_date,
+        "judgment_target_date_source": "daily_data_pipeline.target_market_date" if judgment_target_date else None,
         "market_data_source": "KRX Open API etf_bydd_trd",
+        "source_as_of": market_collection.get("source_as_of"),
+        "fetched_at": market_collection.get("fetched_at"),
+        "market_data_total_ticker_count": market_collection.get("total_ticker_count"),
+        "market_data_valid_close_ticker_count": market_collection.get("valid_close_ticker_count"),
+        "market_data_valid_nav_ticker_count": market_collection.get("valid_nav_ticker_count"),
+        "market_data_source_date_status": market_collection.get("source_date_status"),
+        "market_data_close_status": market_collection.get("close_status"),
+        "market_data_nav_status": market_collection.get("nav_status"),
         "market_data_latest_date_ticker_count": latest_date_ticker_count,
         "market_data_universe_count": len(universe),
         "market_data_latest_date_coverage_pct": round(latest_date_ticker_count / len(universe) * 100, 1) if universe else 0,

@@ -1,6 +1,6 @@
 import unittest
 
-from daily_data_pipeline import is_analysis_universe_ready, source_availability
+from daily_data_pipeline import is_analysis_universe_ready, source_availability, verified_daily_target_date
 
 
 class DailyDataPipelineTests(unittest.TestCase):
@@ -32,6 +32,45 @@ class DailyDataPipelineTests(unittest.TestCase):
         self.assertIn('subprocess.run([sys.executable, "system_health.py"], check=True, env=health_env)', source)
         self.assertIn('"CHECK_ONLY": "true"', source)
         self.assertIn('health = _load("data/system_health.json")', source)
+
+    def test_discovery_receives_target_date_from_validated_daily_master(self):
+        from pathlib import Path
+        source = Path("daily_data_pipeline.py").read_text(encoding="utf-8")
+        self.assertIn('target_date = verified_daily_target_date(master)', source)
+        self.assertIn('env_overrides={"JARVIS_JUDGMENT_TARGET_DATE": target_date}', source)
+        self.assertIn('os.environ.get("JARVIS_JUDGMENT_TARGET_DATE")', Path("etf_discovery.py").read_text(encoding="utf-8"))
+
+    def test_pipeline_rejects_requested_date_when_saved_response_is_previous_day(self):
+        self.assertIsNone(verified_daily_target_date({
+            "date_used": "20261202",
+            "response_source_date": "20261201",
+            "date_verification_status": "verified",
+        }))
+        self.assertIsNone(verified_daily_target_date({
+            "date_used": "2026-99-99",
+            "response_source_date": "2026-99-99",
+            "date_verification_status": "verified",
+        }))
+
+    def test_pipeline_accepts_only_explicitly_verified_matching_response_date(self):
+        verified = {
+            "date_used": "20261202",
+            "response_source_date": "20261202",
+            "date_verification_status": "verified",
+        }
+        self.assertEqual(verified_daily_target_date(verified), "2026-12-02")
+        verified.pop("date_verification_status")
+        self.assertIsNone(verified_daily_target_date(verified))
+
+    def test_collection_failure_precedes_target_promotion_and_decision_refresh(self):
+        from pathlib import Path
+        source = Path("daily_data_pipeline.py").read_text(encoding="utf-8")
+        collect = source.index('"build_etf_master_list.py"')
+        promote = source.index('status["target_market_date"] = target_date')
+        decisions = source.index('"investment_decisions.py"')
+        self.assertLess(collect, promote)
+        self.assertLess(promote, decisions)
+        self.assertIn('status["status"] = "failed"', source)
 
     def test_krx_authentication_is_not_assumed_from_secret_presence(self):
         sources = source_availability({"KRX_OPEN_API_KEY": "configured"})

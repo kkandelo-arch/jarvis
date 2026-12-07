@@ -35,12 +35,16 @@ def _save_status(status):
     temp.replace(STATUS_PATH)
 
 
-def _run_step(name, script, status):
+def _run_step(name, script, status, env_overrides=None):
     print(f"\n========== {name} ==========", flush=True)
     status["current_step"] = name
     status["updated_at"] = _now()
     _save_status(status)
-    subprocess.run([sys.executable, script], check=True)
+    child_env = None
+    if env_overrides:
+        child_env = os.environ.copy()
+        child_env.update(env_overrides)
+    subprocess.run([sys.executable, script], check=True, env=child_env)
     status["completed_steps"].append(name)
     status["updated_at"] = _now()
     _save_status(status)
@@ -79,6 +83,21 @@ def _normalize_date(value):
     if len(raw) == 8 and raw.isdigit():
         return f"{raw[:4]}-{raw[4:6]}-{raw[6:]}"
     return raw[:10] if raw else None
+
+
+def verified_daily_target_date(master):
+    """Accept a target date only when the collector records its verified row date."""
+    if not isinstance(master, dict) or master.get("date_verification_status") != "verified":
+        return None
+    target_date = _normalize_date(master.get("date_used"))
+    response_date = _normalize_date(master.get("response_source_date"))
+    if not target_date or response_date != target_date:
+        return None
+    try:
+        datetime.strptime(target_date, "%Y-%m-%d")
+    except ValueError:
+        return None
+    return target_date
 
 
 
@@ -227,14 +246,13 @@ def main():
             raise RuntimeError("KRX_OPEN_API_KEY secret is required for official KRX ETF daily market data.")
         # DART is an optional secondary source; core ETF collection must run without it.
         _run_step("KRX ETF 일별매매자료 기준일 갱신", "build_etf_master_list.py", status)
-        # A configured secret is not proof of valid authentication. Mark it verified
-        # only after the official KRX ETF endpoint returns a usable market snapshot.
-        status["source_availability"]["krx_etf_daily"] = "authenticated"
-        _save_status(status)
         master = _load(MASTER_PATH)
-        target_date = _normalize_date(master.get("date_used"))
+        target_date = verified_daily_target_date(master)
         if not target_date:
-            raise RuntimeError("KRX ETF daily-trading snapshot did not provide a valid date_used.")
+            raise RuntimeError("KRX ETF daily-trading snapshot did not provide a matching verified response date.")
+        # A configured secret is not proof of valid authentication. Mark it verified
+        # only after the saved source date has been checked against date_used.
+        status["source_availability"]["krx_etf_daily"] = "authenticated"
         status["target_market_date"] = target_date
         status["data_dates"]["etf_master"] = target_date
         _save_status(status)
@@ -288,7 +306,8 @@ def main():
         matched = False
         for attempt in range(1, MAX_DISCOVERY_ATTEMPTS + 1):
             _run_step(f"전 ETF 일별 시세·NAV·수급 추정 수집 ({attempt}/{MAX_DISCOVERY_ATTEMPTS})",
-                      "etf_discovery.py", status)
+                      "etf_discovery.py", status,
+                      env_overrides={"JARVIS_JUDGMENT_TARGET_DATE": target_date})
             discovery = _load(DISCOVERY_PATH)
             discovery_date = _normalize_date(discovery.get("market_data_as_of"))
             status["data_dates"]["etf_discovery"] = discovery_date

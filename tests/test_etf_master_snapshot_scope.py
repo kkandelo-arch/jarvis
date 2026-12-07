@@ -8,6 +8,7 @@ class TestETFMasterSnapshotScope(unittest.TestCase):
         payload = build_etf_master_payload(
             "20261130",
             [{"ticker": "123456", "name": "Sample ETF"}],
+            response_source_date="20261130",
         )
         self.assertEqual(payload["count"], 1)
         self.assertEqual(payload["date_used"], "20261130")
