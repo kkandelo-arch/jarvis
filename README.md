@@ -35,7 +35,6 @@ Jarvis는 **퇴직연금 DC제도에서 실제 거래 가능한 ETF**를 대상�
 | 위험도 스코어링 | risk_score.py | risk_score.yml | VIX/하이일드스프레드/장단기금리차/코스피낙폭 4개 거시지표 종합 0~100점 |
 | ETF 전체목록 | build_etf_master_list.py | build_etf_master_list.yml | KRX 전체 상장 ETF 티커+이름 (월1회) |
 | ETF 랭킹(자동선정) | build_etf_ranking.py | build_etf_ranking.yml | 거래대금 상위 30개 자동 선정 (레버리지/인버스/순수채권형/금리연동/환헤지 제외, 매일) |
-| ETF 검색 | search_etf.py | search_etf.yml | 종목명/티커 키워드 검색 (수동 입력 실행) |
 | DART 기업매핑 | build_dart_corp_map.py | build_dart_corp_map.yml | 종목코드→DART고유번호 매핑 (월1회) |
 | DART 스마트발굴 | dart_smart_score.py | dart_smart_score.yml | 검증된 편입기업의 재무품질·성장·현금흐름 분석; 미검증 CU 바스켓은 제외 (평일) |
 | 편입기업 가격·거래활동 감시 | constituent_market_monitor.py | daily data pipeline | 실제 보유내역 검증을 통과한 국내 편입기업별 가격·거래량 이상 신호와 종목 우선순위 |
