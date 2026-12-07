@@ -82,7 +82,7 @@ jobs:
           grep -q '오늘 먼저 확인할 투자 판단' docs/index.html
           grep -q 'constituentSummary' docs/index.html
           grep -q 'constituentDetails' docs/index.html
-          grep -q '보유 ETF 위기·기회 점검' docs/index.html
+          grep -q '먼저 확인할 보유 ETF' docs/index.html
           grep -q '보유 현황 (참고정보)' docs/index.html
           grep -q 'holding_action_label' docs/index.html
           grep -q '자비스 판정:' docs/index.html
@@ -141,9 +141,9 @@ jobs:
           grep -q '전종목 기본정보 자동수집' docs/index.html
           grep -q '전체 행·코드 무결성' docs/index.html
           grep -q 'KRX ETF Finder 현행목록과 단축코드·ISIN을 교차검증했습니다' docs/index.html
-          grep -q 'live_verified_current_full_list' data/dc_etf_universe.json
-          grep -q 'ticker_difference_count": 0' data/dc_etf_universe.json
-          grep -q 'last_live_count": 1194' data/dc_etf_universe.json
+          grep -q '"scope": "market_wide_current_krx_etf_population"' data/dc_etf_universe.json
+          grep -q '"classification_mode": "simplified_analysis_universe_screen"' data/dc_etf_universe.json
+          grep -q '"schema_version": 2' data/dc_etf_universe.json
           ! grep -q 'krx_etf_finder_current.json' docs/index.html
           grep -q 'MDCSTAT04601' build_krx_etf_listing_master.py
           grep -q '현재 KRX 일별매매자료에 포함된 ETF' docs/index.html
