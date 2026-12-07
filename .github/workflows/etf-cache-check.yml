@@ -1,0 +1,92 @@
+name: ETF cache check
+on:
+  push:
+    branches: ['audit/etf-cache-*']
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Restore the existing cache
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/etf_market_history
+          key: etf-market-history-v2-Linux-47242060395
+          fail-on-cache-miss: true
+
+      - name: Inspect two ETFs
+        env:
+          CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
+        shell: bash
+        run: |
+          test "$CACHE_HIT" = true || { echo "Exact cache match required"; exit 1; }
+          python3 - <<'PY'
+          import json, math, re
+          from pathlib import Path
+
+          codes = ("0183J0", "0008T0")
+          aliases = {
+              "close": ("close", "tdd_clsprc", "종가"),
+              "nav": ("nav", "순자산가치"),
+              "aum": ("aum", "net_assets", "invstasst_netasst_totamt", "순자산총액"),
+              "index_close": ("index_close", "benchmark_close", "obj_stkprc_idx"),
+          }
+          days = {code: {} for code in codes}
+
+          def valid(value):
+              try:
+                  n = float(str(value).replace(",", ""))
+                  return math.isfinite(n) and n > 0
+              except (ValueError, TypeError):
+                  return False
+
+          def scan(obj, date, code=None):
+              if isinstance(obj, list):
+                  for item in obj:
+                      scan(item, date, code)
+              elif isinstance(obj, dict):
+                  row = {str(k).lower(): v for k, v in obj.items()}
+                  if code is None:
+                      for key in ("ticker", "code", "isu_srt_cd", "isu_cd"):
+                          value = str(row.get(key, "")).strip().upper()
+                          if len(value) == 12 and value.startswith("KR7"):
+                              value = value[3:9]
+                          if value in codes:
+                              code = value
+                              break
+                  if code:
+                      seen = days[code].setdefault(date, set())
+                      seen.update(field for field, keys in aliases.items()
+                                  if any(valid(row.get(key)) for key in keys))
+                  for key, value in obj.items():
+                      if isinstance(value, (dict, list)):
+                          scan(value, date, key if key in codes else code)
+
+          files = sorted(p for p in Path(".cache/etf_market_history").glob("*.json")
+                         if re.fullmatch(r"\d{8}", p.stem))
+          if not files:
+              raise SystemExit("No dated JSON files in the restored cache")
+          errors = 0
+          for path in files:
+              try:
+                  scan(json.loads(path.read_text(encoding="utf-8-sig")), path.stem)
+              except (OSError, UnicodeError, json.JSONDecodeError):
+                  errors += 1
+
+          print(f"Cache files: {len(files)}, date range: {files[0].stem} to {files[-1].stem}, unreadable: {errors}")
+          for code, records in days.items():
+              print(f"\n{code}: {len(records)} matching dates")
+              if records:
+                  print(f"  First / last match: {min(records)} / {max(records)}")
+                  for field in aliases:
+                      dates = sorted(d for d, seen in records.items() if field in seen)
+                      span = f" ({dates[0]} to {dates[-1]})" if dates else ""
+                      print(f"  {field}: {len(dates)}/{len(records)}{span}")
+          if not any(days.values()):
+              print("\nNo matching rows recognized. Check the cache schema before concluding data is absent.")
+          PY
