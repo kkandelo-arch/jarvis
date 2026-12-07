@@ -121,24 +121,186 @@ class InvestmentDecisionTests(unittest.TestCase):
 
     def test_large_nav_premium_blocks_new_buy_even_when_opportunity_score_is_high(self):
         item = self.item(momentum=8, supply=100, momentum_score=95, band_score=90)
-        item["components"]["premium_discount_pct"] = 3.5
+        item["components"].update({
+            "close": 103.5, "nav": 100, "premium_discount_pct": 3.5,
+            "close_as_of": "2026-11-30", "nav_as_of": "2026-11-30",
+            "observation_date": "2026-11-30", "judgment_target_date": "2026-11-30",
+        })
         result = classify_opportunity_action(item, 20)
         self.assertEqual(result["action"], "매수 대기")
         self.assertIn("프리미엄", result["reason"])
 
     def test_moderate_nav_premium_changes_buy_to_staged_entry(self):
         item = self.item(momentum=8, supply=100, momentum_score=95, band_score=90)
-        item["components"]["premium_discount_pct"] = 1.5
+        item["components"].update({
+            "close": 101.5, "nav": 100, "premium_discount_pct": 1.5,
+            "close_as_of": "2026-11-30", "nav_as_of": "2026-11-30",
+            "observation_date": "2026-11-30", "judgment_target_date": "2026-11-30",
+        })
         result = classify_opportunity_action(item, 20)
         self.assertEqual(result["action"], "분할 매수 검토")
 
     def test_large_nav_premium_prevents_holding_expansion(self):
         item = self.item(momentum=8, supply=100, momentum_score=95, band_score=90)
-        item["components"]["premium_discount_pct"] = 5.0
+        item["components"].update({
+            "close": 105, "nav": 100, "premium_discount_pct": 5.0,
+            "close_as_of": "2026-11-30", "nav_as_of": "2026-11-30",
+            "observation_date": "2026-11-30", "judgment_target_date": "2026-11-30",
+        })
         opportunity = classify_opportunity_action(item, 20)
         result = classify_holding_action(item, opportunity)
         self.assertEqual(result["action"], "보유 유지")
         self.assertIn("추가매수", result["reason"])
+
+    def test_missing_nav_keeps_current_sell_decision_and_separates_price_warning(self):
+        item = self.item(momentum=-12, supply=-100, momentum_score=20, band_score=30)
+        item["components"].update({
+            "close": 105, "close_as_of": "2026-12-02", "nav": None,
+            "nav_as_of": None, "premium_discount_pct": None,
+            "observation_date": "2026-12-02", "judgment_target_date": "2026-12-02",
+            "market_data_freshness_status": "current",
+        })
+        result = classify_action(item, True, 55)
+        self.assertEqual(result["action"], "매도 검토")
+        self.assertEqual(result["nav_price_status"], "unverified")
+        self.assertIn("NAV 대비 매매 가격 미검증", result["nav_price_notice"])
+        self.assertIn("NAV 자료 없음", result["nav_premium_exclusion_reason"])
+        saved_action = build_investment_actions(
+            {"all_results": [item]}, {}, [{"ticker": "123456", "name": "ETF"}],
+            {"composite_score": 55},
+        )["actions"][0]
+        self.assertEqual(saved_action["action"], "매도 검토")
+        self.assertEqual(saved_action["nav_price_status"], "unverified")
+        self.assertIsNone(saved_action["premium_discount_pct"])
+
+    def test_stale_nav_does_not_remove_current_opportunity_and_marks_price_unverified(self):
+        item = self.item(momentum=8, supply=100, momentum_score=95, band_score=90)
+        item["components"].update({
+            "close": 105, "close_as_of": "2026-12-02", "nav": 100,
+            "nav_as_of": "2026-11-27", "premium_discount_pct": 5.0,
+            "observation_date": "2026-12-02", "judgment_target_date": "2026-12-02",
+            "market_data_freshness_status": "current",
+        })
+        result = classify_action(item, False, 55)
+        self.assertEqual(result["action"], "매수 검토")
+        self.assertEqual(result["nav_price_status"], "unverified")
+        self.assertIn("NAV 기준일(2026-11-27)", result["nav_price_notice"])
+
+    def test_current_high_premium_does_not_override_sell_or_trim_actions(self):
+        cases = [
+            (self.item(momentum=-12, supply=-100, momentum_score=20, band_score=30), "매도 검토"),
+            (self.item(momentum=-8, supply=-100, momentum_score=40, band_score=40), "비중 축소 검토"),
+        ]
+        for item, expected in cases:
+            with self.subTest(expected=expected):
+                item["components"].update({
+                    "close": 105, "nav": 100, "premium_discount_pct": 5.0,
+                    "close_as_of": "2026-12-02", "nav_as_of": "2026-12-02",
+                    "observation_date": "2026-12-02", "judgment_target_date": "2026-12-02",
+                    "market_data_freshness_status": "current",
+                })
+                result = classify_action(item, True, 55)
+                self.assertEqual(result["action"], expected)
+                self.assertEqual(result["nav_price_status"], "verified")
+                self.assertIn("5.00%", result["nav_price_notice"])
+
+    def test_missing_nav_skips_only_premium_rule_and_explains_why(self):
+        item = self.item(momentum=8, supply=100, momentum_score=95, band_score=90)
+        item["components"].update({
+            "close": 103, "nav": None, "premium_discount_pct": None,
+            "close_as_of": "2026-11-30", "nav_as_of": None,
+            "observation_date": "2026-11-30", "judgment_target_date": "2026-11-30",
+        })
+        result = classify_opportunity_action(item, 20)
+        self.assertEqual(result["action"], "매수 검토")
+        self.assertIn("괴리율 규칙 제외: NAV 자료 없음", result["reason"])
+
+    def test_stale_nav_skips_premium_rule_and_explains_date_mismatch(self):
+        item = self.item(momentum=8, supply=100, momentum_score=95, band_score=90)
+        item["components"].update({
+            "close": 105, "nav": 100, "premium_discount_pct": 5.0,
+            "close_as_of": "2026-11-30", "nav_as_of": "2026-11-27",
+            "observation_date": "2026-11-30", "judgment_target_date": "2026-11-30",
+        })
+        result = classify_opportunity_action(item, 20)
+        self.assertEqual(result["action"], "매수 검토")
+        self.assertIn("NAV 기준일(2026-11-27)이 판단 대상 거래일(2026-11-30)과 다름", result["reason"])
+
+    def test_stale_whole_history_is_reported_and_premium_is_not_used(self):
+        item = self.item(momentum=8, supply=100, momentum_score=95, band_score=90)
+        item["components"].update({
+            "close": 103.5, "nav": 100, "premium_discount_pct": 3.5,
+            "close_as_of": "2026-11-20", "nav_as_of": "2026-11-20",
+            "observation_date": "2026-11-20", "judgment_target_date": "2026-12-02",
+            "market_data_freshness_status": "stale",
+        })
+        result = classify_opportunity_action(item, 20)
+        self.assertEqual(result["action"], "매수 검토")
+        self.assertIn("종목 이력 마지막 관측일(2026-11-20)이 판단 대상 거래일(2026-12-02)과 다름", result["reason"])
+        output = build_investment_actions({"all_results": [item]}, {}, [], {"composite_score": 55})
+        action = output["actions"][0]
+        self.assertEqual(action["observation_date"], "2026-11-20")
+        self.assertEqual(action["market_data_freshness_status"], "stale")
+        self.assertIsNone(action["premium_discount_pct"])
+
+    def test_unknown_target_is_not_replaced_with_observation_date(self):
+        item = self.item(momentum=8, supply=100, momentum_score=95, band_score=90)
+        item["components"].update({
+            "close": 105, "nav": 100, "premium_discount_pct": 5.0,
+            "close_as_of": "2026-12-02", "nav_as_of": "2026-12-02",
+            "observation_date": "2026-12-02", "judgment_target_date": None,
+            "market_data_freshness_status": "unknown",
+        })
+        result = classify_opportunity_action(item, 20)
+        self.assertEqual(result["action"], "매수 검토")
+        self.assertIn("괴리율 규칙 제외: 판단 대상 거래일 확인 불가", result["reason"])
+
+    def test_legacy_premium_without_dates_is_not_assumed_current(self):
+        item = self.item(momentum=8, supply=100, momentum_score=95, band_score=90)
+        item["components"].update({
+            "premium_discount_pct": 5.0, "close": 105, "nav": 100,
+            "market_data_as_of": "2026-11-30", "fetched_at": "2026-11-30T12:00:00Z",
+        })
+        result = classify_opportunity_action(item, 20)
+        self.assertEqual(result["action"], "매수 검토")
+        self.assertIn("괴리율 규칙 제외: 판단 대상 거래일 확인 불가", result["reason"])
+
+    def test_final_action_preserves_ticker_nav_dates_and_exclusion_reason(self):
+        item = self.item(momentum=8, supply=100, momentum_score=95, band_score=90)
+        item["components"].update({
+            "premium_discount_pct": 5.0, "close": 105, "nav": 100,
+            "close_as_of": "2026-11-30", "nav_as_of": "2026-11-27",
+            "observation_date": "2026-11-30", "judgment_target_date": "2026-11-30",
+        })
+        output = build_investment_actions(
+            {"all_results": [item]}, {}, [], {"composite_score": 55}
+        )
+        action = output["actions"][0]
+        self.assertEqual(action["action"], "매수 검토")
+        self.assertEqual(action["nav_as_of"], "2026-11-27")
+        self.assertEqual(action["close_as_of"], "2026-11-30")
+        self.assertIn("괴리율 규칙 제외:", action["reason"])
+
+    def test_stale_high_premium_does_not_mask_existing_sell_or_trim_rules(self):
+        sell = self.item(momentum=-12, supply=-100, momentum_score=20, band_score=30)
+        sell["components"].update({
+            "close": 105, "nav": 100, "premium_discount_pct": 5.0,
+            "close_as_of": "2026-11-30", "nav_as_of": "2026-11-27",
+            "observation_date": "2026-11-30", "judgment_target_date": "2026-11-30",
+        })
+        sell_result = classify_action(sell, True, 55)
+        self.assertEqual(sell_result["action"], "매도 검토")
+        self.assertIn("괴리율 규칙 제외:", sell_result["reason"])
+
+        trim = self.item(momentum=-8, supply=-100, momentum_score=40, band_score=40)
+        trim["components"].update({
+            "close": 105, "nav": 100, "premium_discount_pct": 5.0,
+            "close_as_of": "2026-11-30", "nav_as_of": "2026-11-27",
+            "observation_date": "2026-11-30", "judgment_target_date": "2026-11-30",
+        })
+        trim_result = classify_action(trim, True, 55)
+        self.assertEqual(trim_result["action"], "비중 축소 검토")
+        self.assertIn("괴리율 규칙 제외:", trim_result["reason"])
 
     def test_holding_loss_alone_does_not_trigger_sell(self):
         item = self.item(momentum=-2, supply=100, momentum_score=40, band_score=40)

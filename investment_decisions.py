@@ -5,7 +5,7 @@
 """
 import json
 import os
-from datetime import datetime, timezone, timedelta
+from datetime import date, datetime, timezone, timedelta
 
 # ETF 발굴 완료 후 DART 분석이 최신 투자 의견을 재생성하는 파이프라인 연계 버전.
 
@@ -21,6 +21,7 @@ DART_MIN_HOLDING_COVERAGE_PCT = 60
 DART_MIN_SCORED_HOLDINGS = 2
 NAV_PREMIUM_CAUTION_PCT = 1.0
 NAV_PREMIUM_BLOCK_PCT = 3.0
+DECISION_RULE_VERSION = "etf-risk-opportunity/1"
 
 
 def _number(value):
@@ -30,6 +31,73 @@ def _number(value):
         return float(value)
     except (TypeError, ValueError):
         return None
+
+
+def _market_date(value):
+    if value is None:
+        return None
+    raw = str(value).strip()
+    try:
+        if len(raw) == 8 and raw.isdigit():
+            return date(int(raw[:4]), int(raw[4:6]), int(raw[6:])).isoformat()
+        return datetime.fromisoformat(raw.replace("Z", "+00:00")).date().isoformat()
+    except (TypeError, ValueError):
+        return None
+
+
+def _validated_nav_premium(components):
+    """Use a premium only when this ticker's close and NAV are dated for its target day."""
+    c = components or {}
+    target = _market_date(c.get("judgment_target_date"))
+    if target is None:
+        return None, "판단 대상 거래일 확인 불가"
+    observation_date = _market_date(c.get("observation_date"))
+    if observation_date is None:
+        return None, "종목 이력 마지막 관측일 확인 불가"
+    if observation_date != target:
+        return None, f"종목 이력 마지막 관측일({observation_date})이 판단 대상 거래일({target})과 다름"
+    if _number(c.get("close")) is None:
+        return None, "종가 자료 없음"
+    nav = _number(c.get("nav"))
+    if nav is None or nav <= 0:
+        return None, "NAV 자료 없음"
+    close_as_of = _market_date(c.get("close_as_of"))
+    if close_as_of is None:
+        return None, "종가 기준일 확인 불가"
+    nav_as_of = _market_date(c.get("nav_as_of"))
+    if nav_as_of is None:
+        return None, "NAV 기준일 확인 불가"
+    if close_as_of != target:
+        return None, f"종가 기준일({close_as_of})이 판단 대상 거래일({target})과 다름"
+    if nav_as_of != target:
+        return None, f"NAV 기준일({nav_as_of})이 판단 대상 거래일({target})과 다름"
+    premium = _number(c.get("premium_discount_pct"))
+    if premium is None:
+        return None, "기준일이 확인된 괴리율 값 없음"
+    return premium, None
+
+
+def _append_premium_exclusion(reason, exclusion):
+    return f"{reason} 괴리율 규칙 제외: {exclusion}." if exclusion else reason
+
+
+def _nav_price_fields(components, premium, exclusion):
+    if premium is None:
+        detail = exclusion or "NAV 가격 검증 자료 없음"
+        return {
+            "nav_price_status": "unverified",
+            "nav_price_notice": f"NAV 대비 매매 가격 미검증: {detail}",
+            "nav_premium_exclusion_reason": detail,
+        }
+    if premium >= NAV_PREMIUM_CAUTION_PCT:
+        notice = f"NAV 프리미엄 {premium:.2f}% · 추가 매수 가격 주의"
+    else:
+        notice = f"NAV 대비 가격 확인 {premium:+.2f}%"
+    return {
+        "nav_price_status": "verified",
+        "nav_price_notice": notice,
+        "nav_premium_exclusion_reason": None,
+    }
 
 
 def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=None, market_signal=None):
@@ -259,13 +327,15 @@ def action_display_label(action):
 def classify_opportunity_action(item, market_risk_score=None):
     """ETF 자체 지표로 신규 매수 기회를 판정한다. 시장·구성 종목 신호는 판정 게이트가 아니다."""
     calc = calculate_opportunity(item)
-    if calc["score"] is None:
-        return {**calc, "action": "판단보류", "reason": "ETF 자체 판단 데이터 충족률이 기준 미달입니다."}
     c = item.get("components") or {}
+    premium, premium_exclusion = _validated_nav_premium(c)
+    if calc["score"] is None:
+        reason = _append_premium_exclusion("ETF 자체 판단 데이터 충족률이 기준 미달입니다.", premium_exclusion)
+        return {**calc, "action": "판단보류", "reason": reason,
+                "nav_premium_used_pct": premium, **_nav_price_fields(c, premium, premium_exclusion)}
     score = calc["score"]
     mom = _number(c.get("momentum_20d_pct"))
     flow = _number(c.get("fund_flow_net_eok") if c.get("fund_flow_net_eok") is not None else c.get("supply_net_eok"))
-    premium = _number(c.get("premium_discount_pct"))
 
     if premium is not None and premium >= NAV_PREMIUM_BLOCK_PCT:
         action, reason = "매수 대기", f"NAV 대비 프리미엄이 {premium:.2f}%로 높아 현재 가격의 추격매수를 보류합니다."
@@ -280,32 +350,42 @@ def classify_opportunity_action(item, market_risk_score=None):
         action, reason = "관망", "ETF 자체 기회 신호가 아직 충분히 강하지 않습니다."
     else:
         action, reason = "신규 투자 제외", "현재 ETF 자체 지표 조합에서 신규 투자 매력이 낮습니다."
-    return {**calc, "action": action, "reason": reason}
+    reason = _append_premium_exclusion(reason, premium_exclusion)
+    return {**calc, "action": action, "reason": reason,
+            "nav_premium_used_pct": premium, **_nav_price_fields(c, premium, premium_exclusion)}
 
 
 def classify_holding_action(item, opportunity):
     """보유 ETF도 ETF 자체 지표만으로 유지·확대·축소·매도를 판정한다."""
     if opportunity["score"] is None:
-        return {**opportunity, "action": "판단보류", "reason": "ETF 자체 분석 데이터가 부족합니다. 자료 확보 전 비중 조정 판단을 보류합니다."}
+        reason = opportunity.get("reason") or "ETF 자체 분석 데이터가 부족합니다. 자료 확보 전 비중 조정 판단을 보류합니다."
+        if opportunity.get("nav_premium_exclusion_reason") and "괴리율 규칙 제외:" not in reason:
+            reason = _append_premium_exclusion(reason, opportunity["nav_premium_exclusion_reason"])
+        return {**opportunity, "action": "판단보류", "reason": reason}
     c = item.get("components") or {}
     score = opportunity["score"]
     mom = _number(c.get("momentum_20d_pct"))
     flow = _number(c.get("fund_flow_net_eok") if c.get("fund_flow_net_eok") is not None else c.get("supply_net_eok"))
-    premium = _number(c.get("premium_discount_pct"))
+    premium, premium_exclusion = _validated_nav_premium(c)
 
     # AUM/NAV 기반 flow 값은 ETF 전체 설정·환매 추정치이며 투자자 유형별 순매수가 아니다.
-    if premium is not None and premium >= NAV_PREMIUM_BLOCK_PCT:
-        return {**opportunity, "action": "보유 유지", "reason": f"NAV 프리미엄이 {premium:.2f}%로 높습니다. 이는 매도 신호가 아니며 추가매수만 보류합니다."}
+    # 가격 프리미엄은 추가 매수/확대만 제한하며, 매도·축소 신호를 덮지 않는다.
     if score < 35 and mom is not None and mom <= -10 and flow is not None and flow < 0:
-        return {**opportunity, "action": "매도 검토", "reason": "ETF 자체 기회점수가 낮고 가격 추세와 ETF 자금흐름 추정치가 함께 크게 악화됐습니다. ETF 투자 논리와 상품 여건을 재점검합니다."}
+        reason = "ETF 자체 기회점수가 낮고 가격 추세와 ETF 자금흐름 추정치가 함께 크게 악화됐습니다. ETF 투자 논리와 상품 여건을 재점검합니다."
+        return {**opportunity, "action": "매도 검토", "reason": _append_premium_exclusion(reason, premium_exclusion)}
     if score < 45 and mom is not None and mom < -5 and flow is not None and flow < 0:
-        return {**opportunity, "action": "비중 축소 검토", "reason": "ETF 자체 기회점수·가격 추세·자금흐름 추정치가 함께 약화됐습니다. 악화 지속성과 회복 가능성을 확인합니다."}
+        reason = "ETF 자체 기회점수·가격 추세·자금흐름 추정치가 함께 약화됐습니다. 악화 지속성과 회복 가능성을 확인합니다."
+        return {**opportunity, "action": "비중 축소 검토", "reason": _append_premium_exclusion(reason, premium_exclusion)}
+    if premium is not None and premium >= NAV_PREMIUM_BLOCK_PCT:
+        return {**opportunity, "action": "보유 유지", "reason": f"NAV 프리미엄이 {premium:.2f}%로 높아 추가매수만 보류합니다."}
     if score >= 75 and (mom is None or mom >= 0) and (flow is None or flow > 0):
         note = f" NAV 프리미엄 {premium:.2f}%로 추가매수 가격은 주의가 필요합니다." if premium is not None and premium >= NAV_PREMIUM_CAUTION_PCT else ""
-        return {**opportunity, "action": "비중 확대 검토", "reason": "ETF 자체 기회점수와 가격·자금흐름 지표가 함께 양호합니다." + note}
+        reason = "ETF 자체 기회점수와 가격·자금흐름 지표가 함께 양호합니다." + note
+        return {**opportunity, "action": "비중 확대 검토", "reason": _append_premium_exclusion(reason, premium_exclusion)}
     reason = "ETF 자체 지표에서 비중 축소·매도 기준에 해당하는 복수의 악화 신호가 확인되지 않아 유지합니다."
     if premium is not None and premium >= NAV_PREMIUM_CAUTION_PCT:
         reason += f" NAV 프리미엄 {premium:.2f}%로 추가매수 가격은 주의가 필요합니다."
+    reason = _append_premium_exclusion(reason, premium_exclusion)
     return {**opportunity, "action": "보유 유지", "reason": reason}
 
 
@@ -317,6 +397,181 @@ def classify_action(item, is_holding, market_risk_score=None):
     holding = classify_holding_action(item, opportunity)
     return {**holding, "opportunity_action": opportunity["action"],
             "opportunity_reason": opportunity["reason"]}
+
+
+def _condition(actual, operator, threshold, current, value_available=True):
+    if not current or not value_available or actual is None:
+        status = "평가 불가"
+    else:
+        checks = {
+            ">=": actual >= threshold,
+            ">": actual > threshold,
+            "<": actual < threshold,
+            "<=": actual <= threshold,
+        }
+        status = "충족" if checks[operator] else "미충족"
+    return {"actual": actual, "operator": operator, "threshold": threshold, "status": status}
+
+
+def _combine_conditions(conditions):
+    statuses = [condition["status"] for condition in conditions]
+    if "미충족" in statuses:
+        return "미충족"
+    if "평가 불가" in statuses or not statuses:
+        return "평가 불가"
+    return "충족"
+
+
+def _market_evidence_state(discovery, item):
+    c = item.get("components") or {}
+    target = _market_date(discovery.get("judgment_target_date"))
+    item_target = _market_date(c.get("judgment_target_date"))
+    market_as_of = _market_date(discovery.get("market_data_as_of"))
+    source_as_of = _market_date(discovery.get("source_as_of"))
+    observation = _market_date(c.get("observation_date"))
+    close_as_of = _market_date(c.get("close_as_of"))
+    if target and any(value and value != target for value in (item_target, market_as_of, source_as_of, observation, close_as_of)):
+        return "stale"
+    if not all((target, item_target, market_as_of, source_as_of, observation, close_as_of)):
+        return "unknown"
+    if discovery.get("market_data_source_date_status") != "normal" or not discovery.get("fetched_at"):
+        return "unknown"
+    if c.get("market_data_freshness_status") != "current":
+        return "stale" if c.get("market_data_freshness_status") == "stale" else "unknown"
+    return "current"
+
+
+def _metric_evidence(value, unit, period, as_of, freshness, present=True):
+    period = period if isinstance(period, dict) else None
+    end = _market_date(period.get("end")) if period else None
+    available = present and period is not None and end is not None and end == _market_date(as_of)
+    return {
+        "value": value,
+        "unit": unit,
+        "period_start": _market_date(period.get("start")) if period else None,
+        "period_end": end,
+        "observations": period.get("observations") if period else None,
+        "window": period.get("window") if period else None,
+        "as_of": _market_date(as_of),
+        "availability_status": "충족" if freshness == "current" and available else "평가 불가",
+    }
+
+
+def build_judgment_evidence(discovery, item, opportunity, holding_result=None):
+    """Persist replayable inputs and tri-state rule evaluations without altering thresholds."""
+    c = item.get("components") or {}
+    freshness = _market_evidence_state(discovery or {}, item)
+    target = _market_date((discovery or {}).get("judgment_target_date"))
+    score = opportunity.get("score")
+    coverage = opportunity.get("coverage_pct")
+    momentum = _number(c.get("momentum_20d_pct"))
+    flow = _number(c.get("fund_flow_net_eok") if c.get("fund_flow_net_eok") is not None else c.get("supply_net_eok"))
+    flow_score = _number(c.get("fund_flow_score") if c.get("fund_flow_score") is not None else c.get("supply_score"))
+    band_available = _number(c.get("band_position_pct")) is not None
+    trend_value = c.get("band_position_pct") if band_available else c.get("momentum_60d_pct")
+    trend_period = c.get("band_252d_period") if band_available else c.get("momentum_60d_period")
+    trend_score_value = c.get("band_score") if band_available else c.get("momentum_60d_score")
+    trend_basis = "252거래일 밴드" if band_available else ("60거래일 대체 추세" if trend_value is not None else None)
+    premium, premium_exclusion = _validated_nav_premium(c)
+    score_ready = score is not None and coverage is not None and coverage >= MIN_COVERAGE_PCT
+    metrics = {
+        "opportunity_score": {
+            "value": score,
+            "unit": "점",
+            "coverage_pct": coverage,
+            "as_of": target,
+            "availability_status": "충족" if freshness == "current" and score_ready else "평가 불가",
+        },
+        "momentum_20d": _metric_evidence(momentum, "%", c.get("momentum_20d_period"), target, freshness, momentum is not None),
+        "band_252d_position": _metric_evidence(c.get("band_position_pct"), "%", c.get("band_252d_period"), target, freshness, c.get("band_position_pct") is not None),
+        "momentum_60d_alternative": _metric_evidence(c.get("momentum_60d_pct"), "%", c.get("momentum_60d_period"), target, freshness, c.get("momentum_60d_pct") is not None),
+        "trend_score_input": _metric_evidence(trend_value, "%", trend_period, target, freshness, trend_value is not None),
+        "fund_flow_20d": _metric_evidence(flow, "억원", c.get("fund_flow_period"), target, freshness, flow is not None),
+        "fund_flow_rate_20d": _metric_evidence(c.get("fund_flow_pct_20d"), "%", c.get("fund_flow_period"), target, freshness, c.get("fund_flow_pct_20d") is not None),
+        "fund_flow_relative_score": _metric_evidence(flow_score, "점", c.get("fund_flow_period"), target, freshness, flow_score is not None),
+        "momentum_score": _metric_evidence(c.get("momentum_score"), "점", c.get("momentum_20d_period"), target, freshness, c.get("momentum_score") is not None),
+        "trend_score": _metric_evidence(trend_score_value, "점", trend_period, target, freshness, trend_score_value is not None),
+    }
+    # The existing 65% coverage rule permits the 52-week/60-day trend component to be absent
+    # when the available momentum+flow weights still clear the threshold.
+    current_core_inputs = all(metrics[key]["availability_status"] == "충족" for key in ("opportunity_score", "momentum_20d", "fund_flow_20d"))
+    current = freshness == "current" and current_core_inputs
+    # All decision gates are unknown when source dates cannot establish that inputs are current.
+    gate_current = current
+    sell_conditions = [
+        _condition(score, "<", 35, gate_current, score is not None),
+        _condition(momentum, "<=", -10, gate_current, momentum is not None),
+        _condition(flow, "<", 0, gate_current, flow is not None),
+    ]
+    trim_conditions = [
+        _condition(score, "<", 45, gate_current, score is not None),
+        _condition(momentum, "<", -5, gate_current, momentum is not None),
+        _condition(flow, "<", 0, gate_current, flow is not None),
+    ]
+    opportunity_conditions = {
+        "strong_buy_review": [
+            _condition(score, ">=", 75, gate_current, score is not None),
+            _condition(momentum, ">=", 0, gate_current, momentum is not None),
+            _condition(flow, ">", 0, gate_current, flow is not None),
+        ],
+        "buy_wait": [_condition(score, ">=", 60, gate_current, score is not None)],
+        "watch": [_condition(score, ">=", 45, gate_current, score is not None)],
+    }
+    condition_rows = lambda rows: [
+        {"actual": x["actual"], "operator": x["operator"], "threshold": x["threshold"], "status": x["status"]}
+        for x in rows
+    ]
+    return {
+        "schema_version": 1,
+        "rule_version": DECISION_RULE_VERSION,
+        "judgment_status": "current" if current else ("stale" if freshness == "stale" else "unknown"),
+        "eligible_as_current_signal": current,
+        "market_data": {
+            "target_date": target,
+            "target_date_source": (discovery or {}).get("judgment_target_date_source"),
+            "market_data_as_of": _market_date((discovery or {}).get("market_data_as_of")),
+            "source_as_of": _market_date((discovery or {}).get("source_as_of")),
+            "fetched_at": (discovery or {}).get("fetched_at"),
+            "observation_date": _market_date(c.get("observation_date")),
+            "close_as_of": _market_date(c.get("close_as_of")),
+            "freshness_status": freshness,
+        },
+        "metrics": metrics,
+        "scoring_inputs": {
+            "momentum": {"raw_value": momentum, "score": c.get("momentum_score"), "weight": OPPORTUNITY_WEIGHTS["momentum"], "period": c.get("momentum_20d_period")},
+            "trend": {"basis": trend_basis, "raw_value": trend_value, "score": trend_score_value, "weight": OPPORTUNITY_WEIGHTS["band_52w"], "period": trend_period},
+            "fund_flow_estimate": {"net_eok": flow, "rate_pct": c.get("fund_flow_pct_20d"), "relative_score": flow_score, "weight": OPPORTUNITY_WEIGHTS["etf_flow_estimate"], "period": c.get("fund_flow_period"), "method": c.get("fund_flow_method") or "AUM/NAV adjusted net creation-redemption estimate"},
+            "missing_metric_policy": "가용 지표만 기존 가중치로 재정규화",
+        },
+        "price_check": {
+            "close": _metric_evidence(c.get("close"), "원", {"start": c.get("close_as_of"), "end": c.get("close_as_of"), "observations": 1} if c.get("close_as_of") else None, target, freshness, c.get("close") is not None),
+            "nav": _metric_evidence(c.get("nav"), "원", {"start": c.get("nav_as_of"), "end": c.get("nav_as_of"), "observations": 1} if c.get("nav_as_of") else None, target, freshness, c.get("nav") is not None),
+            "premium_discount_pct": premium,
+            "premium_status": "충족" if premium is not None and freshness == "current" else "평가 불가",
+            "premium_exclusion_reason": premium_exclusion,
+            "caution_condition": _condition(premium, ">=", NAV_PREMIUM_CAUTION_PCT, freshness == "current", premium is not None),
+            "new_buy_block_condition": _condition(premium, ">=", NAV_PREMIUM_BLOCK_PCT, freshness == "current", premium is not None),
+        },
+        "rules": {
+            "opportunity_weights": OPPORTUNITY_WEIGHTS,
+            "minimum_coverage_pct": MIN_COVERAGE_PCT,
+            "nav_premium_caution_pct": NAV_PREMIUM_CAUTION_PCT,
+            "nav_premium_new_buy_block_pct": NAV_PREMIUM_BLOCK_PCT,
+        },
+        "holding_risk": {
+            "sell_review": {"conditions": condition_rows(sell_conditions), "status": _combine_conditions(sell_conditions)},
+            "trim_review": {"conditions": condition_rows(trim_conditions), "status": _combine_conditions(trim_conditions)},
+            "recorded_action": (holding_result or {}).get("action"),
+        },
+        "opportunity": {
+            "status": "evaluated" if current else "not_evaluable",
+            "conditions": {
+                name: {"conditions": condition_rows(rows), "status": _combine_conditions(rows)}
+                for name, rows in opportunity_conditions.items()
+            },
+            "recorded_action": opportunity.get("action"),
+        },
+    }
 
 
 def apply_dart_scores(discovery, dart_data, now=None, disclosure_data=None, holdings_cache=None, corp_map=None, market_data=None):
@@ -590,15 +845,23 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
     for ticker, h in held.items():
         source = by_ticker.get(ticker)
         if source is None:
+            unavailable_evidence = build_judgment_evidence(
+                discovery, {"ticker": ticker, "components": {}}, {"score": None, "coverage_pct": 0, "action": "판단보류"},
+                {"action": "판단보류"},
+            )
             actions.append({
                 "ticker": ticker, "name": h.get("name", ticker), "holding": True,
                 "action": "판단보류", "action_label": action_display_label("판단보류"), "score": None, "coverage_pct": 0,
                 "reason": "보유종목의 최신 ETF 분석 결과가 없습니다. 자료 확보 전 비중 조정 의견을 내지 않습니다.",
                 "current_weight_pct": None,
+                "judgment_evidence": unavailable_evidence,
+                "judgment_status": unavailable_evidence["judgment_status"],
+                "eligible_as_current_signal": False,
             })
             continue
         opportunity = classify_opportunity_action(source, risk_score)
         result = classify_holding_action(source, opportunity)
+        evidence = build_judgment_evidence(discovery, source, opportunity, result)
         actions.append({
             "ticker": ticker, "name": h.get("name") or source.get("name", ticker),
             "holding": True, "score": result["score"], "coverage_pct": result["coverage_pct"],
@@ -620,23 +883,38 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
             "fund_flow_net_eok": source.get("components", {}).get("fund_flow_net_eok", source.get("components", {}).get("supply_net_eok")),
             "fund_flow_pct_20d": source.get("components", {}).get("fund_flow_pct_20d"),
             "fund_flow_score": source.get("components", {}).get("fund_flow_score", source.get("components", {}).get("supply_score")),
-            "premium_discount_pct": source.get("components", {}).get("premium_discount_pct"),
+            "premium_discount_pct": opportunity.get("nav_premium_used_pct"),
+            "nav_price_status": opportunity.get("nav_price_status"),
+            "nav_price_notice": opportunity.get("nav_price_notice"),
+            "nav_premium_exclusion_reason": opportunity.get("nav_premium_exclusion_reason"),
             "nav": source.get("components", {}).get("nav"),
+            "close": source.get("components", {}).get("close"),
+            "close_as_of": source.get("components", {}).get("close_as_of"),
+            "nav_as_of": source.get("components", {}).get("nav_as_of"),
+            "observation_date": source.get("components", {}).get("observation_date"),
+            "judgment_target_date": source.get("components", {}).get("judgment_target_date"),
+            "market_data_freshness_status": source.get("components", {}).get("market_data_freshness_status"),
+            "premium_discount_status": source.get("components", {}).get("premium_discount_status"),
             "opportunity_action": opportunity["action"],
             "opportunity_reason": opportunity["reason"],
             "holding_action": result["action"],
             "holding_action_label": action_display_label(result["action"]),
             "holding_reason": result["reason"],
             "action": result["action"], "action_label": action_display_label(result["action"]), "reason": result["reason"],
+            "judgment_evidence": evidence,
+            "judgment_status": evidence["judgment_status"],
+            "eligible_as_current_signal": evidence["eligible_as_current_signal"],
         })
 
     for ticker, item in by_ticker.items():
         if ticker in held:
             continue
-        result = classify_action(item, False, risk_score)
+        result = classify_opportunity_action(item, risk_score)
         # 보유 여부와 무관하게 동일한 ETF 자체 데이터로 보유 관점 판정을 함께 계산한다.
         # 사용자의 수량·평단·손익은 이 계산에 전달하지 않는다.
-        holding_result = classify_holding_action(item, classify_opportunity_action(item, risk_score))
+        holding_result = classify_holding_action(item, result)
+        opportunity = result
+        evidence = build_judgment_evidence(discovery, item, opportunity, holding_result)
         actions.append({
             "ticker": ticker, "name": item.get("name", ticker), "holding": False,
             "score": result["score"], "coverage_pct": result["coverage_pct"],
@@ -662,9 +940,22 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
             "fund_flow_net_eok": item.get("components", {}).get("fund_flow_net_eok", item.get("components", {}).get("supply_net_eok")),
             "fund_flow_pct_20d": item.get("components", {}).get("fund_flow_pct_20d"),
             "fund_flow_score": item.get("components", {}).get("fund_flow_score", item.get("components", {}).get("supply_score")),
-            "premium_discount_pct": item.get("components", {}).get("premium_discount_pct"),
+            "premium_discount_pct": result.get("nav_premium_used_pct"),
+            "nav_price_status": result.get("nav_price_status"),
+            "nav_price_notice": result.get("nav_price_notice"),
+            "nav_premium_exclusion_reason": result.get("nav_premium_exclusion_reason"),
             "nav": item.get("components", {}).get("nav"),
+            "close": item.get("components", {}).get("close"),
+            "close_as_of": item.get("components", {}).get("close_as_of"),
+            "nav_as_of": item.get("components", {}).get("nav_as_of"),
+            "observation_date": item.get("components", {}).get("observation_date"),
+            "judgment_target_date": item.get("components", {}).get("judgment_target_date"),
+            "market_data_freshness_status": item.get("components", {}).get("market_data_freshness_status"),
+            "premium_discount_status": item.get("components", {}).get("premium_discount_status"),
             "action": result["action"], "action_label": action_display_label(result["action"]), "reason": result["reason"],
+            "judgment_evidence": evidence,
+            "judgment_status": evidence["judgment_status"],
+            "eligible_as_current_signal": evidence["eligible_as_current_signal"],
         })
 
     snapshot_items = (portfolio or {}).get("items") or []
@@ -716,6 +1007,8 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
     return {
         "timestamp": (now or datetime.now(timezone.utc)).isoformat(),
         "engine_version": "1.6",
+        "decision_evidence_schema_version": 1,
+        "decision_rule_version": DECISION_RULE_VERSION,
         "market_risk_score": risk_score,
         "market_risk_is_separate_from_opportunity": True,
         "dart_is_included_in_opportunity_score": False,
@@ -730,6 +1023,7 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
         "account_level_allocation_in_scope": False,
         "holding_trim_sell_requires_multiple_etf_level_weak_signals": True,
         "rules": {
+            "rule_version": DECISION_RULE_VERSION,
             "opportunity_weights": OPPORTUNITY_WEIGHTS,
             "minimum_data_coverage_pct": MIN_COVERAGE_PCT,
             "portfolio_weight_is_context_only": True,
@@ -758,6 +1052,34 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
     }
 
 
+def validate_discovery_for_decisions(discovery):
+    """Reject unverified/legacy inputs before replacing the last saved judgement."""
+    results = (discovery or {}).get("all_results") or (discovery or {}).get("top5") or []
+    target = _market_date((discovery or {}).get("judgment_target_date"))
+    market_as_of = _market_date((discovery or {}).get("market_data_as_of"))
+    source_as_of = _market_date((discovery or {}).get("source_as_of"))
+    if (discovery or {}).get("universe_status") != "simplified_screen_ready" or not results:
+        raise RuntimeError("ETF 분석 유니버스가 검증되지 않았거나 결과가 없습니다.")
+    if not target or market_as_of != target or source_as_of != target:
+        raise RuntimeError("KRX 원천 기준일과 판단 대상 거래일이 확인되지 않거나 일치하지 않습니다.")
+    if (discovery or {}).get("judgment_target_date_source") != "daily_data_pipeline.target_market_date":
+        raise RuntimeError("판단 대상 거래일의 독립 출처가 확인되지 않습니다.")
+    if (discovery or {}).get("market_data_source_date_status") != "normal":
+        raise RuntimeError("KRX 응답 기준일 검증이 정상 상태가 아닙니다.")
+    if not (discovery or {}).get("fetched_at"):
+        raise RuntimeError("KRX 수집 시각이 확인되지 않습니다.")
+    return target
+
+
+def save_investment_actions(discovery, result, path="data/investment_actions.json"):
+    """Validate provenance before atomically replacing the last valid output."""
+    validate_discovery_for_decisions(discovery)
+    temp_path = path + ".tmp"
+    with open(temp_path, "w", encoding="utf-8") as output_file:
+        json.dump(result, output_file, ensure_ascii=False, indent=2)
+    os.replace(temp_path, path)
+
+
 def main():
     def load(path, default):
         try:
@@ -779,12 +1101,13 @@ def main():
     corp_map = load("data/dart_corp_map.json", {"mapping": {}})
     if not discovery:
         raise SystemExit("ETF 발굴 자료가 없어 투자 의견 생성을 중단합니다.")
+    try:
+        validate_discovery_for_decisions(discovery)
+    except RuntimeError as error:
+        raise SystemExit(f"최신 판단 생성 중단; 마지막 정상 판단 보존: {error}") from error
     result = build_investment_actions(discovery, portfolio, holdings, risk, dart_data=dart_data, disclosure_data=disclosure_data, holdings_cache=holdings_cache, corp_map=corp_map, market_data=market_data)
     os.makedirs("data", exist_ok=True)
-    tmp = "data/investment_actions.json.tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
-    os.replace(tmp, "data/investment_actions.json")
+    save_investment_actions(discovery, result)
     print(json.dumps(result["summary"], ensure_ascii=False))
 
 
