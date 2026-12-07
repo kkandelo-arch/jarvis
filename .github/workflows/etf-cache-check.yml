@@ -1,7 +1,7 @@
 name: ETF cache check
 on:
   push:
-    branches: ['audit/etf-cache-*']
+    branches: ['audit/etf-cache-20261207-130742']
 
 permissions:
   contents: read
@@ -19,14 +19,16 @@ jobs:
           key: etf-market-history-v2-Linux-47242060395
           fail-on-cache-miss: true
 
-      - name: Inspect two ETFs
+      - name: Export two ETFs
         env:
           CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
         shell: bash
         run: |
           test "$CACHE_HIT" = true || { echo "Exact cache match required"; exit 1; }
           python3 - <<'PY'
-          import json, math, re
+          import csv, json, re
+          from datetime import datetime
+          from decimal import Decimal, InvalidOperation
           from pathlib import Path
 
           codes = ("0183J0", "0008T0")
@@ -34,16 +36,21 @@ jobs:
               "close": ("close", "tdd_clsprc", "종가"),
               "nav": ("nav", "순자산가치"),
               "aum": ("aum", "net_assets", "invstasst_netasst_totamt", "순자산총액"),
-              "index_close": ("index_close", "benchmark_close", "obj_stkprc_idx"),
           }
-          days = {code: {} for code in codes}
+          records = {}
 
-          def valid(value):
+          def ticker(value):
+              text = str(value).strip().upper()
+              if len(text) == 12 and text.startswith("KR7"):
+                  text = text[3:9]
+              return text if re.fullmatch(r"[A-Z0-9]{6}", text) else None
+
+          def positive_number(value):
               try:
-                  n = float(str(value).replace(",", ""))
-                  return math.isfinite(n) and n > 0
-              except (ValueError, TypeError):
-                  return False
+                  n = Decimal(str(value).strip().replace(",", ""))
+                  return n if n.is_finite() and n > 0 else None
+              except InvalidOperation:
+                  return None
 
           def scan(obj, date, code=None):
               if isinstance(obj, list):
@@ -51,42 +58,49 @@ jobs:
                       scan(item, date, code)
               elif isinstance(obj, dict):
                   row = {str(k).lower(): v for k, v in obj.items()}
-                  if code is None:
-                      for key in ("ticker", "code", "isu_srt_cd", "isu_cd"):
-                          value = str(row.get(key, "")).strip().upper()
-                          if len(value) == 12 and value.startswith("KR7"):
-                              value = value[3:9]
-                          if value in codes:
-                              code = value
+                  for key in ("ticker", "code", "isu_srt_cd", "isu_cd"):
+                      candidate = ticker(row.get(key))
+                      if candidate:
+                          code = candidate
+                          break
+                  if code in codes:
+                      for field, names in aliases.items():
+                          for name in names:
+                              value = positive_number(row.get(name))
+                              if value is None:
+                                  continue
+                              values = records.setdefault((code, date), {})
+                              if field in values and values[field] != value:
+                                  raise SystemExit(f"Conflicting {field}: {code} {date}")
+                              values[field] = value
                               break
-                  if code:
-                      seen = days[code].setdefault(date, set())
-                      seen.update(field for field, keys in aliases.items()
-                                  if any(valid(row.get(key)) for key in keys))
                   for key, value in obj.items():
                       if isinstance(value, (dict, list)):
                           scan(value, date, key if key in codes else code)
 
-          files = sorted(p for p in Path(".cache/etf_market_history").glob("*.json")
-                         if re.fullmatch(r"\d{8}", p.stem))
-          if not files:
-              raise SystemExit("No dated JSON files in the restored cache")
-          errors = 0
-          for path in files:
-              try:
-                  scan(json.loads(path.read_text(encoding="utf-8-sig")), path.stem)
-              except (OSError, UnicodeError, json.JSONDecodeError):
-                  errors += 1
+          for path in sorted(Path(".cache/etf_market_history").glob("*.json")):
+              if re.fullmatch(r"\d{8}", path.stem):
+                  date = datetime.strptime(path.stem, "%Y%m%d").date().isoformat()
+                  scan(json.loads(path.read_text(encoding="utf-8-sig")), date)
 
-          print(f"Cache files: {len(files)}, date range: {files[0].stem} to {files[-1].stem}, unreadable: {errors}")
-          for code, records in days.items():
-              print(f"\n{code}: {len(records)} matching dates")
-              if records:
-                  print(f"  First / last match: {min(records)} / {max(records)}")
-                  for field in aliases:
-                      dates = sorted(d for d, seen in records.items() if field in seen)
-                      span = f" ({dates[0]} to {dates[-1]})" if dates else ""
-                      print(f"  {field}: {len(dates)}/{len(records)}{span}")
-          if not any(days.values()):
-              print("\nNo matching rows recognized. Check the cache schema before concluding data is absent.")
+          for code in codes:
+              rows = [v for (c, _), v in records.items() if c == code]
+              counts = {field: sum(field in v for v in rows) for field in aliases}
+              if not all(counts.values()):
+                  raise SystemExit(f"Expected fields not found: {code} {counts}")
+              print(f"{code}: {counts}")
+
+          with open("etf-history-two.csv", "w", encoding="utf-8", newline="") as f:
+              writer = csv.writer(f)
+              writer.writerow(["ticker", "date", *aliases])
+              for (code, date), values in sorted(records.items()):
+                  writer.writerow([code, date, *[values.get(k, "") for k in aliases]])
           PY
+
+      - name: Attach the CSV
+        uses: actions/upload-artifact@v4
+        with:
+          name: etf-history-two
+          path: etf-history-two.csv
+          if-no-files-found: error
+          retention-days: 3
