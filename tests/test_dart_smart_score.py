@@ -297,5 +297,26 @@ class HoldingsFetchBudgetTests(unittest.TestCase):
         finally:
             engine.ETF_HOLDINGS_CACHE, engine.ETF_HOLDING_NAMES, engine.ETF_HOLDINGS_META = old
 
+_HOLDINGS_CACHE_TMP = None
+_ORIGINAL_HOLDINGS_CACHE_PATH = None
+
+
+def setUpModule():
+    """Keep tests from overwriting the real data/etf_holdings_cache.json."""
+    global _HOLDINGS_CACHE_TMP, _ORIGINAL_HOLDINGS_CACHE_PATH
+    import os as _os
+    import tempfile as _tempfile
+    import dart_smart_score as engine
+    _HOLDINGS_CACHE_TMP = _tempfile.TemporaryDirectory()
+    _ORIGINAL_HOLDINGS_CACHE_PATH = engine.HOLDINGS_CACHE_PATH
+    engine.HOLDINGS_CACHE_PATH = _os.path.join(_HOLDINGS_CACHE_TMP.name, "etf_holdings_cache.json")
+
+
+def tearDownModule():
+    import dart_smart_score as engine
+    engine.HOLDINGS_CACHE_PATH = _ORIGINAL_HOLDINGS_CACHE_PATH
+    _HOLDINGS_CACHE_TMP.cleanup()
+
+
 if __name__ == "__main__":
     unittest.main()
