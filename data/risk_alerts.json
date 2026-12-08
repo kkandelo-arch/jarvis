@@ -1,16 +1,16 @@
 {
-  "timestamp": "2026-12-07T06:01:18.505626+00:00",
+  "timestamp": "2026-12-07T19:02:49.981553+00:00",
   "checked_count": 32,
-  "alert_count": 6,
+  "alert_count": 5,
   "alerts": [
     {
       "ticker": "0183J0",
       "name": "TIGER 미국우주테크",
       "origin": "보유종목",
       "type": "가격변동",
-      "level": "정보",
-      "change_pct": -3.21,
-      "message": "TIGER 미국우주테크 1일 급락 3.21%"
+      "level": "정상",
+      "change_pct": -2.95,
+      "message": "TIGER 미국우주테크 1일 급락 2.95%"
     },
     {
       "ticker": "0218J0",
@@ -18,8 +18,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정상",
-      "change_pct": -1.12,
-      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급락 1.12%"
+      "change_pct": -1.06,
+      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급락 1.06%"
     },
     {
       "ticker": "360750",
@@ -27,17 +27,8 @@
       "origin": "기본(거래대금상위)",
       "type": "리밸런싱검토",
       "level": "주의",
-      "band_position_pct": 3.5,
-      "message": "TIGER 미국S&P500 52주 밴드 하단 근접(3.5%) - 관망 후보(저평가구간)"
-    },
-    {
-      "ticker": "379800",
-      "name": "KODEX 미국S&P500",
-      "origin": "기본(거래대금상위)",
-      "type": "리밸런싱검토",
-      "level": "주의",
-      "band_position_pct": 3.9,
-      "message": "KODEX 미국S&P500 52주 밴드 하단 근접(3.9%) - 관망 후보(저평가구간)"
+      "band_position_pct": 4.7,
+      "message": "TIGER 미국S&P500 52주 밴드 하단 근접(4.7%) - 관망 후보(저평가구간)"
     },
     {
       "ticker": "381180",
@@ -45,8 +36,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": -4.45,
-      "message": "TIGER 미국필라델피아반도체나스닥 1일 급락 4.45%"
+      "change_pct": -4.04,
+      "message": "TIGER 미국필라델피아반도체나스닥 1일 급락 4.04%"
     },
     {
       "ticker": "0273T0",
