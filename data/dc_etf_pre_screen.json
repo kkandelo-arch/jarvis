@@ -6221,7 +6221,7 @@
       "underlying_index": "코스피 200",
       "tracking_multiple": 1.0,
       "source_url": "https://kind.krx.co.kr/disclosure/etfisudetail.do?isuCd=KR7069500007&menuIndex=0&method=searchEftIsuDetail",
-      "source_checked_at": "2026-12-08T03:34:34.894398+00:00",
+      "source_checked_at": "2026-12-08T04:35:16.878700+00:00",
       "source_status": "live_verified",
       "analysis_universe_status": "included",
       "eligibility_status": "not_legally_assessed",
