@@ -19,7 +19,7 @@ END = "// END DECISION FRESHNESS UI HELPERS"
 
 def find_chrome():
     configured = os.environ.get("CHROME_PATH")
-    candidates = [configured, shutil.which("chrome"), shutil.which("chrome.exe")]
+    candidates = [configured, shutil.which("chrome"), shutil.which("chrome.exe")] + [shutil.which(n) for n in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser")]
     if os.name == "nt":
         candidates.extend([
             r"C:\Program Files\Google\Chrome\Application\chrome.exe",

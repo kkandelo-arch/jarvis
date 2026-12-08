@@ -20,7 +20,7 @@ CAPTURE_DIR = Path(r"C:\Users\YNA\Documents\Codex\jarvis-ui-captures")
 
 
 def find_chrome():
-    candidates = [os.environ.get("CHROME_PATH"), shutil.which("chrome"), shutil.which("chrome.exe")]
+    candidates = [os.environ.get("CHROME_PATH"), shutil.which("chrome"), shutil.which("chrome.exe")] + [shutil.which(n) for n in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser")]
     if os.name == "nt":
         candidates += [r"C:\Program Files\Google\Chrome\Application\chrome.exe",
                       r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"]
