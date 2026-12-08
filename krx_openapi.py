@@ -13,14 +13,14 @@ import requests
 BASE_ROOT = "https://data-dbg.krx.co.kr/svc/apis"
 BASE_URL = f"{BASE_ROOT}/etp/etf_bydd_trd"
 STOCK_DAILY_ENDPOINTS = {
-    "KOSPI": "stk_bydd_trd",
-    "KOSDAQ": "ksq_bydd_trd",
-    "KONEX": "knx_bydd_trd",
+    "KOSPI": "sto/stk_bydd_trd",
+    "KOSDAQ": "sto/ksq_bydd_trd",
+    "KONEX": "sto/knx_bydd_trd",
 }
 STOCK_BASIC_ENDPOINTS = {
-    "KOSPI": "stk_isu_base_info",
-    "KOSDAQ": "ksq_isu_base_info",
-    "KONEX": "knx_isu_base_info",
+    "KOSPI": "sto/stk_isu_base_info",
+    "KOSDAQ": "sto/ksq_isu_base_info",
+    "KONEX": "sto/knx_isu_base_info",
 }
 FIELD_MAP = {
     "BAS_DD": "기준일",

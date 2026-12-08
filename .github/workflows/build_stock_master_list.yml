@@ -20,6 +20,7 @@ jobs:
       - name: KRX 국내 상장기업 기본정보 수집
         env:
           KRX_OPEN_API_KEY: ${{ secrets.KRX_OPEN_API_KEY }}
+          PYTHONUNBUFFERED: "1"
         run: python build_stock_master_list.py
       - name: 결과 커밋
         run: |

@@ -46,7 +46,7 @@ class KRXOpenAPITests(unittest.TestCase):
         session = Mock()
         session.get.return_value = response
         frame = fetch_stock_daily_trade("KOSPI", "20261130", api_key="test-key", session=session)
-        self.assertIn("stk_bydd_trd", session.get.call_args.args[0])
+        self.assertIn("/sto/stk_bydd_trd", session.get.call_args.args[0])
         self.assertEqual(frame.loc["KR7005930003", "종가"], 100000)
         self.assertEqual(frame.loc["KR7005930003", "거래량"], 1234)
 
@@ -61,7 +61,7 @@ class KRXOpenAPITests(unittest.TestCase):
         session = Mock()
         session.get.return_value = response
         frame = fetch_stock_basic_info("KOSPI", "20261130", api_key="test-key", session=session)
-        self.assertIn("stk_isu_base_info", session.get.call_args.args[0])
+        self.assertIn("/sto/stk_isu_base_info", session.get.call_args.args[0])
         self.assertEqual(frame.loc["005930", "표준코드"], "KR7005930003")
         self.assertEqual(frame.loc["005930", "종목명"], "삼성전자")
 
