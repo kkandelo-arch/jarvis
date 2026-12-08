@@ -1,7 +1,7 @@
 {
   "pipeline_version": "1.1",
-  "timestamp": "2026-12-07T08:41:40.506586+00:00",
-  "updated_at": "2026-12-07T08:43:07.522425+00:00",
+  "timestamp": "2026-12-08T11:04:20.423534+00:00",
+  "updated_at": "2026-12-08T11:05:39.163006+00:00",
   "status": "success",
   "current_step": null,
   "completed_steps": [
@@ -18,15 +18,15 @@
     "최종 투자 행동 의견 재생성",
     "최종 데이터 기준일 자가검증"
   ],
-  "target_market_date": "2026-12-04",
+  "target_market_date": "2026-12-07",
   "data_dates": {
-    "etf_master": "2026-12-04",
-    "etf_discovery": "2026-12-04",
-    "portfolio": "2026-12-07",
-    "health_expected_trading_day": "2026-12-04"
+    "etf_master": "2026-12-07",
+    "etf_discovery": "2026-12-07",
+    "portfolio": "2026-12-08",
+    "health_expected_trading_day": "2026-12-07"
   },
   "warnings": [],
   "error": null,
   "discovery_attempts": 1,
-  "completed_at": "2026-12-07T08:43:07.522425+00:00"
+  "completed_at": "2026-12-08T11:05:39.163006+00:00"
 }
