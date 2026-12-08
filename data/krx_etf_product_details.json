@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "collected_at": "2026-12-08T03:34:37.936044+00:00",
+  "collected_at": "2026-12-08T04:35:33.772132+00:00",
   "source": "KRX KIND ETF 상품 상세",
   "scope": "full_current_krx_etf_population",
   "master_count": 1197,
@@ -23950,8 +23950,8 @@
   ],
   "note": "상품 상세 연결·구조자료이며 DC 적격성 판정이나 운용사 투자설명서 연결을 의미하지 않음.",
   "requested_count": 1197,
-  "fetched_count": 5,
-  "cached_count": 1192,
+  "fetched_count": 0,
+  "cached_count": 1197,
   "error_count": 0,
   "errors": []
 }
