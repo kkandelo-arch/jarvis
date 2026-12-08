@@ -137,6 +137,22 @@ def mocked_page(state, mode="inspect"):
     return source.replace("</body>", test_script + "</body>")
 
 
+def remove_chrome_profile(path, timeout=5.0):
+    """Remove a Chrome profile; helper processes such as crashpad may still be writing to it."""
+    deadline = time.time() + timeout
+    while True:
+        try:
+            shutil.rmtree(path)
+            return
+        except FileNotFoundError:
+            return
+        except OSError:
+            if time.time() >= deadline:
+                shutil.rmtree(path, ignore_errors=True)
+                return
+            time.sleep(0.1)
+
+
 class MobileDashboardUiTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -147,7 +163,7 @@ class MobileDashboardUiTests(unittest.TestCase):
     def run_page(self, html, screenshot=None):
         with tempfile.TemporaryDirectory(prefix="jarvis-mobile-ui-") as temp:
             page = Path(temp) / "index.html"
-            profile = Path(temp) / "profile"
+            profile = Path(tempfile.mkdtemp(prefix="jarvis-mobile-chrome-"))
             page.write_text(html, encoding="utf-8")
             with socket.socket() as sock:
                 sock.bind(("127.0.0.1", 0))
@@ -251,6 +267,8 @@ class MobileDashboardUiTests(unittest.TestCase):
                     process.wait(timeout=5)
                 except subprocess.TimeoutExpired:
                     process.kill()
+                    process.wait(timeout=5)
+                remove_chrome_profile(profile)
 
     def test_mobile_states_and_detail_interaction(self):
         for state in ("normal", "failed", "missing_date", "empty"):

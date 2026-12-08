@@ -259,11 +259,11 @@ def main():
     portfolio = _load(Path("data/holdings.json"), [])
     portfolio_tickers = [x.get("ticker") for x in portfolio if x.get("ticker")]
     full_queue = build_company_queue(holdings_cache, corp_map, portfolio_tickers, limit=None)
+    today = date.today()
     rotation_day = today.toordinal()
     queue = select_company_batch(full_queue, MAX_COMPANIES, rotation=rotation_day)
     mapping_stats = holdings_mapping_coverage(holdings_cache, corp_map)
     cache = _load(CACHE_PATH, {"companies": {}}).get("companies", {})
-    today = date.today()
     output = []
     queried = 0
     failures = []

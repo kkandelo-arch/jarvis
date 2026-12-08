@@ -77,7 +77,7 @@ jobs:
           if [ "$PIPELINE_OUTCOME" = "success" ]; then
             git add -A -- data
           else
-            for file in data/daily_data_pipeline.json data/krx_etf_listing_master.json data/krx_etf_product_details.json data/dc_etf_pre_screen.json data/etf_holdings_cache.json data/company_financial_cache.json data/holdings_refresh_state.json; do
+            for file in data/daily_data_pipeline.json data/krx_etf_listing_master.json data/krx_etf_product_details.json data/dc_etf_pre_screen.json data/etf_holdings_cache.json data/company_financial_cache.json data/holdings_refresh_state.json data/dc_etf_universe.json; do
               if [ -f "$file" ]; then git add -A -- "$file"; fi
             done
           fi
