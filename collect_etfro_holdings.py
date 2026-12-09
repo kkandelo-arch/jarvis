@@ -8,6 +8,7 @@ import argparse
 import json
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import TimeoutError as FuturesTimeout
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -114,6 +115,7 @@ def main():
     parser.add_argument("--workers", type=int, default=WORKERS)
     parser.add_argument("--limit", type=int, default=0, help="0 means all active ETF master rows")
     parser.add_argument("--tickers", default="", help="Optional comma-separated tickers for a focused refresh")
+    parser.add_argument("--deadline-minutes", type=float, default=22, help="Stop waiting and save partial results after this many minutes (0 = no limit)")
     args = parser.parse_args()
 
     master = load_json(MASTER, {})
@@ -127,9 +129,13 @@ def main():
     previous = load_json(OUTPUT, {"records": {}})
     records = previous.get("records", {})
     results = []
-    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 16))) as pool:
-        futures = {pool.submit(fetch_one, item): item for item in etfs}
-        for future in as_completed(futures):
+    deadline = max(0.0, args.deadline_minutes) * 60
+    stopped_early = False
+    done_count = 0
+    pool = ThreadPoolExecutor(max_workers=max(1, min(args.workers, 16)))
+    futures = {pool.submit(fetch_one, item): item for item in etfs}
+    try:
+        for future in as_completed(futures, timeout=deadline or None):
             ticker, result = future.result()
             if ticker:
                 # Preserve last good snapshot if today's provider endpoint is temporarily unavailable.
@@ -144,6 +150,14 @@ def main():
                     else:
                         records[ticker] = result
             results.append(result)
+            done_count += 1
+            if done_count % 100 == 0 or done_count == len(futures):
+                print(f"[progress] {done_count}/{len(futures)}", flush=True)
+    except FuturesTimeout:
+        stopped_early = True
+        print(f"::warning::ETFro deadline {args.deadline_minutes} min reached: {done_count}/{len(futures)} done, saving partial results", flush=True)
+    finally:
+        pool.shutdown(wait=not stopped_early, cancel_futures=stopped_early)
 
     counts = {}
     for result in results:
@@ -157,6 +171,7 @@ def main():
         "provider_documentation": "https://etfro.com/about",
         "source_policy": "Third-party constituent data. Never classify as issuer-confirmed FUND_HOLDINGS. ETFro items exclude cash; derivatives may be separate unranked rows.",
         "counts_this_run": counts,
+        "stopped_early": stopped_early,
         "records": records,
     }
     OUTPUT.parent.mkdir(exist_ok=True)
@@ -167,6 +182,7 @@ def main():
         "universe": len(master.get("etfs", [])),
         "queried": len(etfs),
         "counts": counts,
+        "stopped_early": stopped_early,
         "stored_records": len(records),
         "full_list_records": sum(1 for x in records.values() if x.get("full_list") is True),
     }, ensure_ascii=False))

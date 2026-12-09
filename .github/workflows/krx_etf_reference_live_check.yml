@@ -1,0 +1,112 @@
+name: KRX current ETF master live verification
+
+on:
+  push:
+    branches: ["feat/**"]
+    paths:
+      - "build_krx_etf_listing_master.py"
+      - "build_krx_etf_finder.py"
+      - "krx_web_session.py"
+      - "daily_data_pipeline.py"
+      - "verify_krx_etf_reference_sources.py"
+      - "tests/test_krx_etf_product_details.py"
+      - "collect_krx_etf_product_details.py"
+      - "build_dc_etf_pre_screen.py"
+      - ".github/workflows/krx_etf_reference_live_check.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "build_krx_etf_listing_master.py"
+      - "build_krx_etf_finder.py"
+      - "daily_data_pipeline.py"
+      - "verify_krx_etf_reference_sources.py"
+      - "tests/test_krx_etf_product_details.py"
+      - "collect_krx_etf_product_details.py"
+      - ".github/workflows/krx_etf_reference_live_check.yml"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: krx-etf-reference-live-check
+  cancel-in-progress: false
+
+jobs:
+  live-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+      - name: Python 설치
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: KRX 공개 원천 수집 의존성 설치
+        run: python -m pip install requests
+      - name: KRX 로그인 후 현행 ETF 전체목록 실수집 및 코드·ISIN 대조
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
+        run: python verify_krx_etf_reference_sources.py
+      - name: Check for existing verified KRX product snapshot
+        id: product_snapshot
+        run: |
+          if [ -s data/krx_etf_product_details.json ]; then
+            echo "bootstrap=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "bootstrap=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Restore last verified KRX product snapshot for first branch publication
+        if: steps.product_snapshot.outputs.bootstrap == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: krx-etf-product-details-110
+          path: data
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 46816469003
+      - name: KODEX 200 공식 KRX KIND 상품자료 실연결 검증
+        continue-on-error: true
+        run: python collect_krx_etf_product_details.py --tickers 069500 --delay 0 --force
+      - name: KRX KIND 현행 ETF 전체 상품자료 증분 갱신
+        run: python collect_krx_etf_product_details.py --delay 0.2 --refresh-days 30
+      - name: DC ETF 1차 검토대상 분류 생성
+        run: python build_dc_etf_pre_screen.py
+      - name: ETF 상품자료 수집 결과 보관
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: krx-etf-product-details-${{ github.run_number }}
+          path: |
+            data/krx_etf_listing_master.json
+            data/krx_etf_product_details.json
+            data/dc_etf_pre_screen.json
+            data/dc_etf_universe.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: 검증된 공식 상품자료를 작업 브랜치에 반영
+        if: success() && (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+        env:
+          TARGET_BRANCH: ${{ github.event_name == 'push' && github.ref_name || github.head_ref }}
+        run: |
+          git config user.name "jarvis-data-bot"
+          git config user.email "actions@github.com"
+          cp data/krx_etf_listing_master.json /tmp/krx_etf_listing_master.json
+          cp data/krx_etf_product_details.json /tmp/krx_etf_product_details.json
+          cp data/dc_etf_pre_screen.json /tmp/dc_etf_pre_screen.json
+          cp data/dc_etf_universe.json /tmp/dc_etf_universe.json
+          git fetch origin "$TARGET_BRANCH"
+          git reset --hard "origin/$TARGET_BRANCH"
+          cp /tmp/krx_etf_listing_master.json data/krx_etf_listing_master.json
+          cp /tmp/krx_etf_product_details.json data/krx_etf_product_details.json
+          cp /tmp/dc_etf_pre_screen.json data/dc_etf_pre_screen.json
+          cp /tmp/dc_etf_universe.json data/dc_etf_universe.json
+          git add data/krx_etf_listing_master.json data/krx_etf_product_details.json data/dc_etf_pre_screen.json data/dc_etf_universe.json
+          if git diff --cached --quiet; then
+            echo "상품자료 변경 없음"
+            exit 0
+          fi
+          git commit -m "Add verified KRX ETF product details and DC pre-screen"
+          git push origin "HEAD:$TARGET_BRANCH"

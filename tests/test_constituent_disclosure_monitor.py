@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 from constituent_disclosure_monitor import (
-    build_company_queue, classify_disclosure_title, fetch_company_disclosures,
+    build_company_queue, classify_disclosure_title, fetch_company_disclosures, select_company_batch,
     verified_etf_holdings, holdings_mapping_coverage,
 )
 
@@ -37,6 +37,27 @@ class ConstituentDisclosureTests(unittest.TestCase):
         self.assertEqual(len(queue), 1)
         self.assertEqual(queue[0]["corp_code"], "00123456")
         self.assertTrue(queue[0]["priority_holding"])
+
+    def test_disclosure_queue_does_not_rank_companies_by_etf_weight(self):
+        high_weight = {
+            "corp_code": "00999999", "stock_code": "000001", "corp_name": "고비중기업",
+            "aggregate_weight": 0.95, "etf_tickers": ["123456"], "priority_holding": False,
+        }
+        low_weight = {
+            "corp_code": "00111111", "stock_code": "000002", "corp_name": "저비중기업",
+            "aggregate_weight": 0.05, "etf_tickers": ["123456"], "priority_holding": False,
+        }
+        selected = select_company_batch([high_weight, low_weight], limit=1, rotation=0)
+        self.assertEqual(selected[0]["corp_code"], "00111111")
+
+    def test_disclosure_queue_rotates_coverage_without_weight_bias(self):
+        companies = [
+            {"corp_code": f"{i:08d}", "priority_holding": False, "aggregate_weight": 1 / (i + 1)}
+            for i in range(1, 6)
+        ]
+        first = select_company_batch(companies, limit=2, rotation=0)
+        second = select_company_batch(companies, limit=2, rotation=1)
+        self.assertNotEqual([x["corp_code"] for x in first], [x["corp_code"] for x in second])
 
     def test_dart_company_mapping_coverage_is_reported(self):
         valid = self.valid_etf()

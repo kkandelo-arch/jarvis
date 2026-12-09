@@ -1,0 +1,64 @@
+name: Issuer official ETF document link verification
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  hanaro-document-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install HTTP dependency
+        run: python -m pip install requests playwright
+      - name: Install Chromium for official document library rendering
+        run: python -m playwright install chromium --with-deps
+      - name: Check verified KRX product snapshot availability
+        id: snapshot
+        run: |
+          if [ -s data/krx_etf_product_details.json ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "KRX product snapshot is not published yet; live issuer check is skipped."
+          fi
+      - name: Run issuer document adapter unit tests
+        if: steps.snapshot.outputs.available == 'true'
+        run: python -m unittest tests.test_collect_issuer_etf_documents tests.test_collect_samsung_issuer_etf_documents -v
+      - name: NH-Amundi HANARO 200 official document link check
+        if: steps.snapshot.outputs.available == 'true'
+        run: python collect_issuer_etf_documents.py --tickers 293180
+      - name: Samsung KODEX 200 official document link check
+        if: steps.snapshot.outputs.available == 'true'
+        run: python collect_samsung_issuer_etf_documents.py --tickers 069500
+      - name: Store official document index artifact
+        if: always() && steps.snapshot.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: issuer-etf-documents-sample-${{ github.run_number }}
+          path: data/issuer_etf_documents.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Publish verified document index to working branch
+        if: success() && steps.snapshot.outputs.available == 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+        env:
+          TARGET_BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
+        run: |
+          git config user.name "jarvis-data-bot"
+          git config user.email "actions@github.com"
+          cp data/issuer_etf_documents.json /tmp/issuer_etf_documents.json
+          git fetch origin "$TARGET_BRANCH"
+          git reset --hard "origin/$TARGET_BRANCH"
+          cp /tmp/issuer_etf_documents.json data/issuer_etf_documents.json
+          git add data/issuer_etf_documents.json
+          if git diff --cached --quiet; then
+            echo "No issuer document index changes."
+            exit 0
+          fi
+          git commit -m "Refresh verified issuer ETF document links"
+          git push origin "HEAD:$TARGET_BRANCH"

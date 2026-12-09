@@ -1,0 +1,6 @@
+{
+  "scope": "deprecated_broker_specific_manifest",
+  "status": "deprecated",
+  "replaced_by": "data/dc_etf_universe.json",
+  "note": "이 파일은 과거 미래에셋증권 전용 유니버스 설계의 잔여물이며 Jarvis 실행 코드에서 사용하지 않는다. 현재 기준은 금융회사 비종속 DC 공통 거래 가능 ETF 유니버스다."
+}

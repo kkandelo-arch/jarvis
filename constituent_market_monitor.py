@@ -185,21 +185,81 @@ def calculate_stock_signal(history_rows):
     }
 
 
+def _company_signal_sort_key(row):
+    """Order by observed company signal, never by ETF holding weight."""
+    signal = row.get("signal")
+    if signal == "하락·거래량 급증 점검":
+        priority = 0
+    elif signal == "상승·거래량 급증 관찰":
+        priority = 1
+    elif signal in ("자료 부족", "자료 축적 중"):
+        priority = 3
+    else:
+        priority = 2
+    try:
+        magnitude = abs(float(row.get("return_20d_pct") or 0))
+    except (TypeError, ValueError):
+        magnitude = 0
+    try:
+        activity = float(row.get("volume_ratio_20d") or 0)
+    except (TypeError, ValueError):
+        activity = 0
+    return (priority, -magnitude, -activity, str(row.get("ticker") or ""))
+
+
+def build_company_market_signals(queue, history):
+    """Create one stock-first list across ETFs; weights are exposure context only."""
+    companies = []
+    for company in queue or []:
+        ticker = str(company.get("ticker") or "")
+        signal = calculate_stock_signal((history or {}).get(ticker, []))
+        if signal["signal"] == "하락·거래량 급증 점검":
+            priority_label = "위기 우선확인"
+        elif signal["signal"] == "상승·거래량 급증 관찰":
+            priority_label = "기회 후보 확인"
+        elif signal["signal"] in ("자료 부족", "자료 축적 중"):
+            priority_label = "자료 축적 중"
+        else:
+            priority_label = "일반 관찰"
+        exposures = [
+            {"etf_ticker": str(etf), "weight_pct": round(float(weight), 2)}
+            for etf, weight in sorted((company.get("etf_weights") or {}).items())
+        ]
+        companies.append({
+            "ticker": ticker,
+            "name": company.get("name") or ticker,
+            "isin": company.get("isin"),
+            "market": company.get("market"),
+            "price_data_as_of": max((x.get("date") for x in (history or {}).get(ticker, [])), default=None),
+            "investigation_priority": priority_label,
+            "signal_source": "KRX 일별 가격·거래량·거래대금",
+            "etf_exposures": exposures,
+            "etf_exposure_is_context_only": True,
+            **signal,
+        })
+    return sorted(companies, key=_company_signal_sort_key)
+
+
 def build_etf_market_signals(holdings_cache, stock_master, history):
     queue, etf_weights = build_constituent_queue(holdings_cache, stock_master)
+    company_rows = build_company_market_signals(queue, history)
+    company_by_ticker = {row["ticker"]: row for row in company_rows}
     results = {}
     for etf_ticker, weights in etf_weights.items():
         rows = []
         domestic_weight = sum(weights.values())
         analyzed_weight = risk_weight = opportunity_weight = 0.0
         for ticker, weight in weights.items():
-            company = next((x for x in queue if x["ticker"] == ticker), {})
-            signal = calculate_stock_signal((history or {}).get(ticker, []))
-            if signal["status"] == "분석 가능":
+            company = company_by_ticker.get(ticker, {"ticker": ticker, "name": ticker})
+            signal = {k: company.get(k) for k in (
+                "status", "return_5d_pct", "return_20d_pct", "volume_ratio_20d",
+                "turnover_ratio_20d", "signal", "investigation_priority", "price_data_as_of"
+            )}
+            if signal.get("status") == "분석 가능":
                 analyzed_weight += weight
-            if signal["signal"] == "하락·거래량 급증 점검":
+            if signal.get("signal") == "하락·거래량 급증 점검":
                 risk_weight += weight
-            elif signal["signal"] == "상승·거래량 급증 관찰":
+            elif signal.get("signal") == "상승·거래량 급증 관찰":
                 opportunity_weight += weight
             rows.append({
                 "ticker": ticker, "name": company.get("name", ticker),
@@ -225,7 +285,9 @@ def build_etf_market_signals(holdings_cache, stock_master, history):
             "coverage_pct": round(analyzed_weight / domestic_weight * 100, 2) if domestic_weight else None,
             "risk_weight_pct": round(risk_weight, 2),
             "opportunity_weight_pct": round(opportunity_weight, 2),
-            "companies": sorted(rows, key=lambda x: x["weight_pct"], reverse=True)[:20],
+            "companies": sorted(rows, key=lambda x: _company_signal_sort_key(x)) ,
+            "interpretation": "편입기업 신호를 ETF 노출로 요약한 참고 정보이며 비중축소·매도 지시가 아님",
+            "decision_effect": "종목 조사 우선순위만 변경; 매수·축소·매도 판정은 변경하지 않음",
             "investor_net_buy_status": "KRX 일별 시세 API에 외국인·기관 순매수 필드가 없어 별도 공식 수급원천 연결 전까지 미확보",
         }
     return results
@@ -240,7 +302,9 @@ def main():
     queue, _ = build_constituent_queue(holdings_cache, stock_master)
     if not any(verified_fund_holdings(x) for x in (holdings_cache.get("holdings") or {}).values()):
         report = {"timestamp": datetime.now(timezone.utc).isoformat(), "status": "waiting_for_verified_holdings",
-                  "target_date": target_date or None, "verified_stock_count": 0, "results": {},
+                  "target_date": target_date or None, "verified_stock_count": 0, "current_quote_count": 0,
+                  "companies": [], "results": {},
+                  "company_signal_counts": {"risk": 0, "opportunity": 0, "other": 0},
                   "investor_net_buy_status": "외국인·기관 순매수 데이터는 별도 공식 원천 검증 필요"}
         _save(OUTPUT_PATH, report)
         print(json.dumps({k: report[k] for k in ("status", "verified_stock_count")}, ensure_ascii=False))
@@ -260,12 +324,19 @@ def main():
             errors.append({"market": market, "error": f"{type(exc).__name__}: {str(exc)[:200]}"})
     history, current = update_history(history, market_frames, queue, target_date)
     _save(HISTORY_PATH, history)
+    company_rows = build_company_market_signals(queue, history)
     results = build_etf_market_signals(holdings_cache, stock_master, history)
     report = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "status": "source_unavailable" if errors and not current else "source_unavailable" if not current else "success_with_warnings" if errors else "success",
         "target_date": target_date, "verified_stock_count": len(queue),
-        "current_quote_count": len(current), "errors": errors, "results": results,
+        "current_quote_count": len(current), "errors": errors,
+        "companies": company_rows, "results": results,
+        "company_signal_counts": {
+            "risk": sum(1 for x in company_rows if x["signal"] == "하락·거래량 급증 점검"),
+            "opportunity": sum(1 for x in company_rows if x["signal"] == "상승·거래량 급증 관찰"),
+            "other": sum(1 for x in company_rows if x["signal"] not in ("하락·거래량 급증 점검", "상승·거래량 급증 관찰")),
+        },
         "investor_net_buy_status": "KRX 일별 시세 API에 외국인·기관 순매수 필드가 없어 별도 공식 수급원천 연결 전까지 미확보",
     }
     _save(OUTPUT_PATH, report)

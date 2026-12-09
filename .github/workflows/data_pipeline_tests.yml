@@ -1,0 +1,125 @@
+name: Jarvis data pipeline regression tests
+# Freshness timestamp semantics and integration tests are part of the push gate.
+
+on:
+  pull_request:
+    paths:
+      - "daily_data_pipeline.py"
+      - "system_health.py"
+      - "data_freshness.py"
+      - "tests/test_data_freshness.py"
+      - "tests/test_system_health_freshness.py"
+      - "data/system_health.json"
+      - "build_etf_master_list.py"
+      - "tests/test_build_etf_master_list.py"
+      - "build_krx_etf_listing_master.py"
+      - "build_krx_etf_finder.py"
+      - "krx_web_session.py"
+      - "tests/test_krx_web_session.py"
+      - "verify_krx_etf_reference_sources.py"
+      - "verify_dart_fund_disclosures.py"
+      - "build_dart_corp_map.py"
+      - "tests/test_dart_corp_map.py"
+      - "collect_krx_etf_product_details.py"
+      - "tests/test_dc_etf_pre_screen.py"
+      - "build_dc_etf_pre_screen.py"
+      - "tests/test_collect_issuer_etf_documents.py"
+      - "collect_issuer_etf_documents.py"
+      - "tests/test_verify_dart_fund_disclosures.py"
+      - "tests/test_krx_etf_product_details.py"
+      - "tests/test_krx_etf_finder.py"
+      - "tests/test_krx_etf_listing_master.py"
+      - "tests/test_daily_pipeline_krx_listing.py"
+      - "data/etf_master_list.json"
+      - "data/dc_etf_universe.json"
+      - "docs/DC_ETF_UNIVERSE_METHOD.md"
+      - "tests/test_etf_master_snapshot_scope.py"
+      - "tests/test_dc_etf_universe_policy.py"
+      - "collect_etf_market_history.py"
+      - "etf_discovery.py"
+      - "tests/test_dc_etf_universe.py"
+      - "investment_decisions.py"
+      - "tests/test_daily_data_pipeline.py"
+      - "tests/test_collect_etf_market_history.py"
+      - "tests/test_investment_decisions.py"
+      - ".github/workflows/data_pipeline_tests.yml"
+      - ".github/workflows/krx_etf_reference_live_check.yml"
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "daily_data_pipeline.py"
+      - "system_health.py"
+      - "data_freshness.py"
+      - "tests/test_data_freshness.py"
+      - "tests/test_system_health_freshness.py"
+      - "data/system_health.json"
+      - "build_etf_master_list.py"
+      - "tests/test_build_etf_master_list.py"
+      - "build_krx_etf_listing_master.py"
+      - "build_krx_etf_finder.py"
+      - "krx_web_session.py"
+      - "tests/test_krx_web_session.py"
+      - "verify_krx_etf_reference_sources.py"
+      - "verify_dart_fund_disclosures.py"
+      - "build_dart_corp_map.py"
+      - "tests/test_dart_corp_map.py"
+      - "collect_krx_etf_product_details.py"
+      - "tests/test_dc_etf_pre_screen.py"
+      - "build_dc_etf_pre_screen.py"
+      - "tests/test_collect_issuer_etf_documents.py"
+      - "collect_issuer_etf_documents.py"
+      - "tests/test_verify_dart_fund_disclosures.py"
+      - "tests/test_krx_etf_product_details.py"
+      - "tests/test_krx_etf_finder.py"
+      - "tests/test_krx_etf_listing_master.py"
+      - "tests/test_daily_pipeline_krx_listing.py"
+      - "data/etf_master_list.json"
+      - "data/dc_etf_universe.json"
+      - "docs/DC_ETF_UNIVERSE_METHOD.md"
+      - "tests/test_etf_master_snapshot_scope.py"
+      - "tests/test_dc_etf_universe_policy.py"
+      - "etf_discovery.py"
+      - "tests/test_dc_etf_universe.py"
+      - "collect_etf_market_history.py"
+      - "investment_decisions.py"
+      - "tests/test_daily_data_pipeline.py"
+      - "tests/test_collect_etf_market_history.py"
+      - "tests/test_investment_decisions.py"
+      - ".github/workflows/data_pipeline_tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  data-pipeline-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install test dependencies
+        run: python -m pip install pandas requests pywebpush pykrx
+      - name: Compile collection and decision modules
+        run: python -m py_compile data_freshness.py build_dart_corp_map.py daily_data_pipeline.py system_health.py build_etf_master_list.py build_krx_etf_listing_master.py build_krx_etf_finder.py krx_web_session.py verify_krx_etf_reference_sources.py verify_dart_fund_disclosures.py collect_krx_etf_product_details.py build_dc_etf_pre_screen.py collect_issuer_etf_documents.py collect_etf_market_history.py etf_discovery.py investment_decisions.py
+      - name: Run collection and ETF decision regression tests
+        run: |
+          python -m unittest discover -s tests -p "test_dart_corp_map.py" -v
+          python -m unittest discover -s tests -p "test_daily_data_pipeline.py" -v
+          python -m unittest discover -s tests -p "test_krx_etf_listing_master.py" -v
+          python -m unittest discover -s tests -p "test_krx_etf_finder.py" -v
+          python -m unittest discover -s tests -p "test_krx_web_session.py" -v
+          python -m unittest discover -s tests -p "test_verify_dart_fund_disclosures.py" -v
+          python -m unittest discover -s tests -p "test_krx_etf_product_details.py" -v
+          python -m unittest discover -s tests -p "test_dc_etf_pre_screen.py" -v
+          python -m unittest discover -s tests -p "test_collect_issuer_etf_documents.py" -v
+          python -m unittest discover -s tests -p "test_daily_pipeline_krx_listing.py" -v
+          python -m unittest discover -s tests -p "test_build_etf_master_list.py" -v
+          python -m unittest discover -s tests -p "test_system_health_freshness.py" -v
+          python -m unittest discover -s tests -p "test_data_freshness.py" -v
+          python -m unittest discover -s tests -p "test_collect_etf_market_history.py" -v
+          python -m unittest discover -s tests -p "test_dc_etf_universe.py" -v
+          python -m unittest discover -s tests -p "test_etf_master_snapshot_scope.py" -v
+          python -m unittest discover -s tests -p "test_dc_etf_universe_policy.py" -v
+          python -m unittest discover -s tests -p "test_investment_decisions.py" -v
