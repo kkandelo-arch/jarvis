@@ -1,24 +1,24 @@
 {
-  "timestamp": "2026-12-08T11:04:22.332193+00:00",
-  "date_used": "20261207",
-  "count": 1194,
+  "timestamp": "2026-12-09T02:27:20.242454+00:00",
+  "date_used": "20261208",
+  "count": 1197,
   "source": "KRX Open API etf_bydd_trd",
   "brand_classification_source": "KRX ETF name prefix",
   "brand_counts": {
-    "KODEX": 244,
+    "KODEX": 243,
     "TIGER": 237,
     "RISE": 146,
     "ACE": 113,
     "PLUS": 87,
     "SOL": 79,
-    "KIWOOM": 68,
-    "HANARO": 51,
-    "1Q": 29,
+    "KIWOOM": 69,
+    "HANARO": 52,
+    "1Q": 30,
     "KoAct": 26,
     "TIME": 18,
     "WON": 17,
     "IBK": 10,
-    "마이티": 9,
+    "마이티": 10,
     "에셋플러스": 9,
     "BNK": 7,
     "FOCUS": 7,
@@ -718,11 +718,6 @@
     {
       "ticker": "0115E0",
       "name": "KODEX 코리아소버린AI",
-      "brand": "KODEX"
-    },
-    {
-      "ticker": "0117L0",
-      "name": "KODEX 26-12 금융채(AA-이상)액티브",
       "brand": "KODEX"
     },
     {
@@ -1701,6 +1696,11 @@
       "brand": "SOL"
     },
     {
+      "ticker": "0269L0",
+      "name": "마이티 국고채10년액티브",
+      "brand": "마이티"
+    },
+    {
       "ticker": "0269M0",
       "name": "RISE 27-11 회사채(AA-이상)액티브",
       "brand": "RISE"
@@ -1721,6 +1721,11 @@
       "brand": "TIGER"
     },
     {
+      "ticker": "0272E0",
+      "name": "HANARO 글로벌AI반도체파운드리TOP3+",
+      "brand": "HANARO"
+    },
+    {
       "ticker": "0273G0",
       "name": "IBK K-AI반도체코어테크TOP3채권혼합50",
       "brand": "IBK"
@@ -1731,9 +1736,24 @@
       "brand": "TIGER"
     },
     {
+      "ticker": "0279A0",
+      "name": "KIWOOM 미국반도체TOP10커버드콜",
+      "brand": "KIWOOM"
+    },
+    {
       "ticker": "0279G0",
       "name": "ACE 미국AI TOP6 Plus",
       "brand": "ACE"
+    },
+    {
+      "ticker": "0280G0",
+      "name": "SOL 마이크론커버드콜채권혼합",
+      "brand": "SOL"
+    },
+    {
+      "ticker": "0281P0",
+      "name": "1Q 200커버드콜액티브",
+      "brand": "1Q"
     },
     {
       "ticker": "069500",
@@ -5669,11 +5689,6 @@
       "ticker": "488770",
       "name": "KODEX 머니마켓액티브",
       "brand": "KODEX"
-    },
-    {
-      "ticker": "488980",
-      "name": "SOL 26-12 회사채(AA-이상)액티브",
-      "brand": "SOL"
     },
     {
       "ticker": "489000",
