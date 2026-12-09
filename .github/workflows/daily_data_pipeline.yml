@@ -2,9 +2,15 @@ name: DC Jarvis Daily Investment Data Pipeline
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feat/**"]
     paths:
       - "daily_data_pipeline.py"
+      - "build_etf_master_list.py"
+      - "build_krx_etf_listing_master.py"
+      - "collect_krx_etf_product_details.py"
+      - "build_dc_etf_pre_screen.py"
+      - "krx_web_session.py"
+      - "collect_etf_market_history.py"
       - "constituent_disclosure_monitor.py"
       - "investment_decisions.py"
       - "constituent_market_monitor.py"
@@ -55,8 +61,8 @@ jobs:
           KRX_PW: ${{ secrets.KRX_PW }}
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
-          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
-          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+          VAPID_PRIVATE_KEY: ${{ github.ref == 'refs/heads/main' && secrets.VAPID_PRIVATE_KEY || '' }}
+          VAPID_SUBJECT: ${{ github.ref == 'refs/heads/main' && secrets.VAPID_SUBJECT || '' }}
         run: python daily_data_pipeline.py
 
       - name: 수집 결과 및 캐시 저장
@@ -66,11 +72,12 @@ jobs:
         run: |
           git config user.name "dc-jarvis-bot"
           git config user.email "actions@github.com"
+          TARGET_BRANCH="$GITHUB_REF_NAME"
 
           if [ "$PIPELINE_OUTCOME" = "success" ]; then
             git add -A -- data
           else
-            for file in data/daily_data_pipeline.json data/etf_holdings_cache.json data/company_financial_cache.json data/holdings_refresh_state.json; do
+            for file in data/daily_data_pipeline.json data/krx_etf_listing_master.json data/krx_etf_product_details.json data/dc_etf_pre_screen.json data/etf_holdings_cache.json data/company_financial_cache.json data/holdings_refresh_state.json data/dc_etf_universe.json; do
               if [ -f "$file" ]; then git add -A -- "$file"; fi
             done
           fi
@@ -82,19 +89,19 @@ jobs:
 
           git commit -m "Daily latest-market data, analysis and investment decisions"
 
-          # Retry if another workflow or a documentation update advances main
+          # Retry if another workflow or a documentation update advances the selected branch
           # between fetch and push. Keep this run's generated data on conflicts.
           push_ok=false
           for attempt in 1 2 3; do
-            git fetch origin main
-            git merge --no-edit -X ours origin/main
-            if git push origin HEAD:main; then
+            git fetch origin "$TARGET_BRANCH"
+            git merge --no-edit -X ours "origin/$TARGET_BRANCH"
+            if git push origin "HEAD:$TARGET_BRANCH"; then
               push_ok=true
               break
             fi
-            echo "Push race detected (attempt $attempt/3); fetching latest main and retrying."
+            echo "Push race detected (attempt $attempt/3); fetching latest $TARGET_BRANCH and retrying."
           done
           if [ "$push_ok" != "true" ]; then
-            echo "Could not publish daily data after 3 attempts."
+            echo "Could not publish daily data to $TARGET_BRANCH after 3 attempts."
             exit 1
           fi

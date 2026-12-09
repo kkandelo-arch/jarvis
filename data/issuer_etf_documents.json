@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "source": "Official ETF issuer document index",
+  "source_checked_at": "2026-12-02T08:14:10.070365+00:00",
+  "scope": "issuer_subset",
+  "requested_count": 2,
+  "found_count": 2,
+  "error_count": 0,
+  "records": [
+    {
+      "ticker": "293180",
+      "isin": "KR7293180006",
+      "name": "HANARO 200",
+      "issuer": "엔에이치아문디자산운용(주)",
+      "source": "NH-Amundi HANARO ETF 공식 자료실",
+      "source_page": "https://www.hanaroetf.com/fund/etf-data-board",
+      "source_checked_at": "2026-12-02T08:13:56.440180+00:00",
+      "identity_match": true,
+      "documents": [
+        {
+          "document_type": "prospectus",
+          "url": "https://www.hanaroetf.com/_upload/public/fund-new/FF68A9D0A7E949BB/4IFYLI9QSDHRE5U.pdf",
+          "label": "투자설명서 집합투자규약 파일받기",
+          "source_page": "https://www.hanaroetf.com/fund/etf-data-board",
+          "source_checked_at": "2026-12-02T08:13:56.440180+00:00"
+        },
+        {
+          "document_type": "simplified_prospectus",
+          "url": "https://www.hanaroetf.com/_upload/public/fund-new/FF68A9D0A7E949BB/ZM9R9W16OW6VF5O.pdf",
+          "label": "간이투자설명서 간이투자설명서 파일받기",
+          "source_page": "https://www.hanaroetf.com/fund/etf-data-board",
+          "source_checked_at": "2026-12-02T08:13:56.440180+00:00"
+        },
+        {
+          "document_type": "trust_agreement",
+          "url": "https://www.hanaroetf.com/_upload/public/fund-new/FF68A9D0A7E949BB/VNVET9HWQ102KU8Z.pdf",
+          "label": "집합투자규약 집합투자규약 파일받기",
+          "source_page": "https://www.hanaroetf.com/fund/etf-data-board",
+          "source_checked_at": "2026-12-02T08:13:56.440180+00:00"
+        }
+      ],
+      "missing_document_types": [],
+      "source_status": "document_links_verified",
+      "document_content_status": "partially_verified",
+      "eligibility_status": "review_required",
+      "document_content_checks": [
+        {
+          "document_type": "trust_agreement",
+          "status": "content_verified",
+          "document_title": "NH-Amundi HANARO 200 증권 상장지수투자신탁[주식] 신탁계약서",
+          "effective_date": "2026-03-05",
+          "verified_facts": [
+            "법 제234조 상장지수투자신탁",
+            "KOSPI 200 지수 추종 목적",
+            "국내 주식이 주된 투자대상자산",
+            "투자대상에 주식·집합투자증권·주식연계 파생상품 포함"
+          ],
+          "limitations": [
+            "장외파생상품의 실제 중요 운용 여부·위험평가액 비중은 이 약관 일부만으로 확정 불가",
+            "투자설명서·간이투자설명서 본문은 미확인"
+          ],
+          "source_url": "https://www.hanaroetf.com/_upload/public/fund-new/FF68A9D0A7E949BB/VNVET9HWQ102KU8Z.pdf",
+          "source_checked_at": "2026-12-02T16:40:00+09:00"
+        },
+        {
+          "document_type": "prospectus",
+          "status": "not_fetched",
+          "source_url": "https://www.hanaroetf.com/_upload/public/fund-new/FF68A9D0A7E949BB/4IFYLI9QSDHRE5U.pdf"
+        },
+        {
+          "document_type": "simplified_prospectus",
+          "status": "not_fetched",
+          "source_url": "https://www.hanaroetf.com/_upload/public/fund-new/FF68A9D0A7E949BB/ZM9R9W16OW6VF5O.pdf"
+        }
+      ],
+      "document_content_checked_at": "2026-12-02T16:40:00+09:00"
+    },
+    {
+      "ticker": "069500",
+      "isin": "KR7069500007",
+      "name": "KODEX 200",
+      "issuer": "삼성자산운용(주)",
+      "source": "삼성자산운용 KODEX ETF 공식 상품페이지",
+      "source_page": "https://www.samsungfund.com/etf/product/view.do?id=2ETF01",
+      "source_checked_at": "2026-12-02T08:14:10.070365+00:00",
+      "identity_match": true,
+      "documents": [
+        {
+          "document_type": "trust_agreement",
+          "url": "https://www.samsungfund.com/upload/agreement/2ETF01-B.pdf",
+          "label": "집합투자규약",
+          "source_page": "https://www.samsungfund.com/etf/product/view.do?id=2ETF01",
+          "source_checked_at": "2026-12-02T08:14:10.070365+00:00"
+        },
+        {
+          "document_type": "prospectus",
+          "url": "https://www.samsungfund.com/upload/invest/2ETF01-A.pdf",
+          "label": "투자설명서",
+          "source_page": "https://www.samsungfund.com/etf/product/view.do?id=2ETF01",
+          "source_checked_at": "2026-12-02T08:14:10.070365+00:00"
+        },
+        {
+          "document_type": "simplified_prospectus",
+          "url": "https://www.samsungfund.com/upload/core/2ETF01-Aa.pdf",
+          "label": "간이투자설명서",
+          "source_page": "https://www.samsungfund.com/etf/product/view.do?id=2ETF01",
+          "source_checked_at": "2026-12-02T08:14:10.070365+00:00"
+        }
+      ],
+      "missing_document_types": [],
+      "source_status": "document_links_verified",
+      "document_content_status": "partially_verified",
+      "eligibility_status": "review_required",
+      "document_content_checks": [
+        {
+          "document_type": "prospectus",
+          "status": "content_verified",
+          "document_title": "삼성KODEX200증권상장지수투자신탁[주식] 투자설명서",
+          "document_as_of_date": "2026-09-11",
+          "effective_date": "2026-09-16",
+          "verified_facts": [
+            "투자신탁·증권(주식형)·개방형·추가형·상장지수투자신탁",
+            "KOSPI200 x 100% 추적 목적",
+            "투자대상 표에서 파생상품 위험평가액을 적용한다고 명시",
+            "2025년 결산 재무상태표에서 파생상품 잔액 0"
+          ],
+          "limitations": [
+            "과거·미래 운용의 파생상품 사용 가능성을 현재 잔액 0만으로 부정하지 않음"
+          ],
+          "source_url": "https://www.samsungfund.com/upload/invest/2ETF01-A.pdf",
+          "source_checked_at": "2026-12-02T16:40:00+09:00"
+        },
+        {
+          "document_type": "trust_agreement",
+          "status": "stale_document",
+          "document_title": "삼성 KODEX200 증권상장지수투자신탁[주식] 신탁계약서",
+          "effective_date": "2009-05-03",
+          "verified_facts": [
+            "증권투자신탁 및 상장지수투자신탁으로 규정",
+            "KOSPI200 추적 목적"
+          ],
+          "limitations": [
+            "현재 상품구조의 법적 근거로 사용하지 않음: 문서 변경시행일이 2009-05-03으로 오래됨",
+            "최신 변경 신탁계약서 재확보 필요"
+          ],
+          "source_url": "https://www.samsungfund.com/upload/agreement/2ETF01-B.pdf",
+          "source_checked_at": "2026-12-02T16:40:00+09:00"
+        },
+        {
+          "document_type": "simplified_prospectus",
+          "status": "not_fetched",
+          "source_url": "https://www.samsungfund.com/upload/core/2ETF01-Aa.pdf"
+        }
+      ],
+      "document_content_checked_at": "2026-12-02T16:40:00+09:00"
+    }
+  ],
+  "errors": [],
+  "content_verification_summary": {
+    "checked_at": "2026-12-02T16:40:00+09:00",
+    "scope": "two official issuer samples",
+    "content_verified_documents": 2,
+    "stale_documents": 1,
+    "not_fetched_documents": 3,
+    "eligibility_finalized_count": 0,
+    "note": "Document content checks are source-evidence review only; no DC eligibility conclusion is finalized."
+  }
+}

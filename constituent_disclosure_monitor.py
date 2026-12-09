@@ -145,8 +145,40 @@ def build_company_queue(holdings_cache, corp_map, portfolio_tickers=None, limit=
             if str(etf_ticker) in portfolio_tickers:
                 row["priority_holding"] = True
     rows = list(companies.values())
-    rows.sort(key=lambda x: (x["priority_holding"], x["aggregate_weight"]), reverse=True)
-    return rows[:max(0, int(limit))]
+    # Aggregate ETF weight is retained as exposure context, never used to rank
+    # a company's disclosure importance or imply an investment action.
+    rows.sort(key=lambda x: (not x["priority_holding"], x["corp_code"]))
+    return rows if limit is None else select_company_batch(rows, limit, rotation=0)
+
+
+def select_company_batch(companies, limit=MAX_COMPANIES, rotation=0):
+    """Select a rotating company batch without ranking by aggregate ETF weight."""
+    rows = list(companies or [])
+    limit = max(0, int(limit))
+    if limit == 0 or not rows:
+        return []
+
+    priority = sorted(
+        (x for x in rows if x.get("priority_holding")),
+        key=lambda x: str(x.get("corp_code") or ""),
+    )
+    other = sorted(
+        (x for x in rows if not x.get("priority_holding")),
+        key=lambda x: str(x.get("corp_code") or ""),
+    )
+
+    def rotated(items, count, start):
+        if not items or count <= 0:
+            return []
+        start = (int(start) * max(1, count)) % len(items)
+        ordered = items[start:] + items[:start]
+        return ordered[:count]
+
+    if len(priority) >= limit:
+        return rotated(priority, limit, rotation)
+    selected = priority
+    remaining = limit - len(selected)
+    return selected + rotated(other, remaining, rotation)
 
 
 
@@ -226,11 +258,12 @@ def main():
     corp_map = _load(Path("data/dart_corp_map.json"), {"mapping": {}})
     portfolio = _load(Path("data/holdings.json"), [])
     portfolio_tickers = [x.get("ticker") for x in portfolio if x.get("ticker")]
-    full_queue = build_company_queue(holdings_cache, corp_map, portfolio_tickers, limit=1000000)
-    queue = full_queue[:MAX_COMPANIES]
+    full_queue = build_company_queue(holdings_cache, corp_map, portfolio_tickers, limit=None)
+    today = date.today()
+    rotation_day = today.toordinal()
+    queue = select_company_batch(full_queue, MAX_COMPANIES, rotation=rotation_day)
     mapping_stats = holdings_mapping_coverage(holdings_cache, corp_map)
     cache = _load(CACHE_PATH, {"companies": {}}).get("companies", {})
-    today = date.today()
     output = []
     queried = 0
     failures = []
@@ -275,6 +308,8 @@ def main():
         "source": "OpenDART 공시검색 API list.json",
         "lookback_days": LOOKBACK_DAYS,
         "max_companies": MAX_COMPANIES,
+        "selection_policy": "보유 ETF 편입기업 우선, 이후 기업코드 기준 순환 수집; ETF 합산비중은 노출 참고값이며 공시 조사 우선순위에 사용하지 않음",
+        "selection_rotation_day": rotation_day,
         "verified_company_universe": len(full_queue),
         "selected_company_count": len(queue),
         "monitored_corp_codes": [x["corp_code"] for x in queue],
