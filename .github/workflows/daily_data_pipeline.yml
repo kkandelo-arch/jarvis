@@ -89,12 +89,20 @@ jobs:
 
           git commit -m "Daily latest-market data, analysis and investment decisions"
 
+          # Files this run intentionally did not commit (e.g. after a failed pipeline step)
+          # must not block the merge below, so set them aside before merging.
+          git stash push --include-untracked -m "daily-pipeline-uncommitted" || true
+
           # Retry if another workflow or a documentation update advances the selected branch
           # between fetch and push. Keep this run's generated data on conflicts.
           push_ok=false
           for attempt in 1 2 3; do
             git fetch origin "$TARGET_BRANCH"
-            git merge --no-edit -X ours "origin/$TARGET_BRANCH"
+            if ! git merge --no-edit -X ours "origin/$TARGET_BRANCH"; then
+              git merge --abort || true
+              echo "Merge with origin/$TARGET_BRANCH failed (attempt $attempt/3); retrying."
+              continue
+            fi
             if git push origin "HEAD:$TARGET_BRANCH"; then
               push_ok=true
               break
