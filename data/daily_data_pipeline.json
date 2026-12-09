@@ -1,7 +1,7 @@
 {
   "pipeline_version": "1.7",
-  "timestamp": "2026-12-09T11:47:18.053791+00:00",
-  "updated_at": "2026-12-09T11:48:16.660344+00:00",
+  "timestamp": "2026-12-09T14:32:55.683682+00:00",
+  "updated_at": "2026-12-09T14:33:56.963446+00:00",
   "status": "failed",
   "current_step": "ETF별 투자 행동 의견 생성",
   "completed_steps": [
@@ -47,5 +47,5 @@
   "krx_etf_product_details_error_count": 0,
   "dc_etf_pre_screen_count": 1197,
   "discovery_attempts": 1,
-  "failed_at": "2026-12-09T11:48:16.660344+00:00"
+  "failed_at": "2026-12-09T14:33:56.963446+00:00"
 }
