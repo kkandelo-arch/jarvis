@@ -131,8 +131,10 @@ class DcEtfUniverseTests(unittest.TestCase):
             Path("data/dc_etf_universe.json").read_text(encoding="utf-8")
         )
         result = validate_universe_payload(snapshot)
-        self.assertEqual(len(result), 1045)
-        self.assertEqual(snapshot["audit"]["krx_master_count"], 1194)
+        snap_audit = snapshot["audit"]
+        self.assertGreater(len(result), 0)
+        self.assertEqual(len(result), snap_audit["included_count"])
+        self.assertEqual(snap_audit["krx_master_count"], len(snapshot["classification_records"]))
 
 
     def test_needs_review_item_does_not_block_verified_included_etfs(self):

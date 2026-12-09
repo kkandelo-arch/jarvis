@@ -1,8 +1,16 @@
 import json
 import unittest
+from datetime import datetime
 from pathlib import Path
 
 from etf_discovery import validate_universe_payload
+
+# KRX ETF count was 1197 on 2026-12-08 (1058 at the end of 2025).
+# A truncated or partial KRX download falls below this floor.
+MIN_KRX_ETF_COUNT = 1000
+# Included ratio was about 87.6% on 2026-12-08.
+# A broken classification rule that excludes many ETFs falls below this floor.
+MIN_INCLUDED_RATIO = 0.80
 
 
 class TestDCEtfUniversePolicy(unittest.TestCase):
@@ -14,10 +22,13 @@ class TestDCEtfUniversePolicy(unittest.TestCase):
 
     def test_simplified_universe_covers_verified_current_population(self):
         self.assertEqual(self.policy['status'], 'simplified_screen_ready')
-        self.assertEqual(self.policy['audit']['krx_master_count'], 1194)
-        self.assertEqual(self.policy['audit']['classified_count'], 1194)
-        self.assertEqual(len(self.policy['classification_records']), 1194)
-        self.assertEqual(self.policy['audit']['included_count'], len(self.policy['etfs']))
+        audit = self.policy['audit']
+        self.assertGreaterEqual(audit['krx_master_count'], MIN_KRX_ETF_COUNT)
+        self.assertEqual(audit['krx_master_count'], self.master['count'])
+        self.assertEqual(audit['classified_count'], audit['krx_master_count'])
+        self.assertEqual(len(self.policy['classification_records']), audit['krx_master_count'])
+        self.assertEqual(audit['included_count'], len(self.policy['etfs']))
+        self.assertGreaterEqual(audit['included_count'], audit['krx_master_count'] * MIN_INCLUDED_RATIO)
 
     def test_excluded_categories_and_synthetic_default_inclusion(self):
         categories = {x['ticker']: x['analysis_universe_status'] for x in self.policy['classification_records']}
@@ -35,20 +46,29 @@ class TestDCEtfUniversePolicy(unittest.TestCase):
 
     def test_pre_screen_counts_all_classified_records(self):
         self.assertEqual(self.prescreen['status'], 'simplified_screen_ready')
-        self.assertEqual(self.prescreen['master_count'], 1194)
-        self.assertEqual(self.prescreen['classified_count'], 1194)
-        self.assertEqual(self.prescreen['included_count'] + self.prescreen['excluded_count'] + self.prescreen['needs_review_count'], 1194)
+        p = self.prescreen
+        self.assertEqual(p['master_count'], self.master['count'])
+        self.assertEqual(p['classified_count'], p['master_count'])
+        self.assertEqual(len(p['records']), p['master_count'])
+        self.assertEqual(p['included_count'] + p['excluded_count'] + p['needs_review_count'], p['master_count'])
+
+    def test_pre_screen_is_built_from_current_master(self):
+        built = datetime.fromisoformat(self.prescreen['as_of'])
+        collected = datetime.fromisoformat(self.master['collected_at'])
+        self.assertGreaterEqual(built, collected)
 
     def test_current_etf_master_is_full_listing_snapshot(self):
         self.assertEqual(self.master['coverage_scope'], 'current_krx_etf_basic_information')
-        self.assertEqual(self.master['count'], 1194)
+        self.assertGreaterEqual(self.master['count'], MIN_KRX_ETF_COUNT)
+        self.assertEqual(len(self.master['etfs']), self.master['count'])
         self.assertFalse(self.master['delisted_history_included'])
 
 
     def test_discovery_accepts_the_current_simplified_universe(self):
         master_as_of = self.master["collected_at"][:10]
         result = validate_universe_payload(self.policy, expected_master_as_of=master_as_of)
-        self.assertEqual(len(result), 1045)
+        self.assertGreater(len(result), 0)
+        self.assertEqual(len(result), self.policy['audit']['included_count'])
         self.assertEqual(result[0][2], "Jarvis ETF 분석 유니버스")
 
 
