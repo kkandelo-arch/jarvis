@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "collected_at": "2026-12-09T14:32:59.854186+00:00",
+  "collected_at": "2026-12-10T14:40:47.388067+00:00",
   "source": "KRX KIND ETF 상품 상세",
   "scope": "full_current_krx_etf_population",
-  "master_count": 1197,
-  "verified_count": 1197,
+  "master_count": 1196,
+  "verified_count": 1196,
   "unverified_count": 0,
   "records": [
     {
@@ -20788,26 +20788,6 @@
       "source_status": "live_verified"
     },
     {
-      "name": "KODEX 26-12 회사채(AA-이상)액티브",
-      "english_name": "KODEX 26-12 Corporate Bond(AA-) Active",
-      "isin": "KR7473290005",
-      "ticker": "473290",
-      "listing_date": "2023-12-12",
-      "fund_type": "수익증권형",
-      "underlying_index": "KAP 26-12 회사채 총수익 지수(AA-이상)",
-      "tracking_multiple_text": "일반 (1)",
-      "tracking_multiple": 1.0,
-      "issuer": "삼성자산운용(주)",
-      "total_fee_pct": "0.09",
-      "tax_type": "배당소득세(보유기간과세)",
-      "issuer_homepage": "www.kodex.com",
-      "product_description": "이 투자신탁은 한국자산평가사(KAP)가 발표하는 KAP 26-12 회사채 총수익 지수(AA-이상)를 비교지수로 하여 1좌당 순자산가치의 변동률이 비교지수를 제한적으로 초과하도록 투자신탁재산을 운용할 계획입니다. ※ 그러나 상기의 투자목적이 반드시 달성된다는 보장은 없으며, 집합투자업자, 신탁업자, 판매회사 등 이 투자신탁과 관련된 어떠한 당사자도 투자원금의 보장 또는 투자목적의 달성을 보장하지 아니합니다.",
-      "source": "KRX KIND ETF 상품 상세",
-      "source_url": "https://kind.krx.co.kr/disclosure/etfisudetail.do?isuCd=KR7473290005&menuIndex=0&method=searchEftIsuDetail",
-      "source_checked_at": "2026-12-02T05:25:30.809103+00:00",
-      "source_status": "live_verified"
-    },
-    {
       "name": "SOL 미국30년국채커버드콜(합성)",
       "english_name": "SOL UST 30y 2% OTM BuyWrite(Synthetic)",
       "isin": "KR7473330009",
@@ -23949,9 +23929,9 @@
     }
   ],
   "note": "상품 상세 연결·구조자료이며 DC 적격성 판정이나 운용사 투자설명서 연결을 의미하지 않음.",
-  "requested_count": 1197,
+  "requested_count": 1196,
   "fetched_count": 0,
-  "cached_count": 1197,
+  "cached_count": 1196,
   "error_count": 0,
   "errors": []
 }
