@@ -1,16 +1,16 @@
 {
-  "timestamp": "2026-12-10T16:38:13.110643+00:00",
-  "date_used": "20261209",
-  "response_source_date": "20261209",
+  "timestamp": "2026-12-11T15:30:04.949355+00:00",
+  "date_used": "20261210",
+  "response_source_date": "20261210",
   "date_verification_status": "verified",
-  "count": 1197,
+  "count": 1196,
   "count_semantics": "KRX ETF daily-trading response rows for date_used; not the full listed ETF population",
   "coverage_scope": "daily_trading_records_only",
   "listing_status_included": false,
   "source": "KRX Open API etf_bydd_trd",
   "brand_classification_source": "KRX ETF name prefix",
   "brand_counts": {
-    "KODEX": 243,
+    "KODEX": 242,
     "TIGER": 237,
     "RISE": 146,
     "ACE": 113,
@@ -5234,11 +5234,6 @@
       "ticker": "472920",
       "name": "HK 종합채권(AA-이상)액티브",
       "brand": "HK"
-    },
-    {
-      "ticker": "473290",
-      "name": "KODEX 26-12 회사채(AA-이상)액티브",
-      "brand": "KODEX"
     },
     {
       "ticker": "473330",

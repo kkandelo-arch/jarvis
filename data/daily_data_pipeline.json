@@ -1,7 +1,7 @@
 {
   "pipeline_version": "1.7",
-  "timestamp": "2026-12-10T16:38:08.303909+00:00",
-  "updated_at": "2026-12-10T16:39:18.195876+00:00",
+  "timestamp": "2026-12-11T15:29:59.764140+00:00",
+  "updated_at": "2026-12-11T15:31:25.818456+00:00",
   "status": "success_with_warnings",
   "current_step": null,
   "completed_steps": [
@@ -19,12 +19,12 @@
     "ETF별 투자 행동 의견 생성",
     "최종 데이터 기준일 자가검증"
   ],
-  "target_market_date": "2026-12-09",
+  "target_market_date": "2026-12-10",
   "data_dates": {
-    "krx_etf_listing_master": "2026-12-10",
-    "etf_master": "2026-12-09",
-    "etf_discovery": "2026-12-09",
-    "health_expected_trading_day": "2026-12-10"
+    "krx_etf_listing_master": "2026-12-11",
+    "etf_master": "2026-12-10",
+    "etf_discovery": "2026-12-10",
+    "health_expected_trading_day": "2026-12-11"
   },
   "warnings": [
     "최종 자가검증에서 최신성 미충족: data/etf_master_list.json, data/etf_discovery.json, data/portfolio_snapshot.json, data/risk_score.json, data/etf_discovery.json, data/etf_discovery.json"
@@ -40,17 +40,17 @@
     "fred_macro": "enabled"
   },
   "skipped_steps": [],
-  "krx_etf_listing_master_count": 1196,
+  "krx_etf_listing_master_count": 1195,
   "krx_etf_listing_master_validation": {
     "all_rows_valid": true,
-    "unique_ticker_count": 1196,
-    "unique_isin_count": 1196,
+    "unique_ticker_count": 1195,
+    "unique_isin_count": 1195,
     "duplicate_rows_dropped": 0
   },
-  "krx_etf_product_details_count": 1196,
-  "krx_etf_product_details_master_count": 1196,
+  "krx_etf_product_details_count": 1195,
+  "krx_etf_product_details_master_count": 1195,
   "krx_etf_product_details_error_count": 0,
-  "dc_etf_pre_screen_count": 1196,
+  "dc_etf_pre_screen_count": 1195,
   "discovery_attempts": 1,
-  "completed_at": "2026-12-10T16:39:18.195876+00:00"
+  "completed_at": "2026-12-11T15:31:25.818456+00:00"
 }

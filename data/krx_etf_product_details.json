@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "collected_at": "2026-12-10T16:38:11.053673+00:00",
+  "collected_at": "2026-12-11T15:30:03.038608+00:00",
   "source": "KRX KIND ETF 상품 상세",
   "scope": "full_current_krx_etf_population",
-  "master_count": 1196,
-  "verified_count": 1196,
+  "master_count": 1195,
+  "verified_count": 1195,
   "unverified_count": 0,
   "records": [
     {
@@ -2865,26 +2865,6 @@
       "source": "KRX KIND ETF 상품 상세",
       "source_url": "https://kind.krx.co.kr/disclosure/etfisudetail.do?isuCd=KR70123G0008&menuIndex=0&method=searchEftIsuDetail",
       "source_checked_at": "2026-12-02T05:24:15.039487+00:00",
-      "source_status": "live_verified"
-    },
-    {
-      "name": "HANARO 26-12 은행채(AA+이상)액티브",
-      "english_name": "HANARO 26-12 Bank Bond Active",
-      "isin": "KR70123S0004",
-      "ticker": "0123S0",
-      "listing_date": "2025-12-16",
-      "fund_type": "수익증권형",
-      "underlying_index": "KIS 은행채2612만기형 지수",
-      "tracking_multiple_text": "일반 (1)",
-      "tracking_multiple": 1.0,
-      "issuer": "엔에이치아문디자산운용(주)",
-      "total_fee_pct": "0.02",
-      "tax_type": "배당소득세(보유기간과세)",
-      "issuer_homepage": "www.hanaroetf.com",
-      "product_description": "이 투자신탁은 KIS자산평가가 발표하는 “KIS 은행채（AA+이상) 2612 만기형지수(총수익)”를 비교지수로 하는 액티브 상장지수투자신탁으로서, 1좌당 순자산가치의 일간변동률을 비교지수의 일간 변동률과 유사하도록 투자신탁재산을 운용하되 유가증권시장 상장규정 제113조에 따른 액티브상장지수펀드로서 상장지수펀드 순자산가치의 변화가 지수 변화를 초과하도록 운용하는 것을 목표로 합니다.",
-      "source": "KRX KIND ETF 상품 상세",
-      "source_url": "https://kind.krx.co.kr/disclosure/etfisudetail.do?isuCd=KR70123S0004&menuIndex=0&method=searchEftIsuDetail",
-      "source_checked_at": "2026-12-02T05:23:08.168689+00:00",
       "source_status": "live_verified"
     },
     {
@@ -23929,9 +23909,9 @@
     }
   ],
   "note": "상품 상세 연결·구조자료이며 DC 적격성 판정이나 운용사 투자설명서 연결을 의미하지 않음.",
-  "requested_count": 1196,
+  "requested_count": 1195,
   "fetched_count": 0,
-  "cached_count": 1196,
+  "cached_count": 1195,
   "error_count": 0,
   "errors": []
 }

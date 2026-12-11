@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-12-10T16:39:06.352631+00:00",
+  "timestamp": "2026-12-11T15:31:15.179919+00:00",
   "source": "OpenDART 공시검색 API list.json",
   "lookback_days": 90,
   "max_companies": 100,
   "selection_policy": "보유 ETF 편입기업 우선, 이후 기업코드 기준 순환 수집; ETF 합산비중은 노출 참고값이며 공시 조사 우선순위에 사용하지 않음",
-  "selection_rotation_day": 739960,
+  "selection_rotation_day": 739961,
   "verified_company_universe": 0,
   "selected_company_count": 0,
   "monitored_corp_codes": [],
