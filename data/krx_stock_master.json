@@ -1,11 +1,11 @@
 {
-  "timestamp": "2026-12-09T21:50:27.375331+00:00",
-  "date_used": "20261208",
-  "count": 2877,
+  "timestamp": "2026-12-11T23:58:13.756232+00:00",
+  "date_used": "20261211",
+  "count": 2876,
   "markets": {
-    "KOSPI": 935,
-    "KOSDAQ": 1835,
-    "KONEX": 107
+    "KOSPI": 934,
+    "KOSDAQ": 1836,
+    "KONEX": 106
   },
   "source": "KRX Open API stk/ksq/knx_isu_base_info",
   "stocks": [
@@ -59,7 +59,7 @@
       "stock_type": "보통주",
       "listing_date": "19681227",
       "par_value": 5000.0,
-      "listed_shares": 7763191
+      "listed_shares": 7398945
     },
     {
       "ticker": "000080",
@@ -852,7 +852,7 @@
       "stock_type": "보통주",
       "listing_date": "19751212",
       "par_value": 5000.0,
-      "listed_shares": 43504588
+      "listed_shares": 42912588
     },
     {
       "ticker": "0009K0",
@@ -1425,19 +1425,6 @@
       "listing_date": "19890930",
       "par_value": 1000.0,
       "listed_shares": 262615
-    },
-    {
-      "ticker": "001527",
-      "isin": "KR7001522002",
-      "name": "동양2우선주(신형)",
-      "english_name": "TONGYANG(2PB)",
-      "market": "KOSPI",
-      "sector": "",
-      "security_type": "주권",
-      "stock_type": "신형우선주",
-      "listing_date": "19990128",
-      "par_value": 1000.0,
-      "listed_shares": 205705
     },
     {
       "ticker": "001530",
@@ -2100,7 +2087,7 @@
       "stock_type": "보통주",
       "listing_date": "19880930",
       "par_value": 500.0,
-      "listed_shares": 90530915
+      "listed_shares": 83280915
     },
     {
       "ticker": "002460",
@@ -5756,6 +5743,19 @@
       "listed_shares": 44939175
     },
     {
+      "ticker": "0091L0",
+      "isin": "KR70091L0009",
+      "name": "엔키화이트햇",
+      "english_name": "ENKI WhiteHat Co., Ltd.",
+      "market": "KOSDAQ",
+      "sector": "기술성장기업부",
+      "security_type": "주권",
+      "stock_type": "보통주",
+      "listing_date": "20261211",
+      "par_value": 100.0,
+      "listed_shares": 10598414
+    },
+    {
       "ticker": "0091W0",
       "isin": "KR70091W0006",
       "name": "신영해피투모로우제11호기업인수목적",
@@ -6065,7 +6065,7 @@
       "stock_type": "보통주",
       "listing_date": "19900727",
       "par_value": 500.0,
-      "listed_shares": 7975503
+      "listed_shares": 12570039
     },
     {
       "ticker": "009770",
@@ -6663,7 +6663,7 @@
       "stock_type": "보통주",
       "listing_date": "19951110",
       "par_value": 1000.0,
-      "listed_shares": 20491286
+      "listed_shares": 20574619
     },
     {
       "ticker": "011320",
@@ -7742,7 +7742,7 @@
       "stock_type": "보통주",
       "listing_date": "20251027",
       "par_value": 100.0,
-      "listed_shares": 10087588
+      "listed_shares": 10122588
     },
     {
       "ticker": "014970",
@@ -7833,7 +7833,7 @@
       "stock_type": "보통주",
       "listing_date": "20261111",
       "par_value": 500.0,
-      "listed_shares": 11965617
+      "listed_shares": 12007297
     },
     {
       "ticker": "015590",
@@ -8587,7 +8587,7 @@
       "stock_type": "보통주",
       "listing_date": "20080520",
       "par_value": 2500.0,
-      "listed_shares": 6932982
+      "listed_shares": 9132982
     },
     {
       "ticker": "018670",
@@ -9497,7 +9497,7 @@
       "stock_type": "보통주",
       "listing_date": "20031224",
       "par_value": 5000.0,
-      "listed_shares": 797425869
+      "listed_shares": 797425867
     },
     {
       "ticker": "024120",
@@ -10030,7 +10030,7 @@
       "stock_type": "보통주",
       "listing_date": "20140519",
       "par_value": 1000.0,
-      "listed_shares": 95716791
+      "listed_shares": 95708765
     },
     {
       "ticker": "027580",
@@ -10121,7 +10121,7 @@
       "stock_type": "보통주",
       "listing_date": "20090612",
       "par_value": 500.0,
-      "listed_shares": 11222117
+      "listed_shares": 10830918
     },
     {
       "ticker": "028260",
@@ -10212,7 +10212,7 @@
       "stock_type": "보통주",
       "listing_date": "19961224",
       "par_value": 5000.0,
-      "listed_shares": 9715729
+      "listed_shares": 9126349
     },
     {
       "ticker": "029780",
@@ -11096,7 +11096,7 @@
       "stock_type": "보통주",
       "listing_date": "20040204",
       "par_value": 500.0,
-      "listed_shares": 36757157
+      "listed_shares": 34386852
     },
     {
       "ticker": "034590",
@@ -11291,7 +11291,7 @@
       "stock_type": "보통주",
       "listing_date": "20081128",
       "par_value": 100.0,
-      "listed_shares": 158684979
+      "listed_shares": 158687629
     },
     {
       "ticker": "035460",
@@ -12734,7 +12734,7 @@
       "stock_type": "보통주",
       "listing_date": "20000627",
       "par_value": 500.0,
-      "listed_shares": 8142283
+      "listed_shares": 7696291
     },
     {
       "ticker": "042500",
@@ -13054,7 +13054,7 @@
       "name": "빌리언스",
       "english_name": "Billions",
       "market": "KOSDAQ",
-      "sector": "중견기업부",
+      "sector": "관리종목(소속부없음)",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "20010111",
@@ -14598,8 +14598,8 @@
     {
       "ticker": "054180",
       "isin": "KR7054180005",
-      "name": "메디콕스",
-      "english_name": "MEDICOX Co., Ltd.",
+      "name": "중앙오션",
+      "english_name": "CHOONGANG OCEAN",
       "market": "KOSDAQ",
       "sector": "관리종목(소속부없음)",
       "security_type": "주권",
@@ -15199,7 +15199,7 @@
       "name": "제이케이시냅스",
       "english_name": "JK Synapse",
       "market": "KOSDAQ",
-      "sector": "중견기업부",
+      "sector": "관리종목(소속부없음)",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "20020625",
@@ -15750,7 +15750,7 @@
       "stock_type": "보통주",
       "listing_date": "20020528",
       "par_value": 2500.0,
-      "listed_shares": 7116089
+      "listed_shares": 8229261
     },
     {
       "ticker": "065130",
@@ -16244,7 +16244,7 @@
       "stock_type": "보통주",
       "listing_date": "20071218",
       "par_value": 500.0,
-      "listed_shares": 10888500
+      "listed_shares": 9701500
     },
     {
       "ticker": "067080",
@@ -17141,7 +17141,7 @@
       "stock_type": "보통주",
       "listing_date": "20040106",
       "par_value": 500.0,
-      "listed_shares": 12603381
+      "listed_shares": 13083397
     },
     {
       "ticker": "073640",
@@ -17279,7 +17279,7 @@
       "name": "해성옵틱스",
       "english_name": "Haesung Optics Co.,Ltd",
       "market": "KOSDAQ",
-      "sector": "벤처기업부",
+      "sector": "관리종목(소속부없음)",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "20131106",
@@ -17843,7 +17843,7 @@
       "stock_type": "보통주",
       "listing_date": "20180726",
       "par_value": 500.0,
-      "listed_shares": 80216256
+      "listed_shares": 79972918
     },
     {
       "ticker": "081000",
@@ -18111,7 +18111,7 @@
       "name": "씨지인바이츠",
       "english_name": "CG Invites",
       "market": "KOSDAQ",
-      "sector": "벤처기업부",
+      "sector": "관리종목(소속부없음)",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "20060106",
@@ -18363,7 +18363,7 @@
       "stock_type": "보통주",
       "listing_date": "20131206",
       "par_value": 500.0,
-      "listed_shares": 15368357
+      "listed_shares": 15517610
     },
     {
       "ticker": "085910",
@@ -21249,7 +21249,7 @@
       "stock_type": "보통주",
       "listing_date": "20090730",
       "par_value": 500.0,
-      "listed_shares": 44311468
+      "listed_shares": 43224784
     },
     {
       "ticker": "112040",
@@ -22518,7 +22518,7 @@
       "name": "이브이첨단소재",
       "english_name": "EV ADVANCED MATERIAL",
       "market": "KOSDAQ",
-      "sector": "관리종목(소속부없음)",
+      "sector": "벤처기업부",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "20101227",
@@ -22679,7 +22679,7 @@
       "stock_type": "보통주",
       "listing_date": "20110216",
       "par_value": 500.0,
-      "listed_shares": 23779604
+      "listed_shares": 23779208
     },
     {
       "ticker": "136540",
@@ -22861,7 +22861,7 @@
       "stock_type": "보통주",
       "listing_date": "20110607",
       "par_value": 5000.0,
-      "listed_shares": 158363408
+      "listed_shares": 156668798
     },
     {
       "ticker": "139480",
@@ -25604,7 +25604,7 @@
       "stock_type": "보통주",
       "listing_date": "20220216",
       "par_value": 100.0,
-      "listed_shares": 49263657
+      "listed_shares": 48683162
     },
     {
       "ticker": "211270",
@@ -27180,19 +27180,6 @@
       "listed_shares": 11312236
     },
     {
-      "ticker": "238500",
-      "isin": "KR7238500003",
-      "name": "솔루믹스",
-      "english_name": "Solumix",
-      "market": "KONEX",
-      "sector": "일반기업부",
-      "security_type": "주권",
-      "stock_type": "보통주",
-      "listing_date": "20160420",
-      "par_value": 500,
-      "listed_shares": 20807304
-    },
-    {
       "ticker": "238540",
       "isin": "KR7238540009",
       "name": "나노솔루션",
@@ -28204,7 +28191,7 @@
       "stock_type": "보통주",
       "listing_date": "20181120",
       "par_value": 500.0,
-      "listed_shares": 13836146
+      "listed_shares": 13646146
     },
     {
       "ticker": "263050",
@@ -28248,8 +28235,8 @@
     {
       "ticker": "263700",
       "isin": "KR7263700007",
-      "name": "케어랩스",
-      "english_name": "Carelabs Co.,Ltd",
+      "name": "원익에이치앤엑스",
+      "english_name": "WONIK H&X",
       "market": "KOSDAQ",
       "sector": "중견기업부",
       "security_type": "주권",
@@ -29101,7 +29088,7 @@
       "stock_type": "보통주",
       "listing_date": "20171208",
       "par_value": 1000.0,
-      "listed_shares": 17283906
+      "listed_shares": 17275015
     },
     {
       "ticker": "282620",
@@ -29608,7 +29595,7 @@
       "stock_type": "보통주",
       "listing_date": "20181004",
       "par_value": 500.0,
-      "listed_shares": 94929950
+      "listed_shares": 23732487
     },
     {
       "ticker": "293780",
@@ -30154,7 +30141,7 @@
       "stock_type": "보통주",
       "listing_date": "20201019",
       "par_value": 1000.0,
-      "listed_shares": 12547040
+      "listed_shares": 16311040
     },
     {
       "ticker": "305090",
@@ -30674,7 +30661,7 @@
       "stock_type": "보통주",
       "listing_date": "20190801",
       "par_value": 500.0,
-      "listed_shares": 36997002
+      "listed_shares": 38045218
     },
     {
       "ticker": "317830",
@@ -30791,7 +30778,7 @@
       "stock_type": "보통주",
       "listing_date": "20230420",
       "par_value": 500.0,
-      "listed_shares": 9392953
+      "listed_shares": 9225669
     },
     {
       "ticker": "318410",
@@ -31857,7 +31844,7 @@
       "stock_type": "보통주",
       "listing_date": "20201118",
       "par_value": 500.0,
-      "listed_shares": 19418889
+      "listed_shares": 19595938
     },
     {
       "ticker": "348210",
@@ -31904,7 +31891,7 @@
       "name": "엔켐",
       "english_name": "Enchem Co., Ltd.",
       "market": "KOSDAQ",
-      "sector": "중견기업부",
+      "sector": "관리종목(소속부없음)",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "20211101",
@@ -33066,7 +33053,7 @@
       "stock_type": "보통주",
       "listing_date": "20211103",
       "par_value": 500.0,
-      "listed_shares": 135332525
+      "listed_shares": 135336784
     },
     {
       "ticker": "377330",
@@ -35315,7 +35302,7 @@
       "stock_type": "보통주",
       "listing_date": "20230410",
       "par_value": 500.0,
-      "listed_shares": 32471587
+      "listed_shares": 31725213
     },
     {
       "ticker": "453450",
@@ -35757,7 +35744,7 @@
       "stock_type": "보통주",
       "listing_date": "20250324",
       "par_value": 100.0,
-      "listed_shares": 71768103
+      "listed_shares": 70930052
     },
     {
       "ticker": "462870",
@@ -36030,7 +36017,7 @@
       "stock_type": "보통주",
       "listing_date": "20261118",
       "par_value": 500.0,
-      "listed_shares": 12065688
+      "listed_shares": 12077688
     },
     {
       "ticker": "471820",
@@ -36376,7 +36363,7 @@
       "name": "디비금융제12호기업인수목적",
       "english_name": "DB Finance No.12 Special Purpose Acquisition Co., Ltd.",
       "market": "KOSDAQ",
-      "sector": "SPAC(소속부없음)",
+      "sector": "관리종목(소속부없음)",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "20240618",
@@ -37148,7 +37135,7 @@
       "stock_type": "보통주",
       "listing_date": "20100421",
       "par_value": 15.0,
-      "listed_shares": 5276050
+      "listed_shares": 5388950
     },
     {
       "ticker": "900110",
@@ -37169,7 +37156,7 @@
       "name": "씨엑스아이헬스케어테크놀리지그룹리미티드",
       "english_name": "CXI Healthcare Technology Group Limited",
       "market": "KOSDAQ",
-      "sector": "관리종목(소속부없음)",
+      "sector": "외국기업(소속부없음)",
       "security_type": "외국주권",
       "stock_type": "보통주",
       "listing_date": "20100331",
