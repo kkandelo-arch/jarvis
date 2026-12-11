@@ -1,7 +1,7 @@
 {
   "pipeline_version": "1.7",
-  "timestamp": "2026-12-11T15:29:59.764140+00:00",
-  "updated_at": "2026-12-11T15:31:25.818456+00:00",
+  "timestamp": "2026-12-11T17:53:27.402283+00:00",
+  "updated_at": "2026-12-11T17:54:35.596589+00:00",
   "status": "success_with_warnings",
   "current_step": null,
   "completed_steps": [
@@ -52,5 +52,5 @@
   "krx_etf_product_details_error_count": 0,
   "dc_etf_pre_screen_count": 1195,
   "discovery_attempts": 1,
-  "completed_at": "2026-12-11T15:31:25.818456+00:00"
+  "completed_at": "2026-12-11T17:54:35.596589+00:00"
 }
