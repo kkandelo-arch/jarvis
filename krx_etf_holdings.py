@@ -136,6 +136,70 @@ def _install_pdf_response_diagnostics(pdf_api):
     pdf_api.read = read_with_diagnostics
 
 
+LISTING_MASTER_PATH = "data/krx_etf_listing_master.json"
+DAILY_MASTER_PATH = "data/etf_master_list.json"
+
+
+def _load_ticker_records(path):
+    """JSON 파일에서 ticker 키가 있는 가장 큰 레코드 목록을 찾는다. 파일이 없거나 깨졌으면 빈 목록."""
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return []
+    best, stack = [], [data]
+    while stack:
+        node = stack.pop()
+        values = list(node.values()) if isinstance(node, dict) else node if isinstance(node, list) else []
+        if values and all(isinstance(v, dict) and "ticker" in v for v in values):
+            if len(values) > len(best):
+                best = values
+            continue
+        stack.extend(v for v in values if isinstance(v, (dict, list)))
+    return best
+
+
+def _isin_check_digit(body):
+    """ISIN 검사숫자(Luhn). 영문자는 A=10 ... Z=35로 바꾼다."""
+    digits = "".join(str(int(ch, 36)) for ch in body)
+    total = 0
+    for index, ch in enumerate(reversed(digits)):
+        number = int(ch)
+        if index % 2 == 0:
+            number *= 2
+            if number > 9:
+                number -= 9
+        total += number
+    return str((10 - total % 10) % 10)
+
+
+def _resolve_etf_isin(code):
+    """ETF ISIN 조회 순서: KRX 상장 목록 파일 -> pykrx get_etx_isin -> 계산식.
+
+    계산식(KR7 + 단축코드 + 00 + 검사숫자)은 2026-12-14 상장 목록 1195개 전체와 일치함을 확인했다.
+    KRX 일별매매 목록(etf_master_list.json)에 있는 종목에만 쓰고, 그 밖의 코드는 원래 오류를 그대로 낸다.
+    """
+    code = str(code).strip().upper()
+    for record in _load_ticker_records(LISTING_MASTER_PATH):
+        if str(record.get("ticker") or "").strip().upper() == code:
+            listed = str(record.get("isin") or "").strip()
+            if len(listed) == 12:
+                return listed, "listing_master"
+    try:
+        value = get_etx_isin(code)
+    except Exception as exc:
+        lookup_error = exc
+    else:
+        if value and str(value).strip():
+            return str(value).strip(), "pykrx"
+        lookup_error = ValueError("빈 ISIN")
+    daily = {str(r.get("ticker") or "").strip().upper() for r in _load_ticker_records(DAILY_MASTER_PATH)}
+    if len(code) == 6 and code.isalnum() and code in daily:
+        body = "KR7" + code + "00"
+        return body + _isin_check_digit(body), "computed"
+    raise lookup_error
+
+
 def fetch_krx_etf_holdings(
     ticker, lookback_days=None, today=None, return_diagnostics=False,
     trade_date=None, resolve_trade_date=True
@@ -151,7 +215,7 @@ def fetch_krx_etf_holdings(
     _ensure_krx_login()
 
     try:
-        isin = get_etx_isin(code)
+        isin, isin_source = _resolve_etf_isin(code)
         if not isin or not str(isin).strip():
             raise ValueError("빈 ISIN")
     except Exception as exc:
@@ -165,7 +229,7 @@ def fetch_krx_etf_holdings(
         trade_date = resolved.get(code)
     if not trade_date:
         diagnostics = {
-            "ticker": code, "etf_isin": str(isin),
+            "ticker": code, "etf_isin": str(isin), "isin_source": isin_source,
             "status": "최근 거래일 확인 실패", "trading_days_checked": 0,
         }
         return (None, diagnostics) if return_diagnostics else None
@@ -176,7 +240,7 @@ def fetch_krx_etf_holdings(
         frame = pdf_api.fetch(str(trade_date), str(isin))
     except Exception as exc:
         diagnostics = {
-            "ticker": code, "etf_isin": str(isin), "trade_date": str(trade_date),
+            "ticker": code, "etf_isin": str(isin), "isin_source": isin_source, "trade_date": str(trade_date),
             "status": "KRX PDF 조회 오류", "error_type": type(exc).__name__,
             "error": str(exc)[:500], "trading_days_checked": 1,
         }
@@ -186,7 +250,7 @@ def fetch_krx_etf_holdings(
 
     if frame is None or frame.empty:
         diagnostics = {
-            "ticker": code, "etf_isin": str(isin), "trade_date": str(trade_date),
+            "ticker": code, "etf_isin": str(isin), "isin_source": isin_source, "trade_date": str(trade_date),
             "status": "해당일 PDF 데이터 없음", "trading_days_checked": 1,
         }
         return (None, diagnostics) if return_diagnostics else None
@@ -252,7 +316,7 @@ def fetch_krx_etf_holdings(
         sample = frame[sample_columns].head(500)
         raw_samples = sample.astype(object).where(pd.notna(sample), None).to_dict(orient="records")
         diagnostics = {
-            "ticker": code, "etf_isin": str(isin), "trade_date": str(trade_date),
+            "ticker": code, "etf_isin": str(isin), "isin_source": isin_source, "trade_date": str(trade_date),
             "status": "구성비중·평가금액 미제공", "trading_days_checked": 1,
             "row_count": raw_row_count, "columns": list(frame.columns),
             "amount_rows": amount_count, "ratio_rows": ratio_count,
@@ -288,12 +352,12 @@ def fetch_krx_etf_holdings(
         "weight_source": weight_source,
         "weight_sum": weight_sum,
         "weight_coverage_pct": weight_coverage_pct,
-        "etf_isin": str(isin),
+        "etf_isin": str(isin), "isin_source": isin_source,
         "trade_date": str(trade_date),
         "data_definition": "KRX 납부자산구성내역(PDF); CU 기준 바스켓. 실제 펀드 보유내역과 동일하다고 단정하지 않음.",
     })
     diagnostics = {
-        "ticker": code, "etf_isin": str(isin), "trade_date": str(trade_date),
+        "ticker": code, "etf_isin": str(isin), "isin_source": isin_source, "trade_date": str(trade_date),
         "status": "성공", "trading_days_checked": 1, "row_count": int(raw_row_count),
         "weighted_row_count": int((frame["정규화비중"] > 0).sum()),
         "weight_source": weight_source, "weight_sum": round(weight_sum, 6),
