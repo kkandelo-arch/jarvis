@@ -20,7 +20,8 @@ EXCLUDE_KEYWORDS = [
 ]
 
 TODAY = datetime.now()
-FROM_60D = (TODAY - timedelta(days=60)).strftime("%Y%m%d")
+# 52주 밴드용 1년치 (기존 60일치로는 tail(250)이 약 2개월만 봤음)
+FROM_1Y = (TODAY - timedelta(days=380)).strftime("%Y%m%d")
 TO = TODAY.strftime("%Y%m%d")
 
 PRICE_CHANGE_LEVELS = [
@@ -128,16 +129,20 @@ def main():
     print(f"[디버그] 총 모니터링 대상 {len(universe)}개")
     alerts = []
     checked = 0
+    target_count = 0
+    skipped = []
 
     for ticker, name, origin in universe:
         if any(kw in name for kw in EXCLUDE_KEYWORDS):
             continue
+        target_count += 1
 
         try:
-            ohlcv = stock.get_etf_ohlcv_by_date(FROM_60D, TO, ticker)
+            ohlcv = stock.get_etf_ohlcv_by_date(FROM_1Y, TO, ticker)
             closes = ohlcv["종가"].dropna()
             if len(closes) < 2:
                 print(f"[경고] {name}({ticker}) 데이터 부족, 스킵")
+                skipped.append({"ticker": ticker, "name": name, "origin": origin, "reason": "데이터 부족"})
                 continue
 
             checked += 1
@@ -196,11 +201,35 @@ def main():
 
         except Exception as e:
             print(f"[경고] {name}({ticker}) 모니터링 중 오류, 스킵: {e}")
+            skipped.append({"ticker": ticker, "name": name, "origin": origin, "reason": f"{type(e).__name__}: {str(e)[:120]}"})
             continue
+
+    if target_count and checked == 0:
+        reason = f"모니터링 대상 {target_count}개 모두 시세 조회 실패"
+        try:
+            state = load_notify_state()
+            if should_notify(state, "system_risk_monitor_failure", "경고"):
+                if send_notification(
+                    title="⚠️ DC 자비스 리스크 모니터링 실패",
+                    body=f"{reason} - 이전 점검 결과를 유지해요",
+                    url=PWA_URL,
+                ):
+                    mark_notified(state, "system_risk_monitor_failure", "경고")
+                    save_notify_state(state)
+        except Exception as notify_error:
+            print(f"[경고] 실패 알림 발송 중 오류: {notify_error}")
+        raise SystemExit(f"[오류] {reason} - data/risk_alerts.json은 덮어쓰지 않아요")
+
+    holding_skipped = [s["name"] for s in skipped if s["origin"] == "보유종목"]
+    if holding_skipped:
+        print(f"[경고] 보유종목 시세 조회 실패: {', '.join(holding_skipped)}")
 
     output = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
+        "target_count": target_count,
         "checked_count": checked,
+        "skipped_count": len(skipped),
+        "skipped": skipped,
         "alert_count": len(alerts),
         "alerts": alerts,
     }
