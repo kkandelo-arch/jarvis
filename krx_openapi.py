@@ -50,7 +50,7 @@ NUMERIC_COLUMNS = [
 ]
 
 
-def fetch_etf_daily_trade(bas_dd, api_key=None, session=None, timeout=30):
+def _fetch_etf_daily_trade_krx(bas_dd, api_key=None, session=None, timeout=30):
     """Fetch all listed ETF records for one KRX trading date.
 
     Returns an empty DataFrame for a valid non-trading date. Raises explicit
@@ -136,7 +136,7 @@ STOCK_BASIC_FIELD_MAP = {
 }
 
 
-def _fetch_krx_records(endpoint, bas_dd, api_key=None, session=None, timeout=30):
+def _fetch_krx_records_krx(endpoint, bas_dd, api_key=None, session=None, timeout=30):
     date = str(bas_dd or "").strip()
     if not re.fullmatch(r"\d{8}", date):
         raise ValueError("bas_dd must use YYYYMMDD format")
@@ -201,3 +201,157 @@ def fetch_stock_basic_info(market, bas_dd, api_key=None, session=None, timeout=3
         raise ValueError(f"Unsupported KRX stock market: {market}")
     records = _fetch_krx_records(endpoint, bas_dd, api_key, session, timeout)
     return _normalize_records(records, STOCK_BASIC_FIELD_MAP, "ticker")
+
+
+
+# ---------------------------------------------------------------------------
+# 공공데이터포털(금융위원회) 대체 경로
+# KRX Open API 서비스 종료(2027-01-29)에 대비해, KRX 호출이 실패하면 같은 기준일의
+# 포털 자료를 KRX 필드 이름으로 바꿔 기존 정규화(rename·숫자 변환)를 그대로 씁니다.
+# 포털은 다음 영업일 13시 이후 공개되므로 KRX가 정상일 때는 KRX를 먼저 씁니다.
+# MARKET_DATA_SOURCE: auto(기본) | krx | portal
+# ---------------------------------------------------------------------------
+PORTAL_ROOT = "https://apis.data.go.kr/1160100"
+PORTAL_ETF_PATH = "GetSecuritiesProductInfoService_V2/getETFPriceInfo_V2"
+PORTAL_STOCK_PATH = "GetStockSecuritiesInfoService_V2/getStockPriceInfo_V2"
+PORTAL_PAGE_ROWS = 10000
+PORTAL_MAX_PAGES = 5
+PORTAL_MARKETS = {"stk": "KOSPI", "ksq": "KOSDAQ", "knx": "KONEX"}
+# (포털 필드, KRX 필드). 포털에 없는 KRX 필드는 비워 둡니다.
+PORTAL_ETF_PAIRS = [
+    ("basDt", "BAS_DD"), ("srtnCd", "ISU_CD"), ("itmsNm", "ISU_NM"), ("clpr", "TDD_CLSPRC"),
+    ("vs", "CMPPREVDD_PRC"), ("fltRt", "FLUC_RT"), ("nav", "NAV"), ("mkp", "TDD_OPNPRC"),
+    ("hipr", "TDD_HGPRC"), ("lopr", "TDD_LWPRC"), ("trqu", "ACC_TRDVOL"), ("trPrc", "ACC_TRDVAL"),
+    ("mrktTotAmt", "MKTCAP"), ("nPptTotAmt", "INVSTASST_NETASST_TOTAMT"), ("stLstgCnt", "LIST_SHRS"),
+    ("bssIdxIdxNm", "IDX_IND_NM"), ("bssIdxClpr", "OBJ_STKPRC_IDX"),
+]
+PORTAL_STOCK_DAILY_PAIRS = [
+    ("basDt", "BAS_DD"), ("isinCd", "ISU_CD"), ("itmsNm", "ISU_NM"), ("mrktCtg", "MKT_NM"),
+    ("clpr", "TDD_CLSPRC"), ("vs", "CMPPREVDD_PRC"), ("fltRt", "FLUC_RT"), ("mkp", "TDD_OPNPRC"),
+    ("hipr", "TDD_HGPRC"), ("lopr", "TDD_LWPRC"), ("trqu", "ACC_TRDVOL"), ("trPrc", "ACC_TRDVAL"),
+    ("mrktTotAmt", "MKTCAP"), ("lstgStCnt", "LIST_SHRS"),
+]
+PORTAL_STOCK_BASIC_PAIRS = [
+    ("isinCd", "ISU_CD"), ("srtnCd", "ISU_SRT_CD"), ("itmsNm", "ISU_NM"), ("itmsNm", "ISU_ABBRV"),
+    ("mrktCtg", "MKT_TP_NM"), ("lstgStCnt", "LIST_SHRS"),
+]
+_PORTAL_CACHE = {}
+
+
+def _market_data_source():
+    value = (os.getenv("MARKET_DATA_SOURCE") or "auto").strip().lower()
+    return value if value in ("auto", "krx", "portal") else "auto"
+
+
+def _portal_key():
+    return (os.getenv("DATA_GO_KR_SERVICE_KEY") or "").strip()
+
+
+def _require_date(bas_dd):
+    date = str(bas_dd or "").strip()
+    if not re.fullmatch(r"\d{8}", date):
+        raise ValueError("bas_dd must use YYYYMMDD format")
+    return date
+
+
+def _use_krx_first(api_key):
+    source = _market_data_source()
+    if source != "auto":
+        return source == "krx"
+    return bool(api_key or os.getenv("KRX_OPEN_API_KEY")) or not _portal_key()
+
+
+def _can_fall_back():
+    return _market_data_source() == "auto" and bool(_portal_key())
+
+
+def _warn_fallback(what, exc):
+    print(f"[경고] KRX Open API {what} 실패 → 공공데이터포털로 대체: {type(exc).__name__}: {str(exc)[:200]}")
+
+
+def _portal_get(client, path, params, timeout):
+    try:
+        response = client.get(f"{PORTAL_ROOT}/{path}", params=params, timeout=timeout)
+    except requests.RequestException as exc:
+        # 예외 메시지에는 인증키가 든 URL이 들어가므로 종류만 남깁니다.
+        raise RuntimeError(f"data.go.kr request failed for {path}: {type(exc).__name__}") from None
+    if response.status_code != 200:
+        raise RuntimeError(f"data.go.kr HTTP {response.status_code} for {path}")
+    try:
+        return response.json()
+    except ValueError:
+        raise RuntimeError(f"Unexpected data.go.kr response for {path}: {response.text[:200]}") from None
+
+
+def _fetch_portal_items(path, bas_dd, session=None, timeout=30):
+    date = _require_date(bas_dd)
+    cache_key = (path, date)
+    if cache_key in _PORTAL_CACHE:
+        return _PORTAL_CACHE[cache_key]
+    key = _portal_key()
+    if not key:
+        raise RuntimeError("DATA_GO_KR_SERVICE_KEY is missing.")
+    client = session or requests
+    items, page = [], 1
+    while True:
+        payload = _portal_get(client, path, {
+            "serviceKey": key, "resultType": "json", "pageNo": page,
+            "numOfRows": PORTAL_PAGE_ROWS, "basDt": date,
+        }, timeout)
+        root = payload.get("response") or {}
+        header = root.get("header") or {}
+        if str(header.get("resultCode")) != "00":
+            raise RuntimeError(f"data.go.kr API error for {path}: {header.get('resultCode')} {header.get('resultMsg')}")
+        body = root.get("body") or {}
+        chunk = body.get("items") or {}
+        chunk = chunk.get("item", []) if isinstance(chunk, dict) else []
+        if isinstance(chunk, dict):
+            chunk = [chunk]
+        items.extend(chunk)
+        total = int(body.get("totalCount") or 0)
+        if not chunk or len(items) >= total or page >= PORTAL_MAX_PAGES:
+            break
+        page += 1
+    if items:
+        _PORTAL_CACHE[cache_key] = items
+    return items
+
+
+def fetch_etf_daily_trade(bas_dd, api_key=None, session=None, timeout=30):
+    """Fetch all listed ETF records for one trading date.
+
+    KRX Open API first. On failure (or MARKET_DATA_SOURCE=portal) the data.go.kr
+    ETF price API is converted to KRX field names and normalized the same way.
+    """
+    date = _require_date(bas_dd)
+    if _use_krx_first(api_key):
+        try:
+            return _fetch_etf_daily_trade_krx(date, api_key, session, timeout)
+        except Exception as exc:
+            if not _can_fall_back():
+                raise
+            _warn_fallback("etf_bydd_trd", exc)
+    records = [{k: it.get(p) for p, k in PORTAL_ETF_PAIRS}
+               for it in _fetch_portal_items(PORTAL_ETF_PATH, date, session, timeout)]
+    if not records:
+        return pd.DataFrame(columns=["name", *[FIELD_MAP[k] for k in FIELD_MAP if k not in ("ISU_CD", "ISU_NM")]])
+    return _normalize_records(records, FIELD_MAP, "ticker")
+
+
+def _fetch_krx_records(endpoint, bas_dd, api_key=None, session=None, timeout=30):
+    """KRX 주식 레코드. KRX가 실패하면 포털 주식시세를 KRX 필드 이름으로 바꿔 돌려줍니다."""
+    date = _require_date(bas_dd)
+    if _use_krx_first(api_key):
+        try:
+            return _fetch_krx_records_krx(endpoint, date, api_key, session, timeout)
+        except Exception as exc:
+            if not _can_fall_back():
+                raise
+            _warn_fallback(endpoint, exc)
+    match = re.search(r"(stk|ksq|knx)_(bydd_trd|isu_base_info)", str(endpoint))
+    if not match:
+        raise RuntimeError(f"No data.go.kr mapping for KRX endpoint {endpoint}")
+    market = PORTAL_MARKETS[match.group(1)]
+    pairs = PORTAL_STOCK_DAILY_PAIRS if match.group(2) == "bydd_trd" else PORTAL_STOCK_BASIC_PAIRS
+    items = _fetch_portal_items(PORTAL_STOCK_PATH, date, session, timeout)
+    return [{k: it.get(p) for p, k in pairs} for it in items if it.get("mrktCtg") == market]

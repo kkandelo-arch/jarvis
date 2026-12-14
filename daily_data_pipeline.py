@@ -242,7 +242,7 @@ def main():
                 )
                 status["skipped_steps"].append("KRX KIND ETF 공식 상품자료 연결 (부분자료 유지)")
                 _save_status(status)
-        if not os.environ.get("KRX_OPEN_API_KEY"):
+        if not (os.environ.get("KRX_OPEN_API_KEY") or os.environ.get("DATA_GO_KR_SERVICE_KEY")):
             raise RuntimeError("KRX_OPEN_API_KEY secret is required for official KRX ETF daily market data.")
         # DART is an optional secondary source; core ETF collection must run without it.
         _run_step("KRX ETF 일별매매자료 기준일 갱신", "build_etf_master_list.py", status)
