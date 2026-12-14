@@ -1,5 +1,5 @@
 requests
 yfinance
-pykrx>=1.2.10
+pykrx==1.2.10
 pywebpush
 openpyxl

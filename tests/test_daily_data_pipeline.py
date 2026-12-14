@@ -10,7 +10,7 @@ class DailyDataPipelineTests(unittest.TestCase):
         self.assertEqual(sources["krx_etf_product_details"], "scheduled_unverified")
         self.assertEqual(sources["dc_etf_pre_screen"], "scheduled_unverified")
         self.assertEqual(sources["dart_fundamentals_and_disclosures"], "skipped_no_key")
-        self.assertEqual(sources["issuer_holdings_pdf"], "skipped_no_credentials")
+        self.assertEqual(sources["issuer_holdings_pdf"], "anonymous_attempt")
         self.assertEqual(sources["fred_macro"], "fallback_or_partial")
 
     def test_optional_sources_enable_independently(self):
@@ -99,7 +99,7 @@ class DailyDataPipelineTests(unittest.TestCase):
 
     def test_partial_issuer_credentials_do_not_enable_pdf_collection(self):
         sources = source_availability({"KRX_ID": "configured"})
-        self.assertEqual(sources["issuer_holdings_pdf"], "skipped_no_credentials")
+        self.assertEqual(sources["issuer_holdings_pdf"], "anonymous_attempt")
 
 
     def test_pipeline_accepts_only_simplified_etf_analysis_universe(self):

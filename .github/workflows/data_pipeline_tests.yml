@@ -100,7 +100,7 @@ jobs:
           python-version: "3.11"
           cache: pip
       - name: Install test dependencies
-        run: python -m pip install pandas requests pywebpush pykrx
+        run: python -m pip install pandas requests pywebpush pykrx==1.2.10
       - name: Compile collection and decision modules
         run: python -m py_compile data_freshness.py build_dart_corp_map.py daily_data_pipeline.py system_health.py build_etf_master_list.py build_krx_etf_listing_master.py build_krx_etf_finder.py krx_web_session.py verify_krx_etf_reference_sources.py verify_dart_fund_disclosures.py collect_krx_etf_product_details.py build_dc_etf_pre_screen.py collect_issuer_etf_documents.py collect_etf_market_history.py etf_discovery.py investment_decisions.py
       - name: Run collection and ETF decision regression tests

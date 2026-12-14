@@ -10,7 +10,7 @@ from pathlib import Path
 
 import requests
 
-from krx_web_session import create_krx_authenticated_session
+from krx_web_session import create_krx_session_or_anonymous
 
 KRX_DATA_URL = "https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd"
 KRX_BLD = "dbms/MDC/STAT/standard/MDCSTAT04601"
@@ -84,7 +84,7 @@ def parse_krx_etf_basic_payload(payload):
     return records
 
 def fetch_krx_etf_basic_info(session=None, timeout=30):
-    client = session or create_krx_authenticated_session(timeout=timeout)
+    client = session or create_krx_session_or_anonymous(timeout=timeout)
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
         "Origin": "https://data.krx.co.kr",
@@ -101,7 +101,7 @@ def fetch_krx_etf_basic_info(session=None, timeout=30):
     )
     if response.text.strip().upper() == "LOGOUT" or (response.status_code == 400 and "LOGOUT" in response.text.upper()):
         raise RuntimeError(
-            "KRX rejected the authenticated ETF basic-info request with LOGOUT; verify account login and KRX access policy."
+            "KRX rejected the ETF basic-info request with LOGOUT; verify account login and KRX access policy."
         )
     response.raise_for_status()
     try:
