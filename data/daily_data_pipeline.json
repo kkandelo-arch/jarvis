@@ -1,7 +1,7 @@
 {
   "pipeline_version": "1.7",
-  "timestamp": "2026-12-14T05:05:12.481325+00:00",
-  "updated_at": "2026-12-14T05:06:19.508000+00:00",
+  "timestamp": "2026-12-14T06:23:12.536651+00:00",
+  "updated_at": "2026-12-14T06:24:21.926467+00:00",
   "status": "success_with_warnings",
   "current_step": null,
   "completed_steps": [
@@ -37,7 +37,8 @@
     "dc_etf_pre_screen": "retrieved",
     "dart_fundamentals_and_disclosures": "enabled",
     "issuer_holdings_pdf": "enabled",
-    "fred_macro": "enabled"
+    "fred_macro": "enabled",
+    "krx_login": "authenticated"
   },
   "skipped_steps": [],
   "krx_etf_listing_master_count": 1195,
@@ -52,5 +53,5 @@
   "krx_etf_product_details_error_count": 0,
   "dc_etf_pre_screen_count": 1195,
   "discovery_attempts": 1,
-  "completed_at": "2026-12-14T05:06:19.508000+00:00"
+  "completed_at": "2026-12-14T06:24:21.926467+00:00"
 }

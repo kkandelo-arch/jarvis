@@ -376,6 +376,6 @@
       "retry_after_hours": 72
     }
   },
-  "updated_at": "2026-12-14T05:06:06.409533+00:00",
+  "updated_at": "2026-12-14T06:24:08.961837+00:00",
   "manual_retry_reason": "Retry held ETFs after official constituent ratio fallback implementation"
 }
