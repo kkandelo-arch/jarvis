@@ -1,17 +1,17 @@
 {
-  "timestamp": "2026-12-14T06:24:09.001946+00:00",
+  "timestamp": "2026-12-14T08:51:27.772712+00:00",
   "source": "KRX PDF (upstream pykrx authenticated session)",
   "selection": "portfolio_then_buy_review_then_buy_wait",
   "max_per_run": 20,
   "queue_count": 142,
-  "skipped_fresh": 2,
+  "skipped_fresh": 6,
   "skipped_recent_failure": 2,
   "attempted": 20,
   "success": 20,
   "weighted_success": 20,
   "weight_unavailable": 0,
   "failed": 0,
-  "remaining_uncached_or_stale": 118,
+  "remaining_uncached_or_stale": 114,
   "results": [
     {
       "ticker": "0148J0",
@@ -261,17 +261,17 @@
       "weight_source": "VALU_AMT"
     },
     {
-      "ticker": "497880",
-      "name": "SOL CD금리&머니마켓액티브",
-      "brand": "SOL",
+      "ticker": "445910",
+      "name": "TIGER MKF배당귀족",
+      "brand": "TIGER",
       "priority": "매수 대기",
-      "score": 75,
+      "score": 74,
       "status": "성공",
       "as_of": "2026-12-11",
-      "row_count": 49,
-      "weighted_row_count": 48,
+      "row_count": 31,
+      "weighted_row_count": 31,
       "weight_sum": 1.0,
-      "weight_source": "VALU_AMT"
+      "weight_source": "COMPST_RTO"
     }
   ]
 }
