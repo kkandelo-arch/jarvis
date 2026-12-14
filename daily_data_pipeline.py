@@ -336,8 +336,16 @@ def main():
         # 계좌 보유내역·잔고·평가금액은 자비스의 수집·판정 범위에서 제외합니다.
 
         if status["source_availability"]["issuer_holdings_pdf"] == "enabled":
-            _run_step("보유·매수검토 ETF 구성자료 갱신 (회당 최대 20개)",
-                      "refresh_priority_etf_holdings.py", status)
+            try:
+                _run_step("보유·매수검토 ETF 구성자료 갱신 (회당 최대 20개)",
+                          "refresh_priority_etf_holdings.py", status)
+            except Exception as pdf_error:
+                # KRX 로그인 실패(2026-12-25 회원 정보 파기 등)로 PDF 갱신이 안 돼도 Daily 나머지 단계는 계속 진행
+                status.setdefault("source_availability", {})["krx_pdf_refresh"] = "unavailable"
+                status.setdefault("warnings", []).append(
+                    f"KRX PDF refresh failed; Daily continues: {type(pdf_error).__name__}: {str(pdf_error)[:300]}"
+                )
+                _save_status(status)
         else:
             status["warnings"].append("KRX_ID/KRX_PW가 없어 우선순위 ETF PDF 갱신을 건너뛰었습니다.")
             status["completed_steps"].append("우선순위 ETF 구성자료 갱신 (인증정보 없음으로 건너뜀)")
