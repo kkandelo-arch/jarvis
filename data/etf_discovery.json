@@ -1,9 +1,9 @@
 {
-  "timestamp": "2026-12-14T06:23:27.262726+00:00",
+  "timestamp": "2026-12-14T14:38:21.806664+00:00",
   "universe_status": "simplified_screen_ready",
   "universe_scope": "market_wide_current_krx_etf_population",
   "universe_account_type": "DC",
-  "universe_as_of": "2026-12-14T06:23:15.142258+00:00",
+  "universe_as_of": "2026-12-14T14:38:07.496703+00:00",
   "universe_source": "KRX current ETF master + KRX KIND official ETF product details",
   "universe_note": "Jarvis 분석 유니버스 사전분류이며 법률상 적격성 인증이나 증권사별 주문가능 보증이 아닙니다.",
   "universe_count": 1046,
@@ -12,7 +12,7 @@
   "judgment_target_date_source": "daily_data_pipeline.target_market_date",
   "market_data_source": "KRX Open API etf_bydd_trd",
   "source_as_of": "2026-12-11",
-  "fetched_at": "2026-12-14T06:23:23.139063+00:00",
+  "fetched_at": "2026-12-14T14:38:16.926545+00:00",
   "market_data_total_ticker_count": 1195,
   "market_data_valid_close_ticker_count": 1195,
   "market_data_valid_nav_ticker_count": 1195,
@@ -4120,8 +4120,8 @@
       "confidence_multiplier": 1.1,
       "backtest_confidence": {
         "label": "높음",
-        "backtest_win_rate_pct": 74.0,
-        "backtest_sample_count": 50
+        "backtest_win_rate_pct": 75.5,
+        "backtest_sample_count": 49
       },
       "leading_actor": "ETF 순설정 추정",
       "volume_evaluation": "부족",
@@ -5132,80 +5132,6 @@
         "market_data_freshness_status": "current",
         "premium_discount_status": "normal",
         "premium_discount_pct": 3.253,
-        "smart_score": null,
-        "smart_score_available": false,
-        "dart_coverage_pct": null,
-        "dart_freshness_coverage_pct": null,
-        "dart_scored_holdings_count": null,
-        "dart_report_periods": [],
-        "dart_oldest_filing_date": null,
-        "dart_analysis_status": "자료 미확보/커버리지 부족",
-        "dart_scoring_model": null
-      }
-    },
-    {
-      "ticker": "0117V0",
-      "name": "TIGER 코리아AI전력기기TOP3플러스",
-      "origin": "Jarvis ETF 분석 유니버스",
-      "decision": "관망",
-      "reason": "ETF 설정·환매 순유출 추정(-100.11억), 최근 20일 +14.12% 상승",
-      "adjusted_score": 58,
-      "coverage_pct": 100,
-      "stars": 3,
-      "total_score": 58,
-      "confidence_multiplier": 1.0,
-      "backtest_confidence": {
-        "label": "보통",
-        "backtest_win_rate_pct": 50.0,
-        "backtest_sample_count": 20
-      },
-      "leading_actor": "ETF 순환매 추정",
-      "volume_evaluation": "양호",
-      "components": {
-        "momentum_20d_pct": 14.12,
-        "momentum_score": 100,
-        "momentum_20d_period": {
-          "start": "2026-11-13",
-          "end": "2026-12-11",
-          "observations": 21
-        },
-        "band_position_pct": 14.9,
-        "band_score": 32,
-        "band_252d_period": {
-          "start": "2025-12-02",
-          "end": "2026-12-11",
-          "observations": 252
-        },
-        "momentum_60d_pct": -26.29,
-        "momentum_60d_score": 0,
-        "momentum_60d_period": {
-          "start": "2026-09-14",
-          "end": "2026-12-11",
-          "observations": 61
-        },
-        "trend_metric_basis": "52주 고저점 위치",
-        "supply_net_eok": -100.11,
-        "fund_flow_net_eok": -100.11,
-        "supply_score": 29,
-        "supply_data_collected": true,
-        "fund_flow_method": "AUM/NAV adjusted net creation-redemption estimate",
-        "fund_flow_pct_20d": -1.4835,
-        "fund_flow_score": 29,
-        "fund_flow_period": {
-          "start": "2026-11-13",
-          "end": "2026-12-11",
-          "observations": 20,
-          "window": 20
-        },
-        "close": 13740.0,
-        "nav": 13726.2,
-        "close_as_of": "2026-12-11",
-        "nav_as_of": "2026-12-11",
-        "observation_date": "2026-12-11",
-        "judgment_target_date": "2026-12-11",
-        "market_data_freshness_status": "current",
-        "premium_discount_status": "normal",
-        "premium_discount_pct": 0.101,
         "smart_score": null,
         "smart_score_available": false,
         "dart_coverage_pct": null,
@@ -6538,6 +6464,80 @@
         "dart_report_periods": [],
         "dart_oldest_filing_date": null,
         "dart_analysis_status": "자료 미확보/커버리지 부족",
+        "dart_scoring_model": null
+      }
+    },
+    {
+      "ticker": "0094M0",
+      "name": "RISE 코리아밸류업위클리고정커버드콜",
+      "origin": "Jarvis ETF 분석 유니버스",
+      "decision": "관망",
+      "reason": "ETF 설정·환매 순유입 추정(397.26억), 52주 밴드 하단(저가 구간)",
+      "adjusted_score": 55,
+      "coverage_pct": 100,
+      "stars": 3,
+      "total_score": 55,
+      "confidence_multiplier": 1.0,
+      "backtest_confidence": {
+        "label": "보통",
+        "backtest_win_rate_pct": 64.0,
+        "backtest_sample_count": 25
+      },
+      "leading_actor": "ETF 순설정 추정",
+      "volume_evaluation": "양호",
+      "components": {
+        "momentum_20d_pct": -3.28,
+        "momentum_score": 34,
+        "momentum_20d_period": {
+          "start": "2026-11-13",
+          "end": "2026-12-11",
+          "observations": 21
+        },
+        "band_position_pct": 5.5,
+        "band_score": 18,
+        "band_252d_period": {
+          "start": "2025-12-02",
+          "end": "2026-12-11",
+          "observations": 252
+        },
+        "momentum_60d_pct": -27.18,
+        "momentum_60d_score": 0,
+        "momentum_60d_period": {
+          "start": "2026-09-14",
+          "end": "2026-12-11",
+          "observations": 61
+        },
+        "trend_metric_basis": "52주 고저점 위치",
+        "supply_net_eok": 397.26,
+        "fund_flow_net_eok": 397.26,
+        "supply_score": 95,
+        "supply_data_collected": true,
+        "fund_flow_method": "AUM/NAV adjusted net creation-redemption estimate",
+        "fund_flow_pct_20d": 7.9296,
+        "fund_flow_score": 95,
+        "fund_flow_period": {
+          "start": "2026-11-13",
+          "end": "2026-12-11",
+          "observations": 20,
+          "window": 20
+        },
+        "close": 12375.0,
+        "nav": 11804.46,
+        "close_as_of": "2026-12-11",
+        "nav_as_of": "2026-12-11",
+        "observation_date": "2026-12-11",
+        "judgment_target_date": "2026-12-11",
+        "market_data_freshness_status": "current",
+        "premium_discount_status": "normal",
+        "premium_discount_pct": 4.833,
+        "smart_score": null,
+        "smart_score_available": false,
+        "dart_coverage_pct": 0,
+        "dart_freshness_coverage_pct": 0,
+        "dart_scored_holdings_count": 0,
+        "dart_report_periods": [],
+        "dart_oldest_filing_date": null,
+        "dart_analysis_status": "구성종목 데이터 미확보: DART 점수 미반영",
         "dart_scoring_model": null
       }
     },
@@ -11394,6 +11394,80 @@
       }
     },
     {
+      "ticker": "0117V0",
+      "name": "TIGER 코리아AI전력기기TOP3플러스",
+      "origin": "Jarvis ETF 분석 유니버스",
+      "decision": "관망",
+      "reason": "ETF 설정·환매 순유출 추정(-100.11억), 최근 20일 +14.12% 상승, 백테스트 미검증",
+      "adjusted_score": 49,
+      "coverage_pct": 100,
+      "stars": 2,
+      "total_score": 58,
+      "confidence_multiplier": 0.85,
+      "backtest_confidence": {
+        "label": "검증전",
+        "backtest_win_rate_pct": null,
+        "backtest_sample_count": 0
+      },
+      "leading_actor": "ETF 순환매 추정",
+      "volume_evaluation": "양호",
+      "components": {
+        "momentum_20d_pct": 14.12,
+        "momentum_score": 100,
+        "momentum_20d_period": {
+          "start": "2026-11-13",
+          "end": "2026-12-11",
+          "observations": 21
+        },
+        "band_position_pct": 14.9,
+        "band_score": 32,
+        "band_252d_period": {
+          "start": "2025-12-02",
+          "end": "2026-12-11",
+          "observations": 252
+        },
+        "momentum_60d_pct": -26.29,
+        "momentum_60d_score": 0,
+        "momentum_60d_period": {
+          "start": "2026-09-14",
+          "end": "2026-12-11",
+          "observations": 61
+        },
+        "trend_metric_basis": "52주 고저점 위치",
+        "supply_net_eok": -100.11,
+        "fund_flow_net_eok": -100.11,
+        "supply_score": 29,
+        "supply_data_collected": true,
+        "fund_flow_method": "AUM/NAV adjusted net creation-redemption estimate",
+        "fund_flow_pct_20d": -1.4835,
+        "fund_flow_score": 29,
+        "fund_flow_period": {
+          "start": "2026-11-13",
+          "end": "2026-12-11",
+          "observations": 20,
+          "window": 20
+        },
+        "close": 13740.0,
+        "nav": 13726.2,
+        "close_as_of": "2026-12-11",
+        "nav_as_of": "2026-12-11",
+        "observation_date": "2026-12-11",
+        "judgment_target_date": "2026-12-11",
+        "market_data_freshness_status": "current",
+        "premium_discount_status": "normal",
+        "premium_discount_pct": 0.101,
+        "smart_score": null,
+        "smart_score_available": false,
+        "dart_coverage_pct": null,
+        "dart_freshness_coverage_pct": null,
+        "dart_scored_holdings_count": null,
+        "dart_report_periods": [],
+        "dart_oldest_filing_date": null,
+        "dart_analysis_status": "자료 미확보/커버리지 부족",
+        "dart_scoring_model": null
+      }
+    },
+    {
       "ticker": "0139F0",
       "name": "TIGER 12월자동연장금융채(AA-이상)액티브",
       "origin": "Jarvis ETF 분석 유니버스",
@@ -14762,80 +14836,6 @@
       }
     },
     {
-      "ticker": "0094M0",
-      "name": "RISE 코리아밸류업위클리고정커버드콜",
-      "origin": "Jarvis ETF 분석 유니버스",
-      "decision": "관망",
-      "reason": "ETF 설정·환매 순유입 추정(397.26억), 52주 밴드 하단(저가 구간), 백테스트 미검증",
-      "adjusted_score": 47,
-      "coverage_pct": 100,
-      "stars": 2,
-      "total_score": 55,
-      "confidence_multiplier": 0.85,
-      "backtest_confidence": {
-        "label": "검증전",
-        "backtest_win_rate_pct": null,
-        "backtest_sample_count": 0
-      },
-      "leading_actor": "ETF 순설정 추정",
-      "volume_evaluation": "양호",
-      "components": {
-        "momentum_20d_pct": -3.28,
-        "momentum_score": 34,
-        "momentum_20d_period": {
-          "start": "2026-11-13",
-          "end": "2026-12-11",
-          "observations": 21
-        },
-        "band_position_pct": 5.5,
-        "band_score": 18,
-        "band_252d_period": {
-          "start": "2025-12-02",
-          "end": "2026-12-11",
-          "observations": 252
-        },
-        "momentum_60d_pct": -27.18,
-        "momentum_60d_score": 0,
-        "momentum_60d_period": {
-          "start": "2026-09-14",
-          "end": "2026-12-11",
-          "observations": 61
-        },
-        "trend_metric_basis": "52주 고저점 위치",
-        "supply_net_eok": 397.26,
-        "fund_flow_net_eok": 397.26,
-        "supply_score": 95,
-        "supply_data_collected": true,
-        "fund_flow_method": "AUM/NAV adjusted net creation-redemption estimate",
-        "fund_flow_pct_20d": 7.9296,
-        "fund_flow_score": 95,
-        "fund_flow_period": {
-          "start": "2026-11-13",
-          "end": "2026-12-11",
-          "observations": 20,
-          "window": 20
-        },
-        "close": 12375.0,
-        "nav": 11804.46,
-        "close_as_of": "2026-12-11",
-        "nav_as_of": "2026-12-11",
-        "observation_date": "2026-12-11",
-        "judgment_target_date": "2026-12-11",
-        "market_data_freshness_status": "current",
-        "premium_discount_status": "normal",
-        "premium_discount_pct": 4.833,
-        "smart_score": null,
-        "smart_score_available": false,
-        "dart_coverage_pct": 0,
-        "dart_freshness_coverage_pct": 0,
-        "dart_scored_holdings_count": 0,
-        "dart_report_periods": [],
-        "dart_oldest_filing_date": null,
-        "dart_analysis_status": "구성종목 데이터 미확보: DART 점수 미반영",
-        "dart_scoring_model": null
-      }
-    },
-    {
       "ticker": "0184E0",
       "name": "1Q 200채권혼합50액티브",
       "origin": "Jarvis ETF 분석 유니버스",
@@ -15420,80 +15420,6 @@
       }
     },
     {
-      "ticker": "364980",
-      "name": "TIGER 2차전지TOP10",
-      "origin": "Jarvis ETF 분석 유니버스",
-      "decision": "관망",
-      "reason": "백테스트 미검증",
-      "adjusted_score": 47,
-      "coverage_pct": 100,
-      "stars": 2,
-      "total_score": 55,
-      "confidence_multiplier": 0.85,
-      "backtest_confidence": {
-        "label": "검증전",
-        "backtest_win_rate_pct": null,
-        "backtest_sample_count": 0
-      },
-      "leading_actor": "ETF 순설정 추정",
-      "volume_evaluation": "양호",
-      "components": {
-        "momentum_20d_pct": -1.18,
-        "momentum_score": 44,
-        "momentum_20d_period": {
-          "start": "2026-11-13",
-          "end": "2026-12-11",
-          "observations": 21
-        },
-        "band_position_pct": 15.4,
-        "band_score": 33,
-        "band_252d_period": {
-          "start": "2025-12-02",
-          "end": "2026-12-11",
-          "observations": 252
-        },
-        "momentum_60d_pct": -13.0,
-        "momentum_60d_score": 17,
-        "momentum_60d_period": {
-          "start": "2026-09-14",
-          "end": "2026-12-11",
-          "observations": 61
-        },
-        "trend_metric_basis": "52주 고저점 위치",
-        "supply_net_eok": 31.21,
-        "fund_flow_net_eok": 31.21,
-        "supply_score": 77,
-        "supply_data_collected": true,
-        "fund_flow_method": "AUM/NAV adjusted net creation-redemption estimate",
-        "fund_flow_pct_20d": 0.5083,
-        "fund_flow_score": 77,
-        "fund_flow_period": {
-          "start": "2026-11-13",
-          "end": "2026-12-11",
-          "observations": 20,
-          "window": 20
-        },
-        "close": 8800.0,
-        "nav": 8830.24,
-        "close_as_of": "2026-12-11",
-        "nav_as_of": "2026-12-11",
-        "observation_date": "2026-12-11",
-        "judgment_target_date": "2026-12-11",
-        "market_data_freshness_status": "current",
-        "premium_discount_status": "normal",
-        "premium_discount_pct": -0.342,
-        "smart_score": null,
-        "smart_score_available": false,
-        "dart_coverage_pct": 0,
-        "dart_freshness_coverage_pct": 0,
-        "dart_scored_holdings_count": 0,
-        "dart_report_periods": [],
-        "dart_oldest_filing_date": null,
-        "dart_analysis_status": "구성종목 데이터 미확보: DART 점수 미반영",
-        "dart_scoring_model": null
-      }
-    },
-    {
       "ticker": "442550",
       "name": "RISE TDF2030액티브 적격",
       "origin": "Jarvis ETF 분석 유니버스",
@@ -15876,8 +15802,8 @@
       "confidence_multiplier": 1.1,
       "backtest_confidence": {
         "label": "높음",
-        "backtest_win_rate_pct": 66.0,
-        "backtest_sample_count": 47
+        "backtest_win_rate_pct": 67.4,
+        "backtest_sample_count": 46
       },
       "leading_actor": "ETF 순설정 추정",
       "volume_evaluation": "부족",
@@ -29104,6 +29030,80 @@
       }
     },
     {
+      "ticker": "364980",
+      "name": "TIGER 2차전지TOP10",
+      "origin": "Jarvis ETF 분석 유니버스",
+      "decision": "제외권장",
+      "reason": "신호 신뢰도 낮음(주의)",
+      "adjusted_score": 38,
+      "coverage_pct": 100,
+      "stars": 2,
+      "total_score": 55,
+      "confidence_multiplier": 0.7,
+      "backtest_confidence": {
+        "label": "낮음",
+        "backtest_win_rate_pct": 45.2,
+        "backtest_sample_count": 31
+      },
+      "leading_actor": "ETF 순설정 추정",
+      "volume_evaluation": "양호",
+      "components": {
+        "momentum_20d_pct": -1.18,
+        "momentum_score": 44,
+        "momentum_20d_period": {
+          "start": "2026-11-13",
+          "end": "2026-12-11",
+          "observations": 21
+        },
+        "band_position_pct": 15.4,
+        "band_score": 33,
+        "band_252d_period": {
+          "start": "2025-12-02",
+          "end": "2026-12-11",
+          "observations": 252
+        },
+        "momentum_60d_pct": -13.0,
+        "momentum_60d_score": 17,
+        "momentum_60d_period": {
+          "start": "2026-09-14",
+          "end": "2026-12-11",
+          "observations": 61
+        },
+        "trend_metric_basis": "52주 고저점 위치",
+        "supply_net_eok": 31.21,
+        "fund_flow_net_eok": 31.21,
+        "supply_score": 77,
+        "supply_data_collected": true,
+        "fund_flow_method": "AUM/NAV adjusted net creation-redemption estimate",
+        "fund_flow_pct_20d": 0.5083,
+        "fund_flow_score": 77,
+        "fund_flow_period": {
+          "start": "2026-11-13",
+          "end": "2026-12-11",
+          "observations": 20,
+          "window": 20
+        },
+        "close": 8800.0,
+        "nav": 8830.24,
+        "close_as_of": "2026-12-11",
+        "nav_as_of": "2026-12-11",
+        "observation_date": "2026-12-11",
+        "judgment_target_date": "2026-12-11",
+        "market_data_freshness_status": "current",
+        "premium_discount_status": "normal",
+        "premium_discount_pct": -0.342,
+        "smart_score": null,
+        "smart_score_available": false,
+        "dart_coverage_pct": 0,
+        "dart_freshness_coverage_pct": 0,
+        "dart_scored_holdings_count": 0,
+        "dart_report_periods": [],
+        "dart_oldest_filing_date": null,
+        "dart_analysis_status": "구성종목 데이터 미확보: DART 점수 미반영",
+        "dart_scoring_model": null
+      }
+    },
+    {
       "ticker": "365780",
       "name": "ACE 국고채10년",
       "origin": "Jarvis ETF 분석 유니버스",
@@ -36160,80 +36160,6 @@
       }
     },
     {
-      "ticker": "139260",
-      "name": "TIGER 200IT",
-      "origin": "Jarvis ETF 분석 유니버스",
-      "decision": "제외권장",
-      "reason": "ETF 설정·환매 순유출 추정(-300.33억)",
-      "adjusted_score": 34,
-      "coverage_pct": 100,
-      "stars": 1,
-      "total_score": 31,
-      "confidence_multiplier": 1.1,
-      "backtest_confidence": {
-        "label": "높음",
-        "backtest_win_rate_pct": 71.4,
-        "backtest_sample_count": 49
-      },
-      "leading_actor": "ETF 순환매 추정",
-      "volume_evaluation": "부족",
-      "components": {
-        "momentum_20d_pct": -4.73,
-        "momentum_score": 26,
-        "momentum_20d_period": {
-          "start": "2026-11-13",
-          "end": "2026-12-11",
-          "observations": 21
-        },
-        "band_position_pct": 27.4,
-        "band_score": 51,
-        "band_252d_period": {
-          "start": "2025-12-02",
-          "end": "2026-12-11",
-          "observations": 252
-        },
-        "momentum_60d_pct": -27.47,
-        "momentum_60d_score": 0,
-        "momentum_60d_period": {
-          "start": "2026-09-14",
-          "end": "2026-12-11",
-          "observations": 61
-        },
-        "trend_metric_basis": "52주 고저점 위치",
-        "supply_net_eok": -300.33,
-        "fund_flow_net_eok": -300.33,
-        "supply_score": 27,
-        "supply_data_collected": true,
-        "fund_flow_method": "AUM/NAV adjusted net creation-redemption estimate",
-        "fund_flow_pct_20d": -1.7998,
-        "fund_flow_score": 27,
-        "fund_flow_period": {
-          "start": "2026-11-13",
-          "end": "2026-12-11",
-          "observations": 20,
-          "window": 20
-        },
-        "close": 94790.0,
-        "nav": 94982.68,
-        "close_as_of": "2026-12-11",
-        "nav_as_of": "2026-12-11",
-        "observation_date": "2026-12-11",
-        "judgment_target_date": "2026-12-11",
-        "market_data_freshness_status": "current",
-        "premium_discount_status": "normal",
-        "premium_discount_pct": -0.203,
-        "smart_score": null,
-        "smart_score_available": false,
-        "dart_coverage_pct": null,
-        "dart_freshness_coverage_pct": null,
-        "dart_scored_holdings_count": null,
-        "dart_report_periods": [],
-        "dart_oldest_filing_date": null,
-        "dart_analysis_status": "자료 미확보/커버리지 부족",
-        "dart_scoring_model": null
-      }
-    },
-    {
       "ticker": "174360",
       "name": "RISE 중국본토대형주CSI100",
       "origin": "Jarvis ETF 분석 유니버스",
@@ -38076,6 +38002,80 @@
         "dart_report_periods": [],
         "dart_oldest_filing_date": null,
         "dart_analysis_status": "자료 미확보/커버리지 부족",
+        "dart_scoring_model": null
+      }
+    },
+    {
+      "ticker": "105190",
+      "name": "ACE 200",
+      "origin": "Jarvis ETF 분석 유니버스",
+      "decision": "제외권장",
+      "reason": "ETF 설정·환매 순유출 추정(-242.02억), 최근 20일 -5.25% 하락",
+      "adjusted_score": 33,
+      "coverage_pct": 100,
+      "stars": 1,
+      "total_score": 30,
+      "confidence_multiplier": 1.1,
+      "backtest_confidence": {
+        "label": "높음",
+        "backtest_win_rate_pct": 75.5,
+        "backtest_sample_count": 49
+      },
+      "leading_actor": "ETF 순환매 추정",
+      "volume_evaluation": "양호",
+      "components": {
+        "momentum_20d_pct": -5.25,
+        "momentum_score": 24,
+        "momentum_20d_period": {
+          "start": "2026-11-13",
+          "end": "2026-12-11",
+          "observations": 21
+        },
+        "band_position_pct": 24.2,
+        "band_score": 46,
+        "band_252d_period": {
+          "start": "2025-12-02",
+          "end": "2026-12-11",
+          "observations": 252
+        },
+        "momentum_60d_pct": -25.41,
+        "momentum_60d_score": 0,
+        "momentum_60d_period": {
+          "start": "2026-09-14",
+          "end": "2026-12-11",
+          "observations": 61
+        },
+        "trend_metric_basis": "52주 고저점 위치",
+        "supply_net_eok": -242.02,
+        "fund_flow_net_eok": -242.02,
+        "supply_score": 27,
+        "supply_data_collected": true,
+        "fund_flow_method": "AUM/NAV adjusted net creation-redemption estimate",
+        "fund_flow_pct_20d": -1.7578,
+        "fund_flow_score": 27,
+        "fund_flow_period": {
+          "start": "2026-11-13",
+          "end": "2026-12-11",
+          "observations": 20,
+          "window": 20
+        },
+        "close": 78950.0,
+        "nav": 78930.31,
+        "close_as_of": "2026-12-11",
+        "nav_as_of": "2026-12-11",
+        "observation_date": "2026-12-11",
+        "judgment_target_date": "2026-12-11",
+        "market_data_freshness_status": "current",
+        "premium_discount_status": "normal",
+        "premium_discount_pct": 0.025,
+        "smart_score": null,
+        "smart_score_available": false,
+        "dart_coverage_pct": 0,
+        "dart_freshness_coverage_pct": 0,
+        "dart_scored_holdings_count": 0,
+        "dart_report_periods": [],
+        "dart_oldest_filing_date": null,
+        "dart_analysis_status": "구성종목 데이터 미확보: DART 점수 미반영",
         "dart_scoring_model": null
       }
     },
@@ -40806,8 +40806,8 @@
       "confidence_multiplier": 1.1,
       "backtest_confidence": {
         "label": "높음",
-        "backtest_win_rate_pct": 74.0,
-        "backtest_sample_count": 50
+        "backtest_win_rate_pct": 75.5,
+        "backtest_sample_count": 49
       },
       "leading_actor": "ETF 순환매 추정",
       "volume_evaluation": "부족",
@@ -47184,8 +47184,8 @@
       "confidence_multiplier": 1.1,
       "backtest_confidence": {
         "label": "높음",
-        "backtest_win_rate_pct": 74.0,
-        "backtest_sample_count": 50
+        "backtest_win_rate_pct": 75.5,
+        "backtest_sample_count": 49
       },
       "leading_actor": "ETF 순환매 추정",
       "volume_evaluation": "부족",
@@ -55290,15 +55290,15 @@
       }
     },
     {
-      "ticker": "105190",
-      "name": "ACE 200",
+      "ticker": "139260",
+      "name": "TIGER 200IT",
       "origin": "Jarvis ETF 분석 유니버스",
       "decision": "제외권장",
-      "reason": "ETF 설정·환매 순유출 추정(-242.02억), 최근 20일 -5.25% 하락, 백테스트 미검증",
+      "reason": "ETF 설정·환매 순유출 추정(-300.33억), 백테스트 미검증",
       "adjusted_score": 26,
       "coverage_pct": 100,
       "stars": 1,
-      "total_score": 30,
+      "total_score": 31,
       "confidence_multiplier": 0.85,
       "backtest_confidence": {
         "label": "검증전",
@@ -55306,23 +55306,23 @@
         "backtest_sample_count": 0
       },
       "leading_actor": "ETF 순환매 추정",
-      "volume_evaluation": "양호",
+      "volume_evaluation": "부족",
       "components": {
-        "momentum_20d_pct": -5.25,
-        "momentum_score": 24,
+        "momentum_20d_pct": -4.73,
+        "momentum_score": 26,
         "momentum_20d_period": {
           "start": "2026-11-13",
           "end": "2026-12-11",
           "observations": 21
         },
-        "band_position_pct": 24.2,
-        "band_score": 46,
+        "band_position_pct": 27.4,
+        "band_score": 51,
         "band_252d_period": {
           "start": "2025-12-02",
           "end": "2026-12-11",
           "observations": 252
         },
-        "momentum_60d_pct": -25.41,
+        "momentum_60d_pct": -27.47,
         "momentum_60d_score": 0,
         "momentum_60d_period": {
           "start": "2026-09-14",
@@ -55330,12 +55330,12 @@
           "observations": 61
         },
         "trend_metric_basis": "52주 고저점 위치",
-        "supply_net_eok": -242.02,
-        "fund_flow_net_eok": -242.02,
+        "supply_net_eok": -300.33,
+        "fund_flow_net_eok": -300.33,
         "supply_score": 27,
         "supply_data_collected": true,
         "fund_flow_method": "AUM/NAV adjusted net creation-redemption estimate",
-        "fund_flow_pct_20d": -1.7578,
+        "fund_flow_pct_20d": -1.7998,
         "fund_flow_score": 27,
         "fund_flow_period": {
           "start": "2026-11-13",
@@ -55343,23 +55343,23 @@
           "observations": 20,
           "window": 20
         },
-        "close": 78950.0,
-        "nav": 78930.31,
+        "close": 94790.0,
+        "nav": 94982.68,
         "close_as_of": "2026-12-11",
         "nav_as_of": "2026-12-11",
         "observation_date": "2026-12-11",
         "judgment_target_date": "2026-12-11",
         "market_data_freshness_status": "current",
         "premium_discount_status": "normal",
-        "premium_discount_pct": 0.025,
+        "premium_discount_pct": -0.203,
         "smart_score": null,
         "smart_score_available": false,
-        "dart_coverage_pct": 0,
-        "dart_freshness_coverage_pct": 0,
-        "dart_scored_holdings_count": 0,
+        "dart_coverage_pct": null,
+        "dart_freshness_coverage_pct": null,
+        "dart_scored_holdings_count": null,
         "dart_report_periods": [],
         "dart_oldest_filing_date": null,
-        "dart_analysis_status": "구성종목 데이터 미확보: DART 점수 미반영",
+        "dart_analysis_status": "자료 미확보/커버리지 부족",
         "dart_scoring_model": null
       }
     },
@@ -56610,6 +56610,80 @@
         "market_data_freshness_status": "current",
         "premium_discount_status": "normal",
         "premium_discount_pct": -1.036,
+        "smart_score": null,
+        "smart_score_available": false,
+        "dart_coverage_pct": null,
+        "dart_freshness_coverage_pct": null,
+        "dart_scored_holdings_count": null,
+        "dart_report_periods": [],
+        "dart_oldest_filing_date": null,
+        "dart_analysis_status": "자료 미확보/커버리지 부족",
+        "dart_scoring_model": null
+      }
+    },
+    {
+      "ticker": "466920",
+      "name": "SOL 조선TOP3플러스",
+      "origin": "Jarvis ETF 분석 유니버스",
+      "decision": "제외권장",
+      "reason": "ETF 설정·환매 순유출 추정(-379.18억), 52주 밴드 하단(저가 구간), 백테스트 미검증",
+      "adjusted_score": 26,
+      "coverage_pct": 100,
+      "stars": 1,
+      "total_score": 31,
+      "confidence_multiplier": 0.85,
+      "backtest_confidence": {
+        "label": "검증전",
+        "backtest_win_rate_pct": null,
+        "backtest_sample_count": 0
+      },
+      "leading_actor": "ETF 순환매 추정",
+      "volume_evaluation": "부족",
+      "components": {
+        "momentum_20d_pct": 0.0,
+        "momentum_score": 50,
+        "momentum_20d_period": {
+          "start": "2026-11-13",
+          "end": "2026-12-11",
+          "observations": 21
+        },
+        "band_position_pct": 9.3,
+        "band_score": 24,
+        "band_252d_period": {
+          "start": "2025-12-02",
+          "end": "2026-12-11",
+          "observations": 252
+        },
+        "momentum_60d_pct": -35.97,
+        "momentum_60d_score": 0,
+        "momentum_60d_period": {
+          "start": "2026-09-14",
+          "end": "2026-12-11",
+          "observations": 61
+        },
+        "trend_metric_basis": "52주 고저점 위치",
+        "supply_net_eok": -379.18,
+        "fund_flow_net_eok": -379.18,
+        "supply_score": 16,
+        "supply_data_collected": true,
+        "fund_flow_method": "AUM/NAV adjusted net creation-redemption estimate",
+        "fund_flow_pct_20d": -4.4244,
+        "fund_flow_score": 16,
+        "fund_flow_period": {
+          "start": "2026-11-13",
+          "end": "2026-12-11",
+          "observations": 20,
+          "window": 20
+        },
+        "close": 18390.0,
+        "nav": 18364.07,
+        "close_as_of": "2026-12-11",
+        "nav_as_of": "2026-12-11",
+        "observation_date": "2026-12-11",
+        "judgment_target_date": "2026-12-11",
+        "market_data_freshness_status": "current",
+        "premium_discount_status": "normal",
+        "premium_discount_pct": 0.141,
         "smart_score": null,
         "smart_score_available": false,
         "dart_coverage_pct": null,
@@ -61104,8 +61178,8 @@
       "confidence_multiplier": 1.1,
       "backtest_confidence": {
         "label": "높음",
-        "backtest_win_rate_pct": 73.1,
-        "backtest_sample_count": 52
+        "backtest_win_rate_pct": 74.5,
+        "backtest_sample_count": 51
       },
       "leading_actor": "ETF 순환매 추정",
       "volume_evaluation": "양호",
@@ -61598,80 +61672,6 @@
         "market_data_freshness_status": "current",
         "premium_discount_status": "normal",
         "premium_discount_pct": -0.448,
-        "smart_score": null,
-        "smart_score_available": false,
-        "dart_coverage_pct": null,
-        "dart_freshness_coverage_pct": null,
-        "dart_scored_holdings_count": null,
-        "dart_report_periods": [],
-        "dart_oldest_filing_date": null,
-        "dart_analysis_status": "자료 미확보/커버리지 부족",
-        "dart_scoring_model": null
-      }
-    },
-    {
-      "ticker": "466920",
-      "name": "SOL 조선TOP3플러스",
-      "origin": "Jarvis ETF 분석 유니버스",
-      "decision": "제외권장",
-      "reason": "ETF 설정·환매 순유출 추정(-379.18억), 52주 밴드 하단(저가 구간), 신호 신뢰도 낮음(주의)",
-      "adjusted_score": 22,
-      "coverage_pct": 100,
-      "stars": 1,
-      "total_score": 31,
-      "confidence_multiplier": 0.7,
-      "backtest_confidence": {
-        "label": "낮음",
-        "backtest_win_rate_pct": 44.1,
-        "backtest_sample_count": 34
-      },
-      "leading_actor": "ETF 순환매 추정",
-      "volume_evaluation": "부족",
-      "components": {
-        "momentum_20d_pct": 0.0,
-        "momentum_score": 50,
-        "momentum_20d_period": {
-          "start": "2026-11-13",
-          "end": "2026-12-11",
-          "observations": 21
-        },
-        "band_position_pct": 9.3,
-        "band_score": 24,
-        "band_252d_period": {
-          "start": "2025-12-02",
-          "end": "2026-12-11",
-          "observations": 252
-        },
-        "momentum_60d_pct": -35.97,
-        "momentum_60d_score": 0,
-        "momentum_60d_period": {
-          "start": "2026-09-14",
-          "end": "2026-12-11",
-          "observations": 61
-        },
-        "trend_metric_basis": "52주 고저점 위치",
-        "supply_net_eok": -379.18,
-        "fund_flow_net_eok": -379.18,
-        "supply_score": 16,
-        "supply_data_collected": true,
-        "fund_flow_method": "AUM/NAV adjusted net creation-redemption estimate",
-        "fund_flow_pct_20d": -4.4244,
-        "fund_flow_score": 16,
-        "fund_flow_period": {
-          "start": "2026-11-13",
-          "end": "2026-12-11",
-          "observations": 20,
-          "window": 20
-        },
-        "close": 18390.0,
-        "nav": 18364.07,
-        "close_as_of": "2026-12-11",
-        "nav_as_of": "2026-12-11",
-        "observation_date": "2026-12-11",
-        "judgment_target_date": "2026-12-11",
-        "market_data_freshness_status": "current",
-        "premium_discount_status": "normal",
-        "premium_discount_pct": 0.141,
         "smart_score": null,
         "smart_score_available": false,
         "dart_coverage_pct": null,
@@ -62420,8 +62420,8 @@
       "confidence_multiplier": 0.7,
       "backtest_confidence": {
         "label": "낮음",
-        "backtest_win_rate_pct": 47.1,
-        "backtest_sample_count": 34
+        "backtest_win_rate_pct": 48.5,
+        "backtest_sample_count": 33
       },
       "leading_actor": "ETF 순환매 추정",
       "volume_evaluation": "부족",
@@ -64082,6 +64082,80 @@
         "dart_report_periods": [],
         "dart_oldest_filing_date": null,
         "dart_analysis_status": "자료 미확보/커버리지 부족",
+        "dart_scoring_model": null
+      }
+    },
+    {
+      "ticker": "390390",
+      "name": "KODEX 미국반도체",
+      "origin": "Jarvis ETF 분석 유니버스",
+      "decision": "제외권장",
+      "reason": "ETF 설정·환매 순유출 추정(-72.21억), 최근 20일 -18.75% 하락, 52주 밴드 하단(저가 구간)",
+      "adjusted_score": 20,
+      "coverage_pct": 100,
+      "stars": 1,
+      "total_score": 18,
+      "confidence_multiplier": 1.1,
+      "backtest_confidence": {
+        "label": "높음",
+        "backtest_win_rate_pct": 73.7,
+        "backtest_sample_count": 38
+      },
+      "leading_actor": "ETF 순환매 추정",
+      "volume_evaluation": "양호",
+      "components": {
+        "momentum_20d_pct": -18.75,
+        "momentum_score": 0,
+        "momentum_20d_period": {
+          "start": "2026-11-13",
+          "end": "2026-12-11",
+          "observations": 21
+        },
+        "band_position_pct": 5.9,
+        "band_score": 19,
+        "band_252d_period": {
+          "start": "2025-12-02",
+          "end": "2026-12-11",
+          "observations": 252
+        },
+        "momentum_60d_pct": -27.63,
+        "momentum_60d_score": 0,
+        "momentum_60d_period": {
+          "start": "2026-09-14",
+          "end": "2026-12-11",
+          "observations": 61
+        },
+        "trend_metric_basis": "52주 고저점 위치",
+        "supply_net_eok": -72.21,
+        "fund_flow_net_eok": -72.21,
+        "supply_score": 35,
+        "supply_data_collected": true,
+        "fund_flow_method": "AUM/NAV adjusted net creation-redemption estimate",
+        "fund_flow_pct_20d": -0.7526,
+        "fund_flow_score": 35,
+        "fund_flow_period": {
+          "start": "2026-11-13",
+          "end": "2026-12-11",
+          "observations": 20,
+          "window": 20
+        },
+        "close": 36690.0,
+        "nav": 37237.69,
+        "close_as_of": "2026-12-11",
+        "nav_as_of": "2026-12-11",
+        "observation_date": "2026-12-11",
+        "judgment_target_date": "2026-12-11",
+        "market_data_freshness_status": "current",
+        "premium_discount_status": "normal",
+        "premium_discount_pct": -1.471,
+        "smart_score": null,
+        "smart_score_available": false,
+        "dart_coverage_pct": 0,
+        "dart_freshness_coverage_pct": 0,
+        "dart_scored_holdings_count": 0,
+        "dart_report_periods": [],
+        "dart_oldest_filing_date": null,
+        "dart_analysis_status": "구성종목 데이터 미확보: DART 점수 미반영",
         "dart_scoring_model": null
       }
     },
@@ -67318,80 +67392,6 @@
       }
     },
     {
-      "ticker": "442580",
-      "name": "PLUS 글로벌HBM반도체",
-      "origin": "Jarvis ETF 분석 유니버스",
-      "decision": "제외권장",
-      "reason": "ETF 설정·환매 순유출 추정(-435.68억), 최근 20일 -13.23% 하락",
-      "adjusted_score": 18,
-      "coverage_pct": 100,
-      "stars": 1,
-      "total_score": 16,
-      "confidence_multiplier": 1.1,
-      "backtest_confidence": {
-        "label": "높음",
-        "backtest_win_rate_pct": 72.5,
-        "backtest_sample_count": 51
-      },
-      "leading_actor": "ETF 순환매 추정",
-      "volume_evaluation": "부족",
-      "components": {
-        "momentum_20d_pct": -13.23,
-        "momentum_score": 0,
-        "momentum_20d_period": {
-          "start": "2026-11-13",
-          "end": "2026-12-11",
-          "observations": 21
-        },
-        "band_position_pct": 24.7,
-        "band_score": 47,
-        "band_252d_period": {
-          "start": "2025-12-02",
-          "end": "2026-12-11",
-          "observations": 252
-        },
-        "momentum_60d_pct": -31.69,
-        "momentum_60d_score": 0,
-        "momentum_60d_period": {
-          "start": "2026-09-14",
-          "end": "2026-12-11",
-          "observations": 61
-        },
-        "trend_metric_basis": "52주 고저점 위치",
-        "supply_net_eok": -435.68,
-        "fund_flow_net_eok": -435.68,
-        "supply_score": 17,
-        "supply_data_collected": true,
-        "fund_flow_method": "AUM/NAV adjusted net creation-redemption estimate",
-        "fund_flow_pct_20d": -4.0906,
-        "fund_flow_score": 17,
-        "fund_flow_period": {
-          "start": "2026-11-13",
-          "end": "2026-12-11",
-          "observations": 20,
-          "window": 20
-        },
-        "close": 65365.0,
-        "nav": 65840.21,
-        "close_as_of": "2026-12-11",
-        "nav_as_of": "2026-12-11",
-        "observation_date": "2026-12-11",
-        "judgment_target_date": "2026-12-11",
-        "market_data_freshness_status": "current",
-        "premium_discount_status": "normal",
-        "premium_discount_pct": -0.722,
-        "smart_score": null,
-        "smart_score_available": false,
-        "dart_coverage_pct": null,
-        "dart_freshness_coverage_pct": null,
-        "dart_scored_holdings_count": null,
-        "dart_report_periods": [],
-        "dart_oldest_filing_date": null,
-        "dart_analysis_status": "자료 미확보/커버리지 부족",
-        "dart_scoring_model": null
-      }
-    },
-    {
       "ticker": "473490",
       "name": "KIWOOM 글로벌AI반도체",
       "origin": "Jarvis ETF 분석 유니버스",
@@ -69218,80 +69218,6 @@
         "dart_report_periods": [],
         "dart_oldest_filing_date": null,
         "dart_analysis_status": "자료 미확보/커버리지 부족",
-        "dart_scoring_model": null
-      }
-    },
-    {
-      "ticker": "390390",
-      "name": "KODEX 미국반도체",
-      "origin": "Jarvis ETF 분석 유니버스",
-      "decision": "제외권장",
-      "reason": "ETF 설정·환매 순유출 추정(-72.21억), 최근 20일 -18.75% 하락, 52주 밴드 하단(저가 구간)",
-      "adjusted_score": 15,
-      "coverage_pct": 100,
-      "stars": 1,
-      "total_score": 18,
-      "confidence_multiplier": 0.85,
-      "backtest_confidence": {
-        "label": "검증전",
-        "backtest_win_rate_pct": null,
-        "backtest_sample_count": 0
-      },
-      "leading_actor": "ETF 순환매 추정",
-      "volume_evaluation": "양호",
-      "components": {
-        "momentum_20d_pct": -18.75,
-        "momentum_score": 0,
-        "momentum_20d_period": {
-          "start": "2026-11-13",
-          "end": "2026-12-11",
-          "observations": 21
-        },
-        "band_position_pct": 5.9,
-        "band_score": 19,
-        "band_252d_period": {
-          "start": "2025-12-02",
-          "end": "2026-12-11",
-          "observations": 252
-        },
-        "momentum_60d_pct": -27.63,
-        "momentum_60d_score": 0,
-        "momentum_60d_period": {
-          "start": "2026-09-14",
-          "end": "2026-12-11",
-          "observations": 61
-        },
-        "trend_metric_basis": "52주 고저점 위치",
-        "supply_net_eok": -72.21,
-        "fund_flow_net_eok": -72.21,
-        "supply_score": 35,
-        "supply_data_collected": true,
-        "fund_flow_method": "AUM/NAV adjusted net creation-redemption estimate",
-        "fund_flow_pct_20d": -0.7526,
-        "fund_flow_score": 35,
-        "fund_flow_period": {
-          "start": "2026-11-13",
-          "end": "2026-12-11",
-          "observations": 20,
-          "window": 20
-        },
-        "close": 36690.0,
-        "nav": 37237.69,
-        "close_as_of": "2026-12-11",
-        "nav_as_of": "2026-12-11",
-        "observation_date": "2026-12-11",
-        "judgment_target_date": "2026-12-11",
-        "market_data_freshness_status": "current",
-        "premium_discount_status": "normal",
-        "premium_discount_pct": -1.471,
-        "smart_score": null,
-        "smart_score_available": false,
-        "dart_coverage_pct": 0,
-        "dart_freshness_coverage_pct": 0,
-        "dart_scored_holdings_count": 0,
-        "dart_report_periods": [],
-        "dart_oldest_filing_date": null,
-        "dart_analysis_status": "구성종목 데이터 미확보: DART 점수 미반영",
         "dart_scoring_model": null
       }
     },
@@ -71196,6 +71122,80 @@
         "market_data_freshness_status": "current",
         "premium_discount_status": "normal",
         "premium_discount_pct": -0.452,
+        "smart_score": null,
+        "smart_score_available": false,
+        "dart_coverage_pct": null,
+        "dart_freshness_coverage_pct": null,
+        "dart_scored_holdings_count": null,
+        "dart_report_periods": [],
+        "dart_oldest_filing_date": null,
+        "dart_analysis_status": "자료 미확보/커버리지 부족",
+        "dart_scoring_model": null
+      }
+    },
+    {
+      "ticker": "442580",
+      "name": "PLUS 글로벌HBM반도체",
+      "origin": "Jarvis ETF 분석 유니버스",
+      "decision": "제외권장",
+      "reason": "ETF 설정·환매 순유출 추정(-435.68억), 최근 20일 -13.23% 하락, 백테스트 미검증",
+      "adjusted_score": 14,
+      "coverage_pct": 100,
+      "stars": 1,
+      "total_score": 16,
+      "confidence_multiplier": 0.85,
+      "backtest_confidence": {
+        "label": "검증전",
+        "backtest_win_rate_pct": null,
+        "backtest_sample_count": 0
+      },
+      "leading_actor": "ETF 순환매 추정",
+      "volume_evaluation": "부족",
+      "components": {
+        "momentum_20d_pct": -13.23,
+        "momentum_score": 0,
+        "momentum_20d_period": {
+          "start": "2026-11-13",
+          "end": "2026-12-11",
+          "observations": 21
+        },
+        "band_position_pct": 24.7,
+        "band_score": 47,
+        "band_252d_period": {
+          "start": "2025-12-02",
+          "end": "2026-12-11",
+          "observations": 252
+        },
+        "momentum_60d_pct": -31.69,
+        "momentum_60d_score": 0,
+        "momentum_60d_period": {
+          "start": "2026-09-14",
+          "end": "2026-12-11",
+          "observations": 61
+        },
+        "trend_metric_basis": "52주 고저점 위치",
+        "supply_net_eok": -435.68,
+        "fund_flow_net_eok": -435.68,
+        "supply_score": 17,
+        "supply_data_collected": true,
+        "fund_flow_method": "AUM/NAV adjusted net creation-redemption estimate",
+        "fund_flow_pct_20d": -4.0906,
+        "fund_flow_score": 17,
+        "fund_flow_period": {
+          "start": "2026-11-13",
+          "end": "2026-12-11",
+          "observations": 20,
+          "window": 20
+        },
+        "close": 65365.0,
+        "nav": 65840.21,
+        "close_as_of": "2026-12-11",
+        "nav_as_of": "2026-12-11",
+        "observation_date": "2026-12-11",
+        "judgment_target_date": "2026-12-11",
+        "market_data_freshness_status": "current",
+        "premium_discount_status": "normal",
+        "premium_discount_pct": -0.722,
         "smart_score": null,
         "smart_score_available": false,
         "dart_coverage_pct": null,
