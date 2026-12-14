@@ -107,6 +107,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_dart_corp_map.py" -v
           python -m unittest discover -s tests -p "test_daily_data_pipeline.py" -v
+          python -m unittest discover -s tests -p "test_krx_anonymous_fallback.py" -v
           python -m unittest discover -s tests -p "test_krx_etf_listing_master.py" -v
           python -m unittest discover -s tests -p "test_krx_etf_finder.py" -v
           python -m unittest discover -s tests -p "test_krx_web_session.py" -v

@@ -131,7 +131,7 @@ class TestKrxEtfListingMaster(unittest.TestCase):
             def post(self, url, **kwargs):
                 return Response(400, "LOGOUT")
 
-        with self.assertRaisesRegex(RuntimeError, "authenticated ETF basic-info request with LOGOUT"):
+        with self.assertRaisesRegex(RuntimeError, "ETF basic-info request with LOGOUT"):
             fetch_krx_etf_basic_info(session=Session())
 
     def test_payload_does_not_claim_delisted_history_or_dc_eligibility(self):
