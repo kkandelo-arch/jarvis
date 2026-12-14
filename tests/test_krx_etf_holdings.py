@@ -167,6 +167,7 @@ class KRXETFHoldingsAdapterTests(unittest.TestCase):
         with (
             self._patch_auth(),
             patch("krx_etf_holdings.get_etx_isin", side_effect=KeyError("0183J0")),
+            patch("krx_etf_holdings._load_ticker_records", return_value=[]),
         ):
             with self.assertRaisesRegex(RuntimeError, "종목코드 매핑 실패"):
                 fetch_krx_etf_holdings("0183J0", trade_date="20261130")
