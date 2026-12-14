@@ -1,9 +1,9 @@
 {
-  "timestamp": "2026-12-11T17:53:31.448835+00:00",
-  "date_used": "20261210",
-  "response_source_date": "20261210",
+  "timestamp": "2026-12-14T03:18:29.842504+00:00",
+  "date_used": "20261211",
+  "response_source_date": "20261211",
   "date_verification_status": "verified",
-  "count": 1196,
+  "count": 1195,
   "count_semantics": "KRX ETF daily-trading response rows for date_used; not the full listed ETF population",
   "coverage_scope": "daily_trading_records_only",
   "listing_status_included": false,
@@ -17,7 +17,7 @@
     "PLUS": 87,
     "SOL": 79,
     "KIWOOM": 69,
-    "HANARO": 52,
+    "HANARO": 51,
     "1Q": 30,
     "KoAct": 26,
     "TIME": 18,
@@ -754,11 +754,6 @@
       "ticker": "0123G0",
       "name": "TIGER 미국AI전력SMR",
       "brand": "TIGER"
-    },
-    {
-      "ticker": "0123S0",
-      "name": "HANARO 26-12 은행채(AA+이상)액티브",
-      "brand": "HANARO"
     },
     {
       "ticker": "0127M0",

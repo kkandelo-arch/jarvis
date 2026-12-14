@@ -366,7 +366,7 @@
       "retry_after_hours": 72
     },
     "0227L0": {
-      "last_attempt_at": "2026-12-10T16:38:26.606848+00:00",
+      "last_attempt_at": "2026-12-14T03:18:43.123368+00:00",
       "status": "가중치 미제공",
       "retry_after_hours": 72
     },
@@ -376,6 +376,6 @@
       "retry_after_hours": 72
     }
   },
-  "updated_at": "2026-12-11T17:54:22.554803+00:00",
+  "updated_at": "2026-12-14T03:19:19.994833+00:00",
   "manual_retry_reason": "Retry held ETFs after official constituent ratio fallback implementation"
 }

@@ -1,16 +1,16 @@
 {
-  "timestamp": "2026-12-11T17:54:35.472653+00:00",
+  "timestamp": "2026-12-14T03:19:35.265267+00:00",
   "expected_trading_day": "2026-12-11",
   "previous_trading_day": "2026-12-10",
   "force_all": false,
-  "any_stale": true,
+  "any_stale": false,
   "checks": [
     {
       "file": "data/etf_master_list.json",
-      "last_updated_utc": "2026-12-11T17:53:31.448835+00:00",
-      "last_updated_kst": "2026-12-12T02:53:31.448835+09:00",
-      "data_as_of": "20261210",
-      "source_as_of": "20261210",
+      "last_updated_utc": "2026-12-14T03:18:29.842504+00:00",
+      "last_updated_kst": "2026-12-14T12:18:29.842504+09:00",
+      "data_as_of": "20261211",
+      "source_as_of": "20261211",
       "source_time_field": "date_used",
       "fetched_at": null,
       "fetch_time_field": null,
@@ -19,27 +19,23 @@
       "date_field": "date_used",
       "expected_trading_day": "2026-12-11",
       "previous_trading_day": "2026-12-10",
-      "status": "오래됨",
-      "retrigger_requested": true,
-      "retrigger_reason": "시장 데이터 기준일/수집상태 미충족"
+      "status": "정상"
     },
     {
       "file": "data/etf_discovery.json",
-      "last_updated_utc": "2026-12-11T17:53:42.552664+00:00",
-      "last_updated_kst": "2026-12-12T02:53:42.552664+09:00",
-      "data_as_of": "2026-12-10",
-      "source_as_of": "2026-12-10",
+      "last_updated_utc": "2026-12-14T03:18:39.947138+00:00",
+      "last_updated_kst": "2026-12-14T12:18:39.947138+09:00",
+      "data_as_of": "2026-12-11",
+      "source_as_of": "2026-12-11",
       "source_time_field": "source_as_of",
-      "fetched_at": "2026-12-11T17:53:38.419186+00:00",
+      "fetched_at": "2026-12-14T03:18:36.403102+00:00",
       "fetch_time_field": "fetched_at",
-      "data_age_hours": 2.38,
+      "data_age_hours": 0.02,
       "freshness_status": "정상",
       "date_field": "market_data_as_of",
       "expected_trading_day": "2026-12-11",
       "previous_trading_day": "2026-12-10",
-      "status": "오래됨",
-      "retrigger_requested": true,
-      "retrigger_reason": "시장 데이터 기준일/수집상태 미충족"
+      "status": "정상"
     },
     {
       "file": "data/portfolio_snapshot.json",
@@ -55,16 +51,14 @@
       "date_field": "market_data_as_of",
       "expected_trading_day": "2026-12-11",
       "previous_trading_day": "2026-12-10",
-      "status": "오래됨",
-      "retrigger_requested": true,
-      "retrigger_reason": "시장 데이터 기준일/수집상태 미충족"
+      "status": "오래됨"
     },
     {
       "file": "data/risk_score.json",
-      "last_updated_utc": "2026-12-11T17:53:35.197413+00:00",
-      "last_updated_kst": "2026-12-12T02:53:35.197413+09:00",
-      "data_as_of": "2026-12-10",
-      "source_as_of": "2026-12-10",
+      "last_updated_utc": "2026-12-14T03:18:33.119364+00:00",
+      "last_updated_kst": "2026-12-14T12:18:33.119364+09:00",
+      "data_as_of": "2026-12-14",
+      "source_as_of": "2026-12-14",
       "source_time_field": "market_data_as_of",
       "fetched_at": null,
       "fetch_time_field": null,
@@ -73,14 +67,12 @@
       "date_field": "market_data_as_of",
       "expected_trading_day": "2026-12-11",
       "previous_trading_day": "2026-12-10",
-      "status": "오래됨",
-      "retrigger_requested": true,
-      "retrigger_reason": "시장 데이터 기준일/수집상태 미충족"
+      "status": "정상"
     },
     {
       "file": "data/dart_smart_scores.json",
-      "last_updated_utc": "2026-12-11T17:54:26.017855+00:00",
-      "last_updated_kst": "2026-12-12T02:54:26.017855+09:00",
+      "last_updated_utc": "2026-12-14T03:19:23.134425+00:00",
+      "last_updated_kst": "2026-12-14T12:19:23.134425+09:00",
       "data_as_of": null,
       "source_as_of": null,
       "source_time_field": null,
@@ -96,20 +88,20 @@
     {
       "file": "data/etf_discovery.json",
       "data_type": "KRX 가격(종가)",
-      "last_updated_utc": "2026-12-11T17:53:38.419186+00:00",
-      "last_updated_kst": "2026-12-12T02:53:38.419186+09:00",
-      "data_as_of": "2026-12-10",
-      "source_as_of": "2026-12-10",
+      "last_updated_utc": "2026-12-14T03:18:36.403102+00:00",
+      "last_updated_kst": "2026-12-14T12:18:36.403102+09:00",
+      "data_as_of": "2026-12-11",
+      "source_as_of": "2026-12-11",
       "source_time_field": "source_as_of",
-      "fetched_at": "2026-12-11T17:53:38.419186+00:00",
+      "fetched_at": "2026-12-14T03:18:36.403102+00:00",
       "fetch_time_field": "fetched_at",
-      "data_age_hours": 2.38,
+      "data_age_hours": 0.02,
       "freshness_status": "정상",
       "date_field": "source_as_of",
       "expected_trading_day": "2026-12-11",
       "previous_trading_day": "2026-12-10",
-      "valid_ticker_count": 1196,
-      "total_ticker_count": 1196,
+      "valid_ticker_count": 1195,
+      "total_ticker_count": 1195,
       "quality_status": "normal",
       "market_data_source_date_status": "normal",
       "latest_attempt": {
@@ -118,27 +110,25 @@
         "step": "KRX ETF 일별매매자료 기준일 갱신",
         "error": null
       },
-      "status": "오래됨",
-      "retrigger_requested": true,
-      "retrigger_reason": "시장 데이터 기준일/수집상태 미충족"
+      "status": "정상"
     },
     {
       "file": "data/etf_discovery.json",
       "data_type": "KRX NAV",
-      "last_updated_utc": "2026-12-11T17:53:38.419186+00:00",
-      "last_updated_kst": "2026-12-12T02:53:38.419186+09:00",
-      "data_as_of": "2026-12-10",
-      "source_as_of": "2026-12-10",
+      "last_updated_utc": "2026-12-14T03:18:36.403102+00:00",
+      "last_updated_kst": "2026-12-14T12:18:36.403102+09:00",
+      "data_as_of": "2026-12-11",
+      "source_as_of": "2026-12-11",
       "source_time_field": "source_as_of",
-      "fetched_at": "2026-12-11T17:53:38.419186+00:00",
+      "fetched_at": "2026-12-14T03:18:36.403102+00:00",
       "fetch_time_field": "fetched_at",
-      "data_age_hours": 2.38,
+      "data_age_hours": 0.02,
       "freshness_status": "정상",
       "date_field": "source_as_of",
       "expected_trading_day": "2026-12-11",
       "previous_trading_day": "2026-12-10",
-      "valid_ticker_count": 1196,
-      "total_ticker_count": 1196,
+      "valid_ticker_count": 1195,
+      "total_ticker_count": 1195,
       "quality_status": "normal",
       "market_data_source_date_status": "normal",
       "latest_attempt": {
@@ -147,9 +137,7 @@
         "step": "KRX ETF 일별매매자료 기준일 갱신",
         "error": null
       },
-      "status": "오래됨",
-      "retrigger_requested": true,
-      "retrigger_reason": "시장 데이터 기준일/수집상태 미충족"
+      "status": "정상"
     }
   ]
 }
