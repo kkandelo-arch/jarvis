@@ -21,7 +21,26 @@ EXCLUDE_KEYWORDS = [
 
 TODAY = datetime.now()
 # 52주 밴드용 1년치 (기존 60일치로는 tail(250)이 약 2개월만 봤음)
-FROM_1Y = (TODAY - timedelta(days=380)).strftime("%Y%m%d")
+FROM_1Y = (TODAY - timedelta(days=400)).strftime("%Y%m%d")  # 252거래일을 채우도록 여유를 둠
+
+BAND_DAYS = 252  # 52주 = 252거래일. etf_discovery.score_52w_band와 같은 기준
+
+
+def band_position(closes, days=BAND_DAYS):
+    """52주 밴드 위치(%)와 계산에 쓴 거래일 수.
+
+    이력이 days보다 짧으면 상장 이후 구간을 52주로 오인하지 않도록 위치를 None으로 돌려준다.
+    """
+    window = closes.dropna().tail(days)
+    n = int(len(window))
+    if n < days:
+        return None, n
+    high, low = float(window.max()), float(window.min())
+    if high == low:
+        return None, n
+    return (float(window.iloc[-1]) - low) / (high - low) * 100, n
+
+
 TO = TODAY.strftime("%Y%m%d")
 
 PRICE_CHANGE_LEVELS = [
@@ -131,6 +150,7 @@ def main():
     checked = 0
     target_count = 0
     skipped = []
+    short_band = []
 
     for ticker, name, origin in universe:
         if any(kw in name for kw in EXCLUDE_KEYWORDS):
@@ -168,10 +188,12 @@ def main():
                 )
                 print(f"[디버그] {name}({ticker}) 가격변동 기록: {display_level} ({change_pct}%)")
 
-            window = closes.tail(250)
-            high52, low52 = window.max(), window.min()
-            if high52 != low52:
-                position = (last - low52) / (high52 - low52) * 100
+            # 252거래일 미만이면 상장 이후 구간을 52주로 오인하지 않도록 밴드 판정을 생략한다.
+            position, band_days = band_position(closes)
+            if band_days < BAND_DAYS:
+                short_band.append({"ticker": ticker, "name": name, "origin": origin, "band_days": band_days})
+                print(f"[정보] {name}({ticker}) 종가 이력 {band_days}거래일 < {BAND_DAYS}거래일, 52주 밴드 판정 생략")
+            if position is not None:
                 if position >= 95:
                     action = "비중 축소 검토" if is_holding else "신규매수 시 유의(과열구간)"
                     alerts.append(
@@ -182,6 +204,7 @@ def main():
                             "type": "리밸런싱검토",
                             "level": "주의",
                             "band_position_pct": round(position, 1),
+                            "band_days": band_days,
                             "message": f"{name} 52주 밴드 상단 근접({round(position,1)}%) - {action}",
                         }
                     )
@@ -195,6 +218,7 @@ def main():
                             "type": "리밸런싱검토",
                             "level": "주의",
                             "band_position_pct": round(position, 1),
+                            "band_days": band_days,
                             "message": f"{name} 52주 밴드 하단 근접({round(position,1)}%) - {action}",
                         }
                     )
@@ -229,6 +253,7 @@ def main():
         "target_count": target_count,
         "checked_count": checked,
         "skipped_count": len(skipped),
+        "band_short_history": short_band,
         "skipped": skipped,
         "alert_count": len(alerts),
         "alerts": alerts,
