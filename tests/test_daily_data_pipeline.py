@@ -83,7 +83,7 @@ class DailyDataPipelineTests(unittest.TestCase):
         basic_step = source.index('_run_step("KRX ETF 전종목 기본정보 자동 수집"')
         product_step = source.index('"collect_krx_etf_product_details.py"')
         prescreen_step = source.index('"build_dc_etf_pre_screen.py"')
-        api_key_gate = source.index('if not os.environ.get("KRX_OPEN_API_KEY"):')
+        api_key_gate = source.index('if not (os.environ.get("KRX_OPEN_API_KEY") or os.environ.get("DATA_GO_KR_SERVICE_KEY")):')
         self.assertLess(basic_step, product_step)
         self.assertLess(product_step, prescreen_step)
         self.assertLess(prescreen_step, api_key_gate)
