@@ -109,6 +109,7 @@ jobs:
           python -m unittest discover -s tests -p "test_daily_data_pipeline.py" -v
           python -m unittest discover -s tests -p "test_krx_anonymous_fallback.py" -v
           python -m unittest discover -s tests -p "test_risk_monitor_guard.py" -v
+          python -m unittest discover -s tests -p "test_risk_monitor_band.py" -v
           python -m unittest discover -s tests -p "test_system_health_holidays.py" -v
           python -m unittest discover -s tests -p "test_krx_etf_listing_master.py" -v
           python -m unittest discover -s tests -p "test_krx_etf_finder.py" -v
