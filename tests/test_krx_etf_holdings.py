@@ -143,10 +143,15 @@ class KRXETFHoldingsAdapterTests(unittest.TestCase):
         self.assertEqual(result, {})
         self.assertEqual(api.call_count, 1)
 
-    def test_fails_fast_when_no_authenticated_session_exists(self):
-        with patch("krx_etf_holdings.get_session", return_value=None):
-            with self.assertRaisesRegex(RuntimeError, "인증 세션이 없습니다"):
-                fetch_krx_etf_holdings("069500", trade_date="20261130")
+    def test_missing_authenticated_session_continues_without_login(self):
+        # 2026-12-25 KRX 회원 정보 파기 대비: 로그인 세션이 없어도 멈추지 않고 비로그인으로 진행한다.
+        from unittest import mock
+        import krx_etf_holdings
+
+        with mock.patch.object(krx_etf_holdings, "get_session", return_value=None):
+            with mock.patch.object(krx_etf_holdings, "_install_default_timeout") as install_timeout:
+                self.assertIsNone(krx_etf_holdings._ensure_krx_login())
+        install_timeout.assert_called_once_with(15)
 
     def test_rejects_session_that_is_not_authenticated(self):
         with self._patch_auth(authenticated=False):

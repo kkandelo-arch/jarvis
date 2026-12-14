@@ -35,6 +35,34 @@ def _save_status(status):
     temp.replace(STATUS_PATH)
 
 
+def _krx_login_preflight(status):
+    """Check KRX login once per Daily run.
+
+    If it fails (e.g. KRX member data destroyed from 2026-12-25), drop KRX_ID/KRX_PW from
+    this process environment so child steps (pykrx import, PDF refresh, health check) do not
+    retry a failing login on every import and request.
+    """
+    availability = status.setdefault("source_availability", {})
+    if not (os.environ.get("KRX_ID") and os.environ.get("KRX_PW")):
+        availability["krx_login"] = "no_credentials"
+        return "anonymous"
+    try:
+        from krx_web_session import create_krx_authenticated_session
+
+        create_krx_authenticated_session(timeout=20)
+    except Exception as exc:
+        os.environ.pop("KRX_ID", None)
+        os.environ.pop("KRX_PW", None)
+        availability["krx_login"] = "failed_anonymous_fallback"
+        status.setdefault("warnings", []).append(
+            f"KRX 로그인 실패 - 이후 단계는 비로그인으로 진행: {type(exc).__name__}: {str(exc)[:200]}"
+        )
+        _save_status(status)
+        return "anonymous"
+    availability["krx_login"] = "authenticated"
+    return "authenticated"
+
+
 def _run_step(name, script, status, env_overrides=None):
     print(f"\n========== {name} ==========", flush=True)
     status["current_step"] = name
@@ -59,7 +87,7 @@ def source_availability(env=None):
         "krx_etf_product_details": "scheduled_unverified",
         "dc_etf_pre_screen": "scheduled_unverified",
         "dart_fundamentals_and_disclosures": "enabled" if env.get("DART_API_KEY") else "skipped_no_key",
-        "issuer_holdings_pdf": "enabled" if env.get("KRX_ID") and env.get("KRX_PW") else "skipped_no_credentials",
+        "issuer_holdings_pdf": "enabled" if env.get("KRX_ID") and env.get("KRX_PW") else "anonymous_attempt",
         "fred_macro": "enabled" if env.get("FRED_API_KEY") else "fallback_or_partial",
     }
 
@@ -335,7 +363,8 @@ def main():
 
         # 계좌 보유내역·잔고·평가금액은 자비스의 수집·판정 범위에서 제외합니다.
 
-        if status["source_availability"]["issuer_holdings_pdf"] == "enabled":
+        _krx_login_preflight(status)
+        if status["source_availability"]["issuer_holdings_pdf"] in ("enabled", "anonymous_attempt"):
             try:
                 _run_step("보유·매수검토 ETF 구성자료 갱신 (회당 최대 20개)",
                           "refresh_priority_etf_holdings.py", status)

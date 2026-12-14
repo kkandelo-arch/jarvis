@@ -16,10 +16,31 @@ from pykrx.website.krx.etx.ticker import get_etx_isin
 from krx_openapi import fetch_etf_daily_trade
 
 
+def _install_default_timeout(seconds=15):
+    """Give requests calls in this process a default timeout (pykrx anonymous requests have none)."""
+    import requests
+
+    if getattr(requests.Session.request, "_jarvis_default_timeout", False):
+        return
+    original_request = requests.Session.request
+
+    def request_with_default_timeout(self, method, url, *args, **kwargs):
+        if not args and kwargs.get("timeout") is None:
+            kwargs["timeout"] = seconds
+        return original_request(self, method, url, *args, **kwargs)
+
+    request_with_default_timeout._jarvis_default_timeout = True
+    requests.Session.request = request_with_default_timeout
+
+
 def _ensure_krx_login():
     session = get_session()
     if session is None:
-        raise RuntimeError("KRX 인증 세션이 없습니다. KRX_ID/KRX_PW를 확인해야 합니다.")
+        # KRX는 2026-12-25부터 통계 화면을 로그인 없이 제공한다고 공지했다. 로그인 세션이 없으면 비로그인으로 진행한다.
+        # pykrx 비로그인 요청에는 timeout이 없으므로 이 프로세스에 기본 timeout을 건다.
+        _install_default_timeout(15)
+        print("[KRX] 로그인 세션 없음 - 비로그인으로 PDF를 조회합니다.", flush=True)
+        return None
     if not getattr(session, "is_authenticated", False):
         raise RuntimeError("KRX 로그인 세션이 인증 완료 상태가 아닙니다.")
     if hasattr(session, "is_valid") and not session.is_valid(buffer_seconds=0):

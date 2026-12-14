@@ -83,3 +83,29 @@ def create_krx_authenticated_session(login_id=None, login_pw=None, session=None,
             raise RuntimeError("KRX login requires a password change (CD010)")
         raise RuntimeError(f"KRX Data Marketplace login failed (error_code={error_code or 'missing'})")
     return client
+
+
+def create_krx_session_or_anonymous(login_id=None, login_pw=None, session=None, timeout=20):
+    """Try KRX login once; on failure return an anonymous session instead of raising.
+
+    KRX announced that statistics screens are usable without login from 2026-12-25 and
+    that member data without purchase history will be destroyed. The returned session
+    carries jarvis_krx_mode = "authenticated" or "anonymous". Callers must still treat a
+    LOGOUT response as a hard failure.
+    """
+    client = session or requests.Session()
+    try:
+        create_krx_authenticated_session(login_id, login_pw, session=client, timeout=timeout)
+    except Exception as exc:
+        reason = f"{type(exc).__name__}: {str(exc)[:200]}"
+        cookies = getattr(client, "cookies", None)
+        if cookies is not None:
+            cookies.clear()
+        client.headers.update(DEFAULT_HEADERS)
+        client.jarvis_krx_mode = "anonymous"
+        client.jarvis_krx_login_error = reason
+        print(f"[KRX] login unavailable; continuing without login ({reason})", flush=True)
+        return client
+    client.jarvis_krx_mode = "authenticated"
+    client.jarvis_krx_login_error = None
+    return client

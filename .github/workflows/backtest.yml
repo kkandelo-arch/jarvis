@@ -11,6 +11,7 @@ permissions:
 jobs:
   run-backtest:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: 저장소 체크아웃
         uses: actions/checkout@v4
