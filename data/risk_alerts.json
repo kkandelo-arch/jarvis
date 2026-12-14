@@ -1,16 +1,28 @@
 {
-  "timestamp": "2026-12-11T13:32:19.709156+00:00",
+  "timestamp": "2026-12-14T07:50:16.109142+00:00",
+  "target_count": 32,
   "checked_count": 32,
-  "alert_count": 33,
+  "skipped_count": 0,
+  "skipped": [],
+  "alert_count": 13,
   "alerts": [
     {
       "ticker": "0183J0",
       "name": "TIGER 미국우주테크",
       "origin": "보유종목",
       "type": "가격변동",
-      "level": "정보",
-      "change_pct": -3.41,
-      "message": "TIGER 미국우주테크 1일 급락 3.41%"
+      "level": "정상",
+      "change_pct": 2.44,
+      "message": "TIGER 미국우주테크 1일 급등 2.44%"
+    },
+    {
+      "ticker": "0183J0",
+      "name": "TIGER 미국우주테크",
+      "origin": "보유종목",
+      "type": "리밸런싱검토",
+      "level": "주의",
+      "band_position_pct": 5.0,
+      "message": "TIGER 미국우주테크 52주 밴드 하단 근접(5.0%) - 저가매수 검토"
     },
     {
       "ticker": "0218J0",
@@ -18,35 +30,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정상",
-      "change_pct": 0.06,
-      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급등 0.06%"
-    },
-    {
-      "ticker": "069500",
-      "name": "KODEX 200",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "주의",
-      "change_pct": -5.75,
-      "message": "KODEX 200 1일 급락 5.75%"
-    },
-    {
-      "ticker": "229200",
-      "name": "KODEX 코스닥150",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": -4.94,
-      "message": "KODEX 코스닥150 1일 급락 4.94%"
-    },
-    {
-      "ticker": "102110",
-      "name": "TIGER 200",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "주의",
-      "change_pct": -5.91,
-      "message": "TIGER 200 1일 급락 5.91%"
+      "change_pct": 1.1,
+      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급등 1.1%"
     },
     {
       "ticker": "360750",
@@ -54,26 +39,17 @@
       "origin": "기본(거래대금상위)",
       "type": "리밸런싱검토",
       "level": "주의",
-      "band_position_pct": 0.0,
-      "message": "TIGER 미국S&P500 52주 밴드 하단 근접(0.0%) - 관망 후보(저평가구간)"
+      "band_position_pct": 3.5,
+      "message": "TIGER 미국S&P500 52주 밴드 하단 근접(3.5%) - 관망 후보(저평가구간)"
     },
     {
-      "ticker": "133690",
-      "name": "TIGER 미국나스닥100",
+      "ticker": "229200",
+      "name": "KODEX 코스닥150",
       "origin": "기본(거래대금상위)",
-      "type": "리밸런싱검토",
-      "level": "주의",
-      "band_position_pct": 0.0,
-      "message": "TIGER 미국나스닥100 52주 밴드 하단 근접(0.0%) - 관망 후보(저평가구간)"
-    },
-    {
-      "ticker": "379810",
-      "name": "KODEX 미국나스닥100",
-      "origin": "기본(거래대금상위)",
-      "type": "리밸런싱검토",
-      "level": "주의",
-      "band_position_pct": 0.0,
-      "message": "KODEX 미국나스닥100 52주 밴드 하단 근접(0.0%) - 관망 후보(저평가구간)"
+      "type": "가격변동",
+      "level": "정보",
+      "change_pct": 4.22,
+      "message": "KODEX 코스닥150 1일 급등 4.22%"
     },
     {
       "ticker": "379800",
@@ -81,26 +57,8 @@
       "origin": "기본(거래대금상위)",
       "type": "리밸런싱검토",
       "level": "주의",
-      "band_position_pct": 0.0,
-      "message": "KODEX 미국S&P500 52주 밴드 하단 근접(0.0%) - 관망 후보(저평가구간)"
-    },
-    {
-      "ticker": "396500",
-      "name": "TIGER 반도체TOP10",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "경고",
-      "change_pct": -7.92,
-      "message": "TIGER 반도체TOP10 1일 급락 7.92%"
-    },
-    {
-      "ticker": "0167A0",
-      "name": "SOL AI반도체TOP2플러스",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "경고",
-      "change_pct": -7.29,
-      "message": "SOL AI반도체TOP2플러스 1일 급락 7.29%"
+      "band_position_pct": 3.3,
+      "message": "KODEX 미국S&P500 52주 밴드 하단 근접(3.3%) - 관망 후보(저평가구간)"
     },
     {
       "ticker": "232080",
@@ -108,143 +66,35 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": -4.49,
-      "message": "TIGER 코스닥150 1일 급락 4.49%"
-    },
-    {
-      "ticker": "0148J0",
-      "name": "TIGER 코리아휴머노이드로봇산업",
-      "origin": "기본(거래대금상위)",
-      "type": "리밸런싱검토",
-      "level": "주의",
-      "band_position_pct": 100.0,
-      "message": "TIGER 코리아휴머노이드로봇산업 52주 밴드 상단 근접(100.0%) - 신규매수 시 유의(과열구간)"
-    },
-    {
-      "ticker": "091160",
-      "name": "KODEX 반도체",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "주의",
-      "change_pct": -6.86,
-      "message": "KODEX 반도체 1일 급락 6.86%"
-    },
-    {
-      "ticker": "395160",
-      "name": "KODEX AI반도체TOP2플러스",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "경고",
-      "change_pct": -7.81,
-      "message": "KODEX AI반도체TOP2플러스 1일 급락 7.81%"
-    },
-    {
-      "ticker": "498400",
-      "name": "KODEX 200타겟위클리커버드콜",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "주의",
-      "change_pct": -5.81,
-      "message": "KODEX 200타겟위클리커버드콜 1일 급락 5.81%"
-    },
-    {
-      "ticker": "487240",
-      "name": "KODEX AI전력핵심설비",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "주의",
-      "change_pct": -5.75,
-      "message": "KODEX AI전력핵심설비 1일 급락 5.75%"
-    },
-    {
-      "ticker": "148020",
-      "name": "RISE 200",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "주의",
-      "change_pct": -5.93,
-      "message": "RISE 200 1일 급락 5.93%"
+      "change_pct": 4.09,
+      "message": "TIGER 코스닥150 1일 급등 4.09%"
     },
     {
       "ticker": "381180",
       "name": "TIGER 미국필라델피아반도체나스닥",
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
-      "level": "정보",
-      "change_pct": -4.48,
-      "message": "TIGER 미국필라델피아반도체나스닥 1일 급락 4.48%"
+      "level": "주의",
+      "change_pct": 5.31,
+      "message": "TIGER 미국필라델피아반도체나스닥 1일 급등 5.31%"
     },
     {
-      "ticker": "381180",
-      "name": "TIGER 미국필라델피아반도체나스닥",
+      "ticker": "0094M0",
+      "name": "RISE 코리아밸류업위클리고정커버드콜",
+      "origin": "기본(거래대금상위)",
+      "type": "가격변동",
+      "level": "정보",
+      "change_pct": -3.68,
+      "message": "RISE 코리아밸류업위클리고정커버드콜 1일 급락 3.68%"
+    },
+    {
+      "ticker": "0094M0",
+      "name": "RISE 코리아밸류업위클리고정커버드콜",
       "origin": "기본(거래대금상위)",
       "type": "리밸런싱검토",
       "level": "주의",
-      "band_position_pct": 0.0,
-      "message": "TIGER 미국필라델피아반도체나스닥 52주 밴드 하단 근접(0.0%) - 관망 후보(저평가구간)"
-    },
-    {
-      "ticker": "0162Z0",
-      "name": "RISE 삼성전자SK하이닉스채권혼합50",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": -3.67,
-      "message": "RISE 삼성전자SK하이닉스채권혼합50 1일 급락 3.67%"
-    },
-    {
-      "ticker": "105190",
-      "name": "ACE 200",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "주의",
-      "change_pct": -6.03,
-      "message": "ACE 200 1일 급락 6.03%"
-    },
-    {
-      "ticker": "0273T0",
-      "name": "TIGER 미국3개지수액티브",
-      "origin": "기본(거래대금상위)",
-      "type": "리밸런싱검토",
-      "level": "주의",
-      "band_position_pct": 0.0,
-      "message": "TIGER 미국3개지수액티브 52주 밴드 하단 근접(0.0%) - 관망 후보(저평가구간)"
-    },
-    {
-      "ticker": "471990",
-      "name": "KODEX AI반도체핵심장비",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "주의",
-      "change_pct": -6.9,
-      "message": "KODEX AI반도체핵심장비 1일 급락 6.9%"
-    },
-    {
-      "ticker": "472150",
-      "name": "TIGER 배당커버드콜액티브",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "주의",
-      "change_pct": -5.91,
-      "message": "TIGER 배당커버드콜액티브 1일 급락 5.91%"
-    },
-    {
-      "ticker": "0177N0",
-      "name": "KODEX 삼성전자SK하이닉스채권혼합50",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": -3.7,
-      "message": "KODEX 삼성전자SK하이닉스채권혼합50 1일 급락 3.7%"
-    },
-    {
-      "ticker": "455850",
-      "name": "SOL AI반도체소부장",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "주의",
-      "change_pct": -6.88,
-      "message": "SOL AI반도체소부장 1일 급락 6.88%"
+      "band_position_pct": 1.5,
+      "message": "RISE 코리아밸류업위클리고정커버드콜 52주 밴드 하단 근접(1.5%) - 관망 후보(저평가구간)"
     },
     {
       "ticker": "364980",
@@ -252,26 +102,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": -4.56,
-      "message": "TIGER 2차전지TOP10 1일 급락 4.56%"
-    },
-    {
-      "ticker": "0219E0",
-      "name": "KODEX 200커버드콜액티브",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "주의",
-      "change_pct": -6.02,
-      "message": "KODEX 200커버드콜액티브 1일 급락 6.02%"
-    },
-    {
-      "ticker": "381170",
-      "name": "TIGER 미국테크TOP10 INDXX",
-      "origin": "기본(거래대금상위)",
-      "type": "리밸런싱검토",
-      "level": "주의",
-      "band_position_pct": 0.0,
-      "message": "TIGER 미국테크TOP10 INDXX 52주 밴드 하단 근접(0.0%) - 관망 후보(저평가구간)"
+      "change_pct": 4.55,
+      "message": "TIGER 2차전지TOP10 1일 급등 4.55%"
     },
     {
       "ticker": "305720",
@@ -279,26 +111,17 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": -3.74,
-      "message": "KODEX 2차전지산업 1일 급락 3.74%"
+      "change_pct": 4.47,
+      "message": "KODEX 2차전지산업 1일 급등 4.47%"
     },
     {
-      "ticker": "414780",
-      "name": "TIGER 차이나과창판STAR50(합성)",
+      "ticker": "390390",
+      "name": "KODEX 미국반도체",
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": -4.64,
-      "message": "TIGER 차이나과창판STAR50(합성) 1일 급락 4.64%"
-    },
-    {
-      "ticker": "395270",
-      "name": "HANARO Fn K-반도체",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "경고",
-      "change_pct": -7.82,
-      "message": "HANARO Fn K-반도체 1일 급락 7.82%"
+      "change_pct": 3.72,
+      "message": "KODEX 미국반도체 1일 급등 3.72%"
     }
   ]
 }
