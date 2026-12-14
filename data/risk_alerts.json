@@ -1,10 +1,60 @@
 {
-  "timestamp": "2026-12-14T07:50:16.109142+00:00",
+  "timestamp": "2026-12-14T08:28:45.858133+00:00",
   "target_count": 32,
   "checked_count": 32,
   "skipped_count": 0,
+  "band_short_history": [
+    {
+      "ticker": "0183J0",
+      "name": "TIGER 미국우주테크",
+      "origin": "보유종목",
+      "band_days": 165
+    },
+    {
+      "ticker": "0218J0",
+      "name": "RISE 미국우주&로봇TOP2미국채혼합50",
+      "origin": "보유종목",
+      "band_days": 104
+    },
+    {
+      "ticker": "0148J0",
+      "name": "TIGER 코리아휴머노이드로봇산업",
+      "origin": "기본(거래대금상위)",
+      "band_days": 231
+    },
+    {
+      "ticker": "0167A0",
+      "name": "SOL AI반도체TOP2플러스",
+      "origin": "기본(거래대금상위)",
+      "band_days": 185
+    },
+    {
+      "ticker": "0273T0",
+      "name": "TIGER 미국3개지수액티브",
+      "origin": "기본(거래대금상위)",
+      "band_days": 10
+    },
+    {
+      "ticker": "0162Z0",
+      "name": "RISE 삼성전자SK하이닉스채권혼합50",
+      "origin": "기본(거래대금상위)",
+      "band_days": 197
+    },
+    {
+      "ticker": "0219E0",
+      "name": "KODEX 200커버드콜액티브",
+      "origin": "기본(거래대금상위)",
+      "band_days": 104
+    },
+    {
+      "ticker": "0177N0",
+      "name": "KODEX 삼성전자SK하이닉스채권혼합50",
+      "origin": "기본(거래대금상위)",
+      "band_days": 170
+    }
+  ],
   "skipped": [],
-  "alert_count": 13,
+  "alert_count": 12,
   "alerts": [
     {
       "ticker": "0183J0",
@@ -14,15 +64,6 @@
       "level": "정상",
       "change_pct": 2.44,
       "message": "TIGER 미국우주테크 1일 급등 2.44%"
-    },
-    {
-      "ticker": "0183J0",
-      "name": "TIGER 미국우주테크",
-      "origin": "보유종목",
-      "type": "리밸런싱검토",
-      "level": "주의",
-      "band_position_pct": 5.0,
-      "message": "TIGER 미국우주테크 52주 밴드 하단 근접(5.0%) - 저가매수 검토"
     },
     {
       "ticker": "0218J0",
@@ -40,6 +81,7 @@
       "type": "리밸런싱검토",
       "level": "주의",
       "band_position_pct": 3.5,
+      "band_days": 252,
       "message": "TIGER 미국S&P500 52주 밴드 하단 근접(3.5%) - 관망 후보(저평가구간)"
     },
     {
@@ -58,6 +100,7 @@
       "type": "리밸런싱검토",
       "level": "주의",
       "band_position_pct": 3.3,
+      "band_days": 252,
       "message": "KODEX 미국S&P500 52주 밴드 하단 근접(3.3%) - 관망 후보(저평가구간)"
     },
     {
@@ -94,6 +137,7 @@
       "type": "리밸런싱검토",
       "level": "주의",
       "band_position_pct": 1.5,
+      "band_days": 252,
       "message": "RISE 코리아밸류업위클리고정커버드콜 52주 밴드 하단 근접(1.5%) - 관망 후보(저평가구간)"
     },
     {
