@@ -34,10 +34,31 @@ MARKET_CLOSE_HOUR_KST = 16
 # 거래일 조회 시 과거로 몇 일까지 넉넉하게 검색할지 (한국 최장 연휴도 10일을 넘긴 적 없음, 3배 여유)
 CALENDAR_LOOKBACK_DAYS = 30
 
+# KRX 평일 휴장일. pykrx 거래일 목록에는 '오늘'이 없고, 조회 실패 시 평일 달력으로 대체하므로 따로 뺀다.
+# 2027-02-09 이후 휴장일은 추가해야 한다.
+KRX_HOLIDAYS = frozenset(
+    datetime.strptime(d, "%Y-%m-%d").date()
+    for d in ("2026-12-25", "2026-12-31", "2027-01-01", "2027-02-08", "2027-02-09")
+)
+CALENDAR_FALLBACK = False
+
 
 def _to_date(x):
     """pandas Timestamp든 datetime.date든 date로 통일"""
     return x.date() if hasattr(x, "date") else x
+
+
+def _is_weekday_session(d):
+    """평일이면서 KRX_HOLIDAYS에 없는 날"""
+    return d.weekday() < 5 and d not in KRX_HOLIDAYS
+
+
+def _previous_weekday_session(from_date):
+    """from_date 이전의 평일 거래일 (주말·KRX_HOLIDAYS 제외)"""
+    d = from_date - timedelta(days=1)
+    while not _is_weekday_session(d):
+        d -= timedelta(days=1)
+    return d
 
 
 # KRX Open API publishes session D on the next KST morning
@@ -47,9 +68,9 @@ PUBLISH_HOUR_KST = 11
 
 
 def _sessions_with_today(sessions, today):
-    """Known sessions up to today. Today is treated as a session on weekdays (weekday holidays are not detected)."""
-    known = {_to_date(d) for d in sessions if _to_date(d) <= today}
-    if today.weekday() < 5:
+    """Known sessions up to today. Today is treated as a session on weekdays (KRX_HOLIDAYS excluded)."""
+    known = {_to_date(d) for d in sessions if _to_date(d) <= today and _to_date(d) not in KRX_HOLIDAYS}
+    if _is_weekday_session(today):
         known.add(today)
     return sorted(known)
 
@@ -82,8 +103,10 @@ def get_latest_trading_day(now=None):
     except Exception as e:
         print(f"[경고] 거래일 조회 실패, 평일 달력으로 대체: {e}")
     if not sessions:
+        global CALENDAR_FALLBACK
+        CALENDAR_FALLBACK = True
         sessions = [start + timedelta(days=i) for i in range(CALENDAR_LOOKBACK_DAYS + 1)
-                    if (start + timedelta(days=i)).weekday() < 5]
+                    if _is_weekday_session(start + timedelta(days=i))]
     expected = expected_trading_day_for(now, sessions)
     if expected is None:
         print("[경고] 공개 기준을 충족한 거래일을 찾지 못함, 어제 날짜로 대체")
@@ -102,10 +125,12 @@ def get_previous_trading_day(from_date):
         print(f"[디버그] {from_date} 이전 거래일 후보: {days[-3:] if days else '없음'}")
         if days:
             return max(days)
-        print("[경고] 검색 범위 내 직전 거래일을 찾지 못함, 하루 전 날짜로 대체")
+        print("[경고] 검색 범위 내 직전 거래일을 찾지 못함, 평일 달력으로 대체")
     except Exception as e:
         print(f"[경고] 직전 거래일 조회 실패: {e}")
-    return from_date - timedelta(days=1)
+    global CALENDAR_FALLBACK
+    CALENDAR_FALLBACK = True
+    return _previous_weekday_session(from_date)
 
 
 def get_timestamp(data):
@@ -363,6 +388,7 @@ def main():
         "expected_trading_day": expected_trading_day.isoformat(),
         "previous_trading_day": previous_trading_day.isoformat(),
         "force_all": FORCE_ALL,
+        "calendar_source": "weekday_fallback" if CALENDAR_FALLBACK else "krx",
         "any_stale": any_stale,
         "checks": results,
     }
