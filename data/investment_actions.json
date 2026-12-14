@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-14T08:50:13.787672+00:00",
+  "timestamp": "2026-12-14T08:52:01.142554+00:00",
   "engine_version": "1.6",
   "decision_evidence_schema_version": 1,
   "decision_rule_version": "etf-risk-opportunity/1",
@@ -47,7 +47,7 @@
     "valued_weight_total_pct": 0
   },
   "dart_status": {
-    "timestamp": "2026-12-14T08:50:13.522794+00:00",
+    "timestamp": "2026-12-14T08:52:00.886943+00:00",
     "fresh": true,
     "scoring_model": "financial_quality_v3_all_holdings_multi_market",
     "matched_etf_count": 0
@@ -10240,7 +10240,7 @@
         "not_applicable": false,
         "status": "실제 편입자료 검증 대기",
         "reason": "구성종목 원천·기준일·전체성·비중이 검증되지 않아 기업 실적·공시 신호를 ETF 판정에 반영하지 않습니다.",
-        "as_of": "2026-12-07",
+        "as_of": "2026-12-11",
         "risk_weight_pct": null,
         "opportunity_weight_pct": null,
         "analyzed_weight_pct": 0,
@@ -379483,7 +379483,7 @@
     "discovery": "2026-12-14T06:23:27.262726+00:00",
     "portfolio": null,
     "risk": "2026-12-14T06:23:20.063424+00:00",
-    "dart": "2026-12-14T08:50:13.522794+00:00"
+    "dart": "2026-12-14T08:52:00.886943+00:00"
   },
   "disclaimer": "의견은 ETF 자체 데이터 기반의 규칙형 위기·기회 판정이며 자동 주문은 수행하지 않습니다. 구성 종목 분석은 보조 근거로만 사용합니다."
 }
