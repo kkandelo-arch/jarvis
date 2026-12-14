@@ -38,26 +38,56 @@ def _to_date(x):
     return x.date() if hasattr(x, "date") else x
 
 
-def get_latest_trading_day():
-    """KRX 일별 API의 다음 날 반영 주기를 고려해 오늘 이전 최근 거래일을 반환한다."""
-    now = datetime.now(KST)
+# KRX Open API publishes session D on the next KST morning
+# (observed: not yet at 06:49, available by 10:18). Keep a margin and align with the 11:00 health check.
+# Raise to 14 if the source moves to data.go.kr (updated after 13:00 on the next business day).
+PUBLISH_HOUR_KST = 11
+
+
+def _sessions_with_today(sessions, today):
+    """Known sessions up to today. Today is treated as a session on weekdays (weekday holidays are not detected)."""
+    known = {_to_date(d) for d in sessions if _to_date(d) <= today}
+    if today.weekday() < 5:
+        known.add(today)
+    return sorted(known)
+
+
+def expected_trading_day_for(now_kst, sessions, publish_hour=PUBLISH_HOUR_KST):
+    """Latest session whose data should already be published at now_kst.
+
+    Session D counts as published from publish_hour KST on the next session after D.
+    """
+    now_kst = now_kst.astimezone(KST)
+    today = now_kst.date()
+    days = _sessions_with_today(sessions, today)
+    expected = None
+    for session, next_session in zip(days, days[1:]):
+        if next_session < today or (next_session == today and now_kst.hour >= publish_hour):
+            expected = session
+    return expected
+
+
+def get_latest_trading_day(now=None):
+    """공개 시각(다음 거래일 PUBLISH_HOUR_KST시)이 지난 가장 최근 거래일을 반환한다."""
+    now = (now or datetime.now(KST)).astimezone(KST)
     today = now.date()
-    # KRX ETF daily API finalizes the just-ended session on the next KST morning.
-    # Treat the latest completed/published session as the last trading day before today.
-    cutoff = today - timedelta(days=1)
+    start = today - timedelta(days=CALENDAR_LOOKBACK_DAYS)
+    sessions = []
     try:
-        fromdate = (cutoff - timedelta(days=CALENDAR_LOOKBACK_DAYS)).strftime("%Y%m%d")
-        todate = cutoff.strftime("%Y%m%d")
-        raw_days = stock.get_previous_business_days(fromdate=fromdate, todate=todate)
-        days = sorted(_to_date(d) for d in raw_days)
-        print(f"[디버그] 최근 {CALENDAR_LOOKBACK_DAYS}일 내 거래일 개수: {len(days)}, 마지막: {days[-1] if days else None}")
-        past_or_today = [d for d in days if d <= cutoff]
-        if past_or_today:
-            return max(past_or_today)
-        print("[경고] 검색 범위 내 완료 거래일을 찾지 못함, 기준일 대체")
+        raw_days = stock.get_previous_business_days(fromdate=start.strftime("%Y%m%d"), todate=today.strftime("%Y%m%d"))
+        sessions = [_to_date(d) for d in raw_days]
+        print(f"[디버그] 최근 {CALENDAR_LOOKBACK_DAYS}일 내 거래일 개수: {len(sessions)}, 마지막: {max(sessions) if sessions else None}")
     except Exception as e:
-        print(f"[경고] 거래일 조회 실패, 완료 기준일로 대체: {e}")
-    return cutoff
+        print(f"[경고] 거래일 조회 실패, 평일 달력으로 대체: {e}")
+    if not sessions:
+        sessions = [start + timedelta(days=i) for i in range(CALENDAR_LOOKBACK_DAYS + 1)
+                    if (start + timedelta(days=i)).weekday() < 5]
+    expected = expected_trading_day_for(now, sessions)
+    if expected is None:
+        print("[경고] 공개 기준을 충족한 거래일을 찾지 못함, 어제 날짜로 대체")
+        expected = today - timedelta(days=1)
+    print(f"[디버그] 기대 거래일: {expected} (현재 {now:%Y-%m-%d %H:%M} KST, 기준: 다음 거래일 {PUBLISH_HOUR_KST}시 공개)")
+    return expected
 
 
 def get_previous_trading_day(from_date):
