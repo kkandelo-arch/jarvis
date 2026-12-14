@@ -24,6 +24,8 @@ CHECKS = [
     {"file": "data/dart_smart_scores.json", "max_age_hours": 36},
 ]
 RECOVERY_WORKFLOW = "daily_data_pipeline.yml"
+# Daily가 갱신하지 않는 파일은 오래돼도 Daily 재실행을 걸지 않아요
+RECOVERY_EXEMPT_FILES = {"data/portfolio_snapshot.json"}
 KRX_REFRESH_STEP = "KRX ETF 일별매매자료 기준일 갱신"
 
 KST = timezone(timedelta(hours=9))
@@ -334,7 +336,7 @@ def main():
             "status": status,
         }
         print(f"[디버그] {path}: {status} (data_as_of={market_value})")
-        if FORCE_ALL or status in ("오래됨", "파일없음") or status.startswith("확인불가"):
+        if FORCE_ALL or (path not in RECOVERY_EXEMPT_FILES and (status in ("오래됨", "파일없음") or status.startswith("확인불가"))):
             any_stale = True
         results.append(result)
 
