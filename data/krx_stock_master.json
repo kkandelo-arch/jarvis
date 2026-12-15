@@ -1,11 +1,11 @@
 {
-  "timestamp": "2026-12-11T23:58:13.756232+00:00",
-  "date_used": "20261211",
-  "count": 2876,
+  "timestamp": "2026-12-15T02:53:37.733890+00:00",
+  "date_used": "20261214",
+  "count": 2879,
   "markets": {
     "KOSPI": 934,
-    "KOSDAQ": 1836,
-    "KONEX": 106
+    "KOSDAQ": 1837,
+    "KONEX": 108
   },
   "source": "KRX Open API stk/ksq/knx_isu_base_info",
   "stocks": [
@@ -4700,7 +4700,7 @@
       "stock_type": "보통주",
       "listing_date": "19850117",
       "par_value": 2500.0,
-      "listed_shares": 17746333
+      "listed_shares": 5914853
     },
     {
       "ticker": "006570",
@@ -6013,7 +6013,7 @@
       "stock_type": "보통주",
       "listing_date": "19931207",
       "par_value": 500.0,
-      "listed_shares": 3494609
+      "listed_shares": 4354609
     },
     {
       "ticker": "009680",
@@ -7953,6 +7953,19 @@
       "listed_shares": 11128864
     },
     {
+      "ticker": "0159C0",
+      "isin": "KR70159C0009",
+      "name": "해드림에너지",
+      "english_name": "Haedream Energy Co.,Ltd",
+      "market": "KONEX",
+      "sector": "일반기업부",
+      "security_type": "주권",
+      "stock_type": "보통주",
+      "listing_date": "20261214",
+      "par_value": 100,
+      "listed_shares": 6000000
+    },
+    {
       "ticker": "016090",
       "isin": "KR7016090003",
       "name": "대현보통주",
@@ -9186,6 +9199,19 @@
       "listing_date": "20261104",
       "par_value": 100.0,
       "listed_shares": 5240000
+    },
+    {
+      "ticker": "0227D0",
+      "isin": "KR70227D0006",
+      "name": "우리투자제1호기업인수목적",
+      "english_name": "Woori Investment No1 Special Purpose Acquisition Co., LTD.",
+      "market": "KOSDAQ",
+      "sector": "SPAC(소속부없음)",
+      "security_type": "주권",
+      "stock_type": "보통주",
+      "listing_date": "20261214",
+      "par_value": 100.0,
+      "listed_shares": 6850000
     },
     {
       "ticker": "023000",
@@ -15866,8 +15892,8 @@
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "20020919",
-      "par_value": 500.0,
-      "listed_shares": 35742912
+      "par_value": 1000.0,
+      "listed_shares": 17871456
     },
     {
       "ticker": "065510",
@@ -16348,7 +16374,7 @@
       "stock_type": "보통주",
       "listing_date": "20141224",
       "par_value": 5000.0,
-      "listed_shares": 42115757
+      "listed_shares": 73615757
     },
     {
       "ticker": "067570",
@@ -20560,7 +20586,7 @@
       "stock_type": "보통주",
       "listing_date": "20080623",
       "par_value": 1000.0,
-      "listed_shares": 50669591
+      "listed_shares": 49769934
     },
     {
       "ticker": "102370",
@@ -24434,7 +24460,7 @@
       "stock_type": "보통주",
       "listing_date": "20140508",
       "par_value": 500.0,
-      "listed_shares": 30840830
+      "listed_shares": 30668361
     },
     {
       "ticker": "187870",
@@ -27528,7 +27554,7 @@
       "stock_type": "보통주",
       "listing_date": "20161215",
       "par_value": 1000.0,
-      "listed_shares": 23778174
+      "listed_shares": 23001486
     },
     {
       "ticker": "246710",
@@ -28036,6 +28062,19 @@
       "listing_date": "20180529",
       "par_value": 100.0,
       "listed_shares": 75786351
+    },
+    {
+      "ticker": "258890",
+      "isin": "KR7258890003",
+      "name": "미라셀",
+      "english_name": "Miracell Co., Ltd.",
+      "market": "KONEX",
+      "sector": "일반기업부",
+      "security_type": "주권",
+      "stock_type": "보통주",
+      "listing_date": "20261214",
+      "par_value": 500,
+      "listed_shares": 6115500
     },
     {
       "ticker": "259630",
@@ -29673,7 +29712,7 @@
       "stock_type": "보통주",
       "listing_date": "20200220",
       "par_value": 500.0,
-      "listed_shares": 26499179
+      "listed_shares": 26566179
     },
     {
       "ticker": "294870",
@@ -33443,7 +33482,7 @@
       "stock_type": "보통주",
       "listing_date": "20250630",
       "par_value": 500.0,
-      "listed_shares": 5325383
+      "listed_shares": 5315383
     },
     {
       "ticker": "388720",
@@ -34834,7 +34873,7 @@
       "stock_type": "보통주",
       "listing_date": "20221007",
       "par_value": 500.0,
-      "listed_shares": 42756275
+      "listed_shares": 44364093
     },
     {
       "ticker": "443060",
@@ -36238,7 +36277,7 @@
       "stock_type": "보통주",
       "listing_date": "20250214",
       "par_value": 100.0,
-      "listed_shares": 21752916
+      "listed_shares": 21772494
     },
     {
       "ticker": "475960",
@@ -36324,7 +36363,7 @@
       "name": "에이치엠씨아이비제7호기업인수목적",
       "english_name": "HMCIB No.7 Special Purpose Acquisition Company",
       "market": "KOSDAQ",
-      "sector": "SPAC(소속부없음)",
+      "sector": "관리종목(소속부없음)",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "20240624",
@@ -36350,7 +36389,7 @@
       "name": "미래에셋비전기업인수목적5호",
       "english_name": "Mirae Asset Vision Special Purpose Acquisition 5 Company",
       "market": "KOSDAQ",
-      "sector": "SPAC(소속부없음)",
+      "sector": "관리종목(소속부없음)",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "20240619",
@@ -36407,7 +36446,7 @@
       "stock_type": "보통주",
       "listing_date": "20251217",
       "par_value": 100.0,
-      "listed_shares": 11610415
+      "listed_shares": 11669143
     },
     {
       "ticker": "478390",
@@ -36415,7 +36454,7 @@
       "name": "케이비제29호기업인수목적",
       "english_name": "KB No.29 Special Purpose Acquisition Company",
       "market": "KOSDAQ",
-      "sector": "SPAC(소속부없음)",
+      "sector": "관리종목(소속부없음)",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "20240621",
