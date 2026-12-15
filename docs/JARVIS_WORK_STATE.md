@@ -1,7 +1,7 @@
 # 자비스 작업 기록 (작업 전 필수 확인)
 
-기록 버전: 15
-마지막 갱신: 2026-12-15 (대화 140차)
+기록 버전: 16
+마지막 갱신: 2026-12-15 (대화 141차)
 코드 기준 커밋: 9ab0b67 (PR #34, W8). dc-jarvis-bot의 data 커밋은 제외
 
 ## 0. 이 파일을 쓰는 규칙
@@ -31,7 +31,7 @@
 | F7 | PR #21~#25 완료. 시스템 자가검증 사본 삭제(PR #25)까지 반영 | DF 출력 |
 | F8 | data/etf_market_history_manifest.json이 11-30에 멈춘 것은 문제가 아니다(사전수집 전용, 대시보드 미사용). docs 3곳 설명만 W10에서 고친다 | DG 4번 |
 | F9 | GitHub secret 등록됨: DATA_GO_KR_SERVICE_KEY(2026-12-14 12:02 KST), KRX_OPEN_API_KEY(11-30), KRX_ID·KRX_PW(08-03), DART_API_KEY, FRED_API_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT. 공공데이터 키 등록을 다시 요청하지 않는다 | DJ 3번 gh secret list |
-| F10 | 작업 기록 장치: PR #26(v1, main 87de70c), PR #27(v2, main 1128468), PR #28(v3, main f0db9f7), v4는 W7 수정과 같은 PR(126차), PR #29(v4, main 582f331), PR #30(v5, main 9a2aa7f), 130차 PR(v6, W1·W3, 브랜치 fix/w1-w3-fallback-v6, 번호는 v7에서 기입) | DK·DL·DM 출력 / PR #31(fix/w1-w3-fallback-v6 → 2219b4b, 검사 6개 통과): W1·W3(a)(b), CI 테스트 실행 4개 추가 / PR #32(docs/work-state-v7 → 0f12f7c): 기록 v7 / PR #33(docs/work-state-v8 → 8091010): 기록 v8 / PR #34(fix/w8-zero-rows-retry-v9 → 9ab0b67): W8 코드 + 기록 v9 / PR #35(docs/work-state-v10 → d820caa): 기록 v10 / PR #36(docs/work-state-v11 → af7c29c): 기록 v11 / PR #37(docs/work-state-v12 → 52250a3): 기록 v12 / PR #38(docs/work-state-v13 → 3df05e6): 기록 v13 / PR #39(docs/work-state-v14 → bec5ec5): 기록 v14 |
+| F10 | 작업 기록 장치: PR #26(v1, main 87de70c), PR #27(v2, main 1128468), PR #28(v3, main f0db9f7), v4는 W7 수정과 같은 PR(126차), PR #29(v4, main 582f331), PR #30(v5, main 9a2aa7f), 130차 PR(v6, W1·W3, 브랜치 fix/w1-w3-fallback-v6, 번호는 v7에서 기입) | DK·DL·DM 출력 / PR #31(fix/w1-w3-fallback-v6 → 2219b4b, 검사 6개 통과): W1·W3(a)(b), CI 테스트 실행 4개 추가 / PR #32(docs/work-state-v7 → 0f12f7c): 기록 v7 / PR #33(docs/work-state-v8 → 8091010): 기록 v8 / PR #34(fix/w8-zero-rows-retry-v9 → 9ab0b67): W8 코드 + 기록 v9 / PR #35(docs/work-state-v10 → d820caa): 기록 v10 / PR #36(docs/work-state-v11 → af7c29c): 기록 v11 / PR #37(docs/work-state-v12 → 52250a3): 기록 v12 / PR #38(docs/work-state-v13 → 3df05e6): 기록 v13 / PR #39(docs/work-state-v14 → bec5ec5): 기록 v14 / PR #40(docs/work-state-v15 → de2ceb7): 기록 v15 |
 | F11 | krx_openapi.py에 공공데이터포털 대체 경로가 이미 있다(becc2d7, PR #20, 12-14). KRX가 실패하면(또는 MARKET_DATA_SOURCE=portal) data.go.kr 응답을 KRX 필드 이름으로 바꿔 같은 형태로 반환. 함수: _market_data_source(241), _portal_key(246), _require_date(250), _use_krx_first(257), _can_fall_back(264), _warn_fallback(268), _portal_get(272), _fetch_portal_items(286), fetch_etf_daily_trade(320), _fetch_krx_records(341). 대응표 221~237. 포털 주소 상수는 ETF(215)·주식시세(216) 두 개뿐이고 상장종목(getItemInfo_V2) 상수는 없다. 페이지: 10,000건 × 최대 5페이지, resultCode 검사, 빈 응답은 캐시하지 않고 빈 목록 반환. MARKET_DATA_SOURCE를 지정한 워크플로는 없다 → 모두 auto(KRX 키가 있으면 KRX 먼저). DATA_GO_KR_SERVICE_KEY 전달 워크플로 7개: build_etf_master_list, build_stock_master_list, daily_data_pipeline, etf_discovery, krx_etf_single_date_diagnostic, refresh_priority_etf_holdings, test_etf_holdings | DL 4번, DM 4번 |
 | F12 | krx_etf_holdings.py 107줄은 _install_pdf_response_diagnostics(95) 안의 read_with_diagnostics(97)에 있다. get_session()(pykrx.website.comm.webio)이 None이면 PDF POST 전에 RuntimeError. 비로그인 세션 함수는 이미 있다: krx_web_session.create_krx_session_or_anonymous(88~111) — 로그인을 한 번 시도하고 실패하면 쿠키를 지운 익명 세션 반환, jarvis_krx_mode=authenticated|anonymous, LOGOUT 응답은 호출부에서 실패로 처리. build_krx_etf_listing_master.py 87줄이 이미 사용 중. PDF 응답 처리(113~134)는 이용제한·401/403·비JSON·스키마 오류를 처리 | DL 3번, DM 3번 |
 | F13 | 시세 이력 캐시 미저장 원인: daily_data_pipeline.yml 95줄 `git stash push --include-untracked`가 .gitignore에 없는 .cache/etf_market_history를 치워, 작업 끝 actions/cache 저장 단계에서 경로가 없다(Path Validation Error, run 49311194591). .cache 추적 파일 0개·미적용 확인 후 .gitignore에 .cache/ 추가(126차 PR) | DL 6번, DM 6번, DN 1번 |
@@ -69,6 +69,7 @@
 | F45 | W10 사실(DY): backtest.py(168줄)는 etf_top30.json(현재 거래대금 상위)+custom_universe.json을 대상으로 pykrx 종가 730일을 쓴다. 점수=모멘텀×0.45+52주밴드×0.25+거시 50 고정×0.30, 60점 이상이 매수신호, 이후 20일 수익>0이 승리, STEP 5·FORWARD 20(표본 겹침). 결과 29종목, 매수신호 977건 승률 68.2%. etf_discovery는 종목별 매수신호 count<15 또는 승률 없음이면 '표본부족', 65 이상 '높음', 50 이상 '보통', 그 밖 '낮음'이고 other_group은 쓰지 않는다. adjusted_score=total×CONFIDENCE_MULTIPLIER[label](없으면 0.85), '낮음'은 판단 한 단계 하향. etf_discovery.json 라벨: 검증전 1019·높음 19·표본부족 6·보통 5·낮음 2(1051행, 미검증 97.5%). backtest.yml은 매주 월 05:00 KST, 최근 5건 success. decision_rule_version 변경 커밋은 cf63a61(12-10) 하나 |
 | F46 | W9 사실(DZ): a7faf11 부모 2e6a440·ce2534a. 7772116은 두 번째 부모 쪽 조상(예), 첫 번째 부모 쪽 조상 아님 → PR #15(Merge stock-first code from PR #13, merge/pr13-code-into-main, 12-09 16:53 KST)로 들어왔다(F44 추정 해소). investment_actions.json(12-15 07:13Z): source_timestamps.portfolio null, portfolio items 0·valuation_complete False·'평가 자료 부족', holding=True 0 → 12-09 가격으로 보유 판단을 내지 않는다. portfolio_snapshot.json(holdings_count 2, market_data_as_of 2026-12-09)은 system_health.py:22 점검 대상이고 :28 RECOVERY_EXEMPT라 재수집은 하지 않지만 daily_data_pipeline.py 323·407줄 '최종 자가검증에서 최신성 미충족' 경고의 원천이다. holdings.json(list 2, git 추적)은 risk_monitor.py:96, dart_smart_score.py:66·699, constituent_disclosure_monitor.py:259가 읽고 dart_smart_score·etf_discovery·refresh_priority_etf_holdings 워크플로의 paths 트리거다 |
 | F47 | W10 사실(DZ): CONFIDENCE_MULTIPLIER 높음 1.10·보통 1.00·낮음 0.70·표본부족 0.85·검증전 0.85. 판단 구간 75/60/45, '낮음'은 한 단계 하향. 실제 점수 base_metrics는 momentum 0.40·band_52w 0.20·etf_flow_estimate 0.40이고 DART는 점수 밖(846줄). 백테스트 점수(모멘텀 0.45·밴드 0.25·거시 50 고정 0.30)는 수급 40%를 다루지 않는다. backtest_result: 매수신호 977건 승률 68.2%·평균 20일 4.54%, 그 밖 1032건 55.1%·2.28%, 종목별 매수−그 밖 차 28개 중 양수 20·중앙 0.99%p, 종목별 매수신호 표본 최소 0·중앙 37·최대 52·15 미만 5개. etf_top30(12-15) 30개 중 결과와 겹침 24. 고유 1046종목 라벨: 검증전 1017·높음 19·표본부족 5·보통 3·낮음 2. 매수후보 9 중 검증전 6. 조정점수 상위 20 중 검증 라벨 3 |
+| F48 | EA 사실(140차 출력): (W10) etf_discovery.py:659 수급은 'NAV 수익률을 제거한 AUM 변화'로 추정, supply_raw·supply_score는 flow_amount_map·flow_score_map(826~827), 가중치 0.40(850·986), 문구 기준 ±50억(731~735). 822줄 주석 '15% 추세 가중치'는 base band_52w 0.20과 다르다. krx_openapi.py FIELD_MAP에 LIST_SHRS(상장좌수)·INVSTASST_NETASST_TOTAMT(순자산총액), 포털 매핑 stLstgCnt→LIST_SHRS·nPptTotAmt→INVSTASST_NETASST_TOTAMT(224~225)가 있으나 LIST_SHRS 사용처는 build_krx_etf_listing_master.py:77뿐. 로그 대조상 순유입에 가점으로 보임(추정, EB 확인). (W9) system_health.py:22 CHECKS·:28 RECOVERY_EXEMPT·:339~340(holdings_count 0이면 정상). daily_data_pipeline.py 318~323('정상'·'유니버스 미확정' 제외)과 405~407('정상'만 제외)이 같은 경고를 다른 기준으로 낸다. risk_monitor.py:94~106은 holdings.json을 감시 목록 최우선 편입에 쓴다. (D1) cron 8줄(정각 cron: system_health 0 2·backtest 0 20·dart 0 20 1·etfro 0 8). Daily 최근 42건(12-01 22:06~12-15 16:11 KST): push 29·schedule 8·workflow_dispatch 5. schedule 생성 지연(계산): 12-02분 21h17m, 12-04 0h46m, 12-07 8h11m, 12-08 10h33m, 12-09 11h16m(failure), 12-10 14h10m, 12-11 14h59m, 12-14 14h07m, 12-03·12-15분 없음(12-15 18시 기준). 12-15 KST 생성 schedule 4건은 모두 12-14 예정분: system_health +15h03m, ETF 랭킹 +20h00m, 주식 마스터 +20h02m, ETFro +20h55m. risk_monitor schedule run은 같은 목록에 없다 |
 
 ### B. 벤치마킹 근거 (R22: 코드·설정 개선 항목은 이 표에 근거가 있어야 PR을 만든다)
 | ID | 작업 | 근거 요약 | 출처(검색) | 반영 |
@@ -79,6 +80,10 @@
 | B4 | W10·W1 | KRX 공지는 pykrx 같은 비공식 라이브러리 이용을 금지하고 공식 Open API를 권장. 12-25부터 일반 통계 화면은 비로그인 | 웹 검색 결과(주소 미제공) (140차) | backtest.py의 pykrx를 공식 API로 교체 |
 | B5 | W10 | 사전 등록(신호식·규칙·보유기간·지표를 시험 전에 고정), 시험한 모든 버전 기록, OOS를 보고 고치면 새 OOS 필요, walk-forward, 포워드 6~12개월, 설정 ±10% 민감도 | algopolis.com, backtrex.com 등 (140차) | W10-1 사전 등록, W10-4 포워드 기록 |
 | B6 | W6 | 금융위원회 API는 연계받은 영업일 하루 뒤 오후 1시 이후 갱신 | 첨부 금융위원회_증권상품시세정보_활용자가이드 p.3 | PUBLISH_HOUR_KST 14 |
+| B7 | W10 | ETF 일별 흐름 표준 계산은 (당일 상장좌수 − 전일 상장좌수) × 당일 NAV. AUM 변화 = 흐름 + 시장 손익 − 분배금·보수라 흐름과 다르다. 상장좌수 보고 시점(T+0·T+1) 차이, 분할·병합 보정 필요 | CFRA Research, Morningstar Community 등(주소 미제공) (141차) | W10-1·2에서 AUM 방식과 Δ상장좌수×NAV 방식 비교, 분배금 영향 확인 |
+| B8 | W9 | Google SRE: 모든 경고는 조치 가능해야 하며 조치할 것이 없는 경고는 없앤다. 조치 없는 경고가 쌓이면 경고 피로로 실제 문제를 놓친다 | sre.google, incident.io 등 (141차) | D2 C1: 범위 밖 portfolio_snapshot 점검·경고 제거 |
+| B9 | D1 | concurrency 그룹은 실행 1·대기 1만 둔다. 새 실행이 대기에 들어오면 기존 대기 실행은 취소된다(cancel-in-progress와 무관). 막으려면 queue: max(최대 100 대기, 순서 처리), cancel-in-progress: true와 같이 못 쓴다 | github.com(Docs·Community), stackoverflow.com 등 (141차) | Daily concurrency·push 실행이 schedule·dispatch 실행을 취소하는지 확인 |
+| B10 | D1 | schedule 지연은 수 시간에 이르고 기록 없이 빠지기도 한다. run에 예정 시각(scheduled_for)이 없어 지연·누락 구분이 어렵다. 정각 회피는 일관된 해결이 아니라는 보고가 많다. 외부 스케줄러(cron-job.org·Cloudflare Workers·Cloud Scheduler·VPS)가 POST /repos/{owner}/{repo}/actions/workflows/{file}/dispatches(ref 필수, fine-grained PAT는 해당 저장소만·Actions 읽기·쓰기)를 호출하는 방식이 널리 권장. on: schedule을 남기면 두 번 돌 수 있다. watermark(마지막 성공 기록)·외부 감시 병행 | github.com, dev.to, stackoverflow.com 등 (141차) | D1 선택지·멱등성 설계 |
 
 ## 3. 공공데이터 API 메모 (활용가이드 확인)
 
@@ -223,6 +228,14 @@
 - D1: B3에 따라 EA에서 cron과 Daily schedule 이력을 본 뒤 선택지를 정한다.
 - E22: 139차의 'DART 점수가 판단 점수에 들어간다'는 틀렸다(etf_discovery.py 846줄, base_metrics).
 
+### v16 변경 (141차)
+- 기록 v15: PR #40 → main de2ceb7. 코드 기준 커밋 9ab0b67 그대로.
+- EA 해석(F48): 모든 schedule 워크플로가 예정보다 8~21시간 늦게 생성된다. D1을 'Daily 09:30 누락'에서 '전 schedule 지연·누락'으로 넓히고 W9 앞으로 옮긴다. '12-15 09:30 Daily 없음'은 누락이 아니라 지연 중일 수 있다.
+- E23: W8의 '11:52·13:55'는 cron 시각이 아니라 지연된 실제 생성 시각이었다(cron 15:50·17:00 KST). W8은 시각과 무관하게 다음 schedule run으로 확인한다.
+- W10: 수급 추정은 AUM 변화−NAV 수익률 방식이고 표준은 Δ상장좌수×NAV(B7). 상장좌수 필드는 이미 받는다. 점수 방향은 EB에서 코드·데이터로 확인한다.
+- W9: D2 제안을 C1(portfolio_snapshot 점검·경고만 제거, B8)으로 구체화. holdings.json 사용은 C2로 따로 결정.
+- 벤치마킹 B7~B10 추가.
+
 ## 6. 결정 대기 (여기에만 적고, 상태가 바뀔 때만 언급한다)
 - D1 스케줄러: A(외부 스케줄러가 workflow_dispatch 호출) 또는 B(내 PC 작업 스케줄러). G1 기준으로 A 권장.
 
@@ -289,7 +302,7 @@
 
 
 ## 10. 이어서 할 작업 (다음 작업의 시작점)
-시작 절차: main을 최신으로 받는다 → `기록 버전`이 스크립트 기대값과 같은지 확인한다 → 이 장(운영 규칙·작업 표·순서 변경 이력), 2장(F 표·B 표), 5장 'v15 변경'부터 'v5 작업 정의'까지를 읽는다 → R20에 따라 진행할 항목을 고른다.
+시작 절차: main을 최신으로 받는다 → `기록 버전`이 스크립트 기대값과 같은지 확인한다 → 이 장(운영 규칙·작업 표·순서 변경 이력), 2장(F 표·B 표), 5장 'v16 변경'부터 'v5 작업 정의'까지를 읽는다 → R20에 따라 진행할 항목을 고른다.
 
 ### 운영 규칙
 - R20(순서): 작업 표에서 시작 조건을 만족하는 첫 미완료 항목부터 진행한다. 날짜 조건 항목은 조건이 충족된 차수에 맨 앞에서 처리한다. 사용자 결정 대기 항목은 결정이 올 때까지 건너뛰고 다음 항목을 진행한다. 이 두 경우는 순서 변경으로 보지 않는다.
@@ -300,14 +313,14 @@
 ### 작업 표
 | 순서 | ID | 작업 | 시작 조건 | 벤치마킹 | 상태 |
 |---|---|---|---|---|---|
-| 1 | - | DP~DZ (W1·W3 PR #31, W8 PR #34, 기록 v5~v14) | - | - | 완료(129~140차, F35~F47) |
-| 2 | EA | 읽기 전용: W10 수급 점수 방향·공식 API 필드, W9 C안 영향 범위, D1 cron·Daily schedule 이력 + 기록 v15 | - | B1~B6 | 140차 출력, 141차 해석 |
-| 3 | W8 | 12-16 주식 마스터(11:52)·ETFro(13:55) schedule run에서 Traceback 0, 'None None' 없음 | 12-16 14시 이후 | 확인 전용 | 대기 |
-| 4 | W9 | D2 결정 → 벤치마킹 검색 → 코드 PR + 기록 | D2 결정 | 미실시 | 결정 대기 |
-| 5 | D1 | Daily 09:30 schedule 누락: 원인 판단 → 선택지 확정(사용자) → 코드 PR | EA 해석 | B3 | 대기 |
-| 6 | W10-1 | 검증 사전 등록 문서: 지표(순위 IC·분위 수익·회전율)·대상(기준일 상장 전 종목)·보유기간·합격 기준·시험 기록 방식 | 5번 다음 | B1·B5 | 대기 |
-| 7 | W10-2 | 공식 API로 과거 자료 확보(01-29 전) + 점수 구성 요소별 횡단면 측정(수급 방향 포함), 판단 코드는 바꾸지 않음 | 6번 다음 | B1·B2·B4 | 대기 |
-| 8 | W10-3 | 측정 결과로 배수 중립화·가중치·수급 방향 결정(사용자 승인) → 코드 PR, backtest.py의 pykrx 제거 | 7번 다음 | B1~B5 | 대기 |
+| 1 | - | DP~EA (W1·W3 PR #31, W8 PR #34, 기록 v5~v15) | - | - | 완료(129~141차, F35~F48) |
+| 2 | EB | 읽기 전용: 수급 점수 방향(etf_discovery.py 655~715·flow 함수·데이터 Spearman), 전 schedule 예정 대비 지연·누락 표, 워크플로 활성 상태, Daily yml 트리거·concurrency·event별 결과, system_health 복구 호출 + 기록 v16 | - | B3·B9·B10 | 141차 출력, 142차 해석 |
+| 3 | W8 | 12-16 이후 주식 마스터·ETFro의 다음 schedule run(시각 무관, E23)에서 Traceback 0, 'None None' 없음 | 12-16 이후 다음 run | 확인 전용 | 대기 |
+| 4 | D1 | 전 schedule 지연(8~21시간)·누락 대응: EB 표로 범위 확정 → 선택지 확정(사용자: 외부 스케줄러 dispatch / schedule 유지+재시도, 공통 멱등성·감시) → 코드 PR | EB 해석 | B3·B9·B10 | 대기 |
+| 5 | W9 | D2 결정(제안 C1) → 코드 PR(system_health 22·28·339~340, 경고 두 곳 기준 통일) + 기록 | D2 결정 | B8 | 결정 대기 |
+| 6 | W10-1 | 검증 사전 등록 문서: 지표(순위 IC·분위 수익·회전율)·대상(기준일 상장 전 종목)·보유기간·합격 기준·시험 기록 방식·수급 계산법 비교(AUM 방식 vs Δ상장좌수×NAV) | D1 다음 | B1·B5·B7 | 대기 |
+| 7 | W10-2 | 공식 API로 과거 자료 확보(01-29 전) + 점수 구성 요소별 횡단면 측정(수급 방향·계산법 포함), 판단 코드는 바꾸지 않음 | 6번 다음 | B1·B2·B4·B7 | 대기 |
+| 8 | W10-3 | 측정 결과로 배수 중립화·가중치·수급 방향 결정(사용자 승인) → 코드 PR, backtest.py의 pykrx 제거 | 7번 다음 | B1~B5·B7 | 대기 |
 | 9 | W10-4 | 포워드 기록(덧붙이기 전용) + 종목별 '백테스트 미검증' 표시를 모델 검증 한 줄로 교체 | 8번 다음 | B5 | 대기 |
 | 10 | W6 | 출처 전환 때 PUBLISH_HOUR_KST 11 → 14(F37) | 01-29 전 | B6 | 대기 |
 | 11 | W2→W5 | verify_krx_etf_reference_sources.py 24~31, build_krx_etf_finder.py:60 | 10번 다음 | 미실시 | 대기 |
@@ -317,6 +330,7 @@
 | 기록 버전 | 차수 | 변경 | 사유 |
 |---|---|---|---|
 | v15 | 140차 | 작업 표에 시작 조건·벤치마킹 열 추가. W10을 W10-1~4로 나눔. D1을 작업 항목(5번)으로 올림. W9에서 '12-09 가격 보유 판단 확인' 제거 | 사용자 요청(재점검·순서 기록·벤치마킹), F46·F47, B3 |
+| v16 | 141차 | EB 추가(2번). D1을 W9 앞(4번)으로 옮기고 범위를 Daily에서 전 schedule 워크플로로 넓힘. W8 시작 조건을 고정 시각에서 다음 schedule run으로 바꿈. W10-1·2에 수급 계산법 비교 추가. W9에 B8 연결 | F48(전 워크플로 8~21시간 지연), E23, B7~B10 |
 
-- 기한: KRX 통계 화면 비로그인 전환 12-25(F2). KRX Open API는 2027-01-29까지(F3). backtest.py도 pykrx 로그인을 쓴다(F45, B4).
-- 결정 대기: D1(6장, B3 근거 추가), D2(보유 평가 범위, F46, 제안 C). 12-15에도 09:30 Daily schedule 실행 기록이 없다.
+- 기한: KRX 통계 화면 비로그인 전환 12-25(F2). KRX Open API는 2027-01-29까지(F3). backtest.py도 pykrx 로그인을 쓴다(F45, B4). schedule 지연(F48)이 계속되면 날짜 조건 확인(W8·W1)도 늦게 나온다.
+- 결정 대기: D1(EB 결과로 선택지 확정, B3·B10), D2(제안 C1, F46·F48·B8). 12-15 Daily schedule은 141차 시점 미생성(지연 가능, F48).
