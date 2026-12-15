@@ -1,2 +1,4 @@
 __pycache__/
 *.py[cod]
+# GitHub Actions cache folder; keep it out of 'git stash -u' in Daily (W7)
+.cache/
