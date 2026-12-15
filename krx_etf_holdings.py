@@ -14,6 +14,7 @@ from pykrx.website.krx.etx.core import PDF
 from pykrx.website.krx.etx.ticker import get_etx_isin
 
 from krx_openapi import fetch_etf_daily_trade
+from krx_web_session import DEFAULT_HEADERS
 
 
 def _install_default_timeout(seconds=15):
@@ -92,6 +93,24 @@ def latest_etf_trading_dates(tickers, today=None, max_calendar_days=14):
     return found
 
 
+_ANONYMOUS_PDF_SESSION = None
+
+
+def _anonymous_pdf_session():
+    """Anonymous requests.Session for KRX PDF requests (one per process).
+
+    KRX announced login-free statistics screens from 2026-12-25 (W1).
+    """
+    global _ANONYMOUS_PDF_SESSION
+    if _ANONYMOUS_PDF_SESSION is None:
+        import requests
+
+        client = requests.Session()
+        client.jarvis_krx_mode = "anonymous"
+        _ANONYMOUS_PDF_SESSION = client
+    return _ANONYMOUS_PDF_SESSION
+
+
 def _install_pdf_response_diagnostics(pdf_api):
     """Use the documented KRX PDF screen parameters and classify non-JSON responses."""
     def read_with_diagnostics(**params):
@@ -104,10 +123,14 @@ def _install_pdf_response_diagnostics(pdf_api):
         })
         session = get_session()
         if session is None:
-            raise RuntimeError("KRX 인증 세션이 없습니다.")
-        headers = session.get_headers()
+            # W1: KRX 통계 화면은 2026-12-25부터 로그인 없이 이용한다. 세션이 없으면 비로그인으로 요청한다.
+            client = _anonymous_pdf_session()
+            headers = dict(DEFAULT_HEADERS)
+        else:
+            client = session.session
+            headers = session.get_headers()
         headers.update(pdf_api.headers)
-        response = session.session.post(
+        response = client.post(
             pdf_api.url, headers=headers, data=params, timeout=15
         )
         body = (response.text or "").strip()

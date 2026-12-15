@@ -326,11 +326,17 @@ def fetch_etf_daily_trade(bas_dd, api_key=None, session=None, timeout=30):
     date = _require_date(bas_dd)
     if _use_krx_first(api_key):
         try:
-            return _fetch_etf_daily_trade_krx(date, api_key, session, timeout)
+            frame = _fetch_etf_daily_trade_krx(date, api_key, session, timeout)
         except Exception as exc:
             if not _can_fall_back():
                 raise
             _warn_fallback("etf_bydd_trd", exc)
+        else:
+            # W3(a): KRX may answer with zero rows (e.g. after its Open API ends).
+            # Try the portal once; on a real holiday the portal is empty too.
+            if len(frame) or not _can_fall_back():
+                return frame
+            _warn_fallback("etf_bydd_trd", RuntimeError(f"KRX returned no rows for {date}"))
     records = [{k: it.get(p) for p, k in PORTAL_ETF_PAIRS}
                for it in _fetch_portal_items(PORTAL_ETF_PATH, date, session, timeout)]
     if not records:
@@ -343,11 +349,16 @@ def _fetch_krx_records(endpoint, bas_dd, api_key=None, session=None, timeout=30)
     date = _require_date(bas_dd)
     if _use_krx_first(api_key):
         try:
-            return _fetch_krx_records_krx(endpoint, date, api_key, session, timeout)
+            records = _fetch_krx_records_krx(endpoint, date, api_key, session, timeout)
         except Exception as exc:
             if not _can_fall_back():
                 raise
             _warn_fallback(endpoint, exc)
+        else:
+            # W3(a): zero rows from KRX -> try the portal once (holiday: portal is empty too).
+            if len(records) or not _can_fall_back():
+                return records
+            _warn_fallback(endpoint, RuntimeError(f"KRX returned no rows for {date}"))
     match = re.search(r"(stk|ksq|knx)_(bydd_trd|isu_base_info)", str(endpoint))
     if not match:
         raise RuntimeError(f"No data.go.kr mapping for KRX endpoint {endpoint}")
