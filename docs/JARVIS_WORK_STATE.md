@@ -1,7 +1,7 @@
 # 자비스 작업 기록 (작업 전 필수 확인)
 
-기록 버전: 19
-마지막 갱신: 2026-12-15 (대화 144차)
+기록 버전: 20
+마지막 갱신: 2026-12-15 (대화 145차)
 코드 기준 커밋: 9ab0b67 (PR #34, W8). dc-jarvis-bot의 data 커밋은 제외
 
 ## 0. 이 파일을 쓰는 규칙
@@ -31,7 +31,7 @@
 | F7 | PR #21~#25 완료. 시스템 자가검증 사본 삭제(PR #25)까지 반영 | DF 출력 |
 | F8 | data/etf_market_history_manifest.json이 11-30에 멈춘 것은 문제가 아니다(사전수집 전용, 대시보드 미사용). docs 3곳 설명만 W10에서 고친다 | DG 4번 |
 | F9 | GitHub secret 등록됨: DATA_GO_KR_SERVICE_KEY(2026-12-14 12:02 KST), KRX_OPEN_API_KEY(11-30), KRX_ID·KRX_PW(08-03), DART_API_KEY, FRED_API_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT. 공공데이터 키 등록을 다시 요청하지 않는다 | DJ 3번 gh secret list |
-| F10 | 작업 기록 장치: PR #26(v1, main 87de70c), PR #27(v2, main 1128468), PR #28(v3, main f0db9f7), v4는 W7 수정과 같은 PR(126차), PR #29(v4, main 582f331), PR #30(v5, main 9a2aa7f), 130차 PR(v6, W1·W3, 브랜치 fix/w1-w3-fallback-v6, 번호는 v7에서 기입) | DK·DL·DM 출력 / PR #31(fix/w1-w3-fallback-v6 → 2219b4b, 검사 6개 통과): W1·W3(a)(b), CI 테스트 실행 4개 추가 / PR #32(docs/work-state-v7 → 0f12f7c): 기록 v7 / PR #33(docs/work-state-v8 → 8091010): 기록 v8 / PR #34(fix/w8-zero-rows-retry-v9 → 9ab0b67): W8 코드 + 기록 v9 / PR #35(docs/work-state-v10 → d820caa): 기록 v10 / PR #36(docs/work-state-v11 → af7c29c): 기록 v11 / PR #37(docs/work-state-v12 → 52250a3): 기록 v12 / PR #38(docs/work-state-v13 → 3df05e6): 기록 v13 / PR #39(docs/work-state-v14 → bec5ec5): 기록 v14 / PR #40(docs/work-state-v15 → de2ceb7): 기록 v15 / PR #41(docs/work-state-v16 → 23fc821): 기록 v16 / PR #42(docs/work-state-v17 → 78b6470): 기록 v17 / PR #43(docs/work-state-v18 → 7ce926b): 기록 v18 |
+| F10 | 작업 기록 장치: PR #26(v1, main 87de70c), PR #27(v2, main 1128468), PR #28(v3, main f0db9f7), v4는 W7 수정과 같은 PR(126차), PR #29(v4, main 582f331), PR #30(v5, main 9a2aa7f), 130차 PR(v6, W1·W3, 브랜치 fix/w1-w3-fallback-v6, 번호는 v7에서 기입) | DK·DL·DM 출력 / PR #31(fix/w1-w3-fallback-v6 → 2219b4b, 검사 6개 통과): W1·W3(a)(b), CI 테스트 실행 4개 추가 / PR #32(docs/work-state-v7 → 0f12f7c): 기록 v7 / PR #33(docs/work-state-v8 → 8091010): 기록 v8 / PR #34(fix/w8-zero-rows-retry-v9 → 9ab0b67): W8 코드 + 기록 v9 / PR #35(docs/work-state-v10 → d820caa): 기록 v10 / PR #36(docs/work-state-v11 → af7c29c): 기록 v11 / PR #37(docs/work-state-v12 → 52250a3): 기록 v12 / PR #38(docs/work-state-v13 → 3df05e6): 기록 v13 / PR #39(docs/work-state-v14 → bec5ec5): 기록 v14 / PR #40(docs/work-state-v15 → de2ceb7): 기록 v15 / PR #41(docs/work-state-v16 → 23fc821): 기록 v16 / PR #42(docs/work-state-v17 → 78b6470): 기록 v17 / PR #43(docs/work-state-v18 → 7ce926b): 기록 v18 / PR #44(docs/work-state-v19 → 442a7aa): 기록 v19 |
 | F11 | krx_openapi.py에 공공데이터포털 대체 경로가 이미 있다(becc2d7, PR #20, 12-14). KRX가 실패하면(또는 MARKET_DATA_SOURCE=portal) data.go.kr 응답을 KRX 필드 이름으로 바꿔 같은 형태로 반환. 함수: _market_data_source(241), _portal_key(246), _require_date(250), _use_krx_first(257), _can_fall_back(264), _warn_fallback(268), _portal_get(272), _fetch_portal_items(286), fetch_etf_daily_trade(320), _fetch_krx_records(341). 대응표 221~237. 포털 주소 상수는 ETF(215)·주식시세(216) 두 개뿐이고 상장종목(getItemInfo_V2) 상수는 없다. 페이지: 10,000건 × 최대 5페이지, resultCode 검사, 빈 응답은 캐시하지 않고 빈 목록 반환. MARKET_DATA_SOURCE를 지정한 워크플로는 없다 → 모두 auto(KRX 키가 있으면 KRX 먼저). DATA_GO_KR_SERVICE_KEY 전달 워크플로 7개: build_etf_master_list, build_stock_master_list, daily_data_pipeline, etf_discovery, krx_etf_single_date_diagnostic, refresh_priority_etf_holdings, test_etf_holdings | DL 4번, DM 4번 |
 | F12 | krx_etf_holdings.py 107줄은 _install_pdf_response_diagnostics(95) 안의 read_with_diagnostics(97)에 있다. get_session()(pykrx.website.comm.webio)이 None이면 PDF POST 전에 RuntimeError. 비로그인 세션 함수는 이미 있다: krx_web_session.create_krx_session_or_anonymous(88~111) — 로그인을 한 번 시도하고 실패하면 쿠키를 지운 익명 세션 반환, jarvis_krx_mode=authenticated|anonymous, LOGOUT 응답은 호출부에서 실패로 처리. build_krx_etf_listing_master.py 87줄이 이미 사용 중. PDF 응답 처리(113~134)는 이용제한·401/403·비JSON·스키마 오류를 처리 | DL 3번, DM 3번 |
 | F13 | 시세 이력 캐시 미저장 원인: daily_data_pipeline.yml 95줄 `git stash push --include-untracked`가 .gitignore에 없는 .cache/etf_market_history를 치워, 작업 끝 actions/cache 저장 단계에서 경로가 없다(Path Validation Error, run 49311194591). .cache 추적 파일 0개·미적용 확인 후 .gitignore에 .cache/ 추가(126차 PR) | DL 6번, DM 6번, DN 1번 |
@@ -73,6 +73,7 @@
 | F49 | EB 사실(141차 출력): (W10) calculate_fund_flow(658~675)는 net_flow_t = AUM_t − AUM_(t−1)×NAV_t/NAV_(t−1)의 20일 합을 20일 평균 AUM으로 나눈다. AUM=상장좌수×NAV이면 (상장좌수_t − 상장좌수_(t−1))×NAV_t와 같은 식이고 분배락 NAV 하락도 비율에 반영된다(계산). rank_fund_flows(678~693)는 백분위 점수, 순유입 최소 51·순유출 최대 49. etf_discovery.json 1039쌍에서 순유입(억)과 supply_score Spearman +0.939로 순유입 가점 확정. (D1) 12-02 이후 schedule 생성 지연 중앙/최대(계산): Daily 14.1/21.3h(8/10), system_health 14.6/22.1h(8/10), ETF 랭킹 15.0/20.0h(8/10), 주식 마스터 15.0/20.0h(8/10, failure 5), ETFro 15.3/20.9h(8/10, 12-07분 cancelled), backtest 5.7·12.9h(2/2). 지연은 12-03분 1~2h에서 12-14분 약 20h로 커졌고 비정각 cron(30·40·50분)도 같다. risk_monitor 예정 280회 중 생성 10회(3.6%). 워크플로 34개 모두 active. Daily concurrency daily-investment-data·cancel-in-progress false, schedule 실행 취소 0(push/cancelled 5). system_health(26·150·156·381)의 Daily 복구 dispatch run은 system_health run과 같은 분에 생성(12-03 09:08, 12-09 23:32, 12-11 01:37, 12-12 02:53). 지연된 schedule과 복구 dispatch로 Daily가 하루 두 번 돈 날이 있다(12-10 23:40·12-11 01:37) |
 | F50 | EC 사실(142차 출력): 저장소 PUBLIC. Actions secret 8개(DART_API_KEY, DATA_GO_KR_SERVICE_KEY, FRED_API_KEY, KRX_ID, KRX_OPEN_API_KEY, KRX_PW, VAPID_PRIVATE_KEY, VAPID_SUBJECT)로 외부 dispatch용 PAT 없음. system_health.trigger_workflow(146~164)는 GITHUB_TOKEN(yml permissions actions: write)으로 dispatches에 ref main을 POST하고 204만 성공으로 본다. cron 워크플로는 8개(142차 지연 표에서 build_dart_corp_map 누락, E25)이고 모두 workflow_dispatch 있음, repository_dispatch 없음. concurrency는 Daily(daily-investment-data)·ETFro(etfro-holdings-refresh)만, 둘 다 cancel false. timeout은 주식 마스터·build_dart_corp_map에 없음. 생성~갱신 시간 중앙/최대(대기 포함): Daily 1.7/2.1분, ETF 랭킹 14.2/21.4, 주식 마스터 0.7/4.1, ETFro 2.0/3.0, risk_monitor 1.6/18.4(timeout 10 초과는 대기 포함으로 판단), system_health 0.8/6.9, backtest 3.4/5.1, build_dart_corp_map 4.1/185629.3(이상값). risk_monitor.yml cron "0,15,30,45 0-6 * * 1-5"(KST 평일 09:00~15:45, 하루 28회), contents: write 커밋, KRX_ID·KRX_PW 사용. daily_data_pipeline.py에 같은 거래일 성공 시 건너뛰는 처리 없음(grep). 12-15 schedule run은 141차와 같은 4건, Daily·risk_monitor의 12-15분 미생성 |
 | F51 | ED 사실(143차 출력): Daily yml 69~116 커밋 단계는 always, 성공 시 data 전체·실패 시 지정 파일만 add, stash 후 fetch·merge -X ours·push 3회 재시도. 나머지 7개(backtest, build_dart_corp_map, ETF 랭킹, 주식 마스터, ETFro, risk_monitor, system_health)는 commit 뒤 git push 1회(재시도 없음). cron 워크플로 중 push 트리거는 ETFro(paths 지정)와 Daily, inputs는 ETFro·system_health만. backtest cron 0 20 * * 0(KST 월 05:00), build_dart_corp_map 0 20 1 * *(KST 매월 2일 05:00). system_health 복구 dispatch는 381줄 한 곳(any_stale 또는 FORCE_ALL, CHECK_ONLY면 안 함), 대상은 RECOVERY_WORKFLOW 하나. risk_monitor.py에 장중·요일 확인 없음(grep 1줄 from pykrx import stock). risk_monitor 최근 100건(KST 10-15~12-14) schedule 75·workflow_dispatch 24·push 1, schedule은 하루 1~3건으로 평일 43일×28회 대비 약 6%(계산). build_dart_corp_map 지연 09-02 2h29m, 10-02 3h48m, 11-02 3h26m, 12-03 19h59m. 185629.3분은 08-07 run의 updatedAt이 12-14로 바뀐 값(소요 시간 아님, E25 해소). data/ 상태 파일 후보 holdings_refresh_state·notification_state·system_health, Daily 상태는 data/daily_data_pipeline.json(_save_status 원자적 쓰기). 12-15 schedule run 4건 그대로, 12-16 없음 |
+| F52 | EE 사실(144차 출력): Daily push paths는 코드·yml만(data/ 없음), branches main·feat/**. system_health.yml은 cron 0 2 * * 1-5(정각), concurrency 없음, timeout 15, FORCE_ALL 입력, 커밋은 pull --no-rebase -X ours 뒤 push 1회. system_health.py에 PUBLISH_HOUR_KST 11, MARKET_CLOSE_HOUR_KST 16, KRX_HOLIDAYS(39), expected_trading_day_for(78), get_latest_trading_day(93), trigger_workflow(146). risk_monitor.py는 모듈 수준 TODAY=datetime.now()(22), 종목별 pykrx get_etf_ohlcv_by_date 일봉(161), 알림 쿨다운 notification_state. daily_data_pipeline.json 키 20개, target_market_date 2026-12-14, status success_with_warnings(warnings 1). 출력 날짜 키: 주식 마스터 date_used 20261214, ETFro universe_as_of 20261214, ETF 랭킹 data_as_of 2026-12-15(12-15 11:55 KST 생성, 의미 미확인), system_health expected_trading_day 2026-12-14, backtest·dart_corp_map·risk_alerts는 timestamp만, notification_state 날짜 키 없음. Daily 최근 6건 중 push 5건(12-14 12:38·14:04·15:22, 12-15 11:39·16:11), 코드 기준 이후 data/·기록 밖 변경 0개라 push 출처 미확인. system_health.json timestamp(07:13:26.7Z)와 Daily completed_at(07:13:26.8Z)이 거의 같음(두 워크플로가 같은 파일을 씀, 추정). 12-15 schedule 4건 그대로, 12-16 없음 |
 
 ### B. 벤치마킹 근거 (R22: 코드·설정 개선 항목은 이 표에 근거가 있어야 PR을 만든다)
 | ID | 작업 | 근거 요약 | 출처(검색) | 반영 |
@@ -95,6 +96,8 @@
 | B16 | D1 | level-triggered(현재 상태를 원하는 상태와 비교해 차이를 메움)는 이벤트가 빠져도 다음 확인에서 수렴, edge-triggered는 이벤트 유실 시 잘못된 상태에 머물고 중복 이벤트에 중복 작업. 멱등 작업은 처리 완료 기록으로 건너뜀. 놓친 실행 정책을 명시(K8s CronJob은 누락 100회 초과 시 최신 1회, Airflow catchup). 겹침은 잠금으로 방지 | 검색 결과(주소 없음) (144차) | D1을 시각 실행에서 상태 맞추기(system_health reconciler)로 전환. 가드는 거래일 완료 기록 기준. Daily는 최신 거래일만 따라잡고 빠진 날은 기록 |
 | B17 | D1 | fine-grained PAT 무기한 선택 가능(조직 정책이 막을 수 있음, GitHub는 만료 설정 강력 권장). GitHub-Authentication-Token-Expiration 헤더로 만료일 확인, 무기한이면 헤더 없음, 잘못된 값 보고 있음. cron-job.org REST API(api.cron-job.org, API 키)로 작업 조회·수정. 2xx 외 실패 판정 설명은 유사 서비스(fastcron) 출처라 재확인 필요. Cloudflare Workers 무료는 cron 5개·재시도와 실패 알림 없음·CPU 10ms, GitHub App은 JWT로 설치 토큰 발급 | github.com, stackoverflow.com, cloudflare.com, docs.cron-job.org (144차) | D1-3 PAT 무기한 제안(사람 교체 의존 제거, 범위는 이 저장소 Actions 쓰기만). 외부 작업 1개. Cloudflare·GitHub App 보류. cron-job.org 자동 재활성화는 문서 확인 후 결정 |
 | B18 | D1 | GitHub 장애 2026-12-02 16:00~19:42 UTC Actions 지연·시작 실패, 12-07 19:29~20:09 UTC Actions Major Outage. 2026년 하반기 schedule이 created_at부터 수 시간 지연된다는 보고 지속, schedule은 best-effort | githubstatus.com 등(주소 없음) (144차) | 12-02 장애 시각(KST 12-03 01:00~04:42)이 Daily 12-02분 21h 지연·12-03분 누락, build_dart_corp_map 12-03 run과 겹침. GitHub schedule은 백업으로만 사용 |
+| B19 | D1-1 | 같은 브랜치에 여러 워크플로가 push하면 하나만 성공하고 나머지는 거부됨. pull 후 재시도와 지수 백오프 루프로 대응, concurrency로 같은 그룹 직렬화. 실행 중 job을 성공으로 끝내는 기본 명령은 없고, job 수준 if로 건너뛴 job은 Success로 보고됨 | stackoverflow.com, github.com (145차) | 가드는 별도 job(run 출력), 본 job은 needs+if. push는 Daily 방식(fetch·merge -X ours)에 백오프를 더한 공통 스크립트로 Daily 외 7개에 적용 |
+| B20 | D1·W10 | 2026-12-31(목) KRX 연말 휴장, 마지막 매매일 12-30. 2027 휴장일은 검색 결과에 예상만 있음 | tistory.com, krx.co.kr (145차) | EF에서 KRX_HOLIDAYS에 12-31 포함 여부 확인. 2027 휴장일은 KRX 공지 확인 전 추가하지 않음 |
 
 ## 3. 공공데이터 API 메모 (활용가이드 확인)
 
@@ -273,6 +276,16 @@
 - GitHub schedule 문제는 만성(F51: risk_monitor 10월 중순부터 약 6%, build_dart_corp_map 9~11월 2.5~3.8h 지연). 12-02 장애 시각과 Daily·build_dart_corp_map 이상이 겹침(B18).
 - 벤치마킹 B16~B18 추가.
 
+### v20 변경 (145차)
+- 기록 v19: PR #44 → main 442a7aa. 코드 기준 커밋 9ab0b67 그대로.
+- 사용자 결정(145차): D1-3 PAT 무기한(범위는 이 저장소 Actions 쓰기만), D2=C1. 결정 대기 없음. PAT는 D1-2 merge 전에는 만들지 않는다(가드 없이 tick을 붙이면 데이터가 오래된 동안 Daily가 15분마다 다시 실행될 수 있음).
+- 가드 원칙(판단): 최신 main의 출력 날짜 키가 대상 거래일 이상이라고 확실할 때만 건너뛴다. 판단할 수 없거나 오류면 실행한다(지금보다 나빠지지 않음). 상태는 run을 실행시킨 시점의 커밋이 아니라 최신 main에서 읽는다. 가드는 별도 job으로 둔다(B19).
+- 중복 실행 경로가 schedule만이 아님: Daily 최근 6건 중 push 5건, 코드 변경 없음(F52). push 이벤트를 가드가 통과시킬지 막을지는 EF로 정한다.
+- ETF 랭킹 data_as_of가 장중 생성일과 같음(F52). 실행일인지 장중 가격인지 EF에서 확인(장중 가격이면 정확성 문제).
+- risk_monitor는 일봉 소스(F52). 15분 보장은 장중 당일 행 갱신 여부를 확인한 뒤 정한다.
+- reconciler 시도 기록은 system_health.json이 아닌 전용 상태 파일에 둔다(system_health.json은 Daily도 씀, 추정).
+- 순서: EF 추가, W9를 D1-2 앞으로(같은 system_health.py, reconciler가 쓸 신선도 기준을 먼저 통일). B19·B20 추가.
+
 ## 6. 결정 대기 (여기에만 적고, 상태가 바뀔 때만 언급한다)
 - D1 스케줄러: A(외부 스케줄러가 workflow_dispatch 호출) 또는 B(내 PC 작업 스케줄러). G1 기준으로 A 권장.
 
@@ -339,7 +352,7 @@
 
 
 ## 10. 이어서 할 작업 (다음 작업의 시작점)
-시작 절차: main을 최신으로 받는다 → `기록 버전`이 스크립트 기대값과 같은지 확인한다 → 이 장(운영 규칙·작업 표·순서 변경 이력), 2장(F 표·B 표), 5장 'v19 변경'부터 'v5 작업 정의'까지를 읽는다 → R20에 따라 진행할 항목을 고른다.
+시작 절차: main을 최신으로 받는다 → `기록 버전`이 스크립트 기대값과 같은지 확인한다 → 이 장(운영 규칙·작업 표·순서 변경 이력), 2장(F 표·B 표), 5장 'v20 변경'부터 'v5 작업 정의'까지를 읽는다 → R20에 따라 진행할 항목을 고른다.
 
 ### 운영 규칙
 - R20(순서): 작업 표에서 시작 조건을 만족하는 첫 미완료 항목부터 진행한다. 날짜 조건 항목은 조건이 충족된 차수에 맨 앞에서 처리한다. 사용자 결정 대기 항목은 결정이 올 때까지 건너뛰고 다음 항목을 진행한다. 이 두 경우는 순서 변경으로 보지 않는다.
@@ -350,14 +363,14 @@
 ### 작업 표
 | 순서 | ID | 작업 | 시작 조건 | 벤치마킹 | 상태 |
 |---|---|---|---|---|---|
-| 1 | - | DP~ED (W1·W3 PR #31, W8 PR #34, 기록 v5~v18) | - | - | 완료(129~144차, F35~F51) |
-| 2 | EE | 읽기 전용: reconciler·가드 설계 사실(Daily·ETFro push 트리거 paths, system_health.yml·상수·함수, daily_data_pipeline.json 키, cron 워크플로별 실행 스크립트·출력 파일·날짜 키, risk_monitor.py 구조·pykrx 사용) + 기록 v19 | - | B9·B16 | 144차 출력, 145차 해석 |
+| 1 | - | DP~EE (W1·W3 PR #31, W8 PR #34, 기록 v5~v19) | - | - | 완료(129~145차, F35~F52) |
+| 2 | EF | 읽기 전용: D1-1·W9 코드 작성 사실(cron 워크플로 yml 전문, system_health.py 19~135·313~365·import 구조, 출력 날짜 키 정의(ETF 랭킹 data_as_of·주식 마스터 date_used·ETFro universe_as_of), Daily run 출처(event·branch·커밋), risk_alerts 장중 당일 행 여부, system_health.json·notification_state 쓰는 곳, KRX_HOLIDAYS 12-31) + 기록 v20 | - | B9·B16·B19·B20 | 145차 출력, 146차 해석 |
 | 3 | W8 | 12-16 이후 주식 마스터·ETFro의 다음 schedule run(시각 무관, E23)에서 Traceback 0, 'None None' 없음 | 12-16 이후 다음 run | 확인 전용 | 대기 |
-| 4 | D1-1 | 공통 실행 가드(대상 거래일 계산 → 이미 성공이면 종료, force 입력으로 우회) + risk_monitor 장중 밖 종료 + concurrency 없는 6개에 워크플로별 그룹(cancel false) + Daily 외 7개 push 재시도 → 코드 PR | EE 해석 | B9·B11·B13·B16 | 대기 |
-| 5 | D1-2 | system_health를 reconciler로 확장: 데이터셋별 기대 기준일·준비 시각 비교 → 오래된 워크플로만 dispatch(재시도 간격·하루 상한), risk_monitor 장중 15분 보장, 상태가 바뀔 때만 커밋, 데이터셋별 기준일 대시보드 표시, system_health schedule 백업(정각 회피) → 코드 PR | D1-1 merge | B11·B16·B18 | 대기 |
-| 6 | D1-3 | 외부 tick 연결: 사용자 PAT 발급(이 저장소·Actions 쓰기, 만료 선택) + cron-job.org 작업 1개(15분, system_health dispatch, 204 판정) → 첫 dispatch run·reconcile 확인 | D1-2 merge + 사용자 선택 | B13·B14·B17 | 결정 대기 |
-| 7 | W9 | D2 결정(제안 C1) → 코드 PR(system_health 22·28·339~340, 경고 두 곳 기준 통일) + 기록 | D2 결정 | B8 | 결정 대기 |
-| 8 | W10-1 | 검증 사전 등록 문서: 지표(순위 IC·분위 수익·회전율)·대상(기준일 상장 전 종목)·보유기간·합격 기준(t>3, HAC 보정)·실패 조건·시험 기록 방식·수급 가설(현재 순유입 가점 vs B2 역방향)·상장좌수 보고 시점 | EE 다음 | B1·B2·B5·B7·B12·B15 | 대기 |
+| 4 | D1-1 | 공통 실행 가드(별도 job, 최신 main의 출력 날짜 키가 대상 거래일 이상일 때만 건너뜀, 판단 불가·오류면 실행, force 입력으로 우회, push 이벤트 처리는 EF로 결정) + risk_monitor 장중 밖 종료 + concurrency 없는 6개에 워크플로별 그룹(cancel false) + Daily 외 7개 push 재시도(백오프 공통 스크립트) → 코드 PR | EF 해석 | B9·B11·B13·B16·B19 | 대기 |
+| 5 | W9 | D2=C1(145차 결정) → 코드 PR(system_health 22·28·339~340, 경고 두 곳 기준 통일) + 기록 | D1-1 merge | B8 | 대기 |
+| 6 | D1-2 | system_health를 reconciler로 확장: 데이터셋별 기대 기준일·준비 시각 비교 → 오래된 워크플로만 dispatch(재시도 간격·하루 상한, 시도 기록은 reconciler 전용 상태 파일), risk_monitor 장중 간격(EF 결과로 결정), 상태가 바뀔 때만 커밋, 데이터셋별 기준일 대시보드 표시, system_health schedule 백업(정각 회피) → 코드 PR | W9 merge | B11·B16·B18·B19·B20 | 대기 |
+| 7 | D1-3 | 외부 tick 연결: 사용자 PAT 발급(이 저장소·Actions 쓰기·무기한, 145차 결정) + cron-job.org 작업 1개(15분, system_health dispatch, 204 판정) → 첫 dispatch run·reconcile 확인 | D1-2 merge | B13·B14·B17 | 대기 |
+| 8 | W10-1 | 검증 사전 등록 문서: 지표(순위 IC·분위 수익·회전율)·대상(기준일 상장 전 종목)·보유기간·합격 기준(t>3, HAC 보정)·실패 조건·시험 기록 방식·수급 가설(현재 순유입 가점 vs B2 역방향)·상장좌수 보고 시점 | EF 다음 | B1·B2·B5·B7·B12·B15 | 대기 |
 | 9 | W10-2 | 공식 API로 과거 자료 확보(01-29 전, endBasDt는 미만) + 점수 구성 요소별 횡단면 측정(수급 방향 포함), 판단 코드는 바꾸지 않음 | 8번 다음 | B1·B2·B4·B7·B12·B15 | 대기 |
 | 10 | W10-3 | 측정 결과로 배수 중립화·가중치·수급 방향 결정(사용자 승인) → 코드 PR, backtest.py의 pykrx 제거 | 9번 다음 | B1~B5·B7·B15 | 대기 |
 | 11 | W10-4 | 포워드 기록(덧붙이기 전용, 빠진 거래일 표시) + 종목별 '백테스트 미검증' 표시를 모델 검증 한 줄로 교체 | 10번 다음 | B5·B16 | 대기 |
@@ -373,6 +386,7 @@
 | v17 | 142차 | EC 추가(2번). D1 상태를 결정 대기로 하고 제안을 D1-a로 좁힘(D1-b 제외). W10-1 시작 조건을 D1 다음에서 EC 다음으로 바꿈. W10-1·2의 수급 계산법 비교를 데이터 정합성 확인과 수급 방향 가설로 바꿈 | F49, E24, B11·B12, R20(결정 대기 항목 건너뛰기) |
 | v18 | 143차 | ED 추가(2번). D1을 D1-1(멱등 가드·concurrency, 4번)과 D1-2(외부 스케줄러, 5번)로 나눔. W9 이하 한 칸씩 밀림. W10-1 시작 조건을 ED 다음으로 바꾸고 B15 연결. W10-2 정합성 확인을 보고 시점 확인으로 줄임 | F50, E25, B13~B15, F49(12-10·11 Daily 중복 실행), 결정 대기와 무관한 부분 분리 |
 | v19 | 144차 | EE 추가(2번). D1을 D1-1(가드·concurrency·push 재시도, 4번)·D1-2(system_health reconciler 확장, 5번)·D1-3(외부 tick 1개, 6번)으로 다시 나눔. 143차 D1-2(외부에서 6개 직접 호출) 폐기. W9 이하 한 칸씩 밀림. W10-1 시작 조건을 EE 다음으로. W10-4에 빠진 거래일 표시, W1에 risk_monitor 포함 | 사용자 요청(사람 개입 없는 안정 구동), E26·E27, F51, B16~B18 |
+| v20 | 145차 | EF 추가(2번). W9를 D1-2 앞(5번)으로 옮김(D2=C1 결정, 같은 system_health.py에서 신선도 기준 먼저 통일). D1-3 결정 완료(PAT 무기한). D1-1에 가드 원칙(확실할 때만 건너뜀, 최신 main 기준, 별도 job)·백오프, D1-2에 reconciler 전용 상태 파일 추가. W10-1 시작 조건을 EF 다음으로 | 사용자 결정(145차), F52, B19·B20 |
 
-- 기한: KRX 통계 화면 비로그인 전환 12-25(F2). KRX Open API는 2027-01-29까지(F3). backtest.py·risk_monitor.py도 pykrx를 쓴다(F45, F51, B4). GitHub schedule 지연·누락은 만성(F48·F49·F51)이라 D1 전까지 날짜 조건 확인(W8·W1)이 늦게 나오고 risk_monitor 15분 감시는 사실상 멈춰 있다. D1-3 이후 PAT 만료 정책을 이 줄에 적는다.
-- 결정 대기: D1-3 PAT 만료(제안 무기한, 범위는 이 저장소 Actions 쓰기만, B17), D2(제안 C1, F46·F48·B8).
+- 기한: KRX 통계 화면 비로그인 전환 12-25(F2). 12-31 KRX 연말 휴장(B20). KRX Open API는 2027-01-29까지(F3). backtest.py·risk_monitor.py도 pykrx를 쓴다(F45, F51, B4). GitHub schedule 지연·누락은 만성(F48·F49·F51)이라 D1 전까지 날짜 조건 확인(W8·W1)이 늦게 나오고 risk_monitor 감시는 사실상 멈춰 있다. PAT는 무기한(145차 결정)이라 만료 교체는 없고, 폐기·권한 변경 때만 다시 발급한다.
+- 결정 대기: 없음(145차: D1-3 PAT 무기한·이 저장소 Actions 쓰기만, D2=C1 결정).
