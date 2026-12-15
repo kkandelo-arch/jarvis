@@ -1,217 +1,217 @@
 {
-  "timestamp": "2026-12-12T00:10:05.356798+00:00",
-  "data_as_of": "2026-12-11",
+  "timestamp": "2026-12-15T02:55:35.961971+00:00",
+  "data_as_of": "2026-12-15",
   "ranking_basis": "최근 거래대금 상위 30개 (레버리지/인버스/순수채권형/금리연동/환헤지(H) 제외, 주식+채권 혼합형과 커버드콜은 포함)",
   "top30": [
     {
       "ticker": "069500",
       "name": "KODEX 200",
-      "trading_value": 1353529494154.0,
-      "market_cap": 78757.83,
-      "data_as_of": "2026-12-11"
-    },
-    {
-      "ticker": "360750",
-      "name": "TIGER 미국S&P500",
-      "trading_value": 488951247229.0,
-      "market_cap": 23211.69,
-      "data_as_of": "2026-12-11"
-    },
-    {
-      "ticker": "229200",
-      "name": "KODEX 코스닥150",
-      "trading_value": 455952922046.0,
-      "market_cap": 11274.85,
-      "data_as_of": "2026-12-11"
+      "trading_value": 663068247225.0,
+      "market_cap": 77152.63,
+      "data_as_of": "2026-12-15"
     },
     {
       "ticker": "379800",
       "name": "KODEX 미국S&P500",
-      "trading_value": 442693448002.0,
-      "market_cap": 21042.06,
-      "data_as_of": "2026-12-11"
-    },
-    {
-      "ticker": "133690",
-      "name": "TIGER 미국나스닥100",
-      "trading_value": 401876258182.0,
-      "market_cap": 152671.65,
-      "data_as_of": "2026-12-11"
-    },
-    {
-      "ticker": "379810",
-      "name": "KODEX 미국나스닥100",
-      "trading_value": 366735927598.0,
-      "market_cap": 22804.9,
-      "data_as_of": "2026-12-11"
+      "trading_value": 307494774375.0,
+      "market_cap": 20893.97,
+      "data_as_of": "2026-12-15"
     },
     {
       "ticker": "102110",
       "name": "TIGER 200",
-      "trading_value": 358086293399.0,
-      "market_cap": 78516.05,
-      "data_as_of": "2026-12-11"
+      "trading_value": 284894147012.0,
+      "market_cap": 76907.0,
+      "data_as_of": "2026-12-15"
+    },
+    {
+      "ticker": "360750",
+      "name": "TIGER 미국S&P500",
+      "trading_value": 264744864107.0,
+      "market_cap": 23045.7,
+      "data_as_of": "2026-12-15"
+    },
+    {
+      "ticker": "379810",
+      "name": "KODEX 미국나스닥100",
+      "trading_value": 209811507267.0,
+      "market_cap": 22821.41,
+      "data_as_of": "2026-12-15"
+    },
+    {
+      "ticker": "229200",
+      "name": "KODEX 코스닥150",
+      "trading_value": 188403963657.0,
+      "market_cap": 11607.74,
+      "data_as_of": "2026-12-15"
+    },
+    {
+      "ticker": "133690",
+      "name": "TIGER 미국나스닥100",
+      "trading_value": 179055683473.0,
+      "market_cap": 152779.69,
+      "data_as_of": "2026-12-15"
     },
     {
       "ticker": "396500",
       "name": "TIGER 반도체TOP10",
-      "trading_value": 258275383816.0,
-      "market_cap": 24490.08,
-      "data_as_of": "2026-12-11"
-    },
-    {
-      "ticker": "498400",
-      "name": "KODEX 200타겟위클리커버드콜",
-      "trading_value": 200320452105.0,
-      "market_cap": 14240.83,
-      "data_as_of": "2026-12-11"
+      "trading_value": 112132250434.0,
+      "market_cap": 24220.78,
+      "data_as_of": "2026-12-15"
     },
     {
       "ticker": "0148J0",
       "name": "TIGER 코리아휴머노이드로봇산업",
-      "trading_value": 161234282728.0,
-      "market_cap": 9967.22,
-      "data_as_of": "2026-12-11"
-    },
-    {
-      "ticker": "091160",
-      "name": "KODEX 반도체",
-      "trading_value": 142986797677.0,
-      "market_cap": 85482.36,
-      "data_as_of": "2026-12-11"
+      "trading_value": 72248809786.0,
+      "market_cap": 10119.88,
+      "data_as_of": "2026-12-15"
     },
     {
       "ticker": "0167A0",
       "name": "SOL AI반도체TOP2플러스",
-      "trading_value": 132860726034.0,
-      "market_cap": 11835.91,
-      "data_as_of": "2026-12-11"
+      "trading_value": 69782459849.0,
+      "market_cap": 11630.12,
+      "data_as_of": "2026-12-15"
     },
     {
-      "ticker": "232080",
-      "name": "TIGER 코스닥150",
-      "trading_value": 104714628080.0,
-      "market_cap": 11503.58,
-      "data_as_of": "2026-12-11"
-    },
-    {
-      "ticker": "395160",
-      "name": "KODEX AI반도체TOP2플러스",
-      "trading_value": 75331543800.0,
-      "market_cap": 26435.67,
-      "data_as_of": "2026-12-11"
-    },
-    {
-      "ticker": "148020",
-      "name": "RISE 200",
-      "trading_value": 68475584282.0,
-      "market_cap": 78957.79,
-      "data_as_of": "2026-12-11"
-    },
-    {
-      "ticker": "381180",
-      "name": "TIGER 미국필라델피아반도체나스닥",
-      "trading_value": 64137133719.0,
-      "market_cap": 30289.65,
-      "data_as_of": "2026-12-11"
-    },
-    {
-      "ticker": "0273T0",
-      "name": "TIGER 미국3개지수액티브",
-      "trading_value": 58563903520.0,
-      "market_cap": 9648.06,
-      "data_as_of": "2026-12-11"
-    },
-    {
-      "ticker": "487240",
-      "name": "KODEX AI전력핵심설비",
-      "trading_value": 58522211538.0,
-      "market_cap": 25997.84,
-      "data_as_of": "2026-12-11"
-    },
-    {
-      "ticker": "0162Z0",
-      "name": "RISE 삼성전자SK하이닉스채권혼합50",
-      "trading_value": 51204945397.0,
-      "market_cap": 11298.85,
-      "data_as_of": "2026-12-11"
-    },
-    {
-      "ticker": "472150",
-      "name": "TIGER 배당커버드콜액티브",
-      "trading_value": 48897427890.0,
-      "market_cap": 13855.12,
-      "data_as_of": "2026-12-11"
-    },
-    {
-      "ticker": "0094M0",
-      "name": "RISE 코리아밸류업위클리고정커버드콜",
-      "trading_value": 47651009362.0,
-      "market_cap": 12213.06,
-      "data_as_of": "2026-12-11"
-    },
-    {
-      "ticker": "105190",
-      "name": "ACE 200",
-      "trading_value": 47508227001.0,
-      "market_cap": 78936.05,
-      "data_as_of": "2026-12-11"
+      "ticker": "091160",
+      "name": "KODEX 반도체",
+      "trading_value": 65090914502.0,
+      "market_cap": 85283.47,
+      "data_as_of": "2026-12-15"
     },
     {
       "ticker": "0219E0",
       "name": "KODEX 200커버드콜액티브",
-      "trading_value": 46783843913.0,
-      "market_cap": 5624.98,
-      "data_as_of": "2026-12-11"
+      "trading_value": 45934326282.0,
+      "market_cap": 5510.91,
+      "data_as_of": "2026-12-15"
     },
     {
-      "ticker": "395270",
-      "name": "HANARO Fn K-반도체",
-      "trading_value": 43679500152.0,
-      "market_cap": 37573.64,
-      "data_as_of": "2026-12-11"
+      "ticker": "498400",
+      "name": "KODEX 200타겟위클리커버드콜",
+      "trading_value": 44206308358.0,
+      "market_cap": 13715.14,
+      "data_as_of": "2026-12-15"
     },
     {
-      "ticker": "364980",
-      "name": "TIGER 2차전지TOP10",
-      "trading_value": 38528077122.0,
-      "market_cap": 8830.52,
-      "data_as_of": "2026-12-11"
+      "ticker": "232080",
+      "name": "TIGER 코스닥150",
+      "trading_value": 40049553801.0,
+      "market_cap": 11842.25,
+      "data_as_of": "2026-12-15"
+    },
+    {
+      "ticker": "395160",
+      "name": "KODEX AI반도체TOP2플러스",
+      "trading_value": 37822884285.0,
+      "market_cap": 26104.63,
+      "data_as_of": "2026-12-15"
+    },
+    {
+      "ticker": "381180",
+      "name": "TIGER 미국필라델피아반도체나스닥",
+      "trading_value": 37654498266.0,
+      "market_cap": 30674.7,
+      "data_as_of": "2026-12-15"
     },
     {
       "ticker": "305720",
       "name": "KODEX 2차전지산업",
-      "trading_value": 32619772580.0,
-      "market_cap": 12728.98,
-      "data_as_of": "2026-12-11"
+      "trading_value": 33466623977.0,
+      "market_cap": 12936.39,
+      "data_as_of": "2026-12-15"
     },
     {
-      "ticker": "455850",
-      "name": "SOL AI반도체소부장",
-      "trading_value": 27480966772.0,
-      "market_cap": 17413.6,
-      "data_as_of": "2026-12-11"
+      "ticker": "472150",
+      "name": "TIGER 배당커버드콜액티브",
+      "trading_value": 30814425577.0,
+      "market_cap": 13582.92,
+      "data_as_of": "2026-12-15"
+    },
+    {
+      "ticker": "487240",
+      "name": "KODEX AI전력핵심설비",
+      "trading_value": 29286096958.0,
+      "market_cap": 25673.47,
+      "data_as_of": "2026-12-15"
+    },
+    {
+      "ticker": "148020",
+      "name": "RISE 200",
+      "trading_value": 28298908530.0,
+      "market_cap": 77302.41,
+      "data_as_of": "2026-12-15"
+    },
+    {
+      "ticker": "0162Z0",
+      "name": "RISE 삼성전자SK하이닉스채권혼합50",
+      "trading_value": 28152090851.0,
+      "market_cap": 11191.17,
+      "data_as_of": "2026-12-15"
+    },
+    {
+      "ticker": "498410",
+      "name": "KODEX 금융고배당TOP10타겟위클리커버드콜",
+      "trading_value": 26378618228.0,
+      "market_cap": 8960.91,
+      "data_as_of": "2026-12-15"
+    },
+    {
+      "ticker": "476760",
+      "name": "ACE 미국30년국채액티브",
+      "trading_value": 24011386557.0,
+      "market_cap": 8647.83,
+      "data_as_of": "2026-12-15"
+    },
+    {
+      "ticker": "395270",
+      "name": "HANARO Fn K-반도체",
+      "trading_value": 19875481586.0,
+      "market_cap": 37132.43,
+      "data_as_of": "2026-12-15"
+    },
+    {
+      "ticker": "442580",
+      "name": "PLUS 글로벌HBM반도체",
+      "trading_value": 19668820791.0,
+      "market_cap": 65754.38,
+      "data_as_of": "2026-12-15"
+    },
+    {
+      "ticker": "466940",
+      "name": "TIGER 은행고배당플러스TOP10",
+      "trading_value": 19511887316.0,
+      "market_cap": 20589.53,
+      "data_as_of": "2026-12-15"
+    },
+    {
+      "ticker": "364980",
+      "name": "TIGER 2차전지TOP10",
+      "trading_value": 18673853296.0,
+      "market_cap": 8963.49,
+      "data_as_of": "2026-12-15"
+    },
+    {
+      "ticker": "0273T0",
+      "name": "TIGER 미국3개지수액티브",
+      "trading_value": 16363298527.0,
+      "market_cap": 9657.71,
+      "data_as_of": "2026-12-15"
+    },
+    {
+      "ticker": "0080G0",
+      "name": "KODEX 방산TOP10",
+      "trading_value": 16283098179.0,
+      "market_cap": 6882.59,
+      "data_as_of": "2026-12-15"
     },
     {
       "ticker": "471990",
       "name": "KODEX AI반도체핵심장비",
-      "trading_value": 27269726430.0,
-      "market_cap": 17484.95,
-      "data_as_of": "2026-12-11"
-    },
-    {
-      "ticker": "390390",
-      "name": "KODEX 미국반도체",
-      "trading_value": 25791453101.0,
-      "market_cap": 37247.4,
-      "data_as_of": "2026-12-11"
-    },
-    {
-      "ticker": "0177N0",
-      "name": "KODEX 삼성전자SK하이닉스채권혼합50",
-      "trading_value": 25779356413.0,
-      "market_cap": 11971.07,
-      "data_as_of": "2026-12-11"
+      "trading_value": 15655045370.0,
+      "market_cap": 17448.53,
+      "data_as_of": "2026-12-15"
     }
   ]
 }
