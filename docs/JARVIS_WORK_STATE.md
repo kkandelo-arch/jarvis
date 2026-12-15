@@ -1,8 +1,8 @@
 # 자비스 작업 기록 (작업 전 필수 확인)
 
-기록 버전: 6
-마지막 갱신: 2026-12-15 (대화 130차)
-코드 기준 커밋: 9a2aa7f + 130차 PR(브랜치 fix/w1-w3-fallback-v6) (dc-jarvis-bot의 data 커밋은 제외)
+기록 버전: 7
+마지막 갱신: 2026-12-15 (대화 132차)
+코드 기준 커밋: 2219b4b (dc-jarvis-bot의 data 커밋은 제외)
 
 ## 0. 이 파일을 쓰는 규칙
 - 사람·AI 모두 작업을 시작하기 전에 이 파일 전체를 읽는다.
@@ -31,7 +31,7 @@
 | F7 | PR #21~#25 완료. 시스템 자가검증 사본 삭제(PR #25)까지 반영 | DF 출력 |
 | F8 | data/etf_market_history_manifest.json이 11-30에 멈춘 것은 문제가 아니다(사전수집 전용, 대시보드 미사용). docs 3곳 설명만 W10에서 고친다 | DG 4번 |
 | F9 | GitHub secret 등록됨: DATA_GO_KR_SERVICE_KEY(2026-12-14 12:02 KST), KRX_OPEN_API_KEY(11-30), KRX_ID·KRX_PW(08-03), DART_API_KEY, FRED_API_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT. 공공데이터 키 등록을 다시 요청하지 않는다 | DJ 3번 gh secret list |
-| F10 | 작업 기록 장치: PR #26(v1, main 87de70c), PR #27(v2, main 1128468), PR #28(v3, main f0db9f7), v4는 W7 수정과 같은 PR(126차), PR #29(v4, main 582f331), PR #30(v5, main 9a2aa7f), 130차 PR(v6, W1·W3, 브랜치 fix/w1-w3-fallback-v6, 번호는 v7에서 기입) | DK·DL·DM 출력 |
+| F10 | 작업 기록 장치: PR #26(v1, main 87de70c), PR #27(v2, main 1128468), PR #28(v3, main f0db9f7), v4는 W7 수정과 같은 PR(126차), PR #29(v4, main 582f331), PR #30(v5, main 9a2aa7f), 130차 PR(v6, W1·W3, 브랜치 fix/w1-w3-fallback-v6, 번호는 v7에서 기입) | DK·DL·DM 출력 / PR #31(fix/w1-w3-fallback-v6 → 2219b4b, 검사 6개 통과): W1·W3(a)(b), CI 테스트 실행 4개 추가 |
 | F11 | krx_openapi.py에 공공데이터포털 대체 경로가 이미 있다(becc2d7, PR #20, 12-14). KRX가 실패하면(또는 MARKET_DATA_SOURCE=portal) data.go.kr 응답을 KRX 필드 이름으로 바꿔 같은 형태로 반환. 함수: _market_data_source(241), _portal_key(246), _require_date(250), _use_krx_first(257), _can_fall_back(264), _warn_fallback(268), _portal_get(272), _fetch_portal_items(286), fetch_etf_daily_trade(320), _fetch_krx_records(341). 대응표 221~237. 포털 주소 상수는 ETF(215)·주식시세(216) 두 개뿐이고 상장종목(getItemInfo_V2) 상수는 없다. 페이지: 10,000건 × 최대 5페이지, resultCode 검사, 빈 응답은 캐시하지 않고 빈 목록 반환. MARKET_DATA_SOURCE를 지정한 워크플로는 없다 → 모두 auto(KRX 키가 있으면 KRX 먼저). DATA_GO_KR_SERVICE_KEY 전달 워크플로 7개: build_etf_master_list, build_stock_master_list, daily_data_pipeline, etf_discovery, krx_etf_single_date_diagnostic, refresh_priority_etf_holdings, test_etf_holdings | DL 4번, DM 4번 |
 | F12 | krx_etf_holdings.py 107줄은 _install_pdf_response_diagnostics(95) 안의 read_with_diagnostics(97)에 있다. get_session()(pykrx.website.comm.webio)이 None이면 PDF POST 전에 RuntimeError. 비로그인 세션 함수는 이미 있다: krx_web_session.create_krx_session_or_anonymous(88~111) — 로그인을 한 번 시도하고 실패하면 쿠키를 지운 익명 세션 반환, jarvis_krx_mode=authenticated|anonymous, LOGOUT 응답은 호출부에서 실패로 처리. build_krx_etf_listing_master.py 87줄이 이미 사용 중. PDF 응답 처리(113~134)는 이용제한·401/403·비JSON·스키마 오류를 처리 | DL 3번, DM 3번 |
 | F13 | 시세 이력 캐시 미저장 원인: daily_data_pipeline.yml 95줄 `git stash push --include-untracked`가 .gitignore에 없는 .cache/etf_market_history를 치워, 작업 끝 actions/cache 저장 단계에서 경로가 없다(Path Validation Error, run 49311194591). .cache 추적 파일 0개·미적용 확인 후 .gitignore에 .cache/ 추가(126차 PR) | DL 6번, DM 6번, DN 1번 |
@@ -43,6 +43,11 @@
 | F19 | v6(130차) W3(a): KRX가 예외 없이 0건을 주고 _can_fall_back()이 참이면 포털을 한 번 더 시도한다(fetch_etf_daily_trade, _fetch_krx_records). 휴장일에는 포털도 0건이라 결과는 같고 포털 호출만 1회 는다. 포털 키가 없으면 KRX 0건을 그대로 돌려준다. F15의 B·H 빈틈 해소 | DQ, tests/test_krx_portal_fallback.py(11개) |
 | F20 | v6(130차) W1: krx_etf_holdings.py read_with_diagnostics는 get_session()이 None이면 프로세스당 1개인 익명 requests.Session(_anonymous_pdf_session)으로 DEFAULT_HEADERS+pdf_api.headers, timeout 15초로 POST한다. 로그인 세션이 있으면 기존 방식. 실제 KRX 비로그인 응답은 아직 검증 안 됨(12-25 이후 첫 수집에서 확인) | DQ, tests/test_krx_pdf_anonymous.py(3개) |
 | F21 | v6 이전에는 _ensure_krx_login(36~43)이 세션 없음 → '비로그인으로 PDF를 조회' 안내와 None 반환, read_with_diagnostics(105~107)는 같은 상황에서 RuntimeError였다. F20으로 맞췄다 | DP 4번 |
+| F22 | W7 해결: 582f331 이후 첫 Daily(run 49448601185, 12-15 11:39 push, 2219b4b, success)에서 `Cache restored from key: etf-market-history-v2-Linux-48213162416` → `Cache saved with key: etf-market-history-v2-Linux-49448601185`. W7을 닫는다 |
+| F23 | W3(a) 실제 동작(같은 run): `KRX returned no rows for 20261215` → 포털 시도 경고 4줄 → 기준일 20261214(월), ETF 1195개. 정상 동작이지만 0건도 `실패 → 공공데이터포털로 대체` 문구로 찍힌다(W6에서 정리) |
+| F24 | 이미 있는 거래일·신선도 기능(위치만 확인, 본문은 132차 DS 3번): system_health.py KST(31), expected_trading_day_for(78, publish_hour=PUBLISH_HOUR_KST), get_latest_trading_day(93, pykrx get_previous_business_days), get_previous_trading_day(118), evaluate_market_freshness(179), evaluate_freshness(192), build_krx_market_checks(248). 점검 대상에 data/etf_master_list.json date_used(20, 208~209). daily_data_pipeline.py 317·408이 health_expected_trading_day를 status에 기록. 테스트 test_system_health_holidays.py·test_system_health_freshness.py |
+| F25 | 기준일 함수 시간대·주말: find_recent_trading_date(build_etf_master_list.py:64)·find_recent_stock_master(build_stock_master_list.py:14)는 시간대 없는 datetime.now()이고 주말도 조회한다. latest_etf_trading_dates(krx_etf_holdings.py:68~72)는 Asia/Seoul이고 주말을 건너뛴다(기본 14일) |
+| F26 | run 49448601185 로그 02:41:00Z에 Traceback 줄이 있다. job·단계는 모두 success. 내용은 132차 DS 2번 출력으로 확인해 v8에 적는다 |
 
 ## 3. 공공데이터 API 메모 (활용가이드 확인)
 
@@ -126,6 +131,11 @@
 | W9 | 0183J0·0218J0 짧은 이력 표시 | - | 요청 시 |
 | W10 | docs 3곳의 manifest 설명 수정 | - | 낮음 |
 
+### v7 변경 (132차)
+- W7을 닫는다(F22).
+- W6 범위 재정의(R11·R13): 기대 거래일 판정을 새로 만들지 않는다. F24 기능이 date_used를 어떻게 점검하는지 본문으로 확인하고, 빠진 부분만 연결한다. 후보: (1) PUBLISH_HOUR_KST와 포털 갱신 시각(영업일 다음 날 13시 이후, F5)의 차이 (2) Daily 안에서 경고가 나는지 (3) 0건 전환 경고 문구(F23).
+- 코드 기준 커밋 2219b4b. 이후 main 커밋은 data/ 파일만 바꿨다(132차 DS 1번에서 확인).
+
 ## 6. 결정 대기 (여기에만 적고, 상태가 바뀔 때만 언급한다)
 - D1 스케줄러: A(외부 스케줄러가 workflow_dispatch 호출) 또는 B(내 PC 작업 스케줄러). G1 기준으로 A 권장.
 
@@ -170,6 +180,10 @@
 - E14 (129차 DP 7·8번): gh의 JSON 배열을 PowerShell 5.1 ConvertFrom-Json이 한 덩어리로 돌려줘서 Kst 변환 오류가 났고, W7·schedule 확인이 실행되지 않았다. → R14
 - R14: gh 출력 JSON 목록은 `ConvertFrom-Json | ForEach-Object { $_ }`로 풀어서 쓴다.
 
+- E15 (129~131차): W6을 '기대 거래일과 date_used가 다르면 경고'라는 새 작업으로 정의하면서 R11(이미 있는 기능 확인)을 하지 않았다. system_health.py에 기대 거래일·신선도 판정이 이미 있었다(F24).
+- E16 (131차): DR 3번이 로그를 묶음마다 8줄로 잘라 Traceback 본문을 보지 못했다.
+- R15: 로그에서 Traceback이 나오면 앞뒤 줄을 함께 출력하고, 그 내용을 보기 전에는 run을 '정상'으로 적지 않는다.
+
 
 
 ## 9. 변경 이력
@@ -185,16 +199,17 @@
 
 
 ## 10. 이어서 할 작업 (다음 작업의 시작점)
-시작 절차: main을 최신으로 받는다 → `기록 버전`이 스크립트 기대값과 같은지 확인한다 → 이 장, 2장(F), 5장 'v6 변경'·'v5 작업 정의'를 읽는다 → 아래에서 끝나지 않은 첫 항목부터 이어서 한다.
+시작 절차: main을 최신으로 받는다 → `기록 버전`이 스크립트 기대값과 같은지 확인한다 → 이 장, 2장(F), 5장 'v7 변경'·'v6 변경'·'v5 작업 정의'를 읽는다 → 아래에서 끝나지 않은 첫 항목부터 이어서 한다.
 
 | 순서 | 작업 | 상태 |
 |---|---|---|
 | 1 | DP(읽기 전용): W1·W3 본문·테스트 기준 확인 | 완료(129차) |
-| 2 | DQ: W1 + W3(a)(b) 코드 PR + 기록 v6 | 130차. PR 번호는 v7에서 F10에 적는다 |
-| 3 | W7 확인: 582f331 이후 첫 Daily 로그에서 `Cache saved` | Daily 실행 대기 |
-| 4 | W6: 기대 거래일과 date_used가 다르면 경고 | 다음 작업 |
-| 5 | W2 남은 대상(verify_krx_etf_reference_sources.py 24~31, build_krx_etf_finder.py:60) → W5 | W6 다음 |
-| 6 | W1 실제 확인: 12-25 이후 첫 PDF 수집 로그에서 비로그인 응답 | 12-25 이후 |
+| 2 | DQ: W1 + W3(a)(b) 코드 PR + 기록 v6 | 완료(130차, PR #31, 2219b4b) |
+| 3 | W7 확인 | 완료(132차, F22) |
+| 4 | DS(읽기 전용): run 49448601185 Traceback 내용(F26), system_health 기대 거래일·신선도 본문(F24), 주식 마스터 run의 W3(a) 로그 | 132차에 출력, 133차에서 해석 |
+| 5 | W6: F24 기능 연결 범위 확정 → 코드 PR(0건 경고 문구 포함) + 기록 v8 | 4번 다음 |
+| 6 | W2 남은 대상(verify_krx_etf_reference_sources.py 24~31, build_krx_etf_finder.py:60) → W5 | W6 다음 |
+| 7 | W1 실제 확인: 12-25 이후 첫 PDF 수집 로그에서 비로그인 응답 | 12-25 이후 |
 
 - 기한: KRX 통계 화면 비로그인 전환 12-25(F2). KRX Open API는 2027-01-29까지(F3).
-- 결정 대기: D1(6장).
+- 결정 대기: D1(6장). 12-15에도 09:30 Daily schedule 실행 기록이 없다(ETF 랭킹 11:40, 주식 마스터 11:52, system_health 02:03만 있음).
