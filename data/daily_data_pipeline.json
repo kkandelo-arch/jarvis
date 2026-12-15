@@ -1,7 +1,7 @@
 {
   "pipeline_version": "1.7",
-  "timestamp": "2026-12-14T14:38:04.672186+00:00",
-  "updated_at": "2026-12-14T14:39:14.002654+00:00",
+  "timestamp": "2026-12-15T02:40:13.727000+00:00",
+  "updated_at": "2026-12-15T02:41:14.773664+00:00",
   "status": "success_with_warnings",
   "current_step": null,
   "completed_steps": [
@@ -11,7 +11,6 @@
     "KRX ETF 일별매매자료 기준일 갱신",
     "시장 위험지표 수집",
     "전 ETF 일별 시세·NAV·수급 추정 수집 (1/3)",
-    "보유·매수검토 ETF 구성자료 갱신 (회당 최대 20개)",
     "편입자산 출처·커버리지 감사",
     "검증된 국내 편입기업 주가·거래활동 분석",
     "DART·SEC 기업 재무 및 공시 기반 분석 (보조)",
@@ -19,14 +18,15 @@
     "ETF별 투자 행동 의견 생성",
     "최종 데이터 기준일 자가검증"
   ],
-  "target_market_date": "2026-12-11",
+  "target_market_date": "2026-12-14",
   "data_dates": {
-    "krx_etf_listing_master": "2026-12-14",
-    "etf_master": "2026-12-11",
-    "etf_discovery": "2026-12-11",
-    "health_expected_trading_day": "2026-12-11"
+    "krx_etf_listing_master": "2026-12-15",
+    "etf_master": "2026-12-14",
+    "etf_discovery": "2026-12-14",
+    "health_expected_trading_day": "2026-12-14"
   },
   "warnings": [
+    "KRX PDF refresh failed; Daily continues: CalledProcessError: Command '['/opt/hostedtoolcache/Python/3.11.18/x64/bin/python', 'refresh_priority_etf_holdings.py']' returned non-zero exit status 1.",
     "최종 자가검증에서 최신성 미충족: data/portfolio_snapshot.json"
   ],
   "error": null,
@@ -38,20 +38,21 @@
     "dart_fundamentals_and_disclosures": "enabled",
     "issuer_holdings_pdf": "enabled",
     "fred_macro": "enabled",
-    "krx_login": "authenticated"
+    "krx_login": "authenticated",
+    "krx_pdf_refresh": "unavailable"
   },
   "skipped_steps": [],
-  "krx_etf_listing_master_count": 1195,
+  "krx_etf_listing_master_count": 1199,
   "krx_etf_listing_master_validation": {
     "all_rows_valid": true,
-    "unique_ticker_count": 1195,
-    "unique_isin_count": 1195,
+    "unique_ticker_count": 1199,
+    "unique_isin_count": 1199,
     "duplicate_rows_dropped": 0
   },
-  "krx_etf_product_details_count": 1195,
-  "krx_etf_product_details_master_count": 1195,
+  "krx_etf_product_details_count": 1199,
+  "krx_etf_product_details_master_count": 1199,
   "krx_etf_product_details_error_count": 0,
-  "dc_etf_pre_screen_count": 1195,
+  "dc_etf_pre_screen_count": 1199,
   "discovery_attempts": 1,
-  "completed_at": "2026-12-14T14:39:14.002654+00:00"
+  "completed_at": "2026-12-15T02:41:14.773664+00:00"
 }
