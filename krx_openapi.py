@@ -301,7 +301,15 @@ def _fetch_portal_items(path, bas_dd, session=None, timeout=30):
         root = payload.get("response") or {}
         header = root.get("header") or {}
         if str(header.get("resultCode")) != "00":
-            raise RuntimeError(f"data.go.kr API error for {path}: {header.get('resultCode')} {header.get('resultMsg')}")
+            detail = f"{header.get('resultCode')} {header.get('resultMsg')}"
+            if not header:
+                # W8(e)/F28: no response.header ("None None"). Keep the start of the
+                # payload for diagnosis, with the service key masked.
+                from urllib.parse import quote
+
+                shown = str(payload).replace(key, "***").replace(quote(key, safe=""), "***")
+                detail += f" | {shown[:200]}"
+            raise RuntimeError(f"data.go.kr API error for {path}: {detail}")
         body = root.get("body") or {}
         chunk = body.get("items") or {}
         chunk = chunk.get("item", []) if isinstance(chunk, dict) else []
@@ -317,11 +325,42 @@ def _fetch_portal_items(path, bas_dd, session=None, timeout=30):
     return items
 
 
+def _today_kst():
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    return datetime.now(ZoneInfo("Asia/Seoul")).strftime("%Y%m%d")
+
+
+def _skip_zero_row_retry(date):
+    """W8(d): the portal publishes day D after 13:00 KST on the next business day (F5),
+    so retrying a same-day (or future) date can only return zero rows (F30)."""
+    return date >= _today_kst()
+
+
+def _note_zero_rows(what, date, exc=None):
+    """W8(b): zero rows is normal before publication or on holidays, so this is [정보]."""
+    if exc is None:
+        print(f"[정보] KRX Open API {what} {date} 0건 → 공공데이터포털에서 확인")
+    else:
+        print(f"[정보] {what} {date} 공공데이터포털 확인 안 됨 → KRX 0건 결과 유지: {type(exc).__name__}: {str(exc)[:200]}")
+
+
+def _etf_portal_frame(date, session, timeout):
+    records = [{k: it.get(p) for p, k in PORTAL_ETF_PAIRS}
+               for it in _fetch_portal_items(PORTAL_ETF_PATH, date, session, timeout)]
+    if not records:
+        return pd.DataFrame(columns=["name", *[FIELD_MAP[k] for k in FIELD_MAP if k not in ("ISU_CD", "ISU_NM")]])
+    return _normalize_records(records, FIELD_MAP, "ticker")
+
+
 def fetch_etf_daily_trade(bas_dd, api_key=None, session=None, timeout=30):
     """Fetch all listed ETF records for one trading date.
 
     KRX Open API first. On failure (or MARKET_DATA_SOURCE=portal) the data.go.kr
     ETF price API is converted to KRX field names and normalized the same way.
+    If KRX answers with zero rows for a past date, the portal is checked once;
+    if that check fails, KRX's zero rows are returned (W8, R16).
     """
     date = _require_date(bas_dd)
     if _use_krx_first(api_key):
@@ -332,20 +371,33 @@ def fetch_etf_daily_trade(bas_dd, api_key=None, session=None, timeout=30):
                 raise
             _warn_fallback("etf_bydd_trd", exc)
         else:
-            # W3(a): KRX may answer with zero rows (e.g. after its Open API ends).
-            # Try the portal once; on a real holiday the portal is empty too.
-            if len(frame) or not _can_fall_back():
+            if len(frame) or not _can_fall_back() or _skip_zero_row_retry(date):
                 return frame
-            _warn_fallback("etf_bydd_trd", RuntimeError(f"KRX returned no rows for {date}"))
-    records = [{k: it.get(p) for p, k in PORTAL_ETF_PAIRS}
-               for it in _fetch_portal_items(PORTAL_ETF_PATH, date, session, timeout)]
-    if not records:
-        return pd.DataFrame(columns=["name", *[FIELD_MAP[k] for k in FIELD_MAP if k not in ("ISU_CD", "ISU_NM")]])
-    return _normalize_records(records, FIELD_MAP, "ticker")
+            _note_zero_rows("etf_bydd_trd", date)
+            try:
+                return _etf_portal_frame(date, session, timeout)
+            except Exception as exc:
+                # W8(a)/R16: a failed portal check must not be worse than KRX's zero rows.
+                _note_zero_rows("etf_bydd_trd", date, exc)
+                return frame
+    return _etf_portal_frame(date, session, timeout)
+
+
+def _stock_portal_records(endpoint, date, session, timeout):
+    match = re.search(r"(stk|ksq|knx)_(bydd_trd|isu_base_info)", str(endpoint))
+    if not match:
+        raise RuntimeError(f"No data.go.kr mapping for KRX endpoint {endpoint}")
+    market = PORTAL_MARKETS[match.group(1)]
+    pairs = PORTAL_STOCK_DAILY_PAIRS if match.group(2) == "bydd_trd" else PORTAL_STOCK_BASIC_PAIRS
+    items = _fetch_portal_items(PORTAL_STOCK_PATH, date, session, timeout)
+    return [{k: it.get(p) for p, k in pairs} for it in items if it.get("mrktCtg") == market]
 
 
 def _fetch_krx_records(endpoint, bas_dd, api_key=None, session=None, timeout=30):
-    """KRX 주식 레코드. KRX가 실패하면 포털 주식시세를 KRX 필드 이름으로 바꿔 돌려줍니다."""
+    """KRX 주식 레코드. KRX가 실패하면 포털 주식시세를 KRX 필드 이름으로 바꿔 돌려줍니다.
+
+    과거 날짜에 KRX가 0건이면 포털을 한 번 확인하고, 그 확인이 실패하면 KRX 0건을 돌려줍니다(W8).
+    """
     date = _require_date(bas_dd)
     if _use_krx_first(api_key):
         try:
@@ -355,14 +407,12 @@ def _fetch_krx_records(endpoint, bas_dd, api_key=None, session=None, timeout=30)
                 raise
             _warn_fallback(endpoint, exc)
         else:
-            # W3(a): zero rows from KRX -> try the portal once (holiday: portal is empty too).
-            if len(records) or not _can_fall_back():
+            if len(records) or not _can_fall_back() or _skip_zero_row_retry(date):
                 return records
-            _warn_fallback(endpoint, RuntimeError(f"KRX returned no rows for {date}"))
-    match = re.search(r"(stk|ksq|knx)_(bydd_trd|isu_base_info)", str(endpoint))
-    if not match:
-        raise RuntimeError(f"No data.go.kr mapping for KRX endpoint {endpoint}")
-    market = PORTAL_MARKETS[match.group(1)]
-    pairs = PORTAL_STOCK_DAILY_PAIRS if match.group(2) == "bydd_trd" else PORTAL_STOCK_BASIC_PAIRS
-    items = _fetch_portal_items(PORTAL_STOCK_PATH, date, session, timeout)
-    return [{k: it.get(p) for p, k in pairs} for it in items if it.get("mrktCtg") == market]
+            _note_zero_rows(endpoint, date)
+            try:
+                return _stock_portal_records(endpoint, date, session, timeout)
+            except Exception as exc:
+                _note_zero_rows(endpoint, date, exc)
+                return records
+    return _stock_portal_records(endpoint, date, session, timeout)

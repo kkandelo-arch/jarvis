@@ -18,6 +18,7 @@ on:
       - "krx_etf_holdings.py"
       - "tests/test_krx_portal_fallback.py"
       - "tests/test_krx_pdf_anonymous.py"
+      - "tests/test_krx_zero_rows_retry.py"
       - "krx_web_session.py"
       - "tests/test_krx_web_session.py"
       - "verify_krx_etf_reference_sources.py"
@@ -65,6 +66,7 @@ on:
       - "krx_etf_holdings.py"
       - "tests/test_krx_portal_fallback.py"
       - "tests/test_krx_pdf_anonymous.py"
+      - "tests/test_krx_zero_rows_retry.py"
       - "krx_web_session.py"
       - "tests/test_krx_web_session.py"
       - "verify_krx_etf_reference_sources.py"
@@ -126,6 +128,7 @@ jobs:
           python -m unittest discover -s tests -p "test_krx_etf_holdings.py" -v
           python -m unittest discover -s tests -p "test_krx_portal_fallback.py" -v
           python -m unittest discover -s tests -p "test_krx_pdf_anonymous.py" -v
+          python -m unittest discover -s tests -p "test_krx_zero_rows_retry.py" -v
           python -m unittest discover -s tests -p "test_verify_dart_fund_disclosures.py" -v
           python -m unittest discover -s tests -p "test_krx_etf_product_details.py" -v
           python -m unittest discover -s tests -p "test_dc_etf_pre_screen.py" -v
