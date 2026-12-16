@@ -15,6 +15,10 @@ permissions:
   contents: write
   actions: write
 
+concurrency:
+  group: system-health
+  cancel-in-progress: false
+
 jobs:
   health-check:
     runs-on: ubuntu-latest
@@ -38,5 +42,4 @@ jobs:
           git config user.email "actions@github.com"
           git add data/system_health.json
           git diff --cached --quiet || git commit -m "시스템 자가검증 결과 갱신"
-          git pull --no-rebase -X ours
-          git push
+          bash ci/push_with_retry.sh

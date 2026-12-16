@@ -8,9 +8,27 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: build-stock-master-list
+  cancel-in-progress: false
+
 jobs:
-  build-stock-master:
+  guard:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.guard.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: guard
+        name: 같은 거래일 재실행 가드 (D1-1)
+        run: python3 ci/run_guard.py --workflow stock_master --event "${{ github.event_name }}"
+
+  build-stock-master:
+    needs: guard
+    if: ${{ !cancelled() && needs.guard.outputs.run != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,5 +47,4 @@ jobs:
           git config user.email "actions@github.com"
           git add data/krx_stock_master.json
           git diff --cached --quiet || git commit -m "KRX 국내 상장기업 마스터 자동 갱신"
-          git pull --no-rebase -X ours
-          git push
+          bash ci/push_with_retry.sh

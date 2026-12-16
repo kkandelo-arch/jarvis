@@ -29,7 +29,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.guard.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: guard
+        name: 같은 거래일 재실행 가드 (D1-1)
+        run: python3 ci/run_guard.py --workflow daily --event "${{ github.event_name }}"
+
   refresh:
+    needs: guard
+    if: ${{ !cancelled() && needs.guard.outputs.run != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
