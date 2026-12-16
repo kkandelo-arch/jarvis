@@ -2,7 +2,7 @@ name: DC 자비스 ETF 랭킹 수집
 
 on:
   schedule:
-    - cron: "40 6 * * 1-5"
+    - cron: "47 6 * * 1-5"
   workflow_dispatch: {}
 
 permissions:

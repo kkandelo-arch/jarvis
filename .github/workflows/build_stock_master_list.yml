@@ -2,7 +2,7 @@ name: DC 자비스 KRX 국내 상장기업 마스터 갱신
 
 on:
   schedule:
-    - cron: "50 6 * * 1-5"
+    - cron: "53 6 * * 1-5"
   workflow_dispatch: {}
 
 permissions:

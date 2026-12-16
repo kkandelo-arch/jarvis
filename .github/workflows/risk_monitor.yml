@@ -2,7 +2,7 @@ name: DC 자비스 강화 모니터링
 
 on:
   schedule:
-    - cron: "0,15,30,45 0-6 * * 1-5"   # 평일 KST 09:00~06:45(UTC), 15분 간격 (장중 전체 커버)
+    - cron: "7,22,37,52 0-6 * * 1-5"   # 평일 KST 09:00~06:45(UTC), 15분 간격 (장중 전체 커버)
   workflow_dispatch: {}
 
 permissions:

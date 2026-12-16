@@ -2,7 +2,7 @@ name: DC 자비스 DART 기업고유번호 갱신
 
 on:
   schedule:
-    - cron: "0 20 1 * *"
+    - cron: "17 20 1 * *"
   workflow_dispatch: {}
 
 permissions:
