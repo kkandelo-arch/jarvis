@@ -36,11 +36,27 @@ class GuardTest(unittest.TestCase):
         for event in ("push", "workflow_dispatch", ""):
             self.assertTrue(ev("daily", "2026-12-16T04:41", {}, event))
 
+    def test_last_closed(self):
+        self.assertEqual(CAL.last_closed(at("2026-12-17T09:30"), g.CLOSE_DONE), date(2026, 12, 16))
+        self.assertEqual(CAL.last_closed(at("2026-12-16T15:39"), g.CLOSE_DONE), date(2026, 12, 15))
+        self.assertEqual(CAL.last_closed(at("2026-12-16T15:40"), g.CLOSE_DONE), date(2026, 12, 16))
+        self.assertEqual(CAL.last_closed(at("2026-12-19T10:00"), g.CLOSE_DONE), date(2026, 12, 18))
+        self.assertEqual(CAL.last_closed(at("2026-12-28T09:30"), g.CLOSE_DONE), date(2026, 12, 24))
+
     def test_daily(self):
-        f = {"data/daily_data_pipeline.json": {"target_market_date": "2026-12-14", "status": "success_with_warnings",
-                                               "data_dates": {"etf_master": "2026-12-14", "etf_discovery": "2026-12-14"}}}
-        self.assertFalse(ev("daily", "2026-12-16T04:41", f))
-        self.assertTrue(ev("daily", "2026-12-16T11:30", f))
+        def f(day, status="success_with_warnings"):
+            return {"data/daily_data_pipeline.json": {"target_market_date": day, "status": status,
+                                                      "data_dates": {"etf_master": day, "etf_discovery": day}}}
+        # E32: 09:30 정시 run은 직전 거래일 자료를 받아야 하므로 실행
+        self.assertTrue(ev("daily", "2026-12-17T09:30", f("2026-12-15")))
+        self.assertFalse(ev("daily", "2026-12-17T09:30", f("2026-12-16")))
+        # 12-16 10:08처럼 자료를 이미 받은 뒤에는 같은 기준일 재처리를 건너뜀
+        self.assertFalse(ev("daily", "2026-12-16T10:30", f("2026-12-15")))
+        self.assertTrue(ev("daily", "2026-12-16T04:41", f("2026-12-14")))
+        self.assertTrue(ev("daily", "2026-12-16T16:00", f("2026-12-15")))
+        self.assertFalse(ev("daily", "2026-12-19T10:00", f("2026-12-18")))
+        self.assertFalse(ev("daily", "2026-12-28T09:30", f("2026-12-24")))
+        self.assertTrue(ev("daily", "2026-12-17T09:30", f("2026-12-16", "failed")))
 
     def test_unreadable_or_missing_key_runs(self):
         self.assertTrue(ev("daily", "2026-12-16T04:41", {}))
@@ -48,9 +64,12 @@ class GuardTest(unittest.TestCase):
         self.assertTrue(ev("unknown", "2026-12-16T04:41", {}))
 
     def test_stock_master(self):
-        f = {"data/krx_stock_master.json": {"date_used": "20261214"}}
-        self.assertFalse(ev("stock_master", "2026-12-16T04:41", f))
-        self.assertTrue(ev("stock_master", "2026-12-16T11:30", f))
+        def f(day):
+            return {"data/krx_stock_master.json": {"date_used": day}}
+        self.assertTrue(ev("stock_master", "2026-12-16T04:41", f("20261214")))
+        self.assertFalse(ev("stock_master", "2026-12-16T11:30", f("20261215")))
+        self.assertTrue(ev("stock_master", "2026-12-16T15:50", f("20261215")))
+        self.assertFalse(ev("stock_master", "2026-12-17T09:00", f("20261216")))
 
     def test_etfro(self):
         f = {"data/etfro_holdings.json": {"generated_at": "2026-12-15T04:55:00+00:00"}}
