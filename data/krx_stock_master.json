@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-15T02:53:37.733890+00:00",
-  "date_used": "20261214",
+  "timestamp": "2026-12-16T02:41:15.550657+00:00",
+  "date_used": "20261215",
   "count": 2879,
   "markets": {
     "KOSPI": 934,
@@ -1437,7 +1437,7 @@
       "stock_type": "보통주",
       "listing_date": "19640104",
       "par_value": 500.0,
-      "listed_shares": 20715621
+      "listed_shares": 20709768
     },
     {
       "ticker": "001540",
@@ -6325,7 +6325,7 @@
       "stock_type": "보통주",
       "listing_date": "20090512",
       "par_value": 500.0,
-      "listed_shares": 11706000
+      "listed_shares": 11485209
     },
     {
       "ticker": "010280",
@@ -6429,7 +6429,7 @@
       "stock_type": "보통주",
       "listing_date": "19940114",
       "par_value": 500.0,
-      "listed_shares": 34920410
+      "listed_shares": 34748441
     },
     {
       "ticker": "010770",
@@ -7131,7 +7131,7 @@
       "stock_type": "보통주",
       "listing_date": "19960130",
       "par_value": 500.0,
-      "listed_shares": 37999178
+      "listed_shares": 33810239
     },
     {
       "ticker": "012790",
@@ -9146,7 +9146,7 @@
       "stock_type": "보통주",
       "listing_date": "20260825",
       "par_value": 1000.0,
-      "listed_shares": 84515535
+      "listed_shares": 84481205
     },
     {
       "ticker": "0220WL",
@@ -9159,7 +9159,7 @@
       "stock_type": "종류주권",
       "listing_date": "20260825",
       "par_value": 1000.0,
-      "listed_shares": 23639140
+      "listed_shares": 23631701
     },
     {
       "ticker": "022100",
@@ -16348,7 +16348,7 @@
       "stock_type": "보통주",
       "listing_date": "20051011",
       "par_value": 500.0,
-      "listed_shares": 66490869
+      "listed_shares": 66496869
     },
     {
       "ticker": "067370",
@@ -28958,7 +28958,7 @@
       "stock_type": "보통주",
       "listing_date": "20180314",
       "par_value": 500.0,
-      "listed_shares": 13692000
+      "listed_shares": 13007400
     },
     {
       "ticker": "277410",
@@ -30245,7 +30245,7 @@
       "stock_type": "보통주",
       "listing_date": "20181221",
       "par_value": 100.0,
-      "listed_shares": 38667659
+      "listed_shares": 39167659
     },
     {
       "ticker": "307280",
