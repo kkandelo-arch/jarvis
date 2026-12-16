@@ -1,8 +1,8 @@
 {
-  "timestamp": "2026-12-16T01:07:22.636480+00:00",
+  "timestamp": "2026-12-16T03:47:15.001621+00:00",
   "market_data_as_of": "2026-12-16",
   "market_data_source": "Yahoo Finance KOSPI index history; FRED for macro components",
-  "composite_score": 50,
+  "composite_score": 44,
   "level": "주의",
   "coverage_pct": 100,
   "available_weight": 1.0,
@@ -35,8 +35,8 @@
       "error": null
     },
     "kospi_drawdown_pct": {
-      "raw": -10.62,
-      "score": 100,
+      "raw": -8.89,
+      "score": 70,
       "as_of": "2026-12-16",
       "status": "정상",
       "error": null
@@ -45,14 +45,14 @@
   "market_indices": {
     "kospi": {
       "label": "코스피",
-      "value": 4932.33,
-      "change_pct": -3.88,
+      "value": 5027.54,
+      "change_pct": -2.02,
       "as_of": "2026-12-16"
     },
     "kosdaq": {
       "label": "코스닥",
-      "value": 729.9,
-      "change_pct": -0.58,
+      "value": 731.57,
+      "change_pct": -0.35,
       "as_of": "2026-12-16"
     },
     "sp500": {
@@ -75,8 +75,8 @@
     },
     "usdkrw": {
       "label": "원달러환율",
-      "value": 1351.18,
-      "change_pct": 2.11,
+      "value": 1351.72,
+      "change_pct": 2.15,
       "as_of": "2026-12-16"
     }
   },
