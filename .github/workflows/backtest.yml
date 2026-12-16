@@ -2,7 +2,7 @@ name: DC 자비스 백테스팅
 
 on:
   schedule:
-    - cron: "0 20 * * 0"   # 매주 일요일 UTC 20:00 = 한국시간 월요일 05:00
+    - cron: "17 20 * * 0"   # 매주 일요일 UTC 20:00 = 한국시간 월요일 05:00
   workflow_dispatch: {}
 
 permissions:

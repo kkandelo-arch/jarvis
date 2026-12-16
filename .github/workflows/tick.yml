@@ -1,0 +1,30 @@
+name: DC Jarvis tick (D1-3)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "판단만 출력하고 실행하지 않음"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "11,41 * * * *" # 2층: 외부 tick(1층)이 멈췄을 때 대비, 이 schedule도 늦거나 빠질 수 있음(F55)
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: jarvis-tick
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: 늦거나 빠진 schedule run 메우기 (D1-3)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ci/tick.py ${{ inputs.dry_run && '--dry-run' || '' }}

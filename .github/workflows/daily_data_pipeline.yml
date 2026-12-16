@@ -18,7 +18,7 @@ on:
       - "dart_smart_score.py"
       - ".github/workflows/daily_data_pipeline.yml"
   schedule:
-    - cron: "30 0 * * 1-5" # 평일 한국시간 09:30, 직전 완료 거래일 기준
+    - cron: "37 0 * * 1-5" # 평일 한국시간 09:30, 직전 완료 거래일 기준
   workflow_dispatch: {}
 
 permissions:
