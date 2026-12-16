@@ -8,8 +8,25 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: risk-monitor
+  cancel-in-progress: false
+
 jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.guard.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: guard
+        name: 같은 거래일 재실행 가드 (D1-1)
+        run: python3 ci/run_guard.py --workflow risk_monitor --event "${{ github.event_name }}"
+
   monitor:
+    needs: guard
+    if: ${{ !cancelled() && needs.guard.outputs.run != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -31,5 +48,4 @@ jobs:
           git config user.email "actions@github.com"
           git add data/risk_alerts.json data/notification_state.json
           git diff --cached --quiet || git commit -m "리스크 알림 자동 갱신"
-          git pull --no-rebase -X ours
-          git push
+          bash ci/push_with_retry.sh
