@@ -1,21 +1,21 @@
 {
-  "timestamp": "2026-12-15T19:42:12.206968+00:00",
-  "date_used": "20261214",
-  "response_source_date": "20261214",
+  "timestamp": "2026-12-16T01:07:19.090961+00:00",
+  "date_used": "20261215",
+  "response_source_date": "20261215",
   "date_verification_status": "verified",
-  "count": 1195,
+  "count": 1199,
   "count_semantics": "KRX ETF daily-trading response rows for date_used; not the full listed ETF population",
   "coverage_scope": "daily_trading_records_only",
   "listing_status_included": false,
   "source": "KRX Open API etf_bydd_trd",
   "brand_classification_source": "KRX ETF name prefix",
   "brand_counts": {
-    "KODEX": 242,
+    "KODEX": 243,
     "TIGER": 237,
-    "RISE": 146,
+    "RISE": 147,
     "ACE": 113,
     "PLUS": 87,
-    "SOL": 79,
+    "SOL": 80,
     "KIWOOM": 69,
     "HANARO": 51,
     "1Q": 30,
@@ -35,8 +35,8 @@
     "DS": 2,
     "TREX": 2,
     "TRUSTON": 2,
+    "더제이": 2,
     "KCGI": 1,
-    "더제이": 1,
     "아이엠에셋": 1
   },
   "etfs": [
@@ -1736,6 +1736,11 @@
       "brand": "TIGER"
     },
     {
+      "ticker": "0277X0",
+      "name": "더제이 코스피액티브",
+      "brand": "더제이"
+    },
+    {
       "ticker": "0279A0",
       "name": "KIWOOM 미국반도체TOP10커버드콜",
       "brand": "KIWOOM"
@@ -1751,9 +1756,24 @@
       "brand": "SOL"
     },
     {
+      "ticker": "0281M0",
+      "name": "KODEX 29-12 회사채(AA-이상)액티브",
+      "brand": "KODEX"
+    },
+    {
       "ticker": "0281P0",
       "name": "1Q 200커버드콜액티브",
       "brand": "1Q"
+    },
+    {
+      "ticker": "0282E0",
+      "name": "SOL 미국AI광통신TOP2플러스",
+      "brand": "SOL"
+    },
+    {
+      "ticker": "0282Y0",
+      "name": "RISE 200커버드콜액티브",
+      "brand": "RISE"
     },
     {
       "ticker": "069500",
