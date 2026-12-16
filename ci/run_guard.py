@@ -59,7 +59,7 @@ class Cal:
         return d
 
     def expected_day(self, now):
-        """system_health.expected_trading_day_for와 같은 기준: D는 다음 거래일 PUBLISH_HOUR_KST부터 공개."""
+        """system_health.expected_trading_day_for와 같은 기준: D는 다음 거래일 PUBLISH_HOUR_KST부터 공개. 가드 건너뜀 판단에는 쓰지 않는다(E32), D1-2 지연 판단용."""
         today = now.date()
         latest = today if self.is_session(today) and now.hour >= PUBLISH_HOUR_KST else self.prev(today)
         return self.prev(latest)
@@ -94,7 +94,7 @@ def at(d, t):
 
 def d_daily(now, cal, read):
     d = read(FILES["daily"])
-    tgt = cal.expected_day(now)
+    tgt = cal.last_closed(now, CLOSE_DONE)  # E32: 마지막으로 마감한 거래일 (공개 시각 기준은 D1-2 지연 판단에만)
     dates = d["data_dates"]
     got = min(to_date(d["target_market_date"]), to_date(dates["etf_master"]), to_date(dates["etf_discovery"]))
     status = str(d.get("status") or "")
@@ -103,7 +103,7 @@ def d_daily(now, cal, read):
 
 
 def d_stock_master(now, cal, read):
-    tgt = cal.expected_day(now)
+    tgt = cal.last_closed(now, CLOSE_DONE)  # E32: 마지막으로 마감한 거래일 (공개 시각 기준은 D1-2 지연 판단에만)
     got = to_date(read(FILES["stock_master"])["date_used"])
     return got < tgt, f"대상 {tgt}, date_used {got}"
 
