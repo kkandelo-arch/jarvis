@@ -1,9 +1,9 @@
 {
-  "timestamp": "2026-12-16T03:47:15.001621+00:00",
-  "market_data_as_of": "2026-12-16",
+  "timestamp": "2026-12-16T23:51:07.355607+00:00",
+  "market_data_as_of": "2026-12-15",
   "market_data_source": "Yahoo Finance KOSPI index history; FRED for macro components",
-  "composite_score": 44,
-  "level": "주의",
+  "composite_score": 55,
+  "level": "경고",
   "coverage_pct": 100,
   "available_weight": 1.0,
   "weights_used": {
@@ -14,30 +14,30 @@
   },
   "components": {
     "vix": {
-      "raw": 24.61,
-      "score": 35,
-      "as_of": "2026-12-14",
+      "raw": 25.4,
+      "score": 70,
+      "as_of": "2026-12-15",
       "status": "정상",
       "error": null
     },
     "high_yield_spread": {
-      "raw": 3.85,
-      "score": 40,
-      "as_of": "2026-12-14",
-      "status": "정상",
-      "error": null
-    },
-    "yield_curve_10y2y": {
-      "raw": 0.17,
+      "raw": 3.91,
       "score": 40,
       "as_of": "2026-12-15",
       "status": "정상",
       "error": null
     },
-    "kospi_drawdown_pct": {
-      "raw": -8.89,
-      "score": 70,
+    "yield_curve_10y2y": {
+      "raw": 0.19,
+      "score": 40,
       "as_of": "2026-12-16",
+      "status": "정상",
+      "error": null
+    },
+    "kospi_drawdown_pct": {
+      "raw": -9.21,
+      "score": 70,
+      "as_of": "2026-12-15",
       "status": "정상",
       "error": null
     }
@@ -45,38 +45,38 @@
   "market_indices": {
     "kospi": {
       "label": "코스피",
-      "value": 5027.54,
-      "change_pct": -2.02,
-      "as_of": "2026-12-16"
+      "value": 5010.04,
+      "change_pct": -2.36,
+      "as_of": "2026-12-15"
     },
     "kosdaq": {
       "label": "코스닥",
-      "value": 731.57,
-      "change_pct": -0.35,
-      "as_of": "2026-12-16"
+      "value": 740.52,
+      "change_pct": 0.86,
+      "as_of": "2026-12-15"
     },
     "sp500": {
       "label": "S&P500",
-      "value": 6893.46,
-      "change_pct": -1.3,
-      "as_of": "2026-12-15"
+      "value": 6974.08,
+      "change_pct": 1.17,
+      "as_of": "2026-12-16"
     },
     "nasdaq": {
       "label": "나스닥",
-      "value": 23106.43,
-      "change_pct": -0.87,
-      "as_of": "2026-12-15"
+      "value": 23448.5,
+      "change_pct": 1.48,
+      "as_of": "2026-12-16"
     },
     "dow": {
       "label": "다우",
-      "value": 47713.51,
-      "change_pct": -1.62,
-      "as_of": "2026-12-15"
+      "value": 47916.42,
+      "change_pct": 0.43,
+      "as_of": "2026-12-16"
     },
     "usdkrw": {
       "label": "원달러환율",
-      "value": 1351.72,
-      "change_pct": 2.15,
+      "value": 1354.5,
+      "change_pct": 2.36,
       "as_of": "2026-12-16"
     }
   },
