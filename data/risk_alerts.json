@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-17T05:08:07.600476+00:00",
+  "timestamp": "2026-12-17T05:23:09.987240+00:00",
   "target_count": 32,
   "checked_count": 32,
   "skipped_count": 0,
@@ -68,8 +68,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정상",
-      "change_pct": -1.41,
-      "message": "TIGER 미국우주테크 1일 급락 1.41%"
+      "change_pct": -1.5,
+      "message": "TIGER 미국우주테크 1일 급락 1.5%"
     },
     {
       "ticker": "0218J0",
@@ -77,17 +77,17 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정상",
-      "change_pct": -0.27,
-      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급락 0.27%"
+      "change_pct": -0.38,
+      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급락 0.38%"
     },
     {
-      "ticker": "0167A0",
-      "name": "SOL AI반도체TOP2플러스",
+      "ticker": "091160",
+      "name": "KODEX 반도체",
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": 3.03,
-      "message": "SOL AI반도체TOP2플러스 1일 급등 3.03%"
+      "change_pct": 3.08,
+      "message": "KODEX 반도체 1일 급등 3.08%"
     },
     {
       "ticker": "381180",
@@ -95,8 +95,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "주의",
-      "change_pct": 5.76,
-      "message": "TIGER 미국필라델피아반도체나스닥 1일 급등 5.76%"
+      "change_pct": 5.78,
+      "message": "TIGER 미국필라델피아반도체나스닥 1일 급등 5.78%"
     },
     {
       "ticker": "455850",
@@ -104,8 +104,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": 3.01,
-      "message": "SOL AI반도체소부장 1일 급등 3.01%"
+      "change_pct": 3.22,
+      "message": "SOL AI반도체소부장 1일 급등 3.22%"
     }
   ]
 }
