@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-12-16T23:52:11.110680+00:00",
-  "expected_trading_day": "2026-12-15",
-  "previous_trading_day": "2026-12-14",
+  "timestamp": "2026-12-17T02:05:53.697651+00:00",
+  "expected_trading_day": "2026-12-16",
+  "previous_trading_day": "2026-12-15",
   "force_all": false,
   "calendar_source": "krx",
-  "any_stale": false,
+  "any_stale": true,
   "checks": [
     {
       "file": "data/etf_master_list.json",
@@ -18,8 +18,8 @@
       "data_age_hours": null,
       "freshness_status": "확인불가(수집시각 없음)",
       "date_field": "date_used",
-      "expected_trading_day": "2026-12-15",
-      "previous_trading_day": "2026-12-14",
+      "expected_trading_day": "2026-12-16",
+      "previous_trading_day": "2026-12-15",
       "status": "정상"
     },
     {
@@ -31,11 +31,11 @@
       "source_time_field": "source_as_of",
       "fetched_at": "2026-12-16T23:51:10.767298+00:00",
       "fetch_time_field": "fetched_at",
-      "data_age_hours": 0.02,
+      "data_age_hours": 2.24,
       "freshness_status": "정상",
       "date_field": "market_data_as_of",
-      "expected_trading_day": "2026-12-15",
-      "previous_trading_day": "2026-12-14",
+      "expected_trading_day": "2026-12-16",
+      "previous_trading_day": "2026-12-15",
       "status": "정상"
     },
     {
@@ -50,9 +50,11 @@
       "data_age_hours": null,
       "freshness_status": "확인불가(수집시각 없음)",
       "date_field": "market_data_as_of",
-      "expected_trading_day": "2026-12-15",
-      "previous_trading_day": "2026-12-14",
-      "status": "오래됨"
+      "expected_trading_day": "2026-12-16",
+      "previous_trading_day": "2026-12-15",
+      "status": "오래됨",
+      "retrigger_requested": true,
+      "retrigger_reason": "시장 데이터 기준일/수집상태 미충족"
     },
     {
       "file": "data/risk_score.json",
@@ -66,9 +68,11 @@
       "data_age_hours": null,
       "freshness_status": "확인불가(수집시각 없음)",
       "date_field": "market_data_as_of",
-      "expected_trading_day": "2026-12-15",
-      "previous_trading_day": "2026-12-14",
-      "status": "정상"
+      "expected_trading_day": "2026-12-16",
+      "previous_trading_day": "2026-12-15",
+      "status": "오래됨",
+      "retrigger_requested": true,
+      "retrigger_reason": "시장 데이터 기준일/수집상태 미충족"
     },
     {
       "file": "data/dart_smart_scores.json",
@@ -82,8 +86,8 @@
       "data_age_hours": null,
       "freshness_status": "확인불가(수집시각 없음)",
       "date_field": null,
-      "expected_trading_day": "2026-12-15",
-      "previous_trading_day": "2026-12-14",
+      "expected_trading_day": "2026-12-16",
+      "previous_trading_day": "2026-12-15",
       "status": "정상"
     },
     {
@@ -96,11 +100,11 @@
       "source_time_field": "source_as_of",
       "fetched_at": "2026-12-16T23:51:10.767298+00:00",
       "fetch_time_field": "fetched_at",
-      "data_age_hours": 0.02,
+      "data_age_hours": 2.24,
       "freshness_status": "정상",
       "date_field": "source_as_of",
-      "expected_trading_day": "2026-12-15",
-      "previous_trading_day": "2026-12-14",
+      "expected_trading_day": "2026-12-16",
+      "previous_trading_day": "2026-12-15",
       "valid_ticker_count": 1199,
       "total_ticker_count": 1199,
       "quality_status": "normal",
@@ -123,11 +127,11 @@
       "source_time_field": "source_as_of",
       "fetched_at": "2026-12-16T23:51:10.767298+00:00",
       "fetch_time_field": "fetched_at",
-      "data_age_hours": 0.02,
+      "data_age_hours": 2.24,
       "freshness_status": "정상",
       "date_field": "source_as_of",
-      "expected_trading_day": "2026-12-15",
-      "previous_trading_day": "2026-12-14",
+      "expected_trading_day": "2026-12-16",
+      "previous_trading_day": "2026-12-15",
       "valid_ticker_count": 1199,
       "total_ticker_count": 1199,
       "quality_status": "normal",
