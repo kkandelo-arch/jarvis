@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-17T01:08:26.307031+00:00",
+  "timestamp": "2026-12-17T01:23:01.910971+00:00",
   "target_count": 32,
   "checked_count": 32,
   "skipped_count": 0,
@@ -60,7 +60,7 @@
     }
   ],
   "skipped": [],
-  "alert_count": 4,
+  "alert_count": 7,
   "alerts": [
     {
       "ticker": "0183J0",
@@ -68,8 +68,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정상",
-      "change_pct": -2.64,
-      "message": "TIGER 미국우주테크 1일 급락 2.64%"
+      "change_pct": -2.47,
+      "message": "TIGER 미국우주테크 1일 급락 2.47%"
     },
     {
       "ticker": "0218J0",
@@ -77,8 +77,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정상",
-      "change_pct": -0.98,
-      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급락 0.98%"
+      "change_pct": -0.54,
+      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급락 0.54%"
     },
     {
       "ticker": "0167A0",
@@ -86,8 +86,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": 3.32,
-      "message": "SOL AI반도체TOP2플러스 1일 급등 3.32%"
+      "change_pct": 3.36,
+      "message": "SOL AI반도체TOP2플러스 1일 급등 3.36%"
     },
     {
       "ticker": "381180",
@@ -95,8 +95,35 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": 4.67,
-      "message": "TIGER 미국필라델피아반도체나스닥 1일 급등 4.67%"
+      "change_pct": 4.97,
+      "message": "TIGER 미국필라델피아반도체나스닥 1일 급등 4.97%"
+    },
+    {
+      "ticker": "487240",
+      "name": "KODEX AI전력핵심설비",
+      "origin": "기본(거래대금상위)",
+      "type": "가격변동",
+      "level": "정보",
+      "change_pct": 3.16,
+      "message": "KODEX AI전력핵심설비 1일 급등 3.16%"
+    },
+    {
+      "ticker": "455850",
+      "name": "SOL AI반도체소부장",
+      "origin": "기본(거래대금상위)",
+      "type": "가격변동",
+      "level": "정보",
+      "change_pct": 3.04,
+      "message": "SOL AI반도체소부장 1일 급등 3.04%"
+    },
+    {
+      "ticker": "395270",
+      "name": "HANARO Fn K-반도체",
+      "origin": "기본(거래대금상위)",
+      "type": "가격변동",
+      "level": "정보",
+      "change_pct": 3.22,
+      "message": "HANARO Fn K-반도체 1일 급등 3.22%"
     }
   ]
 }
