@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-17T00:53:47.415644+00:00",
+  "timestamp": "2026-12-17T01:08:26.307031+00:00",
   "target_count": 32,
   "checked_count": 32,
   "skipped_count": 0,
@@ -77,8 +77,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정상",
-      "change_pct": -0.76,
-      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급락 0.76%"
+      "change_pct": -0.98,
+      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급락 0.98%"
     },
     {
       "ticker": "0167A0",
@@ -86,8 +86,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": 3.36,
-      "message": "SOL AI반도체TOP2플러스 1일 급등 3.36%"
+      "change_pct": 3.32,
+      "message": "SOL AI반도체TOP2플러스 1일 급등 3.32%"
     },
     {
       "ticker": "381180",
@@ -95,8 +95,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": 4.64,
-      "message": "TIGER 미국필라델피아반도체나스닥 1일 급등 4.64%"
+      "change_pct": 4.67,
+      "message": "TIGER 미국필라델피아반도체나스닥 1일 급등 4.67%"
     }
   ]
 }
