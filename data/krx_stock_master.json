@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-16T17:38:31.081561+00:00",
-  "date_used": "20261215",
+  "timestamp": "2026-12-17T04:21:02.662675+00:00",
+  "date_used": "20261216",
   "count": 2879,
   "markets": {
     "KOSPI": 934,
@@ -7399,7 +7399,7 @@
       "name": "스페코",
       "english_name": "Speco",
       "market": "KOSDAQ",
-      "sector": "중견기업부",
+      "sector": "관리종목(소속부없음)",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "19971103",
@@ -9835,7 +9835,7 @@
       "stock_type": "보통주",
       "listing_date": "19950818",
       "par_value": 500.0,
-      "listed_shares": 33442000
+      "listed_shares": 33440789
     },
     {
       "ticker": "025860",
@@ -10693,7 +10693,7 @@
       "stock_type": "보통주",
       "listing_date": "20000622",
       "par_value": 500.0,
-      "listed_shares": 172784612
+      "listed_shares": 175165419
     },
     {
       "ticker": "032830",
@@ -10935,7 +10935,7 @@
       "name": "좋은사람들",
       "english_name": "GOOD PEOPLE CO., LTD.",
       "market": "KOSDAQ",
-      "sector": "관리종목(소속부없음)",
+      "sector": "중견기업부",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "19971103",
@@ -12019,7 +12019,7 @@
       "stock_type": "보통주",
       "listing_date": "20060808",
       "par_value": 1000.0,
-      "listed_shares": 25837248
+      "listed_shares": 5167449
     },
     {
       "ticker": "038070",
@@ -14658,7 +14658,7 @@
       "stock_type": "보통주",
       "listing_date": "20011226",
       "par_value": 2500.0,
-      "listed_shares": 12590616
+      "listed_shares": 13390616
     },
     {
       "ticker": "054300",
@@ -15191,7 +15191,7 @@
       "stock_type": "보통주",
       "listing_date": "20080415",
       "par_value": 500.0,
-      "listed_shares": 27171445
+      "listed_shares": 27236231
     },
     {
       "ticker": "059270",
@@ -16933,7 +16933,7 @@
       "stock_type": "보통주",
       "listing_date": "20140527",
       "par_value": 500.0,
-      "listed_shares": 24260938
+      "listed_shares": 26777716
     },
     {
       "ticker": "071950",
@@ -17401,7 +17401,7 @@
       "stock_type": "보통주",
       "listing_date": "20041022",
       "par_value": 1000.0,
-      "listed_shares": 112740587
+      "listed_shares": 121438978
     },
     {
       "ticker": "078140",
@@ -25292,7 +25292,7 @@
       "stock_type": "보통주",
       "listing_date": "20221117",
       "par_value": 100.0,
-      "listed_shares": 55891220
+      "listed_shares": 56171220
     },
     {
       "ticker": "204620",
@@ -26293,7 +26293,7 @@
       "stock_type": "보통주",
       "listing_date": "20161201",
       "par_value": 500.0,
-      "listed_shares": 30967126
+      "listed_shares": 30977126
     },
     {
       "ticker": "220180",
@@ -26696,7 +26696,7 @@
       "stock_type": "보통주",
       "listing_date": "20180718",
       "par_value": 500.0,
-      "listed_shares": 22874858
+      "listed_shares": 22877508
     },
     {
       "ticker": "227420",
@@ -29738,7 +29738,7 @@
       "stock_type": "보통주",
       "listing_date": "20240628",
       "par_value": 500.0,
-      "listed_shares": 12900541
+      "listed_shares": 12906737
     },
     {
       "ticker": "296160",
@@ -29941,7 +29941,7 @@
       "name": "하나기술",
       "english_name": "HANA TECHNOLOGY CO.,LTD.",
       "market": "KOSDAQ",
-      "sector": "벤처기업부",
+      "sector": "관리종목(소속부없음)",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "20201125",
@@ -32975,7 +32975,7 @@
       "stock_type": "보통주",
       "listing_date": "20241105",
       "par_value": 500.0,
-      "listed_shares": 7253247
+      "listed_shares": 7269847
     },
     {
       "ticker": "376290",
@@ -33729,7 +33729,7 @@
       "stock_type": "보통주",
       "listing_date": "20241114",
       "par_value": 100.0,
-      "listed_shares": 31822553
+      "listed_shares": 31831153
     },
     {
       "ticker": "395400",
@@ -34743,7 +34743,7 @@
       "stock_type": "보통주",
       "listing_date": "20240321",
       "par_value": 500.0,
-      "listed_shares": 32356213
+      "listed_shares": 32482477
     },
     {
       "ticker": "438700",
