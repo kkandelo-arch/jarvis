@@ -4,7 +4,7 @@
   "previous_trading_day": "2026-12-15",
   "force_all": false,
   "calendar_source": "krx",
-  "any_stale": false,
+  "any_stale": true,
   "checks": [
     {
       "file": "data/etf_master_list.json",
