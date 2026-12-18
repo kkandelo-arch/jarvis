@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-18T05:56:28.409957+00:00",
+  "timestamp": "2026-12-18T11:18:41.734281+00:00",
   "target_count": 32,
   "checked_count": 32,
   "skipped_count": 0,
@@ -62,8 +62,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정상",
-      "change_pct": 1.88,
-      "message": "TIGER 미국우주테크 1일 급등 1.88%"
+      "change_pct": 1.61,
+      "message": "TIGER 미국우주테크 1일 급등 1.61%"
     },
     {
       "ticker": "0218J0",
@@ -71,8 +71,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정상",
-      "change_pct": 0.11,
-      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급등 0.11%"
+      "change_pct": -0.33,
+      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급락 0.33%"
     }
   ]
 }
