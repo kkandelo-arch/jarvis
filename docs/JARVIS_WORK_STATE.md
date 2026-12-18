@@ -87,6 +87,7 @@
 | F63 | 12-18 Daily: 완료 09:35:38 KST, success_with_warnings, 경고는 portfolio_snapshot 1개. etf_master_list date_used 20261217(verified, 1199행). 12-18 00:00 KST 이후 data/risk_score.json 커밋은 8e60c51(09:35, Daily) 1개 | 256차 C48 DJ·MK·RL |
 | F64 | main e15d131..7f293b2(12-17 22:50~12-18 17:00) 커밋 9개는 모두 데이터 자동 갱신·merge이고 W9 대상 파일 변경은 없다. W9 패치 원문 문자열 12곳이 7f293b2와 일치(C46) | 255·256차 C44·C46 |
 | F65 | D4 판단 근거(258차): ① date_field 점검 4개(etf_master_list·etf_discovery·portfolio_snapshot·risk_score, system_health.py 20~23)에는 max_age_hours가 없고, data_freshness.py 53~56은 max_age_hours가 있을 때만 "오래됨"이며 수집시각이 있으면 나머지는 "정상"이다. 따라서 이 점검들의 freshness_status는 경과 시간이 아니라 수집시각 칸 유무만 나타내고, 기준일 신선도는 status(기대 거래일 비교)가 맡는다(계산). ② 점검 파일 5개 모두 timestamp가 있고 fetched_at은 etf_discovery만 있다(12-18 09:34 KST 기준). ③ tests/test_data_freshness.py 30~31·35~36은 timestamp만 있는 payload를 "확인불가(수집시각 없음)"으로 고정한다(timestamp를 수집시각으로 보지 않는 기존 설계). D4 다는 이 시험과 반대이고 날짜 점검에 경과 시간 판정을 더하지도 않는다 | 257차 C50-f CK·TK·DG, 256차 C48 FM |
+| F66 | PR 검사(260~261차): data_pipeline_tests.yml의 pull_request paths에 system_health.py·daily_data_pipeline.py·data_freshness.py·tests/test_data_freshness.py·tests/test_system_health_freshness.py가 있어 W9 코드 PR에서 실행된다. PR #50(기록 파일만 변경)에서는 Jarvis production UI validation·Risk score regression tests·Investment decision regression tests가 push 3번(09:29·09:34·09:39 UTC)마다 실행되어 9 run 모두 success였고, 이 3개와 data_pipeline_tests 모두 active, 커밋 메시지 skip 지시어 0개. C54의 `no checks reported`는 원인을 확정하지 않았다(push 직후 조회로 추정). ui-validation.yml 126~130은 docs/index.html에 healthOutdated·item.fetched_at·item.data_age_hours·freshness_status·`"유니버스 미확정"].includes` 문자열이 있는지 grep한다. 필수 검사 지정 여부는 미확인 | C56-c·C58-c·C58-d 출력 |
 
 ### B. 벤치마킹 근거 (R22: 코드·설정 개선 항목은 이 표에 근거가 있어야 PR을 만든다)
 | ID | 작업 | 근거 요약 | 출처(검색) | 반영 |
@@ -331,9 +332,7 @@
 - D4 (257차, 258차 수정) 화면 신선도 판정(index.html 640줄): status가 정상인 최신 파일도 freshness_status가 "확인불가(수집시각 없음)"이면 stale이 되어 747줄 "원천 데이터 확인 필요"가 늘 뜬다(F62·F65). 가: 생성 코드마다 fetched_at 기록. 나: 640줄 stale 조건에서 "확인불가(수집시각 없음)"만 빼고 "오래됨"·"확인불가(미래 수집시각)"는 유지. 다: FETCH_TIME_FIELDS에 timestamp 추가. 제안은 나(257차 제안 다를 F65로 변경, E41). 사용자 답 대기.
 
 ## 7. 다음 작업
-- DN 3~6번 결과(읽기 전용)로 W1 PR 작성, W3 확인 항목 정리, W6 설계
-- 다음 Daily 실행 로그에서 캐시 저장 확인(W7)
-- KRX·공공데이터 실제 요청 없음
+- 다음 작업은 10장 작업 표가 정한다(R20). 이 장에는 따로 적지 않는다(261차, 오래된 3줄 삭제)
 
 ## 8. 반복한 오류와 금지 규칙
 | ID | 차수 | 오류 |
@@ -386,6 +385,9 @@
 - E39 (255차, C46): "_health_warnings(health) 사용 2곳" 개수 검사에 정의 줄(def)이 들어가 3곳이 된 것으로 보인다(추정). 실패 문구에 실제 개수와 줄이 없어 확정하지 못했다 → R26
 - E40 (254~255차): W11 날짜 조건(12-18 08:40 관찰)을 시각이 지난 뒤에도 처리하지 않았다(R20 위반). 256차 기록 확인에서 발견 → R27
 - E41 (257차): D4 다를 "쓴 시각이 있는 파일은 실제 경과 시간으로 판정된다"고 제안했으나, date_field 점검에는 max_age_hours가 없어 경과 시간 판정이 생기지 않고(data_freshness.py 53) 기존 시험(test_data_freshness 30~36)은 timestamp를 수집시각으로 보지 않게 고정돼 있었다. 판정식·시험을 보기 전에 효과를 단정했다(F65). → R11
+- E42 (256~261차): 스크립트 출력 결함. C54 VC 줄에 개수 변수가 찍히지 않았고, C56 DP 조회가 1~60줄만 받아 W9 대상 318~323·405~407을 놓쳤고, C58 기록 보충이 `7장 옛 첫 줄 1곳 (기대 0)`으로 멈췄을 때 그 줄 위치를 출력하지 않았다(R26 위반). C60부터 검사 항목마다 개수와 일치 줄을 함께 출력하고, 지울 옛 줄은 줄 전체 일치로 센다
+- E43 (259차): D1-3이 PR #48로 끝났다고 판단했으나 작업 표 D1-3 상태는 `진행`이었다(1층 외부 tick·PAT는 D1-2 merge 뒤). 다음 작업이 W9라는 결론은 같다
+- E44 (260~261차): C54의 `no checks reported` 한 줄만 보고 PR #50에 검사가 없다고 판단했다. C58-d 브랜치 run 목록에서 9 run 모두 success였다(F66). 검사 유무는 브랜치 run 목록으로 교차 확인한다
 
 ## 9. 변경 이력
 - v1 2026-12-15: 대화 119~123차까지의 내용으로 생성
@@ -414,7 +416,7 @@
 - v22 (154차): PR #47 → 2eb9b23, D1-1a 코드와 같은 PR. 내용은 순서 변경 이력 v22 (v25에서 소급, F10)
 - v23 (158차): PR #48 → b0e0ffd, 제목 ci(D1-3): tick으로 늦거나 빠진 schedule run 메우기 + cron 분  …. 내용은 순서 변경 이력 v23 (v25에서 소급, F10)
 - v24 2026-12-17 (196차): F56(로컬 키)·F57(지수시세 API)·F58(risk_score 기준가·고점), E35~E37, R24, D3(6장), W11(작업 표 15번), F10에 PR #46~#48, 머리말 마지막 갱신, 10장 결정 대기 줄. 남은 정리(WR2, 원문 출력 뒤): 9장 v7~v23, 순서 변경 이력 v22·v23, 6장 D1 줄, 7장, 작업 표 A' 순서(F55)
-- v25 2026-12-18 (257차): 머리말(코드 기준 커밋 b0e0ffd), 5장 v25 변경(252차 결정 1~5, 신선도 기준, W9 설계), 6장 D1 정리·D4, 8장 v25 추가(E14 반복, E38~E40), F59~F64, B23, R25~R27, 작업 표 EH·W9·W11, 순서 변경 이력 v22·v23(소급)·v25, 9장 v7~v23(소급), 10장 기한·결정 대기 줄. 남은 정리: 7장(원문 미확인) 258차 보충 커밋: D4 제안 다→나(F65), E41. 259차 보충: W8 완료(C52).
+- v25 2026-12-18 (257차): 머리말(코드 기준 커밋 b0e0ffd), 5장 v25 변경(252차 결정 1~5, 신선도 기준, W9 설계), 6장 D1 정리·D4, 8장 v25 추가(E14 반복, E38~E40), F59~F64, B23, R25~R27, 작업 표 EH·W9·W11, 순서 변경 이력 v22·v23(소급)·v25, 9장 v7~v23(소급), 10장 기한·결정 대기 줄. 남은 정리: 7장(원문 미확인, 261차 정리). 258차 보충 커밋: D4 제안 다→나(F65), E41. 259차 보충: W8 완료(C52). 261차 보충: 7장 정리, F66, E42~E44.
 
 
 
