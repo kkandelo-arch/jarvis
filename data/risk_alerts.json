@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-18T00:37:46.875704+00:00",
+  "timestamp": "2026-12-18T05:09:44.282145+00:00",
   "target_count": 32,
   "checked_count": 32,
   "skipped_count": 0,
@@ -71,8 +71,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정상",
-      "change_pct": -0.22,
-      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급락 0.22%"
+      "change_pct": 0.22,
+      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급등 0.22%"
     },
     {
       "ticker": "381180",
@@ -80,8 +80,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": 3.06,
-      "message": "TIGER 미국필라델피아반도체나스닥 1일 급등 3.06%"
+      "change_pct": 3.11,
+      "message": "TIGER 미국필라델피아반도체나스닥 1일 급등 3.11%"
     }
   ]
 }
