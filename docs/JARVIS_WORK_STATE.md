@@ -414,7 +414,7 @@
 - v22 (154차): PR #47 → 2eb9b23, D1-1a 코드와 같은 PR. 내용은 순서 변경 이력 v22 (v25에서 소급, F10)
 - v23 (158차): PR #48 → b0e0ffd, 제목 ci(D1-3): tick으로 늦거나 빠진 schedule run 메우기 + cron 분  …. 내용은 순서 변경 이력 v23 (v25에서 소급, F10)
 - v24 2026-12-17 (196차): F56(로컬 키)·F57(지수시세 API)·F58(risk_score 기준가·고점), E35~E37, R24, D3(6장), W11(작업 표 15번), F10에 PR #46~#48, 머리말 마지막 갱신, 10장 결정 대기 줄. 남은 정리(WR2, 원문 출력 뒤): 9장 v7~v23, 순서 변경 이력 v22·v23, 6장 D1 줄, 7장, 작업 표 A' 순서(F55)
-- v25 2026-12-18 (257차): 머리말(코드 기준 커밋 b0e0ffd), 5장 v25 변경(252차 결정 1~5, 신선도 기준, W9 설계), 6장 D1 정리·D4, 8장 v25 추가(E14 반복, E38~E40), F59~F64, B23, R25~R27, 작업 표 EH·W9·W11, 순서 변경 이력 v22·v23(소급)·v25, 9장 v7~v23(소급), 10장 기한·결정 대기 줄. 남은 정리: 7장(원문 미확인) 258차 보충 커밋: D4 제안 다→나(F65), E41.
+- v25 2026-12-18 (257차): 머리말(코드 기준 커밋 b0e0ffd), 5장 v25 변경(252차 결정 1~5, 신선도 기준, W9 설계), 6장 D1 정리·D4, 8장 v25 추가(E14 반복, E38~E40), F59~F64, B23, R25~R27, 작업 표 EH·W9·W11, 순서 변경 이력 v22·v23(소급)·v25, 9장 v7~v23(소급), 10장 기한·결정 대기 줄. 남은 정리: 7장(원문 미확인) 258차 보충 커밋: D4 제안 다→나(F65), E41. 259차 보충: W8 완료(C52).
 
 
 
@@ -438,7 +438,7 @@
 | 2 | D1-1 | 실행 가드 ci/run_guard.py(schedule만 판단, 확실할 때만 건너뜀, 판단 불가·가드 실패면 실행) + 워크플로별 concurrency(cancel false) + Daily 외 push 재시도 ci/push_with_retry.sh + timeout → 코드 PR | - | B9·B11·B16·B19·B21·B22 | 완료(PR #46, 9e49fe1, 12-16 10:06 KST) |
 | 2a | D1-1a | 가드 기준 수정(E32): Daily·주식 마스터의 건너뜀 기준을 공개 시각(11시) 대신 마지막으로 마감한 거래일(평일 15:40 이후는 당일)로 변경 + 단위 시험 | D1-1 merge, 12-17 09:30 Daily run 전 merge | B9·B11·B16·B19·B21·B22 | 완료(PR #47, 2eb9b23, 12-16 11:11 KST) |
 | 3 | EH | 확인 전용: D1-1a merge 뒤 각 워크플로 첫 schedule run의 가드 판단(실행/건너뜀·사유)·push 재시도 로그·워크플로 파일 오류 없음 | D1-1a merge 뒤 run | 확인 전용 | 완료(backtest·dart_corp_map 외 5개, 251차 결정 1 가). backtest 12-21·dart_corp_map 01-02는 그날 가드 판단과 데이터 커밋까지 확인(날짜 조건) |
-| 4 | W8 | 12-16 이후 주식 마스터·ETFro의 다음 schedule run(시각 무관, E23)에서 Traceback 0, 'None None' 없음 | 12-16 이후 다음 run | 확인 전용 | 대기 |
+| 4 | W8 | 12-16 이후 주식 마스터·ETFro의 다음 schedule run(시각 무관, E23)에서 Traceback 0, 'None None' 없음 | 12-16 이후 다음 run | 확인 전용 | 완료(259차, C52: 12-16 00:00 KST 이후 주식 마스터 run 10개(schedule 3)·ETFro run 5개(schedule 3) 모두 success, Traceback 0·None None 0. 가드는 schedule만 판단하므로 dispatch run(주식 마스터 7·ETFro 2)은 스크립트 실행분. ETFro schedule 중 refresh 실행 확인분 49711621505(12-16 12:38)) |
 | 5 | W9 | D2=C1(145차 결정) → 코드 PR: system_health의 portfolio_snapshot 점검 제거(22·27~28·339~340·364) + 경고 기준을 is_warning_status 하나로 통일(결정 4 다, Daily 318~323·405~407은 system_health 결과만 읽음) + docs/index.html 640·ui-validation.yml 130(결정 3) + KRX_HOLIDAYS 목록 끝 30일 전 경고(결정 5 가, F61) + 보유종목 저장 가격 기준일·오래됨 표시(결정 2 나) + 화면 수집시각 판정(D4) + 시험 + 기록. tests/test_run_guard.py는 discover로 이미 실행(F60), 코드 변경 없음 | D1-1 merge | B8·B22·B23 | 진행(252차~, 브랜치 fix/w9-freshness-warnings, 파일 변경 없음. C42·C46은 안전장치에서 중단, E38·E39) |
 | 6 | D1-2 | system_health를 reconciler로 확장: 데이터셋별 기대 기준일·준비 시각 비교 → 오래된 워크플로만 dispatch(재시도 간격·하루 상한, 시도 기록은 reconciler 전용 상태 파일), risk_monitor는 장중 간격 + 마감 뒤 최종 1회(장중 결과 '장중 잠정' 표시), ETF 랭킹은 마감 뒤에만 dispatch하고 조회 종료일을 마지막 마감 거래일로 고정, 상태가 바뀔 때만 커밋, 데이터셋별 기준일 대시보드 표시, system_health schedule 백업(정각 회피) → 코드 PR | W9 merge | B11·B16·B18·B19·B20·B21 | 대기 |
 | 7 | D1-3 | 외부 tick 연결: 사용자 PAT 발급(이 저장소·Actions 쓰기·무기한, 145차 결정) + cron-job.org 작업 1개(15분, system_health dispatch, 204 판정) → 첫 dispatch run·reconcile 확인 | D1-2 merge | B13·B14·B17 | 진행(EL, 158차): ci/tick.py + tick.yml(1층 외부 tick은 merge 뒤 설정, 2층 자체 schedule), cron 분 변경. 순서 A'(사용자 위임)로 W8 다음 |
