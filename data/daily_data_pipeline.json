@@ -1,7 +1,7 @@
 {
   "pipeline_version": "1.7",
-  "timestamp": "2026-12-18T00:34:22.200636+00:00",
-  "updated_at": "2026-12-18T00:35:38.375099+00:00",
+  "timestamp": "2026-12-19T01:15:04.829648+00:00",
+  "updated_at": "2026-12-19T01:16:13.926654+00:00",
   "status": "success_with_warnings",
   "current_step": null,
   "completed_steps": [
@@ -19,12 +19,12 @@
     "ETF별 투자 행동 의견 생성",
     "최종 데이터 기준일 자가검증"
   ],
-  "target_market_date": "2026-12-17",
+  "target_market_date": "2026-12-18",
   "data_dates": {
-    "krx_etf_listing_master": "2026-12-18",
-    "etf_master": "2026-12-17",
-    "etf_discovery": "2026-12-17",
-    "health_expected_trading_day": "2026-12-16"
+    "krx_etf_listing_master": "2026-12-19",
+    "etf_master": "2026-12-18",
+    "etf_discovery": "2026-12-18",
+    "health_expected_trading_day": "2026-12-17"
   },
   "warnings": [
     "최종 자가검증에서 최신성 미충족: data/portfolio_snapshot.json"
@@ -53,5 +53,5 @@
   "krx_etf_product_details_error_count": 0,
   "dc_etf_pre_screen_count": 1199,
   "discovery_attempts": 1,
-  "completed_at": "2026-12-18T00:35:38.375099+00:00"
+  "completed_at": "2026-12-19T01:16:13.926654+00:00"
 }
