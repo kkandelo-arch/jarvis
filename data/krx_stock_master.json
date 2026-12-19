@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-12-18T13:27:27.949894+00:00",
-  "date_used": "20261217",
-  "count": 2879,
+  "timestamp": "2026-12-19T06:57:15.382217+00:00",
+  "date_used": "20261218",
+  "count": 2880,
   "markets": {
     "KOSPI": 934,
-    "KOSDAQ": 1837,
+    "KOSDAQ": 1838,
     "KONEX": 108
   },
   "source": "KRX Open API stk/ksq/knx_isu_base_info",
@@ -1191,6 +1191,19 @@
       "listing_date": "19880923",
       "par_value": 5000.0,
       "listed_shares": 21667424
+    },
+    {
+      "ticker": "0012G0",
+      "isin": "KR70012G0002",
+      "name": "다비오",
+      "english_name": "Dabeeo Inc.",
+      "market": "KOSDAQ",
+      "sector": "기술성장기업부",
+      "security_type": "주권",
+      "stock_type": "보통주",
+      "listing_date": "20261218",
+      "par_value": 100.0,
+      "listed_shares": 8401071
     },
     {
       "ticker": "001340",
@@ -4778,7 +4791,7 @@
       "stock_type": "보통주",
       "listing_date": "19960703",
       "par_value": 500.0,
-      "listed_shares": 8940090
+      "listed_shares": 10319401
     },
     {
       "ticker": "006800",
@@ -5090,7 +5103,7 @@
       "stock_type": "보통주",
       "listing_date": "19921130",
       "par_value": 500.0,
-      "listed_shares": 64435056
+      "listed_shares": 64456556
     },
     {
       "ticker": "007460",
@@ -5103,7 +5116,7 @@
       "stock_type": "보통주",
       "listing_date": "19950708",
       "par_value": 500.0,
-      "listed_shares": 25650015
+      "listed_shares": 27078586
     },
     {
       "ticker": "007530",
@@ -5246,7 +5259,7 @@
       "stock_type": "보통주",
       "listing_date": "19940106",
       "par_value": 500.0,
-      "listed_shares": 20160090
+      "listed_shares": 20157764
     },
     {
       "ticker": "007770",
@@ -14814,7 +14827,7 @@
       "stock_type": "보통주",
       "listing_date": "20060607",
       "par_value": 500.0,
-      "listed_shares": 12089892
+      "listed_shares": 11702860
     },
     {
       "ticker": "055490",
@@ -16231,7 +16244,7 @@
       "stock_type": "보통주",
       "listing_date": "20240129",
       "par_value": 500.0,
-      "listed_shares": 40687807
+      "listed_shares": 40688021
     },
     {
       "ticker": "066980",
@@ -18051,7 +18064,7 @@
       "stock_type": "보통주",
       "listing_date": "20060201",
       "par_value": 500.0,
-      "listed_shares": 18430000
+      "listed_shares": 18360000
     },
     {
       "ticker": "083470",
@@ -19611,7 +19624,7 @@
       "stock_type": "보통주",
       "listing_date": "20150805",
       "par_value": 500.0,
-      "listed_shares": 21366974
+      "listed_shares": 20271523
     },
     {
       "ticker": "094480",
@@ -20885,7 +20898,7 @@
       "stock_type": "보통주",
       "listing_date": "20101112",
       "par_value": 500.0,
-      "listed_shares": 10168513
+      "listed_shares": 10358513
     },
     {
       "ticker": "105760",
@@ -21470,7 +21483,7 @@
       "stock_type": "보통주",
       "listing_date": "20100209",
       "par_value": 100.0,
-      "listed_shares": 13698683
+      "listed_shares": 12565815
     },
     {
       "ticker": "115440",
@@ -22393,7 +22406,7 @@
       "stock_type": "보통주",
       "listing_date": "20220822",
       "par_value": 100.0,
-      "listed_shares": 16477934
+      "listed_shares": 16829881
     },
     {
       "ticker": "130500",
@@ -22627,7 +22640,7 @@
       "stock_type": "보통주",
       "listing_date": "20110215",
       "par_value": 100.0,
-      "listed_shares": 21992680
+      "listed_shares": 22029940
     },
     {
       "ticker": "134580",
@@ -22952,7 +22965,7 @@
       "stock_type": "보통주",
       "listing_date": "20120120",
       "par_value": 500.0,
-      "listed_shares": 30876230
+      "listed_shares": 30887330
     },
     {
       "ticker": "140430",
@@ -23030,7 +23043,7 @@
       "stock_type": "보통주",
       "listing_date": "20151217",
       "par_value": 500.0,
-      "listed_shares": 7002469
+      "listed_shares": 7008074
     },
     {
       "ticker": "141000",
@@ -23251,7 +23264,7 @@
       "stock_type": "보통주",
       "listing_date": "20111205",
       "par_value": 5000.0,
-      "listed_shares": 10313449
+      "listed_shares": 10017190
     },
     {
       "ticker": "145995",
@@ -25110,7 +25123,7 @@
       "stock_type": "보통주",
       "listing_date": "20141226",
       "par_value": 500.0,
-      "listed_shares": 48819515
+      "listed_shares": 49477186
     },
     {
       "ticker": "200580",
@@ -26085,7 +26098,7 @@
       "stock_type": "보통주",
       "listing_date": "20150429",
       "par_value": 500,
-      "listed_shares": 1163074
+      "listed_shares": 1200764
     },
     {
       "ticker": "217330",
@@ -33339,7 +33352,7 @@
       "stock_type": "보통주",
       "listing_date": "20210521",
       "par_value": 100.0,
-      "listed_shares": 38307075
+      "listed_shares": 37481574
     },
     {
       "ticker": "383310",
@@ -34249,7 +34262,7 @@
       "stock_type": "보통주",
       "listing_date": "20260824",
       "par_value": 100.0,
-      "listed_shares": 5793411
+      "listed_shares": 5798571
     },
     {
       "ticker": "417180",
@@ -36467,7 +36480,7 @@
       "name": "미래에셋비전기업인수목적6호",
       "english_name": "Mirae Asset Vision Special Purpose Acquisition 6 Company",
       "market": "KOSDAQ",
-      "sector": "SPAC(소속부없음)",
+      "sector": "관리종목(소속부없음)",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "20240624",
