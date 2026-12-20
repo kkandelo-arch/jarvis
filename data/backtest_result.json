@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-12-14T08:56:52.707085+00:00",
+  "timestamp": "2026-12-20T22:51:56.043290+00:00",
   "method": "과거 시점별 모멘텀+52주밴드 점수(거시점수는 중립 50점 고정) vs 이후 20일 수익률 비교",
   "universe_source": "etf_top30.json(거래대금 상위, 매일 자동 갱신) + custom_universe.json",
   "buy_threshold": 60,
-  "overall_buy_signal_win_rate_pct": 68.2,
-  "overall_buy_signal_count": 977,
+  "overall_buy_signal_win_rate_pct": 63.1,
+  "overall_buy_signal_count": 940,
   "per_etf": [
     {
       "ticker": "069500",
@@ -12,13 +12,13 @@
       "total_test_points": 81,
       "buy_signal_group": {
         "count": 49,
-        "win_rate_pct": 75.5,
-        "avg_return_pct": 6.14
+        "win_rate_pct": 69.4,
+        "avg_return_pct": 6.31
       },
       "other_group": {
         "count": 32,
-        "win_rate_pct": 62.5,
-        "avg_return_pct": 3.96
+        "win_rate_pct": 65.6,
+        "avg_return_pct": 3.82
       }
     },
     {
@@ -26,29 +26,14 @@
       "name": "TIGER 미국S&P500",
       "total_test_points": 81,
       "buy_signal_group": {
-        "count": 23,
-        "win_rate_pct": 82.6,
-        "avg_return_pct": 2.67
+        "count": 22,
+        "win_rate_pct": 72.7,
+        "avg_return_pct": 2.5
       },
       "other_group": {
-        "count": 58,
-        "win_rate_pct": 46.6,
-        "avg_return_pct": 0.23
-      }
-    },
-    {
-      "ticker": "229200",
-      "name": "KODEX 코스닥150",
-      "total_test_points": 81,
-      "buy_signal_group": {
-        "count": 28,
-        "win_rate_pct": 57.1,
-        "avg_return_pct": -0.29
-      },
-      "other_group": {
-        "count": 53,
-        "win_rate_pct": 62.3,
-        "avg_return_pct": 1.01
+        "count": 59,
+        "win_rate_pct": 50.8,
+        "avg_return_pct": 0.46
       }
     },
     {
@@ -57,43 +42,13 @@
       "total_test_points": 81,
       "buy_signal_group": {
         "count": 21,
-        "win_rate_pct": 85.7,
-        "avg_return_pct": 2.87
+        "win_rate_pct": 76.2,
+        "avg_return_pct": 2.73
       },
       "other_group": {
         "count": 60,
-        "win_rate_pct": 43.3,
-        "avg_return_pct": 0.15
-      }
-    },
-    {
-      "ticker": "133690",
-      "name": "TIGER 미국나스닥100",
-      "total_test_points": 81,
-      "buy_signal_group": {
-        "count": 29,
-        "win_rate_pct": 79.3,
-        "avg_return_pct": 2.28
-      },
-      "other_group": {
-        "count": 52,
         "win_rate_pct": 50.0,
-        "avg_return_pct": 0.75
-      }
-    },
-    {
-      "ticker": "379810",
-      "name": "KODEX 미국나스닥100",
-      "total_test_points": 81,
-      "buy_signal_group": {
-        "count": 28,
-        "win_rate_pct": 78.6,
-        "avg_return_pct": 2.06
-      },
-      "other_group": {
-        "count": 53,
-        "win_rate_pct": 50.9,
-        "avg_return_pct": 0.87
+        "avg_return_pct": 0.32
       }
     },
     {
@@ -102,13 +57,58 @@
       "total_test_points": 81,
       "buy_signal_group": {
         "count": 49,
-        "win_rate_pct": 75.5,
-        "avg_return_pct": 6.14
+        "win_rate_pct": 71.4,
+        "avg_return_pct": 6.29
       },
       "other_group": {
         "count": 32,
-        "win_rate_pct": 62.5,
-        "avg_return_pct": 3.95
+        "win_rate_pct": 65.6,
+        "avg_return_pct": 3.84
+      }
+    },
+    {
+      "ticker": "229200",
+      "name": "KODEX 코스닥150",
+      "total_test_points": 81,
+      "buy_signal_group": {
+        "count": 35,
+        "win_rate_pct": 42.9,
+        "avg_return_pct": -0.55
+      },
+      "other_group": {
+        "count": 46,
+        "win_rate_pct": 71.7,
+        "avg_return_pct": 1.62
+      }
+    },
+    {
+      "ticker": "133690",
+      "name": "TIGER 미국나스닥100",
+      "total_test_points": 81,
+      "buy_signal_group": {
+        "count": 30,
+        "win_rate_pct": 73.3,
+        "avg_return_pct": 2.53
+      },
+      "other_group": {
+        "count": 51,
+        "win_rate_pct": 45.1,
+        "avg_return_pct": 0.75
+      }
+    },
+    {
+      "ticker": "379810",
+      "name": "KODEX 미국나스닥100",
+      "total_test_points": 81,
+      "buy_signal_group": {
+        "count": 30,
+        "win_rate_pct": 73.3,
+        "avg_return_pct": 2.49
+      },
+      "other_group": {
+        "count": 51,
+        "win_rate_pct": 45.1,
+        "avg_return_pct": 0.73
       }
     },
     {
@@ -117,28 +117,43 @@
       "total_test_points": 81,
       "buy_signal_group": {
         "count": 46,
-        "win_rate_pct": 69.6,
-        "avg_return_pct": 7.74
+        "win_rate_pct": 67.4,
+        "avg_return_pct": 7.11
       },
       "other_group": {
         "count": 35,
         "win_rate_pct": 60.0,
-        "avg_return_pct": 4.89
+        "avg_return_pct": 6.0
       }
     },
     {
-      "ticker": "498400",
-      "name": "KODEX 200타겟위클리커버드콜",
+      "ticker": "091160",
+      "name": "KODEX 반도체",
       "total_test_points": 81,
       "buy_signal_group": {
         "count": 47,
-        "win_rate_pct": 68.1,
-        "avg_return_pct": 3.49
+        "win_rate_pct": 72.3,
+        "avg_return_pct": 6.69
       },
       "other_group": {
         "count": 34,
-        "win_rate_pct": 61.8,
-        "avg_return_pct": 2.2
+        "win_rate_pct": 67.6,
+        "avg_return_pct": 7.55
+      }
+    },
+    {
+      "ticker": "0167A0",
+      "name": "SOL AI반도체TOP2플러스",
+      "total_test_points": 22,
+      "buy_signal_group": {
+        "count": 9,
+        "win_rate_pct": 22.2,
+        "avg_return_pct": -16.02
+      },
+      "other_group": {
+        "count": 13,
+        "win_rate_pct": 46.2,
+        "avg_return_pct": -7.11
       }
     },
     {
@@ -157,33 +172,18 @@
       }
     },
     {
-      "ticker": "091160",
-      "name": "KODEX 반도체",
+      "ticker": "148020",
+      "name": "RISE 200",
       "total_test_points": 81,
       "buy_signal_group": {
-        "count": 48,
-        "win_rate_pct": 66.7,
-        "avg_return_pct": 7.02
+        "count": 49,
+        "win_rate_pct": 71.4,
+        "avg_return_pct": 6.28
       },
       "other_group": {
-        "count": 33,
-        "win_rate_pct": 66.7,
-        "avg_return_pct": 6.86
-      }
-    },
-    {
-      "ticker": "0167A0",
-      "name": "SOL AI반도체TOP2플러스",
-      "total_test_points": 21,
-      "buy_signal_group": {
-        "count": 9,
-        "win_rate_pct": 22.2,
-        "avg_return_pct": -16.02
-      },
-      "other_group": {
-        "count": 12,
-        "win_rate_pct": 41.7,
-        "avg_return_pct": -7.78
+        "count": 32,
+        "win_rate_pct": 65.6,
+        "avg_return_pct": 3.8
       }
     },
     {
@@ -191,14 +191,14 @@
       "name": "TIGER 코스닥150",
       "total_test_points": 81,
       "buy_signal_group": {
-        "count": 28,
-        "win_rate_pct": 57.1,
-        "avg_return_pct": -0.36
+        "count": 35,
+        "win_rate_pct": 42.9,
+        "avg_return_pct": -0.7
       },
       "other_group": {
-        "count": 53,
-        "win_rate_pct": 62.3,
-        "avg_return_pct": 1.01
+        "count": 46,
+        "win_rate_pct": 69.6,
+        "avg_return_pct": 1.7
       }
     },
     {
@@ -206,29 +206,44 @@
       "name": "KODEX AI반도체TOP2플러스",
       "total_test_points": 81,
       "buy_signal_group": {
-        "count": 51,
-        "win_rate_pct": 74.5,
-        "avg_return_pct": 8.95
+        "count": 47,
+        "win_rate_pct": 68.1,
+        "avg_return_pct": 7.62
       },
       "other_group": {
-        "count": 30,
-        "win_rate_pct": 66.7,
-        "avg_return_pct": 5.33
+        "count": 34,
+        "win_rate_pct": 70.6,
+        "avg_return_pct": 7.92
       }
     },
     {
-      "ticker": "148020",
-      "name": "RISE 200",
+      "ticker": "498400",
+      "name": "KODEX 200타겟위클리커버드콜",
       "total_test_points": 81,
       "buy_signal_group": {
-        "count": 49,
-        "win_rate_pct": 75.5,
-        "avg_return_pct": 6.13
+        "count": 45,
+        "win_rate_pct": 68.9,
+        "avg_return_pct": 4.55
       },
       "other_group": {
-        "count": 32,
-        "win_rate_pct": 62.5,
-        "avg_return_pct": 3.91
+        "count": 36,
+        "win_rate_pct": 58.3,
+        "avg_return_pct": 0.99
+      }
+    },
+    {
+      "ticker": "0219E0",
+      "name": "KODEX 200커버드콜액티브",
+      "total_test_points": 6,
+      "buy_signal_group": {
+        "count": 0,
+        "win_rate_pct": null,
+        "avg_return_pct": null
+      },
+      "other_group": {
+        "count": 6,
+        "win_rate_pct": 0.0,
+        "avg_return_pct": -11.89
       }
     },
     {
@@ -236,14 +251,29 @@
       "name": "TIGER 미국필라델피아반도체나스닥",
       "total_test_points": 81,
       "buy_signal_group": {
-        "count": 37,
-        "win_rate_pct": 67.6,
-        "avg_return_pct": 4.07
+        "count": 40,
+        "win_rate_pct": 70.0,
+        "avg_return_pct": 5.33
       },
       "other_group": {
-        "count": 44,
-        "win_rate_pct": 59.1,
-        "avg_return_pct": 4.19
+        "count": 41,
+        "win_rate_pct": 63.4,
+        "avg_return_pct": 3.42
+      }
+    },
+    {
+      "ticker": "0162Z0",
+      "name": "RISE 삼성전자SK하이닉스채권혼합50",
+      "total_test_points": 25,
+      "buy_signal_group": {
+        "count": 11,
+        "win_rate_pct": 18.2,
+        "avg_return_pct": -5.78
+      },
+      "other_group": {
+        "count": 14,
+        "win_rate_pct": 42.9,
+        "avg_return_pct": -2.22
       }
     },
     {
@@ -251,29 +281,29 @@
       "name": "KODEX AI전력핵심설비",
       "total_test_points": 81,
       "buy_signal_group": {
-        "count": 48,
-        "win_rate_pct": 70.8,
-        "avg_return_pct": 6.88
+        "count": 44,
+        "win_rate_pct": 70.5,
+        "avg_return_pct": 11.51
       },
       "other_group": {
-        "count": 33,
-        "win_rate_pct": 57.6,
-        "avg_return_pct": 6.9
+        "count": 37,
+        "win_rate_pct": 48.6,
+        "avg_return_pct": 2.39
       }
     },
     {
-      "ticker": "0162Z0",
-      "name": "RISE 삼성전자SK하이닉스채권혼합50",
-      "total_test_points": 24,
+      "ticker": "455850",
+      "name": "SOL AI반도체소부장",
+      "total_test_points": 81,
       "buy_signal_group": {
-        "count": 11,
-        "win_rate_pct": 18.2,
-        "avg_return_pct": -5.78
+        "count": 42,
+        "win_rate_pct": 64.3,
+        "avg_return_pct": 3.23
       },
       "other_group": {
-        "count": 13,
-        "win_rate_pct": 38.5,
-        "avg_return_pct": -2.59
+        "count": 39,
+        "win_rate_pct": 64.1,
+        "avg_return_pct": 5.18
       }
     },
     {
@@ -282,88 +312,13 @@
       "total_test_points": 81,
       "buy_signal_group": {
         "count": 46,
-        "win_rate_pct": 67.4,
-        "avg_return_pct": 2.57
+        "win_rate_pct": 60.9,
+        "avg_return_pct": 3.16
       },
       "other_group": {
         "count": 35,
-        "win_rate_pct": 62.9,
-        "avg_return_pct": 2.5
-      }
-    },
-    {
-      "ticker": "0094M0",
-      "name": "RISE 코리아밸류업위클리고정커버드콜",
-      "total_test_points": 47,
-      "buy_signal_group": {
-        "count": 25,
-        "win_rate_pct": 64.0,
-        "avg_return_pct": 6.34
-      },
-      "other_group": {
-        "count": 22,
-        "win_rate_pct": 36.4,
-        "avg_return_pct": -4.47
-      }
-    },
-    {
-      "ticker": "105190",
-      "name": "ACE 200",
-      "total_test_points": 81,
-      "buy_signal_group": {
-        "count": 49,
-        "win_rate_pct": 75.5,
-        "avg_return_pct": 6.11
-      },
-      "other_group": {
-        "count": 32,
-        "win_rate_pct": 62.5,
-        "avg_return_pct": 3.85
-      }
-    },
-    {
-      "ticker": "0219E0",
-      "name": "KODEX 200커버드콜액티브",
-      "total_test_points": 5,
-      "buy_signal_group": {
-        "count": 0,
-        "win_rate_pct": null,
-        "avg_return_pct": null
-      },
-      "other_group": {
-        "count": 5,
-        "win_rate_pct": 0.0,
-        "avg_return_pct": -13.43
-      }
-    },
-    {
-      "ticker": "395270",
-      "name": "HANARO Fn K-반도체",
-      "total_test_points": 81,
-      "buy_signal_group": {
-        "count": 52,
-        "win_rate_pct": 75.0,
-        "avg_return_pct": 10.41
-      },
-      "other_group": {
-        "count": 29,
-        "win_rate_pct": 65.5,
-        "avg_return_pct": 6.68
-      }
-    },
-    {
-      "ticker": "364980",
-      "name": "TIGER 2차전지TOP10",
-      "total_test_points": 81,
-      "buy_signal_group": {
-        "count": 31,
-        "win_rate_pct": 45.2,
-        "avg_return_pct": 1.5
-      },
-      "other_group": {
-        "count": 50,
-        "win_rate_pct": 44.0,
-        "avg_return_pct": 1.37
+        "win_rate_pct": 60.0,
+        "avg_return_pct": 1.76
       }
     },
     {
@@ -371,74 +326,119 @@
       "name": "KODEX 2차전지산업",
       "total_test_points": 81,
       "buy_signal_group": {
-        "count": 33,
-        "win_rate_pct": 48.5,
-        "avg_return_pct": 1.72
+        "count": 34,
+        "win_rate_pct": 41.2,
+        "avg_return_pct": 1.09
       },
       "other_group": {
-        "count": 48,
-        "win_rate_pct": 45.8,
-        "avg_return_pct": 1.15
+        "count": 47,
+        "win_rate_pct": 53.2,
+        "avg_return_pct": 1.78
       }
     },
     {
-      "ticker": "455850",
-      "name": "SOL AI반도체소부장",
+      "ticker": "466920",
+      "name": "SOL 조선TOP3플러스",
       "total_test_points": 81,
       "buy_signal_group": {
-        "count": 40,
-        "win_rate_pct": 72.5,
-        "avg_return_pct": 4.45
+        "count": 34,
+        "win_rate_pct": 44.1,
+        "avg_return_pct": -0.51
       },
       "other_group": {
-        "count": 41,
-        "win_rate_pct": 58.5,
-        "avg_return_pct": 3.66
-      }
-    },
-    {
-      "ticker": "471990",
-      "name": "KODEX AI반도체핵심장비",
-      "total_test_points": 81,
-      "buy_signal_group": {
-        "count": 45,
-        "win_rate_pct": 66.7,
-        "avg_return_pct": 6.53
-      },
-      "other_group": {
-        "count": 36,
-        "win_rate_pct": 55.6,
-        "avg_return_pct": 4.0
-      }
-    },
-    {
-      "ticker": "390390",
-      "name": "KODEX 미국반도체",
-      "total_test_points": 81,
-      "buy_signal_group": {
-        "count": 38,
-        "win_rate_pct": 73.7,
-        "avg_return_pct": 3.98
-      },
-      "other_group": {
-        "count": 43,
-        "win_rate_pct": 60.5,
-        "avg_return_pct": 3.65
+        "count": 47,
+        "win_rate_pct": 55.3,
+        "avg_return_pct": 1.38
       }
     },
     {
       "ticker": "0177N0",
       "name": "KODEX 삼성전자SK하이닉스채권혼합50",
-      "total_test_points": 18,
+      "total_test_points": 19,
       "buy_signal_group": {
         "count": 7,
         "win_rate_pct": 28.6,
         "avg_return_pct": -6.66
       },
       "other_group": {
-        "count": 11,
-        "win_rate_pct": 45.5,
-        "avg_return_pct": -0.85
+        "count": 12,
+        "win_rate_pct": 41.7,
+        "avg_return_pct": -0.88
+      }
+    },
+    {
+      "ticker": "395270",
+      "name": "HANARO Fn K-반도체",
+      "total_test_points": 81,
+      "buy_signal_group": {
+        "count": 51,
+        "win_rate_pct": 78.4,
+        "avg_return_pct": 11.49
+      },
+      "other_group": {
+        "count": 30,
+        "win_rate_pct": 70.0,
+        "avg_return_pct": 5.19
+      }
+    },
+    {
+      "ticker": "458730",
+      "name": "TIGER 미국배당다우존스",
+      "total_test_points": 81,
+      "buy_signal_group": {
+        "count": 26,
+        "win_rate_pct": 50.0,
+        "avg_return_pct": -0.01
+      },
+      "other_group": {
+        "count": 55,
+        "win_rate_pct": 63.6,
+        "avg_return_pct": 1.44
+      }
+    },
+    {
+      "ticker": "469150",
+      "name": "ACE AI반도체TOP3+",
+      "total_test_points": 81,
+      "buy_signal_group": {
+        "count": 46,
+        "win_rate_pct": 63.0,
+        "avg_return_pct": 6.72
+      },
+      "other_group": {
+        "count": 35,
+        "win_rate_pct": 65.7,
+        "avg_return_pct": 9.26
+      }
+    },
+    {
+      "ticker": "0210A0",
+      "name": "ACE K반도체TOP2+",
+      "total_test_points": 9,
+      "buy_signal_group": {
+        "count": 2,
+        "win_rate_pct": 0.0,
+        "avg_return_pct": -18.08
+      },
+      "other_group": {
+        "count": 7,
+        "win_rate_pct": 14.3,
+        "avg_return_pct": -12.78
+      }
+    },
+    {
+      "ticker": "381170",
+      "name": "TIGER 미국테크TOP10 INDXX",
+      "total_test_points": 81,
+      "buy_signal_group": {
+        "count": 33,
+        "win_rate_pct": 66.7,
+        "avg_return_pct": 2.34
+      },
+      "other_group": {
+        "count": 48,
+        "win_rate_pct": 41.7,
+        "avg_return_pct": 0.75
       }
     }
   ]
