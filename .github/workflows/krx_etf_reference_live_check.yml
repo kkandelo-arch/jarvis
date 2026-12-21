@@ -1,18 +1,6 @@
 name: KRX current ETF master live verification
 
 on:
-  push:
-    branches: ["feat/**"]
-    paths:
-      - "build_krx_etf_listing_master.py"
-      - "build_krx_etf_finder.py"
-      - "krx_web_session.py"
-      - "daily_data_pipeline.py"
-      - "verify_krx_etf_reference_sources.py"
-      - "tests/test_krx_etf_product_details.py"
-      - "collect_krx_etf_product_details.py"
-      - "build_dc_etf_pre_screen.py"
-      - ".github/workflows/krx_etf_reference_live_check.yml"
   pull_request:
     branches: [main]
     paths:
@@ -22,7 +10,7 @@ on:
       - "verify_krx_etf_reference_sources.py"
       - "tests/test_krx_etf_product_details.py"
       - "collect_krx_etf_product_details.py"
-      - ".github/workflows/krx_etf_reference_live_check.yml"
+  workflow_dispatch: {}  # W14a(294차): push 삭제(feat/** 브랜치 실행 차단), 자기 yml은 paths에서 뺌, yml 시험은 workflow_dispatch (R36)
 
 permissions:
   contents: read
