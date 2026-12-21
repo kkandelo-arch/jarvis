@@ -35,6 +35,24 @@ def _save_status(status):
     temp.replace(STATUS_PATH)
 
 
+HEALTH_INFO_STATUSES = ("유니버스 미확정", "분석 유니버스 확인 필요")
+
+
+def _health_stale_files(health):
+    """조치가 필요한 최신성 미충족 파일만 (W9, B8). "정상"으로 시작하는 상태와 유니버스 안내 상태는 경고하지 않는다."""
+    return [
+        item.get("file") for item in health.get("checks", [])
+        if not str(item.get("status") or "").startswith("정상")
+        and item.get("status") not in HEALTH_INFO_STATUSES
+    ]
+
+
+def _health_holiday_warning(health):
+    if health.get("holiday_list_warning"):
+        return f"KRX 휴장일 목록이 {health.get('holiday_list_until')}까지만 있습니다. system_health.py KRX_HOLIDAYS에 다음 휴장일을 추가하세요"
+    return None
+
+
 def _krx_login_preflight(status):
     """Check KRX login once per Daily run.
 
@@ -315,12 +333,12 @@ def main():
                 status["completed_steps"].append("최종 데이터 기준일 자가검증")
                 health = _load("data/system_health.json")
                 status["data_dates"]["health_expected_trading_day"] = health.get("expected_trading_day")
-                stale_checks = [
-                    item["file"] for item in health.get("checks", [])
-                    if item.get("status") not in ("정상", "유니버스 미확정")
-                ]
+                stale_checks = _health_stale_files(health)
                 if stale_checks:
                     status["warnings"].append("최종 자가검증에서 최신성 미충족: " + ", ".join(stale_checks))
+                holiday_warning = _health_holiday_warning(health)
+                if holiday_warning:
+                    status["warnings"].append(holiday_warning)
             except Exception as health_error:
                 status["warnings"].append(f"최종 자가검증 실패: {type(health_error).__name__}: {str(health_error)[:250]}")
             status["current_step"] = None
@@ -402,9 +420,12 @@ def main():
         os.environ["CHECK_ONLY"] = "true"
         _run_step("최종 데이터 기준일 자가검증", "system_health.py", status)
         health = _load("data/system_health.json")
-        stale = [x["file"] for x in health.get("checks", []) if x.get("status") != "정상"]
+        stale = _health_stale_files(health)
         if stale:
             status["warnings"].append("최종 자가검증에서 최신성 미충족: " + ", ".join(stale))
+        holiday_warning = _health_holiday_warning(health)
+        if holiday_warning:
+            status["warnings"].append(holiday_warning)
         status["data_dates"]["health_expected_trading_day"] = health.get("expected_trading_day")
         status["status"] = "success_with_warnings" if status["warnings"] else "success"
         status["current_step"] = None
