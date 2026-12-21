@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-18T11:18:41.734281+00:00",
+  "timestamp": "2026-12-21T02:03:38.943555+00:00",
   "target_count": 32,
   "checked_count": 32,
   "skipped_count": 0,
@@ -8,49 +8,55 @@
       "ticker": "0183J0",
       "name": "TIGER 미국우주테크",
       "origin": "보유종목",
-      "band_days": 169
+      "band_days": 170
     },
     {
       "ticker": "0218J0",
       "name": "RISE 미국우주&로봇TOP2미국채혼합50",
       "origin": "보유종목",
-      "band_days": 108
+      "band_days": 109
     },
     {
       "ticker": "0167A0",
       "name": "SOL AI반도체TOP2플러스",
       "origin": "기본(거래대금상위)",
-      "band_days": 189
+      "band_days": 190
     },
     {
       "ticker": "0148J0",
       "name": "TIGER 코리아휴머노이드로봇산업",
       "origin": "기본(거래대금상위)",
-      "band_days": 235
-    },
-    {
-      "ticker": "0273T0",
-      "name": "TIGER 미국3개지수액티브",
-      "origin": "기본(거래대금상위)",
-      "band_days": 14
-    },
-    {
-      "ticker": "0162Z0",
-      "name": "RISE 삼성전자SK하이닉스채권혼합50",
-      "origin": "기본(거래대금상위)",
-      "band_days": 201
+      "band_days": 236
     },
     {
       "ticker": "0219E0",
       "name": "KODEX 200커버드콜액티브",
       "origin": "기본(거래대금상위)",
-      "band_days": 108
+      "band_days": 109
+    },
+    {
+      "ticker": "0162Z0",
+      "name": "RISE 삼성전자SK하이닉스채권혼합50",
+      "origin": "기본(거래대금상위)",
+      "band_days": 202
+    },
+    {
+      "ticker": "0273T0",
+      "name": "TIGER 미국3개지수액티브",
+      "origin": "기본(거래대금상위)",
+      "band_days": 15
     },
     {
       "ticker": "0177N0",
       "name": "KODEX 삼성전자SK하이닉스채권혼합50",
       "origin": "기본(거래대금상위)",
-      "band_days": 174
+      "band_days": 175
+    },
+    {
+      "ticker": "0210A0",
+      "name": "ACE K반도체TOP2+",
+      "origin": "기본(거래대금상위)",
+      "band_days": 124
     }
   ],
   "skipped": [],
@@ -61,9 +67,9 @@
       "name": "TIGER 미국우주테크",
       "origin": "보유종목",
       "type": "가격변동",
-      "level": "정상",
-      "change_pct": 1.61,
-      "message": "TIGER 미국우주테크 1일 급등 1.61%"
+      "level": "경고",
+      "change_pct": 8.1,
+      "message": "TIGER 미국우주테크 1일 급등 8.1%"
     },
     {
       "ticker": "0218J0",
@@ -71,8 +77,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정상",
-      "change_pct": -0.33,
-      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급락 0.33%"
+      "change_pct": 2.44,
+      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급등 2.44%"
     }
   ]
 }
