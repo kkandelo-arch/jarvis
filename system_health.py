@@ -19,13 +19,12 @@ CHECK_ONLY = os.environ.get("CHECK_ONLY", "false").lower() == "true"
 CHECKS = [
     {"file": "data/etf_master_list.json", "date_field": "date_used"},
     {"file": "data/etf_discovery.json", "date_field": "market_data_as_of"},
-    {"file": "data/portfolio_snapshot.json", "date_field": "market_data_as_of"},
     {"file": "data/risk_score.json", "date_field": "market_data_as_of"},
     {"file": "data/dart_smart_scores.json", "max_age_hours": 36},
 ]
 RECOVERY_WORKFLOW = "daily_data_pipeline.yml"
 # Daily가 갱신하지 않는 파일은 오래돼도 Daily 재실행을 걸지 않아요
-RECOVERY_EXEMPT_FILES = {"data/portfolio_snapshot.json"}
+RECOVERY_EXEMPT_FILES = frozenset()  # W9(D2=C1): portfolio_snapshot 점검을 뺐다
 KRX_REFRESH_STEP = "KRX ETF 일별매매자료 기준일 갱신"
 
 KST = timezone(timedelta(hours=9))
@@ -41,6 +40,13 @@ KRX_HOLIDAYS = frozenset(
     for d in ("2026-12-25", "2026-12-31", "2027-01-01", "2027-02-08", "2027-02-09")
 )
 CALENDAR_FALLBACK = False
+CALENDAR_SESSIONS = []  # get_latest_trading_day가 쓴 거래일 목록 (risk_score 마감 기준 판정에 다시 쓴다)
+HOLIDAY_LIST_MARGIN_DAYS = 30
+
+
+def holiday_list_warning(today):
+    """KRX_HOLIDAYS 마지막 날짜 30일 전부터 목록 갱신 경고 (W9, B22)."""
+    return today >= max(KRX_HOLIDAYS) - timedelta(days=HOLIDAY_LIST_MARGIN_DAYS)
 
 
 def _to_date(x):
@@ -90,6 +96,18 @@ def expected_trading_day_for(now_kst, sessions, publish_hour=PUBLISH_HOUR_KST):
     return expected
 
 
+CLOSE_DONE_HM_KST = (15, 40)  # ci/run_guard.py CLOSE_DONE와 같다 (장 마감 15:30 + 여유)
+
+
+def last_closed_trading_day_for(now_kst, sessions, close_done=CLOSE_DONE_HM_KST):
+    """now_kst 시점에 장이 끝난 가장 최근 거래일 (ci/run_guard.py last_closed와 같은 기준, E32)."""
+    now_kst = now_kst.astimezone(KST)
+    today = now_kst.date()
+    closed = [d for d in _sessions_with_today(sessions, today)
+              if d < today or (now_kst.hour, now_kst.minute) >= close_done]
+    return closed[-1] if closed else None
+
+
 def get_latest_trading_day(now=None):
     """공개 시각(다음 거래일 PUBLISH_HOUR_KST시)이 지난 가장 최근 거래일을 반환한다."""
     now = (now or datetime.now(KST)).astimezone(KST)
@@ -107,6 +125,8 @@ def get_latest_trading_day(now=None):
         CALENDAR_FALLBACK = True
         sessions = [start + timedelta(days=i) for i in range(CALENDAR_LOOKBACK_DAYS + 1)
                     if _is_weekday_session(start + timedelta(days=i))]
+    global CALENDAR_SESSIONS
+    CALENDAR_SESSIONS = list(sessions)
     expected = expected_trading_day_for(now, sessions)
     if expected is None:
         print("[경고] 공개 기준을 충족한 거래일을 찾지 못함, 어제 날짜로 대체")
@@ -181,6 +201,21 @@ def evaluate_market_freshness(value, expected_trading_day):
     if market_date is None:
         return "확인불가(시장 기준일 없음)"
     return "정상" if market_date >= expected_trading_day else "오래됨"
+
+RISK_SCORE_LAG_STATUS = "지연(마감 거래일 미반영)"
+
+
+def evaluate_risk_score_freshness(value, expected_trading_day, last_closed_at_generation):
+    """risk_score(Yahoo 출처) 판정 (D5).
+
+    공개 기준(expected_trading_day)보다 늦으면 "오래됨"이라 Daily를 다시 돌린다.
+    공개 기준은 맞지만 파일을 만든 시각에 이미 마감한 거래일이 빠졌으면 "지연"으로 경고만 한다(재실행 안 함, E32).
+    """
+    status = evaluate_market_freshness(value, expected_trading_day)
+    if status == "정상" and last_closed_at_generation and parse_market_date(value) < last_closed_at_generation:
+        return RISK_SCORE_LAG_STATUS
+    return status
+
 
 def evaluate_discovery_freshness(data, expected_trading_day):
     """A not-yet-ready ETF analysis universe is informational, not a stale market feed."""
@@ -314,6 +349,9 @@ def main():
     now_kst = datetime.now(KST)
     expected_trading_day = get_latest_trading_day()
     previous_trading_day = get_previous_trading_day(expected_trading_day)
+    holiday_warning = holiday_list_warning(now_kst.date())
+    if holiday_warning:
+        print(f"[경고] KRX_HOLIDAYS 목록이 {max(KRX_HOLIDAYS)}까지만 있습니다. 다음 휴장일을 추가하세요")
     print(f"[디버그] 기대 거래일: {expected_trading_day}, 직전 거래일: {previous_trading_day}, 현재(KST): {now_kst}")
     print(f"[디버그] FORCE_ALL={FORCE_ALL}")
 
@@ -336,8 +374,9 @@ def main():
                 market_value = data.get(check["date_field"])
                 if path == "data/etf_discovery.json":
                     status = evaluate_discovery_freshness(data, expected_trading_day)
-                elif path == "data/portfolio_snapshot.json" and int(data.get("holdings_count") or 0) == 0:
-                    status = "정상"
+                elif path == "data/risk_score.json":
+                    made = last_closed_trading_day_for(ts.astimezone(KST), CALENDAR_SESSIONS) if ts else None
+                    status = evaluate_risk_score_freshness(market_value, expected_trading_day, made)
                 else:
                     status = evaluate_market_freshness(market_value, expected_trading_day)
             elif check.get("max_age_hours") is not None:
@@ -387,6 +426,8 @@ def main():
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "expected_trading_day": expected_trading_day.isoformat(),
         "previous_trading_day": previous_trading_day.isoformat(),
+        "holiday_list_until": max(KRX_HOLIDAYS).isoformat(),
+        "holiday_list_warning": holiday_warning,
         "force_all": FORCE_ALL,
         "calendar_source": "weekday_fallback" if CALENDAR_FALLBACK else "krx",
         "any_stale": any_stale,

@@ -9,6 +9,10 @@ on:
       - "data_freshness.py"
       - "tests/test_data_freshness.py"
       - "tests/test_system_health_freshness.py"
+      - "tests/test_system_health_expected_day.py"
+      - "tests/test_run_guard.py"
+      - "tests/test_w9_freshness_rules.py"
+      - "ci/run_guard.py"
       - "data/system_health.json"
       - "build_etf_master_list.py"
       - "tests/test_build_etf_master_list.py"
@@ -57,6 +61,10 @@ on:
       - "data_freshness.py"
       - "tests/test_data_freshness.py"
       - "tests/test_system_health_freshness.py"
+      - "tests/test_system_health_expected_day.py"
+      - "tests/test_run_guard.py"
+      - "tests/test_w9_freshness_rules.py"
+      - "ci/run_guard.py"
       - "data/system_health.json"
       - "build_etf_master_list.py"
       - "tests/test_build_etf_master_list.py"
@@ -136,6 +144,9 @@ jobs:
           python -m unittest discover -s tests -p "test_daily_pipeline_krx_listing.py" -v
           python -m unittest discover -s tests -p "test_build_etf_master_list.py" -v
           python -m unittest discover -s tests -p "test_system_health_freshness.py" -v
+          python -m unittest discover -s tests -p "test_system_health_expected_day.py" -v
+          python -m unittest discover -s tests -p "test_run_guard.py" -v
+          python -m unittest discover -s tests -p "test_w9_freshness_rules.py" -v
           python -m unittest discover -s tests -p "test_data_freshness.py" -v
           python -m unittest discover -s tests -p "test_collect_etf_market_history.py" -v
           python -m unittest discover -s tests -p "test_dc_etf_universe.py" -v
