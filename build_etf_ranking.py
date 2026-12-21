@@ -15,8 +15,12 @@ EXCLUDE_KEYWORDS = [
 ]
 
 TODAY = datetime.now()
-FROM_5D = (TODAY - timedelta(days=10)).strftime("%Y%m%d")
-TO = TODAY.strftime("%Y%m%d")
+# 306차 D1-2b: 조회 종료일은 마감 확정(15:40 KST, run_guard·B21과 같음)이 지난 날만 오늘로 둔다.
+# 장중에 수동 dispatch해도 오늘 장중 값이 랭킹·data_as_of에 들어가지 않는다. runner 시계는 UTC라 KST로 판단한다.
+_NOW_KST = datetime.now(timezone(timedelta(hours=9)))
+_END_DAY = _NOW_KST if (_NOW_KST.hour, _NOW_KST.minute) >= (15, 40) else _NOW_KST - timedelta(days=1)
+FROM_5D = (_END_DAY - timedelta(days=10)).strftime("%Y%m%d")
+TO = _END_DAY.strftime("%Y%m%d")
 
 REQUEST_DELAY_SEC = 0.3   # 요청 사이 대기시간 (KRX 차단 방지)
 RETRY_DELAY_SEC = 3.0     # 실패 시 재시도 전 대기시간
