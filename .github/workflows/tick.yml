@@ -1,30 +1,63 @@
 name: DC Jarvis tick (D1-3)
+# self-chain v33: run 하나가 LOOP_MINUTES(기본 330분) 동안 15분마다 ci/tick.py로 판단하고,
+# 끝나면 GITHUB_TOKEN으로 다음 tick.yml run을 dispatch한다(workflow_dispatch는 GITHUB_TOKEN 예외, B 표).
+# schedule은 반복이 끊겼을 때 다시 시작하는 용도. 멈추려면 gh workflow disable tick.yml
 
 on:
+  schedule:
+    - cron: "11,41 * * * *"
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "판단만 출력하고 실행하지 않음"
+        description: "미리보기: 다른 워크플로 dispatch 안 함, 다음 tick도 시작 안 함"
         type: boolean
         default: false
-  schedule:
-    - cron: "11,41 * * * *" # 2층: 외부 tick(1층)이 멈췄을 때 대비, 이 schedule도 늦거나 빠질 수 있음(F55)
+      loop_minutes:
+        description: "반복 시간(분), 0이면 1회"
+        type: string
+        default: "330"
 
 permissions:
-  contents: read
   actions: write
+  contents: read
 
 concurrency:
-  group: jarvis-tick
+  group: jarvis-tick-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   tick:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LOOP_MINUTES: ${{ inputs.loop_minutes || '330' }}
+      DRY_FLAG: ${{ inputs.dry_run && '--dry-run' || '' }}
     steps:
       - uses: actions/checkout@v4
-      - name: 늦거나 빠진 schedule run 메우기 (D1-3)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 ci/tick.py ${{ inputs.dry_run && '--dry-run' || '' }}
+      - name: 15분 간격 판단 반복 (판단은 ci/tick.py)
+        run: |
+          start=$(date +%s)
+          end=$((start + LOOP_MINUTES * 60))
+          refs="+refs/heads/main:refs/remotes/origin/main"
+          if [ "$GITHUB_REF_NAME" != "main" ]; then
+            refs="$refs +refs/heads/$GITHUB_REF_NAME:refs/remotes/origin/$GITHUB_REF_NAME"
+          fi
+          n=0
+          while true; do
+            n=$((n + 1))
+            if git fetch --quiet --depth 1 origin $refs && git reset --quiet --hard "origin/$GITHUB_REF_NAME"; then
+              echo "[loop] ${n}회차 코드 $(git rev-parse --short HEAD)"
+            else
+              echo "[loop] ${n}회차 최신 코드 받기 실패, 이전 코드로 판단"
+            fi
+            if python3 ci/tick.py $DRY_FLAG; then :; else echo "[loop] tick.py 종료 코드 $?"; fi
+            next=$((start + n * 900))
+            if [ "$next" -gt "$end" ]; then break; fi
+            now=$(date +%s)
+            if [ "$next" -gt "$now" ]; then sleep $((next - now)); fi
+          done
+          echo "[loop] 판단 ${n}회, $(( ($(date +%s) - start) / 60 ))분"
+      - name: 다음 tick 시작
+        if: ${{ !cancelled() && !inputs.dry_run && github.ref == 'refs/heads/main' }}
+        run: gh workflow run tick.yml --repo "$GITHUB_REPOSITORY" --ref main
