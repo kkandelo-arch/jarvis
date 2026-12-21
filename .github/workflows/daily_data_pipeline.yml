@@ -2,7 +2,7 @@ name: DC Jarvis Daily Investment Data Pipeline
 
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: [main]
     paths:
       - "daily_data_pipeline.py"
       - "build_etf_master_list.py"
