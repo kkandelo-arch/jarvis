@@ -2,9 +2,9 @@ name: Probe official ETF issuer holdings pages
 # issuer source benchmark
 on:
   push:
+    branches: [main]  # W14(291차): main만. 자기 yml은 paths에서 뺌 (yml 시험은 workflow_dispatch)
     paths:
       - "probe_issuer_holdings.py"
-      - ".github/workflows/probe_issuer_holdings.yml"
   workflow_dispatch:
 permissions:
   contents: read

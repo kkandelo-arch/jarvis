@@ -2,6 +2,7 @@ name: DC 자비스 ETF 전체목록 갱신
 
 on:
   push:
+    branches: [main]  # W14(291차): 브랜치 push로 쓰기 실행 안 함 (B28)
     paths:
       - "etf_brand.py"
       - "build_etf_master_list.py"
