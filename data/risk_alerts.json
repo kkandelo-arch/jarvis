@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-21T05:24:37.314996+00:00",
+  "timestamp": "2026-12-21T07:17:12.797585+00:00",
   "target_count": 32,
   "checked_count": 32,
   "skipped_count": 0,
@@ -68,8 +68,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "경고",
-      "change_pct": 9.68,
-      "message": "TIGER 미국우주테크 1일 급등 9.68%"
+      "change_pct": 9.95,
+      "message": "TIGER 미국우주테크 1일 급등 9.95%"
     },
     {
       "ticker": "0218J0",
@@ -77,17 +77,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정상",
-      "change_pct": 2.69,
-      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급등 2.69%"
-    },
-    {
-      "ticker": "069500",
-      "name": "KODEX 200",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": 3.02,
-      "message": "KODEX 200 1일 급등 3.02%"
+      "change_pct": 2.64,
+      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급등 2.64%"
     },
     {
       "ticker": "102110",
@@ -99,22 +90,13 @@
       "message": "TIGER 200 1일 급등 3.05%"
     },
     {
-      "ticker": "396500",
-      "name": "TIGER 반도체TOP10",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": 3.06,
-      "message": "TIGER 반도체TOP10 1일 급등 3.06%"
-    },
-    {
       "ticker": "091160",
       "name": "KODEX 반도체",
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": 3.42,
-      "message": "KODEX 반도체 1일 급등 3.42%"
+      "change_pct": 3.27,
+      "message": "KODEX 반도체 1일 급등 3.27%"
     },
     {
       "ticker": "0167A0",
@@ -122,8 +104,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": 3.76,
-      "message": "SOL AI반도체TOP2플러스 1일 급등 3.76%"
+      "change_pct": 3.16,
+      "message": "SOL AI반도체TOP2플러스 1일 급등 3.16%"
     },
     {
       "ticker": "148020",
@@ -131,8 +113,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": 3.23,
-      "message": "RISE 200 1일 급등 3.23%"
+      "change_pct": 3.02,
+      "message": "RISE 200 1일 급등 3.02%"
     },
     {
       "ticker": "395160",
@@ -140,8 +122,26 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": 3.37,
-      "message": "KODEX AI반도체TOP2플러스 1일 급등 3.37%"
+      "change_pct": 3.16,
+      "message": "KODEX AI반도체TOP2플러스 1일 급등 3.16%"
+    },
+    {
+      "ticker": "498400",
+      "name": "KODEX 200타겟위클리커버드콜",
+      "origin": "기본(거래대금상위)",
+      "type": "가격변동",
+      "level": "정보",
+      "change_pct": 3.04,
+      "message": "KODEX 200타겟위클리커버드콜 1일 급등 3.04%"
+    },
+    {
+      "ticker": "0219E0",
+      "name": "KODEX 200커버드콜액티브",
+      "origin": "기본(거래대금상위)",
+      "type": "가격변동",
+      "level": "정보",
+      "change_pct": 3.04,
+      "message": "KODEX 200커버드콜액티브 1일 급등 3.04%"
     },
     {
       "ticker": "472150",
@@ -149,8 +149,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": 3.09,
-      "message": "TIGER 배당커버드콜액티브 1일 급등 3.09%"
+      "change_pct": 3.41,
+      "message": "TIGER 배당커버드콜액티브 1일 급등 3.41%"
     },
     {
       "ticker": "395270",
@@ -158,8 +158,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": 3.55,
-      "message": "HANARO Fn K-반도체 1일 급등 3.55%"
+      "change_pct": 3.19,
+      "message": "HANARO Fn K-반도체 1일 급등 3.19%"
     },
     {
       "ticker": "0210A0",
@@ -167,8 +167,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": 3.37,
-      "message": "ACE K반도체TOP2+ 1일 급등 3.37%"
+      "change_pct": 3.08,
+      "message": "ACE K반도체TOP2+ 1일 급등 3.08%"
     },
     {
       "ticker": "381170",
@@ -176,8 +176,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": 3.55,
-      "message": "TIGER 미국테크TOP10 INDXX 1일 급등 3.55%"
+      "change_pct": 3.49,
+      "message": "TIGER 미국테크TOP10 INDXX 1일 급등 3.49%"
     }
   ]
 }
