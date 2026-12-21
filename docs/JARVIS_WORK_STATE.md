@@ -92,6 +92,8 @@
 | F68 | 자가검증 기대 거래일은 KRX Open API 공개 시각 규칙(다음 세션 PUBLISH_HOUR_KST 11시, system_health.py 78~90줄)이라 12-19(토) 10:16에 expected 12-17·previous 12-16, risk_score 12-17을 183줄(market_date >= expected)로 정상 판정. 같은 시각 tick 판단은 대상 12-18(run_guard last_closed, D1-1a·E32). 금요일 마감부터 월요일 11:00까지 약 2.5일 동안 직전 거래일 누락을 못 잡음. 364줄 '확인불가'(CHECKS용 182·194줄)와 377줄 '확인 불가'(KRX 점검용 262·278·280줄)는 각자 검사 대상 표기와 맞아 결함 아님(표기 통일은 미실시) | 271·272차 M56·M58 출력 |
 | F69 | tick 2층 작동: backtest dispatch run 50690641361(12-21 07:47 KST, actor github-actions[bot], tick 판단 '가드 실행, 같은 주 아니오') → 데이터 커밋 1961720(07:51) → schedule run 50695531552(08:35, cron 17 20 * * 0보다 약 3시간 18분 늦음, actor kkandelo-arch) 가드 '건너뜀, 같은 주 예'. Daily dispatch run 50423812889(12-19 10:14, tick 판단 '대상 2026-12-18, 기준일 2026-12-17, success_with_warnings'). EH backtest 조건 충족. backtest.yml 5줄 주석(UTC 20:00 = 월요일 05:00)이 cron 분 17과 맞지 않음(미수정) | 268·269차 M52·M54 출력 |
 | F70 | 273차 F1: 브랜치 feat/w9-freshness-d5 커밋 3acfd2b(기준 f5cf7e4). 바뀐 파일 5개: system_health.py, daily_data_pipeline.py, docs/index.html, .github/workflows/data_pipeline_tests.yml, tests/test_w9_freshness_rules.py. 274차 C62를 이 브랜치에서 실행해 시험 8개 파일 56건 OK(test_w9_freshness_rules는 C62 목록 밖, CI에서 실행). PR #50은 2026-12-21 08:43 KST squash merge(f5cf7e4) | 274차 C62·R1 출력 |
+| F71 | 274~276차 push 거부와 복구: F1 push(3acfd2b, 12-21 09:43:49 KST)가 Daily push paths에 있는 daily_data_pipeline.py를 바꿨고 트리거 branches에 "feat/**"가 있어(daily_data_pipeline.yml 5줄) 브랜치에서 Daily run 50702770330이 실행됨. 이 run이 dc-jarvis-bot 커밋 8261742(09:45:41, data/ 18개, data/ 밖 0개)를 브랜치에 올려 R1 push(53d1a42)가 non-fast-forward로 거부됨. R3에서 53d1a42를 8261742 위로 rebase(56e11fb)하고 data/를 f5cf7e4로 되돌림(21ec111), 강제 push 없음. 브랜치 Daily 결과: status success, 경고 0개(portfolio_snapshot 경고 사라짐), health_expected 2026-12-17, risk_score 정상. 8261742의 pull_request 검사 5개는 action_required. 12-21 10:14까지 main Daily run 0개(09:37 schedule 없음, 원인 미확인) | R1·R3·R5 출력 (274~276차) |
+| F72 | risk_score 장중 행: 브랜치 Daily가 12-21 09:44:39 KST에 만든 risk_score에 KOSPI as_of 2026-12-21 값 5197.85, market_data_as_of 2026-12-21, 낙폭 as_of 2026-12-21이 들어감. 09:44는 장 마감(15:30, run_guard CLOSE) 전이라 종가가 아님. Yahoo 마지막 행을 현재값·기준일로 쓰기 때문(F58). F67(12-19 실행의 직전 거래일 행 누락)과 반대 방향의 결함이며, D5는 기준일이 마지막 마감 거래일보다 늦은 경우를 잡지 못해 정상으로 판정 | R3 RS·SH 출력 (276차) |
 
 ### B. 벤치마킹 근거 (R22: 코드·설정 개선 항목은 이 표에 근거가 있어야 PR을 만든다)
 | ID | 작업 | 근거 요약 | 출처(검색) | 반영 |
@@ -122,6 +124,7 @@
 | B24 | D5 | dbt freshness: warn_after·error_after 두 단계로 경고와 오류를 나눔. 업무 시각 기준 열은 주말 같은 조용한 기간에 파이프라인이 정상이어도 오래돼 보이므로 적재 시각을 쓰라고 권장 | getdbt.com 등 검색 요약 (274차) | risk_score를 지연(마감 거래일 미반영, 경고만)과 오래됨(재실행) 두 단계로 나눔. 달력 시간 대신 거래소 달력의 마지막 마감 거래일과 비교해 주말 오판을 피함 |
 | B25 | D5 | exchange_calendars: 세션(거래일)과 previous_close(주어진 시각 직전 마감) 개념으로 마지막 마감 세션을 구함, XKRX 지원 | github.com/gerrymanoim/exchange_calendars·PyPI 검색 요약 (274차) | 같은 개념이 run_guard.last_closed(CLOSE_DONE 15:40)에 있어 D5 판정에 재사용. 라이브러리 도입은 B22대로 보류 |
 | B26 | 운영 | PowerShell: 여러 줄 코드를 콘솔에 붙여 넣으면 잘리거나 >> 연속 입력이 될 수 있음. 한 줄을 넘는 코드는 .ps1로 저장해 -File로 실행하는 것이 표준 | microsoft.com 등 검색 요약 (274차) | R28 |
+| B27 | W12·W13·R31 | ① 새 브랜치 첫 push는 비교 대상이 없어 paths를 전체 변경으로 평가할 수 있음 ② 저장소에 쓰는 단계는 if: github.ref == refs/heads/main 조건으로 main에서만 실행할 수 있음 ③ git push --force-with-lease=브랜치:기대커밋은 원격이 기대값일 때만 덮어씀 ④ PowerShell 함수는 return이 없어도 Write-Output을 포함한 모든 출력을 반환값으로 내보내므로 로그는 Write-Host로 분리 | starsling.dev, GitHub Actions·git-scm 검색 요약, Microsoft PowerShell 문서 (275~276차) | W12 안 1·안 2 근거(①②), 이번 복구는 강제 push 대신 rebase와 data 되돌림(③), R31 로그 규칙(④) |
 
 ## 3. 공공데이터 API 메모 (활용가이드 확인)
 
@@ -401,6 +404,10 @@
 - E47 (268·271차): 시각 조건을 놓침. 12-21 08:40 W11 관찰을 그 시각에 하지 못하고 git 이력으로 사후 확인(가칭 E46). M58을 Daily schedule(09:37) 전인 09:27에 실행하게 안내해 당일 결과를 얻지 못함(가칭 E48)
 - E48 (273차): F1을 D5 코드 PR까지 한 번에 진행하게 짜면서 2장 B 행을 먼저 남기지 않음(R22 위반). 274차 v26에서 merge 전에 B24·B25 보충
 - E49 (274차): 이전 스크립트 6개(M54·M52·M51·M50·C64·C62)의 끝부분이 잘린 채 한꺼번에 붙여 넣어짐(M51은 닫히지 않은 문자열, C64는 닫히지 않은 괄호에서 끊김). 콘솔이 >> 연속 입력으로 받았고 출력은 C62만 나옴. 변경 파일 0으로 상태 변화 없음. → R28
+- E50 (273차): F1에 "dispatch·KRX 요청 안 함"이라고 적었으나 브랜치 push가 실행할 워크플로를 확인하지 않음. Daily yml 5줄 branches에 "feat/**"가 있고 F1이 Daily paths의 daily_data_pipeline.py를 바꿔 브랜치 Daily가 data 커밋을 올림(F71)
+- E51 (274차): R1 PS 줄에 origin 8261742와 HEAD 3acfd2b가 다르게 찍혔는데 멈춤 조건에 넣지 않아 기록 commit 뒤 push 단계에서 거부됨
+- E52 (275차): R3의 줄 위치 함수가 Write-Output 로그를 반환값과 함께 내보내 위치가 배열이 됨. 비교와 InsertRange가 실패해 기록 단계가 중단됨(파일은 쓰지 않음)
+- E53 (276차): R5의 작업 표 W9 행 검사가 2곳 일치로 멈춤. 검사 범위를 작업 표로 한정하지 않았고, 실패 때 일치한 줄 번호와 내용을 출력하지 않아 한 차수를 더 씀
 
 ## 9. 변경 이력
 - v1 2026-12-15: 대화 119~123차까지의 내용으로 생성
@@ -430,7 +437,7 @@
 - v23 (158차): PR #48 → b0e0ffd, 제목 ci(D1-3): tick으로 늦거나 빠진 schedule run 메우기 + cron 분  …. 내용은 순서 변경 이력 v23 (v25에서 소급, F10)
 - v24 2026-12-17 (196차): F56(로컬 키)·F57(지수시세 API)·F58(risk_score 기준가·고점), E35~E37, R24, D3(6장), W11(작업 표 15번), F10에 PR #46~#48, 머리말 마지막 갱신, 10장 결정 대기 줄. 남은 정리(WR2, 원문 출력 뒤): 9장 v7~v23, 순서 변경 이력 v22·v23, 6장 D1 줄, 7장, 작업 표 A' 순서(F55)
 - v25 2026-12-18 (257차): 머리말(코드 기준 커밋 b0e0ffd), 5장 v25 변경(252차 결정 1~5, 신선도 기준, W9 설계), 6장 D1 정리·D4, 8장 v25 추가(E14 반복, E38~E40), F59~F64, B23, R25~R27, 작업 표 EH·W9·W11, 순서 변경 이력 v22·v23(소급)·v25, 9장 v7~v23(소급), 10장 기한·결정 대기 줄. 남은 정리: 7장(원문 미확인, 261차 정리). 258차 보충 커밋: D4 제안 다→나(F65), E41. 259차 보충: W8 완료(C52). 261차 보충: 7장 정리, F66, E42~E44.
-- v26 2026-12-21 (274차): 머리말, F67~F70, B24~B26, E45~E49(대화 가칭 E45~E48 포함), R28~R30, 6장 D3·D4 보충·D5 추가, 결정 대기 줄, 작업 표 EH·W9·W11, 순서 변경 이력 v26
+- v26 2026-12-21 (274차): 머리말, F67~F70, B24~B26, E45~E49(대화 가칭 E45~E48 포함), R28~R30, 6장 D3·D4 보충·D5 추가, 결정 대기 줄, 작업 표 EH·W9·W11, 순서 변경 이력 v26 / 275~277차 보충: F71·F72, B27, E50~E53, R31, 작업 표 W12·W13, 순서 변경 이력 v26(275~276차)
 
 
 
@@ -449,6 +456,7 @@
 - R28(파일 실행): 스크립트는 콘솔에 붙여 넣지 않는다. 클립보드를 %TEMP%의 .ps1(UTF-8 BOM)로 저장하고 powershell -File로 실행한다. 한 차수에 스크립트 1개 (E49, B26, 274차)
 - R29(조회 상한): 읽기 전용 조회는 그 결과로 정할 결정을 조회 전에 적을 때만 낸다. 조회가 2차수 이어지면 다음 차수는 수정 스크립트나 결정 요청이다. 사용자가 실행을 요청한 스크립트는 전체 본문을 그 차수에 다시 준다 (E45, 274차)
 - R30(기록 동시): 기록 갱신은 코드와 같은 PR에 넣고 'merge 뒤 한 번에'로 미루지 않는다. 대화 중 붙인 가칭 번호(E45 등)는 기록에 넣을 때 다음 번호로 다시 매기고 가칭을 함께 적는다 (E46·E47, 274차)
+- R31 (277차): 쓰기 스크립트는 ① push 직전 원격 브랜치가 기대 커밋인지 확인하고 다르면 멈춘다 ② 브랜치 push가 실행할 워크플로(특히 git push가 있는 워크플로의 feat/** 트리거)를 스크립트 머리에 적는다 ③ merge 전 PR 파일 목록에 data/가 0개인지 확인한다 ④ 로그는 Write-Host로만 내고 위치 함수는 정수만 반환한다 ⑤ 기준 줄은 해당 표·구역 안에서만 찾고, 개수가 다르면 일치한 줄 번호와 앞부분을 모두 출력한다 (E50~E53)
 
 ### 작업 표
 | 순서 | ID | 작업 | 시작 조건 | 벤치마킹 | 상태 |
@@ -459,6 +467,8 @@
 | 3 | EH | 확인 전용: D1-1a merge 뒤 각 워크플로 첫 schedule run의 가드 판단(실행/건너뜀·사유)·push 재시도 로그·워크플로 파일 오류 없음 | D1-1a merge 뒤 run | 확인 전용 | 완료(backtest·dart_corp_map 외 5개, 251차 결정 1 가). backtest 12-21·dart_corp_map 01-02는 그날 가드 판단과 데이터 커밋까지 확인(날짜 조건); 274차: backtest 12-21 완료(F69). 남은 조건 dart_corp_map 01-02 |
 | 4 | W8 | 12-16 이후 주식 마스터·ETFro의 다음 schedule run(시각 무관, E23)에서 Traceback 0, 'None None' 없음 | 12-16 이후 다음 run | 확인 전용 | 완료(259차, C52: 12-16 00:00 KST 이후 주식 마스터 run 10개(schedule 3)·ETFro run 5개(schedule 3) 모두 success, Traceback 0·None None 0. 가드는 schedule만 판단하므로 dispatch run(주식 마스터 7·ETFro 2)은 스크립트 실행분. ETFro schedule 중 refresh 실행 확인분 49711621505(12-16 12:38)) |
 | 5 | W9 | D2=C1(145차 결정) → 코드 PR: system_health의 portfolio_snapshot 점검 제거(22·27~28·339~340·364) + 경고 기준을 is_warning_status 하나로 통일(결정 4 다, Daily 318~323·405~407은 system_health 결과만 읽음) + docs/index.html 640·ui-validation.yml 130(결정 3) + KRX_HOLIDAYS 목록 끝 30일 전 경고(결정 5 가, F61) + 보유종목 저장 가격 기준일·오래됨 표시(결정 2 나) + 화면 수집시각 판정(D4) + 시험 + 기록. tests/test_run_guard.py는 discover로 이미 실행(F60), 코드 변경 없음 | D1-1 merge | B8·B22·B23 | 진행(252차~, 브랜치 fix/w9-freshness-warnings, 파일 변경 없음. C42·C46은 안전장치에서 중단, E38·E39); 274차: 진행. PR feat/w9-freshness-d5(3acfd2b, D4 나·D5 가 포함) + 기록 v26, CI 통과 뒤 merge (F70) |
+| 5a | W12 | Daily가 feat/** 브랜치 push에서 실행되어 브랜치에 data 커밋을 올림(F71). 안 1: 커밋·push 단계를 main에서만 실행(if: github.ref 조건) / 안 2: push 트리거 branches에서 feat/** 제거 → 코드 PR | W9 merge | B27 | 대기 |
+| 5b | W13 | risk_score에서 마지막 마감 거래일(run_guard last_closed, 15:40 KST) 뒤의 행을 기준값에서 빼고, 기준일이 그보다 늦으면 정상이 아닌 상태로 판정(F72) → 코드 PR. 새 브랜치 첫 push도 Daily를 실행할 수 있어(B27 ①) W12 다음 | W12 merge | B21·B27 | 대기 |
 | 6 | D1-2 | system_health를 reconciler로 확장: 데이터셋별 기대 기준일·준비 시각 비교 → 오래된 워크플로만 dispatch(재시도 간격·하루 상한, 시도 기록은 reconciler 전용 상태 파일), risk_monitor는 장중 간격 + 마감 뒤 최종 1회(장중 결과 '장중 잠정' 표시), ETF 랭킹은 마감 뒤에만 dispatch하고 조회 종료일을 마지막 마감 거래일로 고정, 상태가 바뀔 때만 커밋, 데이터셋별 기준일 대시보드 표시, system_health schedule 백업(정각 회피) → 코드 PR | W9 merge | B11·B16·B18·B19·B20·B21 | 대기 |
 | 7 | D1-3 | 외부 tick 연결: 사용자 PAT 발급(이 저장소·Actions 쓰기·무기한, 145차 결정) + cron-job.org 작업 1개(15분, system_health dispatch, 204 판정) → 첫 dispatch run·reconcile 확인 | D1-2 merge | B13·B14·B17 | 진행(EL, 158차): ci/tick.py + tick.yml(1층 외부 tick은 merge 뒤 설정, 2층 자체 schedule), cron 분 변경. 순서 A'(사용자 위임)로 W8 다음 |
 | 8 | W10-1 | 검증 사전 등록 문서: 지표(순위 IC·분위 수익·회전율)·대상(기준일 상장 전 종목)·보유기간·합격 기준(t>3, HAC 보정)·실패 조건·시험 기록 방식·수급 가설(현재 순유입 가점 vs B2 역방향)·상장좌수 보고 시점 | EH 다음 | B1·B2·B5·B7·B12·B15 | 대기 |
@@ -485,6 +495,7 @@
 | v24 | 196차 | W11 추가(15번). 작업 표 A' 순서 반영과 v22·v23 행은 WR2에서 | F57·F58, D3, 사용자 지시(키 저장 기록) |
 | v25 | 257차 | EH 완료. W9 진행·범위 보충(결정 2~5, D4). W11 시작 조건 12-18 08:40 → 12-21 08:40(놓침, E40). 표 번호는 유지: A' 순서의 D1-3 코드분은 v23에서 merge됐고 남은 1층 tick·PAT는 D1-2 merge 뒤라 지금 표 순서와 같다 | 252차 사용자 결정, 253·256차 사용자 지시, E40, F59~F64 |
 | v26 | 274차 | D5(risk_score 마감 거래일 판정)를 W9 다음 별도 PR에서 W9 PR로 합침. D4 나를 W9 PR에 포함 | 사용자 지시(273차 정확한 진단과 수정), F68, B24·B25 |
+| v26 | 275~276차 | W12(Daily 브랜치 실행 차단)와 W13(risk_score 장중 행 제외)을 W9 바로 뒤, D1-2 앞에 추가. W13은 W12 뒤(브랜치 push가 Daily를 실행하는 동안에는 코드 PR마다 data 커밋이 섞임) | F71·F72, E50~E53, B27 |
 
 - 기한: KRX 통계 화면 비로그인 전환 12-25(F2). 12-31 KRX 연말 휴장(B20). KRX Open API는 2027-01-29까지(F3). backtest.py·risk_monitor.py도 pykrx를 쓴다(F45, F51, B4). GitHub schedule 지연·누락은 만성(F48·F49·F51)이라 D1 전까지 날짜 조건 확인(W8·W1)이 늦게 나오고 risk_monitor 감시는 사실상 멈춰 있다. PAT는 무기한(145차 결정)이라 만료 교체는 없고, 폐기·권한 변경 때만 다시 발급한다. 날짜 조건: 12-21 08:40 W11 관찰, 12-21 backtest·01-02 dart_corp_map 가드·데이터 커밋(EH). KRX_HOLIDAYS 목록은 2027-02-09에 끝나며 2027-01-10부터 경고(W9, F61).
 - 결정 대기: D3(6장, 196차), D4(6장, 257차, 화면 신선도 판정). 145차 결정(D1-3 PAT 무기한·이 저장소 Actions 쓰기만, D2=C1)과 251차 제안 1~5(252차 수용)는 끝났다. 274차: D4·D5 결정 완료(272차). 남은 결정은 W11 지수시세 API 실제 호출 여부(R6·R24).
