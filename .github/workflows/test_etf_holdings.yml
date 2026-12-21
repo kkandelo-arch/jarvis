@@ -2,10 +2,10 @@ name: DC 자비스 구성종목 KRX 다중브랜드 확인
 
 on:
   push:
+    branches: [main]  # W14(291차): main만. 자기 yml은 paths에서 뺌 (yml 시험은 workflow_dispatch)
     paths:
       - "krx_etf_holdings.py"
       - "test_etf_holdings.py"
-      - ".github/workflows/test_etf_holdings.yml"
   workflow_dispatch: {}
 
 concurrency:
