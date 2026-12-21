@@ -1186,6 +1186,8 @@ async function loadDashboard() {
   // ③ 최근 가격변동 경보 — 보유종목(전량) / 감시종목(임계값 기반) 구획 분리
   if (alerts) {
     const priceAlerts = (alerts.alerts || []).filter(a => a.type === "가격변동");
+    const sessionLabel = alerts.market_session === "장중 잠정" ? "장중 잠정 · 마감 뒤 최종 실행에서 확정" : (alerts.market_session ? "마감 뒤 결과" : "");  // 308차 D1-2b
+    if (sessionLabel) html += `<div class="item-reason" style="margin:4px 0 8px">가격변동 경보: ${sessionLabel}${alerts.timestamp ? " · 생성 " + timeAgo(alerts.timestamp) : ""}</div>`;
     const holdingsCount = portfolio?.holdings_count ?? 0;
     const levelOrder = { "긴급": 0, "경고": 1, "주의": 2, "정보": 3, "정상": 4 };
 
