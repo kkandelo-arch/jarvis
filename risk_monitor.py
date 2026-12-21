@@ -23,6 +23,15 @@ TODAY = datetime.now()
 # 52주 밴드용 1년치 (기존 60일치로는 tail(250)이 약 2개월만 봤음)
 FROM_1Y = (TODAY - timedelta(days=400)).strftime("%Y%m%d")  # 252거래일을 채우도록 여유를 둠
 
+
+def _market_session(now=None):
+    """306차 D1-2b: 평일 09:00~15:40 KST(마감 확정 전, run_guard와 같은 기준) 결과는 장중 잠정."""
+    now = now or datetime.now(timezone(timedelta(hours=9)))
+    if now.weekday() < 5 and (9, 0) <= (now.hour, now.minute) < (15, 40):
+        return "장중 잠정"
+    return "마감 뒤"
+
+
 BAND_DAYS = 252  # 52주 = 252거래일. etf_discovery.score_52w_band와 같은 기준
 
 
@@ -250,6 +259,7 @@ def main():
 
     output = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
+        "market_session": _market_session(),  # 306차 D1-2b: 평일 09:00~15:40 KST 결과는 장중 잠정
         "target_count": target_count,
         "checked_count": checked,
         "skipped_count": len(skipped),
