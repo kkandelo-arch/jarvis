@@ -5,7 +5,7 @@ DC 자비스 - 위험도 스코어링 v1.4
 """
 import json
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import requests
 import yfinance as yf
@@ -46,8 +46,39 @@ def get_fred_latest(series_id):
     raise ValueError(f"FRED {series_id}: 유효한 관측값이 없습니다.")
 
 
+KST = timezone(timedelta(hours=9))
+CLOSE_DONE_HM_KST = (15, 40)  # ci/run_guard.py CLOSE_DONE, system_health.py CLOSE_DONE_HM_KST와 같다 (W13)
+KRX_INDEX_TICKERS = frozenset({"^KS11", "^KQ11"})  # 마감 전 행을 빼는 한국 지수 (미국 지수·VIX·환율은 그대로)
+
+
+def drop_unclosed_krx_rows(history, now=None):
+    """한국 지수 일봉에서 아직 마감하지 않은 행을 뺀다 (W13, F72).
+
+    KST 날짜로 오늘보다 앞선 행은 둔다. 오늘 행은 15:40(장 마감 15:30 + 여유) 뒤에만 둔다.
+    장중 일봉의 오늘 행은 요청 시점까지의 미완성 봉이라 종가로 쓰지 않는다(B29). 미래 날짜 행도 뺀다.
+    """
+    if history is None or len(history) == 0:
+        return history
+    now_kst = (now or datetime.now(timezone.utc)).astimezone(KST)
+    today = now_kst.date()
+    closed_today = (now_kst.hour, now_kst.minute) >= CLOSE_DONE_HM_KST
+    index = history.index
+    if getattr(index, "tz", None) is not None:
+        index = index.tz_convert(KST)
+    keep = [day < today or (day == today and closed_today) for day in index.date]
+    return history.loc[keep]
+
+
+def _closed_history(ticker, now=None, **kwargs):
+    """Yahoo 일봉 조회. 한국 지수는 마감한 행만 돌려준다 (W13)."""
+    history = yf.Ticker(ticker).history(**kwargs)
+    if ticker in KRX_INDEX_TICKERS:
+        return drop_unclosed_krx_rows(history, now)
+    return history
+
+
 def get_yahoo_latest(ticker):
-    history = yf.Ticker(ticker).history(period="1mo")
+    history = _closed_history(ticker, period="1mo")
     closes = history["Close"].dropna()
     if closes.empty:
         raise ValueError(f"{ticker}: 유효한 종가가 없습니다.")
@@ -83,7 +114,7 @@ def score_yield_curve(spread_10y2y):
 
 
 def score_kospi_drawdown():
-    history = yf.Ticker("^KS11").history(period="2mo")
+    history = _closed_history("^KS11", period="2mo")
     closes = history["Close"].dropna()
     if len(closes) < 5:
         raise ValueError("코스피 유효 종가가 5개 미만입니다.")
@@ -122,7 +153,7 @@ MARKET_INDEX_TICKERS = {
 
 def get_daily_change(ticker_symbol):
     try:
-        history = yf.Ticker(ticker_symbol).history(period="1mo")
+        history = _closed_history(ticker_symbol, period="1mo")
         closes = history["Close"].dropna()
         if len(closes) < 2:
             raise ValueError("종가 데이터 2개 미만")

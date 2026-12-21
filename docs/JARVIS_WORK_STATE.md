@@ -1,8 +1,8 @@
 # 자비스 작업 기록 (작업 전 필수 확인)
 
-기록 버전: 27
-마지막 갱신: 2026-12-21 (대화 278차). v26은 274~277차, v27은 278차에 갱신
-코드 기준 커밋: 0e18afe (PR #51, W9·D4·D5). dc-jarvis-bot의 data 커밋은 제외
+기록 버전: 28
+마지막 갱신: 2026-12-21 (대화 281차). v26은 274~277차, v27은 278차, v28은 279~281차에 갱신
+코드 기준 커밋: 09587e1 (PR #52, W12). W13 merge 번호는 v29에서 기입. dc-jarvis-bot의 data 커밋은 제외
 
 ## 0. 이 파일을 쓰는 규칙
 - 사람·AI 모두 작업을 시작하기 전에 이 파일 전체를 읽는다.
@@ -96,6 +96,8 @@
 | F72 | risk_score 장중 행: 브랜치 Daily가 12-21 09:44:39 KST에 만든 risk_score에 KOSPI as_of 2026-12-21 값 5197.85, market_data_as_of 2026-12-21, 낙폭 as_of 2026-12-21이 들어감. 09:44는 장 마감(15:30, run_guard CLOSE) 전이라 종가가 아님. Yahoo 마지막 행을 현재값·기준일로 쓰기 때문(F58). F67(12-19 실행의 직전 거래일 행 누락)과 반대 방향의 결함이며, D5는 기준일이 마지막 마감 거래일보다 늦은 경우를 잡지 못해 정상으로 판정 | R3 RS·SH 출력 (276차) |
 | F73 | W9·D4·D5 merge(277차): PR #51 squash merge 0e18afe(12-21 10:38 KST, 검사 6개 통과, PR 파일 6개·data/ 0개). merge로 실행된 main Daily run 50708813956(push, success, 12-21 10:38 KST, data 커밋 d1019f5): Daily 상태 success, 경고 0개(없음), 기대 거래일 2026-12-17, risk_score market_data_as_of 2026-12-21, system_health의 risk_score 점검 2026-12-21/정상, portfolio_snapshot 경고 0 개. 11:00 전 실행이라 기대 거래일 예상값은 12-17이고, 장중 값은 F72(W13) 범위 | 277차 R6 출력, 278차 R7 DR·SM 줄 |
 | F74 | W12 범위(278차): Daily(daily_data_pipeline.yml 5줄) push branches를 [main, "feat/**"]에서 [main]으로 줄인다(안 2). push 이벤트는 그 커밋의 워크플로 파일로 branches 필터를 평가하므로 이 수정 뒤 브랜치 push로는 Daily가 실행되지 않는다. 안 1(커밋 단계 main 한정)은 보류(커밋 단계 원문은 R7 YM 줄). 브랜치 ref로 workflow_dispatch를 실행하면 그 브랜치에 data가 올라갈 경로는 남는다(R32로 막음) | F71, 275차 YL 5줄, B28 |
+| F75 | W12 merge 뒤 확인과 오늘 Daily 누락 판단(279~280차): PR #52 squash merge 09587e1(PR 파일 2개·data/ 0개, 검사 3개 통과). merge로 실행된 main Daily 50710283815(push, 생성 12-21 10:52 KST, success, 경고 0개, any_stale False, portfolio_snapshot 점검 0개). 같은 as_of 2026-12-21에 KOSPI가 09:44 5197.85, 10:39 5187.74, 10:52 5183.12로 바뀌어 F72 재현. 12-21 00:00~10:59 tick schedule은 22회 예정 중 4개만 생성(F55와 같은 GitHub schedule 누락)이고 Daily schedule run은 0개. 08:00~13:00 창 안 tick은 10:59 1개이며 Daily 가드 판단은 건너뜀(대상 2026-12-18, 기준일 2026-12-18, 상태 success): 12-19 10:16 KST Daily(a929b37, target 12-18)가 이미 마지막 마감 거래일을 반영함. 09:37 schedule이 생성됐어도 같은 판단이었을 것이라 새 작업은 만들지 않음. risk_score.yml은 push branches main·paths risk_score.py·workflow_dispatch만 있고 schedule 없음(최근 run 12-01). W11 12-21 08:40 관찰: 12-21 risk_score 커밋은 10:40·10:53 Daily 2개뿐이라 08:40 실행이 없어 관찰 못 함 | 279차 R8, 280차 R9 출력 |
+| F76 | W13 범위(280~281차, D6 가): risk_score.py에 drop_unclosed_krx_rows·_closed_history를 두고 Yahoo history 호출을 모두 _closed_history로 바꿈. ^KS11·^KQ11만 index를 KST로 바꿔 오늘 15:40 전 행과 미래 날짜 행을 뺀다. 낙폭·종합점수·화면 코스피·코스닥 값과 등락률이 모두 마감 종가 기준이 되고 아침 화면에는 직전 거래일 종가가 나온다. 미국 지수·VIX·환율은 그대로. system_health evaluate_risk_score_freshness는 기준일이 생성 시점 마감 거래일보다 뒤이면 RISK_SCORE_INTRADAY_STATUS(장중 값(마감 거래일 뒤 기준일))를 돌려준다. 경고만 하고 any_stale 조건 밖이라 재실행하지 않는다. 15:40은 run_guard·system_health·risk_score 세 곳에 있어 시험으로 같은 값인지 확인한다. 바뀐 파일은 Daily paths 밖이라 merge로 Daily(KRX 요청)는 실행되지 않고 main의 risk_score.yml이 실행된다. 브랜치 fix/w13-risk-score-closed-rows는 Daily·risk_score.yml 모두 push branches main이라 실행되지 않는다(R32). docs/index.html 1441줄 낙폭 라벨 기본 문구 한국 당일 기준은 이 PR에서 고치지 않음 | 281차 R10, D6 사용자 결정 |
 
 ### B. 벤치마킹 근거 (R22: 코드·설정 개선 항목은 이 표에 근거가 있어야 PR을 만든다)
 | ID | 작업 | 근거 요약 | 출처(검색) | 반영 |
@@ -128,6 +130,7 @@
 | B26 | 운영 | PowerShell: 여러 줄 코드를 콘솔에 붙여 넣으면 잘리거나 >> 연속 입력이 될 수 있음. 한 줄을 넘는 코드는 .ps1로 저장해 -File로 실행하는 것이 표준 | microsoft.com 등 검색 요약 (274차) | R28 |
 | B27 | W12·W13·R31 | ① 새 브랜치 첫 push는 비교 대상이 없어 paths를 전체 변경으로 평가할 수 있음 ② 저장소에 쓰는 단계는 if: github.ref == refs/heads/main 조건으로 main에서만 실행할 수 있음 ③ git push --force-with-lease=브랜치:기대커밋은 원격이 기대값일 때만 덮어씀 ④ PowerShell 함수는 return이 없어도 Write-Output을 포함한 모든 출력을 반환값으로 내보내므로 로그는 Write-Host로 분리 | starsling.dev, GitHub Actions·git-scm 검색 요약, Microsoft PowerShell 문서 (275~276차) | W12 안 1·안 2 근거(①②), 이번 복구는 강제 push 대신 rebase와 data 되돌림(③), R31 로그 규칙(④) |
 | B28 | W12 | GitHub Actions: push 이벤트는 그 커밋(SHA)에 있는 워크플로 파일을 쓰고 branches 필터는 push된 ref 이름으로 평가한다. 쓰는 작업은 branches 필터나 job·step의 if: github.ref 조건으로 main에 한정할 수 있다 | stackoverflow.com, dev.to, kenmuse.com, github.com(278차 검색) | W12 안 2, PR 브랜치 접두사 fix/(R32) |
+| B29 | W13 | yfinance interval 1d: 장이 열려 있는 동안 당일 행은 요청 시점까지의 미완성 봉이라 값이 계속 바뀐다. 일봉 index 시각을 UTC로 그대로 바꾸면 날짜가 어긋날 수 있어 거래소 시간대(KST)로 바꿔 날짜를 비교한다 | github.com·github.io(279차 검색), TickDB(280차 검색 요약), yfinance 저장소·stackoverflow 요약(281차 검색) | W13 drop_unclosed_krx_rows |
 
 ## 3. 공공데이터 API 메모 (활용가이드 확인)
 
@@ -442,6 +445,7 @@
 - v25 2026-12-18 (257차): 머리말(코드 기준 커밋 b0e0ffd), 5장 v25 변경(252차 결정 1~5, 신선도 기준, W9 설계), 6장 D1 정리·D4, 8장 v25 추가(E14 반복, E38~E40), F59~F64, B23, R25~R27, 작업 표 EH·W9·W11, 순서 변경 이력 v22·v23(소급)·v25, 9장 v7~v23(소급), 10장 기한·결정 대기 줄. 남은 정리: 7장(원문 미확인, 261차 정리). 258차 보충 커밋: D4 제안 다→나(F65), E41. 259차 보충: W8 완료(C52). 261차 보충: 7장 정리, F66, E42~E44.
 - v26 2026-12-21 (274차): 머리말, F67~F70, B24~B26, E45~E49(대화 가칭 E45~E48 포함), R28~R30, 6장 D3·D4 보충·D5 추가, 결정 대기 줄, 작업 표 EH·W9·W11, 순서 변경 이력 v26 / 275~277차 보충: F71·F72, B27, E50~E53, R31, 작업 표 W12·W13, 순서 변경 이력 v26(275~276차)
 - v27 2026-12-21 (278차): 머리말(버전 27, 코드 기준 커밋 0e18afe), F10에 PR #51, F73(W9 merge·main Daily 실측), F74(W12 안 2), B28, R32, 작업 표 W9 완료·W12 PR. W12 merge 번호는 v28에서 기입
+- v28 2026-12-21 (279~281차): 머리말(버전 28, 코드 기준 커밋 09587e1), F75(W12 merge 뒤 Daily, 오늘 Daily 누락은 가드 건너뜀, risk_score.yml 트리거, W11 08:40 관찰), F76(W13 범위, D6 가), B29, 작업 표 W12 완료·W13 PR. W13 merge 번호는 v29에서 기입
 
 
 
@@ -472,8 +476,8 @@
 | 3 | EH | 확인 전용: D1-1a merge 뒤 각 워크플로 첫 schedule run의 가드 판단(실행/건너뜀·사유)·push 재시도 로그·워크플로 파일 오류 없음 | D1-1a merge 뒤 run | 확인 전용 | 완료(backtest·dart_corp_map 외 5개, 251차 결정 1 가). backtest 12-21·dart_corp_map 01-02는 그날 가드 판단과 데이터 커밋까지 확인(날짜 조건); 274차: backtest 12-21 완료(F69). 남은 조건 dart_corp_map 01-02 |
 | 4 | W8 | 12-16 이후 주식 마스터·ETFro의 다음 schedule run(시각 무관, E23)에서 Traceback 0, 'None None' 없음 | 12-16 이후 다음 run | 확인 전용 | 완료(259차, C52: 12-16 00:00 KST 이후 주식 마스터 run 10개(schedule 3)·ETFro run 5개(schedule 3) 모두 success, Traceback 0·None None 0. 가드는 schedule만 판단하므로 dispatch run(주식 마스터 7·ETFro 2)은 스크립트 실행분. ETFro schedule 중 refresh 실행 확인분 49711621505(12-16 12:38)) |
 | 5 | W9 | D2=C1(145차 결정) → 코드 PR: system_health의 portfolio_snapshot 점검 제거(22·27~28·339~340·364) + 경고 기준을 is_warning_status 하나로 통일(결정 4 다, Daily 318~323·405~407은 system_health 결과만 읽음) + docs/index.html 640·ui-validation.yml 130(결정 3) + KRX_HOLIDAYS 목록 끝 30일 전 경고(결정 5 가, F61) + 보유종목 저장 가격 기준일·오래됨 표시(결정 2 나) + 화면 수집시각 판정(D4) + 시험 + 기록. tests/test_run_guard.py는 discover로 이미 실행(F60), 코드 변경 없음 | D1-1 merge | B8·B22·B23 | 완료(PR #51, 0e18afe, 12-21 10:38 KST) |
-| 5a | W12 | Daily가 feat/** 브랜치 push에서 실행되어 브랜치에 data 커밋을 올림(F71). 안 1: 커밋·push 단계를 main에서만 실행(if: github.ref 조건) / 안 2: push 트리거 branches에서 feat/** 제거 → 코드 PR | W9 merge | B27 | PR(278차 R7, 안 2: Daily push branches를 [main]으로 줄임. merge 번호는 v28에서 기입) |
-| 5b | W13 | risk_score에서 마지막 마감 거래일(run_guard last_closed, 15:40 KST) 뒤의 행을 기준값에서 빼고, 기준일이 그보다 늦으면 정상이 아닌 상태로 판정(F72) → 코드 PR. 새 브랜치 첫 push도 Daily를 실행할 수 있어(B27 ①) W12 다음 | W12 merge | B21·B27 | 대기 |
+| 5a | W12 | Daily가 feat/** 브랜치 push에서 실행되어 브랜치에 data 커밋을 올림(F71). 안 1: 커밋·push 단계를 main에서만 실행(if: github.ref 조건) / 안 2: push 트리거 branches에서 feat/** 제거 → 코드 PR | W9 merge | B27 | 완료(PR #52, squash merge 09587e1, 검사 3개 통과, PR 파일 2개·data/ 0개. merge로 실행된 main Daily 50710283815 success·경고 0개, 279차 R8, F75) |
+| 5b | W13 | risk_score에서 마지막 마감 거래일(run_guard last_closed, 15:40 KST) 뒤의 행을 기준값에서 빼고, 기준일이 그보다 늦으면 정상이 아닌 상태로 판정(F72) → 코드 PR. 새 브랜치 첫 push도 Daily를 실행할 수 있어(B27 ①) W12 다음 | W12 merge | B21·B27 | PR(281차 R10, D6 가: ^KS11·^KQ11 마감 전 행 제외 + system_health 장중 값 상태, F76). merge 번호는 v29에서 기입 |
 | 6 | D1-2 | system_health를 reconciler로 확장: 데이터셋별 기대 기준일·준비 시각 비교 → 오래된 워크플로만 dispatch(재시도 간격·하루 상한, 시도 기록은 reconciler 전용 상태 파일), risk_monitor는 장중 간격 + 마감 뒤 최종 1회(장중 결과 '장중 잠정' 표시), ETF 랭킹은 마감 뒤에만 dispatch하고 조회 종료일을 마지막 마감 거래일로 고정, 상태가 바뀔 때만 커밋, 데이터셋별 기준일 대시보드 표시, system_health schedule 백업(정각 회피) → 코드 PR | W9 merge | B11·B16·B18·B19·B20·B21 | 대기 |
 | 7 | D1-3 | 외부 tick 연결: 사용자 PAT 발급(이 저장소·Actions 쓰기·무기한, 145차 결정) + cron-job.org 작업 1개(15분, system_health dispatch, 204 판정) → 첫 dispatch run·reconcile 확인 | D1-2 merge | B13·B14·B17 | 진행(EL, 158차): ci/tick.py + tick.yml(1층 외부 tick은 merge 뒤 설정, 2층 자체 schedule), cron 분 변경. 순서 A'(사용자 위임)로 W8 다음 |
 | 8 | W10-1 | 검증 사전 등록 문서: 지표(순위 IC·분위 수익·회전율)·대상(기준일 상장 전 종목)·보유기간·합격 기준(t>3, HAC 보정)·실패 조건·시험 기록 방식·수급 가설(현재 순유입 가점 vs B2 역방향)·상장좌수 보고 시점 | EH 다음 | B1·B2·B5·B7·B12·B15 | 대기 |

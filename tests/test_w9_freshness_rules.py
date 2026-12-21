@@ -56,6 +56,40 @@ class TestRiskScoreFreshness(unittest.TestCase):
         self.assertEqual(sh.evaluate_risk_score_freshness("2026-12-17", date(2026, 12, 17), made), "정상")
 
 
+class TestRiskScoreIntradayValue(unittest.TestCase):
+    """W13: 기준일이 생성 시점의 마감 거래일보다 뒤이면 장중 값이다 (F72)."""
+
+    def test_value_after_last_closed_is_not_normal(self):
+        # 12-21 10:38 생성(마감 거래일 12-18)에 기준일 12-21
+        status = sh.evaluate_risk_score_freshness("2026-12-21", date(2026, 12, 17), date(2026, 12, 18))
+        self.assertEqual(status, sh.RISK_SCORE_INTRADAY_STATUS)
+
+    def test_intraday_value_warns_without_rerun(self):
+        status = sh.RISK_SCORE_INTRADAY_STATUS
+        self.assertFalse(status.startswith("정상"))
+        self.assertFalse(status.startswith("확인불가"))
+        self.assertNotIn(status, ("오래됨", "파일없음"))
+        self.assertNotIn("확인 필요", status)
+
+    def test_closed_value_stays_normal(self):
+        self.assertEqual(sh.evaluate_risk_score_freshness("2026-12-18", date(2026, 12, 17), date(2026, 12, 18)), "정상")
+
+    def test_close_done_same_in_three_places(self):
+        import os
+        import pathlib
+        import re
+        import sys
+
+        root = pathlib.Path(__file__).resolve().parent.parent
+        found = re.search(r"^CLOSE_DONE_HM_KST = \((\d+), (\d+)\)", (root / "risk_score.py").read_text(encoding="utf-8"), re.M)
+        self.assertIsNotNone(found)
+        self.assertEqual((int(found.group(1)), int(found.group(2))), sh.CLOSE_DONE_HM_KST)
+        sys.path.insert(0, os.path.join(str(root), "ci"))
+        import run_guard
+
+        self.assertEqual((run_guard.CLOSE_DONE.hour, run_guard.CLOSE_DONE.minute), sh.CLOSE_DONE_HM_KST)
+
+
 class TestChecksAndHolidays(unittest.TestCase):
     def test_portfolio_snapshot_not_checked(self):
         self.assertNotIn("data/portfolio_snapshot.json", [c["file"] for c in sh.CHECKS])

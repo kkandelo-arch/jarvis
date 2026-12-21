@@ -203,6 +203,7 @@ def evaluate_market_freshness(value, expected_trading_day):
     return "정상" if market_date >= expected_trading_day else "오래됨"
 
 RISK_SCORE_LAG_STATUS = "지연(마감 거래일 미반영)"
+RISK_SCORE_INTRADAY_STATUS = "장중 값(마감 거래일 뒤 기준일)"  # W13: 경고만, any_stale 조건(오래됨·파일없음·확인불가) 밖이라 재실행 안 함
 
 
 def evaluate_risk_score_freshness(value, expected_trading_day, last_closed_at_generation):
@@ -214,6 +215,8 @@ def evaluate_risk_score_freshness(value, expected_trading_day, last_closed_at_ge
     status = evaluate_market_freshness(value, expected_trading_day)
     if status == "정상" and last_closed_at_generation and parse_market_date(value) < last_closed_at_generation:
         return RISK_SCORE_LAG_STATUS
+    if status == "정상" and last_closed_at_generation and parse_market_date(value) > last_closed_at_generation:
+        return RISK_SCORE_INTRADAY_STATUS  # W13: 마감 전 장중 행(F72), 경고만
     return status
 
 
