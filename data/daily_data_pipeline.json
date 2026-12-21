@@ -1,8 +1,8 @@
 {
   "pipeline_version": "1.7",
-  "timestamp": "2026-12-21T01:52:42.344332+00:00",
-  "updated_at": "2026-12-21T01:53:48.790650+00:00",
-  "status": "success",
+  "timestamp": "2026-12-21T23:13:44.708606+00:00",
+  "updated_at": "2026-12-21T23:14:58.892787+00:00",
+  "status": "success_with_warnings",
   "current_step": null,
   "completed_steps": [
     "KRX ETF 전종목 기본정보 자동 수집",
@@ -19,14 +19,16 @@
     "ETF별 투자 행동 의견 생성",
     "최종 데이터 기준일 자가검증"
   ],
-  "target_market_date": "2026-12-18",
+  "target_market_date": "2026-12-21",
   "data_dates": {
     "krx_etf_listing_master": "2026-12-21",
-    "etf_master": "2026-12-18",
-    "etf_discovery": "2026-12-18",
-    "health_expected_trading_day": "2026-12-17"
+    "etf_master": "2026-12-21",
+    "etf_discovery": "2026-12-21",
+    "health_expected_trading_day": "2026-12-18"
   },
-  "warnings": [],
+  "warnings": [
+    "최종 자가검증에서 최신성 미충족: data/risk_score.json"
+  ],
   "error": null,
   "source_availability": {
     "krx_etf_daily": "authenticated",
@@ -51,5 +53,5 @@
   "krx_etf_product_details_error_count": 0,
   "dc_etf_pre_screen_count": 1199,
   "discovery_attempts": 1,
-  "completed_at": "2026-12-21T01:53:48.790650+00:00"
+  "completed_at": "2026-12-21T23:14:58.892787+00:00"
 }
