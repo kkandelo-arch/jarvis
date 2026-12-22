@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-22T03:46:38.898276+00:00",
+  "timestamp": "2026-12-22T04:01:58.211475+00:00",
   "market_session": "장중 잠정",
   "target_count": 32,
   "checked_count": 32,
@@ -57,8 +57,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정상",
-      "change_pct": 1.36,
-      "message": "TIGER 미국우주테크 1일 급등 1.36%"
+      "change_pct": 1.28,
+      "message": "TIGER 미국우주테크 1일 급등 1.28%"
     },
     {
       "ticker": "0218J0",
@@ -66,8 +66,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정상",
-      "change_pct": -0.59,
-      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급락 0.59%"
+      "change_pct": -0.43,
+      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급락 0.43%"
     },
     {
       "ticker": "396500",
@@ -75,8 +75,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": -3.87,
-      "message": "TIGER 반도체TOP10 1일 급락 3.87%"
+      "change_pct": -3.97,
+      "message": "TIGER 반도체TOP10 1일 급락 3.97%"
     },
     {
       "ticker": "0167A0",
@@ -84,8 +84,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": -3.73,
-      "message": "SOL AI반도체TOP2플러스 1일 급락 3.73%"
+      "change_pct": -3.81,
+      "message": "SOL AI반도체TOP2플러스 1일 급락 3.81%"
     },
     {
       "ticker": "091160",
@@ -93,8 +93,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": -4.27,
-      "message": "KODEX 반도체 1일 급락 4.27%"
+      "change_pct": -4.4,
+      "message": "KODEX 반도체 1일 급락 4.4%"
     },
     {
       "ticker": "395160",
@@ -102,8 +102,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": -3.95,
-      "message": "KODEX AI반도체TOP2플러스 1일 급락 3.95%"
+      "change_pct": -4.16,
+      "message": "KODEX AI반도체TOP2플러스 1일 급락 4.16%"
     },
     {
       "ticker": "411060",
@@ -111,9 +111,9 @@
       "origin": "기본(거래대금상위)",
       "type": "리밸런싱검토",
       "level": "주의",
-      "band_position_pct": 3.5,
+      "band_position_pct": 3.3,
       "band_days": 252,
-      "message": "ACE KRX금현물 52주 밴드 하단 근접(3.5%) - 관망 후보(저평가구간)"
+      "message": "ACE KRX금현물 52주 밴드 하단 근접(3.3%) - 관망 후보(저평가구간)"
     },
     {
       "ticker": "395270",
@@ -121,8 +121,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": -3.86,
-      "message": "HANARO Fn K-반도체 1일 급락 3.86%"
+      "change_pct": -4.04,
+      "message": "HANARO Fn K-반도체 1일 급락 4.04%"
     },
     {
       "ticker": "469150",
@@ -130,8 +130,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": -4.0,
-      "message": "ACE AI반도체TOP3+ 1일 급락 4.0%"
+      "change_pct": -4.15,
+      "message": "ACE AI반도체TOP3+ 1일 급락 4.15%"
     },
     {
       "ticker": "455850",
@@ -139,8 +139,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": -4.65,
-      "message": "SOL AI반도체소부장 1일 급락 4.65%"
+      "change_pct": -4.78,
+      "message": "SOL AI반도체소부장 1일 급락 4.78%"
     }
   ]
 }
