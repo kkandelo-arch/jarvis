@@ -1,28 +1,28 @@
 {
-  "timestamp": "2026-12-22T09:10:03.337337+00:00",
-  "date_used": "20261221",
-  "response_source_date": "20261221",
+  "timestamp": "2026-12-22T23:15:23.536985+00:00",
+  "date_used": "20261222",
+  "response_source_date": "20261222",
   "date_verification_status": "verified",
-  "count": 1199,
+  "count": 1206,
   "count_semantics": "KRX ETF daily-trading response rows for date_used; not the full listed ETF population",
   "coverage_scope": "daily_trading_records_only",
   "listing_status_included": false,
   "source": "KRX Open API etf_bydd_trd",
   "brand_classification_source": "KRX ETF name prefix",
   "brand_counts": {
-    "KODEX": 243,
-    "TIGER": 237,
-    "RISE": 147,
+    "KODEX": 244,
+    "TIGER": 238,
+    "RISE": 148,
     "ACE": 113,
-    "PLUS": 87,
+    "PLUS": 88,
     "SOL": 80,
     "KIWOOM": 69,
     "HANARO": 51,
     "1Q": 30,
-    "KoAct": 26,
+    "KoAct": 27,
     "TIME": 18,
     "WON": 17,
-    "IBK": 10,
+    "IBK": 11,
     "마이티": 10,
     "에셋플러스": 9,
     "BNK": 7,
@@ -32,8 +32,8 @@
     "파워": 6,
     "UNICORN": 5,
     "DAISHIN": 4,
+    "기타/미분류": 3,
     "DS": 2,
-    "TREX": 2,
     "TRUSTON": 2,
     "더제이": 2,
     "KCGI": 1,
@@ -54,11 +54,6 @@
       "ticker": "0000J0",
       "name": "PLUS 한화그룹주",
       "brand": "PLUS"
-    },
-    {
-      "ticker": "0000Y0",
-      "name": "HK 26-12 회사채(AA-이상)액티브",
-      "brand": "HK"
     },
     {
       "ticker": "0000Z0",
@@ -1741,6 +1736,16 @@
       "brand": "더제이"
     },
     {
+      "ticker": "0278H0",
+      "name": "KoAct 미국S&P500액티브",
+      "brand": "KoAct"
+    },
+    {
+      "ticker": "0278L0",
+      "name": "SKY 미국코어반도체액티브",
+      "brand": "기타/미분류"
+    },
+    {
       "ticker": "0279A0",
       "name": "KIWOOM 미국반도체TOP10커버드콜",
       "brand": "KIWOOM"
@@ -1754,6 +1759,11 @@
       "ticker": "0280G0",
       "name": "SOL 마이크론커버드콜채권혼합",
       "brand": "SOL"
+    },
+    {
+      "ticker": "0281D0",
+      "name": "PLUS 미국나스닥100",
+      "brand": "PLUS"
     },
     {
       "ticker": "0281M0",
@@ -1774,6 +1784,31 @@
       "ticker": "0282Y0",
       "name": "RISE 200커버드콜액티브",
       "brand": "RISE"
+    },
+    {
+      "ticker": "0284X0",
+      "name": "KODEX 코스닥150커버드콜액티브",
+      "brand": "KODEX"
+    },
+    {
+      "ticker": "0285K0",
+      "name": "IBK 12월만기자동연장은행채(AAA)액티브",
+      "brand": "IBK"
+    },
+    {
+      "ticker": "0286E0",
+      "name": "RISE 코리아AI데이터센터TOP10",
+      "brand": "RISE"
+    },
+    {
+      "ticker": "0288A0",
+      "name": "HK 28-12 회사채(AA-이상)액티브",
+      "brand": "HK"
+    },
+    {
+      "ticker": "0289C0",
+      "name": "TIGER 글로벌메모리반도체TOP10",
+      "brand": "TIGER"
     },
     {
       "ticker": "069500",
@@ -1877,8 +1912,8 @@
     },
     {
       "ticker": "108590",
-      "name": "TREX 200",
-      "brand": "TREX"
+      "name": "SKY 200",
+      "brand": "기타/미분류"
     },
     {
       "ticker": "114100",
@@ -2117,8 +2152,8 @@
     },
     {
       "ticker": "145850",
-      "name": "TREX 펀더멘탈 200",
-      "brand": "TREX"
+      "name": "SKY 펀더멘탈200",
+      "brand": "기타/미분류"
     },
     {
       "ticker": "147970",
