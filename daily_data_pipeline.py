@@ -416,6 +416,7 @@ def main():
             _save_status(status)
 
         _run_step("ETF별 투자 행동 의견 생성", "investment_decisions.py", status)
+        _run_step("보유 ETF 판정 알림 (W12-a)", "holding_alerts.py", status)
 
         os.environ["CHECK_ONLY"] = "true"
         _run_step("최종 데이터 기준일 자가검증", "system_health.py", status)
