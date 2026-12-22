@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-22T04:46:35.018453+00:00",
+  "timestamp": "2026-12-22T05:02:40.373245+00:00",
   "market_session": "장중 잠정",
   "target_count": 32,
   "checked_count": 32,
@@ -57,8 +57,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정상",
-      "change_pct": 0.8,
-      "message": "TIGER 미국우주테크 1일 급등 0.8%"
+      "change_pct": 0.48,
+      "message": "TIGER 미국우주테크 1일 급등 0.48%"
     },
     {
       "ticker": "0218J0",
@@ -84,8 +84,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": -4.73,
-      "message": "SOL AI반도체TOP2플러스 1일 급락 4.73%"
+      "change_pct": -4.79,
+      "message": "SOL AI반도체TOP2플러스 1일 급락 4.79%"
     },
     {
       "ticker": "091160",
@@ -93,17 +93,17 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "주의",
-      "change_pct": -5.09,
-      "message": "KODEX 반도체 1일 급락 5.09%"
+      "change_pct": -5.21,
+      "message": "KODEX 반도체 1일 급락 5.21%"
     },
     {
       "ticker": "395160",
       "name": "KODEX AI반도체TOP2플러스",
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
-      "level": "정보",
-      "change_pct": -4.91,
-      "message": "KODEX AI반도체TOP2플러스 1일 급락 4.91%"
+      "level": "주의",
+      "change_pct": -5.02,
+      "message": "KODEX AI반도체TOP2플러스 1일 급락 5.02%"
     },
     {
       "ticker": "411060",
@@ -111,9 +111,9 @@
       "origin": "기본(거래대금상위)",
       "type": "리밸런싱검토",
       "level": "주의",
-      "band_position_pct": 2.8,
+      "band_position_pct": 2.5,
       "band_days": 252,
-      "message": "ACE KRX금현물 52주 밴드 하단 근접(2.8%) - 관망 후보(저평가구간)"
+      "message": "ACE KRX금현물 52주 밴드 하단 근접(2.5%) - 관망 후보(저평가구간)"
     },
     {
       "ticker": "395270",
@@ -121,8 +121,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": -4.75,
-      "message": "HANARO Fn K-반도체 1일 급락 4.75%"
+      "change_pct": -4.97,
+      "message": "HANARO Fn K-반도체 1일 급락 4.97%"
     },
     {
       "ticker": "469150",
@@ -130,8 +130,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": -4.68,
-      "message": "ACE AI반도체TOP3+ 1일 급락 4.68%"
+      "change_pct": -4.79,
+      "message": "ACE AI반도체TOP3+ 1일 급락 4.79%"
     },
     {
       "ticker": "455850",
@@ -139,8 +139,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "주의",
-      "change_pct": -5.42,
-      "message": "SOL AI반도체소부장 1일 급락 5.42%"
+      "change_pct": -5.57,
+      "message": "SOL AI반도체소부장 1일 급락 5.57%"
     }
   ]
 }
