@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-22T06:03:27.489891+00:00",
+  "timestamp": "2026-12-22T06:17:44.515672+00:00",
   "market_session": "장중 잠정",
   "target_count": 32,
   "checked_count": 32,
@@ -49,7 +49,7 @@
     }
   ],
   "skipped": [],
-  "alert_count": 15,
+  "alert_count": 11,
   "alerts": [
     {
       "ticker": "0183J0",
@@ -57,8 +57,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정상",
-      "change_pct": 0.16,
-      "message": "TIGER 미국우주테크 1일 급등 0.16%"
+      "change_pct": -0.08,
+      "message": "TIGER 미국우주테크 1일 급락 0.08%"
     },
     {
       "ticker": "0218J0",
@@ -66,26 +66,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정상",
-      "change_pct": -0.86,
-      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급락 0.86%"
-    },
-    {
-      "ticker": "229200",
-      "name": "KODEX 코스닥150",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": -3.11,
-      "message": "KODEX 코스닥150 1일 급락 3.11%"
-    },
-    {
-      "ticker": "102110",
-      "name": "TIGER 200",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": -3.04,
-      "message": "TIGER 200 1일 급락 3.04%"
+      "change_pct": -0.8,
+      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급락 0.8%"
     },
     {
       "ticker": "396500",
@@ -93,8 +75,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "주의",
-      "change_pct": -5.48,
-      "message": "TIGER 반도체TOP10 1일 급락 5.48%"
+      "change_pct": -5.43,
+      "message": "TIGER 반도체TOP10 1일 급락 5.43%"
     },
     {
       "ticker": "0167A0",
@@ -111,8 +93,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "주의",
-      "change_pct": -5.72,
-      "message": "KODEX 반도체 1일 급락 5.72%"
+      "change_pct": -5.82,
+      "message": "KODEX 반도체 1일 급락 5.82%"
     },
     {
       "ticker": "395160",
@@ -120,17 +102,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "주의",
-      "change_pct": -5.52,
-      "message": "KODEX AI반도체TOP2플러스 1일 급락 5.52%"
-    },
-    {
-      "ticker": "232080",
-      "name": "TIGER 코스닥150",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": -3.05,
-      "message": "TIGER 코스닥150 1일 급락 3.05%"
+      "change_pct": -5.47,
+      "message": "KODEX AI반도체TOP2플러스 1일 급락 5.47%"
     },
     {
       "ticker": "411060",
@@ -138,9 +111,9 @@
       "origin": "기본(거래대금상위)",
       "type": "리밸런싱검토",
       "level": "주의",
-      "band_position_pct": 2.6,
+      "band_position_pct": 2.7,
       "band_days": 252,
-      "message": "ACE KRX금현물 52주 밴드 하단 근접(2.6%) - 관망 후보(저평가구간)"
+      "message": "ACE KRX금현물 52주 밴드 하단 근접(2.7%) - 관망 후보(저평가구간)"
     },
     {
       "ticker": "395270",
@@ -148,8 +121,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "주의",
-      "change_pct": -5.26,
-      "message": "HANARO Fn K-반도체 1일 급락 5.26%"
+      "change_pct": -5.21,
+      "message": "HANARO Fn K-반도체 1일 급락 5.21%"
     },
     {
       "ticker": "0219E0",
@@ -166,17 +139,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "주의",
-      "change_pct": -5.26,
-      "message": "ACE AI반도체TOP3+ 1일 급락 5.26%"
-    },
-    {
-      "ticker": "472150",
-      "name": "TIGER 배당커버드콜액티브",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": -3.03,
-      "message": "TIGER 배당커버드콜액티브 1일 급락 3.03%"
+      "change_pct": -5.3,
+      "message": "ACE AI반도체TOP3+ 1일 급락 5.3%"
     },
     {
       "ticker": "455850",
