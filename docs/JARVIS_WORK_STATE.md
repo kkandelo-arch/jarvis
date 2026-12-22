@@ -1,7 +1,7 @@
 # 자비스 작업 기록 (작업 전 필수 확인)
 
 기록 버전: 39
-마지막 갱신: 2026-12-22 (대화 316차). v26은 274~277차, v27은 278차, v28은 279~281차, v29는 282~287차, v30은 288~293차, v31은 294~295차, v32는 296~301차, v33은 302~304차, v34는 305~306차, v35는 307~308차, v36은 309~310차, v37은 311~314차, v38은 315차, v39는 316차에 갱신
+마지막 갱신: 2026-12-22 (대화 317차). v26은 274~277차, v27은 278차, v28은 279~281차, v29는 282~287차, v30은 288~293차, v31은 294~295차, v32는 296~301차, v33은 302~304차, v34는 305~306차, v35는 307~308차, v36은 309~310차, v37은 311~314차, v38은 315차, v39는 316~317차에 갱신
 코드 기준 커밋: c77ab3e (PR #57, W14a). dc-jarvis-bot의 data 커밋은 제외
 
 ## 0. 이 파일을 쓰는 규칙
@@ -110,6 +110,7 @@
 | F86 | 사용자 목적(313차): 자비스는 사용자의 실행 조작 없이 자동으로 최신 데이터를 수집·분석해 위기와 기회를 구분 판정하고, 적시에 사용자에게 명확하게 알려야 하며, 이 동작이 안정적으로 지속되어야 한다. 선택지는 이 목적과 docs/JARVIS_CORE_PURPOSE.md(ETF별 위기·기회, 다섯 가지 판단, 기준일·결측 표시)를 기준으로 고른다 | 사용자 입력 313차 |
 | F87 | DW9(314차, 12-22 10:46~10:49 KST): (1) PR #64 squash merge 7879d05, 기록 v37, 검사 3개 통과. (2) risk_score.drop_unclosed_krx_rows(54~69)는 now를 KST로 바꿔 KST 날짜 기준 당일 행만 15:40 전에 뺀다. 12-22 08:13 run의 12-21 KOSPI 행 누락은 이 함수 때문이 아니며 Yahoo 반영 지연(F58)으로 판단한다. (3) etf_discovery.py 1003~1010은 top5의 매수후보마다 run마다 send_notification을 호출하고 중복 방지가 없다. B' 재실행 때 같은 알림이 반복되므로 같은 KST 날짜·같은 종목명은 1회로 막는다(315차, etf_discovery.json notification_log). (4) send_push.py는 구독 파일이 없거나 VAPID_PRIVATE_KEY·VAPID_SUBJECT가 없으면 보내지 않고 False를 돌려준다. 실제 발송 여부는 미확인. (5) tests/test_run_guard.py test_daily의 f()는 Daily 상태 파일만 준다(47~49). (6) 10:49 기준 12-22 11:00 뒤 system_health run 없음 | jarvis_dw9 출력 |
 | F88 | DW10(315차, 12-22 10:58 KST 실행): (1) PR #65 squash merge 0b465b0, 기록 v38, 검사 5개 통과(dashboard-ui, data-pipeline-tests 2개, decision-tests, risk-score-tests), 로컬 test_run_guard 11개·test_tick 8개 통과. (2) merge 직후 오늘 Daily run은 08:13 dispatch 1개, system_health 오늘 run 0개, risk_score market_data_as_of 2026-12-18(timestamp 2026-12-21T23:13:52Z). (3) 사용자 확인(316차): 웹 푸시 알림은 실제로 수신되고 있다. 알림이 오는 것과 그 ETF가 제대로 분석·판단됐는지는 별개다. (4) 매수후보 알림은 etf_discovery.py가 top5 중 decision '매수후보'에 보내며 제목 종목명, 본문 별점·조정점수·사유다(1004~1008줄). 목적 문서 46줄의 데이터 기준일·반대 근거·결측 여부는 본문에 없고, 이 매수후보가 다섯 가지 판단(investment_decisions.py)과 같은 판단인지는 확인하지 않았다. risk_monitor.py 245·295·310줄도 알림을 보낸다. (5) tick.yml 루프는 회차마다 origin/main을 fetch·reset해 최신 ci/tick.py·run_guard.py로 판단한다(49~54줄). 오늘 Daily 재실행 여유는 하루 4회·간격 60분·13:00 창에서 최대 2회 안팎(추정) | 사용자 입력 316차, jarvis_dw10.txt, jarvis_dw9.txt, jarvis_dq7.txt |
+| F89 | DW11(316차, 12-22 11:14 KST 실행): (1) PR #66(기록 v39, 문서 1개만 변경) 검사 중 decision-tests 실패(run 50952130409), dashboard-ui·risk-score-tests 통과. 원인 미확인이라 merge 안 함. (2) 11:13 Daily workflow_dispatch run 50951847744 성공(tick dispatch 추정). 로그의 단계 머리말은 '전체 KRX 상장 ETF 가격·NAV 이력 사전수집'까지 4개만 나오고 '시장 위험지표 수집'과 [알림] 줄이 없음. origin/main risk_score는 timestamp 2026-12-21T23:13Z·market_data_as_of 2026-12-18 그대로, etf_discovery timestamp 2026-12-21T23:14Z 그대로, notification_log 없음. 즉 Daily를 다시 실행해도 risk_score를 다시 계산하지 않아 W11 B'의 효과가 없음(생략 조건은 코드 미확인, 315차 설계 때 Daily 재실행이 risk_score 단계까지 가는지 코드로 확인하지 않았음). Daily 상태는 completed_at 2026-12-22T02:14Z, data_dates에 etf_discovery 키 없음(d_daily가 읽는 키라 다음 판단은 판단 불가로 실행될 수 있음, 추정). merge 뒤 Daily push run 없음. (3) system_health 11:13 workflow_dispatch run 50951859128 로그에 CHECK_ONLY: true. (4) 매수후보 알림은 etf_discovery get_decision(711줄) 결과로 Daily 354줄 단계에서 보내고, 다섯 가지 판단은 investment_decisions(418줄 단계, 매수 검토·분할 매수 검토·매수 대기 등)에서 나중에 만든다. 알림 판단과 화면 판단이 다른 코드임 | jarvis_dw11.txt, jarvis_dq8.txt, jarvis_dq7.txt, 사용자 입력 316차 |
 
 ### B. 벤치마킹 근거 (R22: 코드·설정 개선 항목은 이 표에 근거가 있어야 PR을 만든다)
 | ID | 작업 | 근거 요약 | 출처(검색) | 반영 |
@@ -483,7 +484,7 @@
 - v36 2026-12-22 (309~310차): W10-1 검증 사전 등록 문서(docs/JARVIS_W10_PREREGISTRATION.md), 작업 표 8번 완료, F84, R40, E63 원인, v35 날짜(12-21 → 12-22), F10에 PR #62, 머리말
 - v37 2026-12-22 (311~314차): W11을 B'로 결정(313차, 사용자 위임)하고 작업 표 15번 갱신, W10-2 시작 조건에 W11 추가(순서 변경), D5 가 '재실행 안 함' 변경, F85(DQ6~DQ8), F86(사용자 목적), E64, R41(기록 우선), F10에 PR #63, 머리말
 - v38 2026-12-22 (315차): W11 B' 코드 — ci/run_guard.py d_daily에 risk_score market_data_as_of ≥ 마지막 마감 거래일 조건(RISK_FILE), tests/test_run_guard.py test_daily 시험 추가(12-22·12-19 사례, 값·파일 없음은 실행), etf_discovery.py 매수후보 알림을 같은 KST 날짜·종목명 1회로 제한(notification_log). F87, F10에 PR #64. Daily 정책(08:00~13:00, 60분, 하루 4회)은 바꾸지 않음(13:00 뒤 Yahoo 반영은 다음 날로 넘어감, 관찰 뒤 판단). 코드 기준 커밋·W11 완료 표시는 merge 확인 뒤 v39
-- v39 2026-12-22 (316차): F88(DW10 결과, 사용자 알림 수신 확인, 매수후보 알림 내용과 다섯 가지 판단의 관계 미확인), F10에 PR #65. 코드 변경 없음. W11 완료 표시와 코드 기준 커밋은 첫 재실행 관찰 뒤 v40
+- v39 2026-12-22 (316차): F88(DW10 결과, 사용자 알림 수신 확인, 매수후보 알림 내용과 다섯 가지 판단의 관계 미확인), F10에 PR #65. 코드 변경 없음. W11 완료 표시와 코드 기준 커밋은 첫 재실행 관찰 뒤 v40 / 317차 보강: F89(DW11 관찰: 11:13 Daily 재실행이 risk_score·etf_discovery를 다시 계산하지 않음, PR #66 decision-tests 실패), 작업 표 16번 W12(알림 내용 점검, 316차 사용자 지시), W10-2 시작 조건에 16번 추가(317차 순서 변경)
 
 
 
@@ -531,13 +532,14 @@
 | 7 | D1-3 | tick 자체 반복: tick.yml run 하나가 330분 동안 15분마다 최신 코드를 받아 ci/tick.py로 판단(창·간격·상한은 tick.py), 끝에 GITHUB_TOKEN으로 다음 tick.yml run dispatch. schedule(11,41)은 끊겼을 때 재시작용. 멈출 때는 gh workflow disable tick.yml. PAT·cron-job.org는 쓰지 않음(v33 철회) | 지금 | B13·B14·B17·B32 | 완료(305차 확인, F82: 반복 run이 risk_monitor·stock_master·etf_ranking·etfro dispatch, 모두 success) |
 | 7a | D1-2b | D1-2 남은 항목: risk_monitor 장중 잠정 표시, ETF 랭킹 조회 종료일 고정(수동 dispatch 대비), 데이터셋별 기준일 대시보드 표시, system_health 결과는 timestamp 밖 내용이 바뀔 때만 커밋, system_health의 Daily dispatch를 tick 상한 안으로 → 코드 PR | D1-3 확인 뒤 | B11·B16·B18·B21 | 완료(코드 PR #61 fe63fe8, 대시보드 표시 308차 PR, 12-21) |
 | 8 | W10-1 | 검증 사전 등록 문서: 지표(순위 IC·분위 수익·회전율)·대상(기준일 상장 전 종목)·보유기간·합격 기준(t>3, HAC 보정)·실패 조건·시험 기록 방식·수급 가설(현재 순유입 가점 vs B2 역방향)·상장좌수 보고 시점 | EH 다음 | B1·B2·B5·B7·B12·B15 | 완료(310차 PR, docs/JARVIS_W10_PREREGISTRATION.md. W10-2 측정 시작 전까지만 고침, 이후 변경은 문서 7장에 버전으로 남김) |
-| 9 | W10-2 | 공식 API로 과거 자료 확보(01-29 전, endBasDt는 미만) + 점수 구성 요소별 횡단면 측정(수급 방향 포함), 판단 코드는 바꾸지 않음 | 8번·15번(W11) 다음(313차 순서 변경: W11 B'를 먼저) | B1·B2·B4·B7·B12·B15 | 대기 |
+| 9 | W10-2 | 공식 API로 과거 자료 확보(01-29 전, endBasDt는 미만) + 점수 구성 요소별 횡단면 측정(수급 방향 포함), 판단 코드는 바꾸지 않음 | 8번·15번(W11)·16번(W12) 다음(313차 순서 변경: W11 B'를 먼저. 317차 순서 변경: W12 알림 점검을 먼저) | B1·B2·B4·B7·B12·B15 | 대기 |
 | 10 | W10-3 | 측정 결과로 배수 중립화·가중치·수급 방향 결정(사용자 승인) → 코드 PR, backtest.py의 pykrx 제거 | 9번 다음 | B1~B5·B7·B15 | 대기 |
 | 11 | W10-4 | 포워드 기록(덧붙이기 전용, 빠진 거래일 표시) + 종목별 '백테스트 미검증' 표시를 모델 검증 한 줄로 교체 | 10번 다음 | B5·B16 | 대기 |
 | 12 | W6 | 출처 전환 때 PUBLISH_HOUR_KST 11 → 14(F37) | 01-29 전 | B6 | 대기 |
 | 13 | W2→W5 | verify_krx_etf_reference_sources.py 24~31, build_krx_etf_finder.py:60 | 12번 다음 | 미실시 | 대기 |
 | 14 | W1 | 12-25 이후 첫 PDF 수집 로그에서 비로그인 응답(risk_monitor pykrx 포함) | 12-25 이후 | 확인 전용 | 대기 |
 | 15 | W11 | B'(313차 결정, 사용자 위임 '목적에 부합하는 것으로'): ci/run_guard.py d_daily에 risk_score KOSPI 기준일 조건(market_data_as_of ≥ 마지막 마감 거래일)을 더해, 직전 거래일 KOSPI 행이 빠지면 tick이 Daily 정책(08:00~13:00, 간격 60분, 하루 4회) 안에서 Daily를 다시 실행 + tests/test_run_guard.py 수정·추가. D5 가의 '재실행 안 함'을 바꿈(지연 판정·화면 경고는 그대로). A(지수시세 API 대조)는 값을 바꾸지 않아 하지 않음, C(경고만)는 F86 목적에 못 미침. Daily 재실행이 중복 알림을 막을 수 없으면 B(risk_score.yml만 재실행)로 바꿈. 이전 범위(D3 후보 6, 지수시세 API 검증·교정)는 이 결정으로 대체 | v37 merge 뒤. Daily 재실행 때 중복 알림(etf_discovery.py 1006줄 send_notification) 여부를 먼저 확인 | F58·F85·F86 | 대기(코드 PR은 DW10) |
+| 16 | W12 | 알림 내용 점검(316차 사용자 지시 '진행'): 매수후보 알림이 다섯 가지 판단(investment_decisions)과 같은 판단인지 확인하고 맞춤. 알림 본문의 중심은 알림 대상이 된 판정 근거(317차 사용자 지적): 판단 이름, 판정 근거(규칙 조건과 수치), 데이터 기준일. 반대 근거·결측을 알림에 넣을지는 사용자 답 대기(목적 문서 14·46줄은 판단마다 핵심 근거·반대 근거·기준일·출처·결측을 요구). 같은 날 중복 방지(v38) 유지 | 15번(W11) 다음 | F86·F88·F89, docs/JARVIS_CORE_PURPOSE.md 14·46줄 | 대기 |
 
 ### 순서 변경 이력
 | 기록 버전 | 차수 | 변경 | 사유 |
