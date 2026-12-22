@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-21T16:20:03.177866+00:00",
-  "date_used": "20261220",
+  "timestamp": "2026-12-22T04:29:07.543771+00:00",
+  "date_used": "20261221",
   "count": 2880,
   "markets": {
     "KOSPI": 934,
@@ -1151,7 +1151,7 @@
       "stock_type": "보통주",
       "listing_date": "19761228",
       "par_value": 5000.0,
-      "listed_shares": 9832572
+      "listed_shares": 9823714
     },
     {
       "ticker": "001270",
@@ -1996,7 +1996,7 @@
       "stock_type": "보통주",
       "listing_date": "19740812",
       "par_value": 5000.0,
-      "listed_shares": 15738667
+      "listed_shares": 15414548
     },
     {
       "ticker": "002350",
@@ -2048,7 +2048,7 @@
       "stock_type": "보통주",
       "listing_date": "19730625",
       "par_value": 5000.0,
-      "listed_shares": 8592896
+      "listed_shares": 8299321
     },
     {
       "ticker": "002390",
@@ -7612,7 +7612,7 @@
       "stock_type": "보통주",
       "listing_date": "20010111",
       "par_value": 500.0,
-      "listed_shares": 26557364
+      "listed_shares": 26380542
     },
     {
       "ticker": "014680",
@@ -10914,7 +10914,7 @@
       "stock_type": "보통주",
       "listing_date": "19971013",
       "par_value": 500.0,
-      "listed_shares": 56156301
+      "listed_shares": 131218176
     },
     {
       "ticker": "033310",
@@ -16114,7 +16114,7 @@
       "stock_type": "보통주",
       "listing_date": "20020422",
       "par_value": 5000.0,
-      "listed_shares": 162884638
+      "listed_shares": 162296049
     },
     {
       "ticker": "066575",
@@ -16127,7 +16127,7 @@
       "stock_type": "구형우선주",
       "listing_date": "20020422",
       "par_value": 5000.0,
-      "listed_shares": 17181299
+      "listed_shares": 17039459
     },
     {
       "ticker": "066590",
@@ -17807,19 +17807,6 @@
       "listed_shares": 34442833
     },
     {
-      "ticker": "080420",
-      "isin": "KR7080420003",
-      "name": "모다이노칩",
-      "english_name": "Moda-InnoChips Co., Ltd.",
-      "market": "KOSDAQ",
-      "sector": "중견기업부",
-      "security_type": "주권",
-      "stock_type": "보통주",
-      "listing_date": "20051206",
-      "par_value": 500.0,
-      "listed_shares": 79721622
-    },
-    {
       "ticker": "080470",
       "isin": "KR7080470008",
       "name": "성창오토텍",
@@ -18485,8 +18472,8 @@
     {
       "ticker": "086450",
       "isin": "KR7086450004",
-      "name": "동국제약",
-      "english_name": "DongKook Pharmaceutical Co.,Ltd.",
+      "name": "디케이센텔리안",
+      "english_name": "DK Centellian",
       "market": "KOSDAQ",
       "sector": "우량기업부",
       "security_type": "주권",
@@ -27809,7 +27796,7 @@
       "name": "세화피앤씨",
       "english_name": "SEWHA P&C INC.",
       "market": "KOSDAQ",
-      "sector": "중견기업부",
+      "sector": "관리종목(소속부없음)",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "20161102",
@@ -30050,7 +30037,7 @@
       "stock_type": "보통주",
       "listing_date": "20201028",
       "par_value": 500.0,
-      "listed_shares": 13154712
+      "listed_shares": 14982340
     },
     {
       "ticker": "302430",
@@ -30440,7 +30427,7 @@
       "stock_type": "보통주",
       "listing_date": "20220624",
       "par_value": 500.0,
-      "listed_shares": 18616563
+      "listed_shares": 18618025
     },
     {
       "ticker": "310870",
@@ -31402,7 +31389,7 @@
       "stock_type": "보통주",
       "listing_date": "20191209",
       "par_value": 500.0,
-      "listed_shares": 3350094
+      "listed_shares": 3349617
     },
     {
       "ticker": "336040",
@@ -31831,7 +31818,7 @@
       "stock_type": "보통주",
       "listing_date": "20240502",
       "par_value": 500.0,
-      "listed_shares": 45996189
+      "listed_shares": 46008189
     },
     {
       "ticker": "347860",
@@ -32806,7 +32793,7 @@
       "stock_type": "보통주",
       "listing_date": "20220228",
       "par_value": 500.0,
-      "listed_shares": 27596423
+      "listed_shares": 28207006
     },
     {
       "ticker": "372170",
@@ -34249,7 +34236,7 @@
       "stock_type": "보통주",
       "listing_date": "20230303",
       "par_value": 500.0,
-      "listed_shares": 20172728
+      "listed_shares": 20190908
     },
     {
       "ticker": "417030",
@@ -34275,7 +34262,7 @@
       "stock_type": "보통주",
       "listing_date": "20221208",
       "par_value": 500.0,
-      "listed_shares": 5714889
+      "listed_shares": 7428597
     },
     {
       "ticker": "417200",
@@ -34756,7 +34743,7 @@
       "stock_type": "보통주",
       "listing_date": "20240321",
       "par_value": 500.0,
-      "listed_shares": 32482477
+      "listed_shares": 32531447
     },
     {
       "ticker": "438700",
@@ -35432,7 +35419,7 @@
       "stock_type": "보통주",
       "listing_date": "20240517",
       "par_value": 500.0,
-      "listed_shares": 14658905
+      "listed_shares": 14822749
     },
     {
       "ticker": "456040",
@@ -35497,7 +35484,7 @@
       "stock_type": "보통주",
       "listing_date": "20230719",
       "par_value": 500,
-      "listed_shares": 5264804
+      "listed_shares": 5518294
     },
     {
       "ticker": "457190",
@@ -36212,7 +36199,7 @@
       "stock_type": "보통주",
       "listing_date": "20241024",
       "par_value": 500.0,
-      "listed_shares": 11806894
+      "listed_shares": 11848959
     },
     {
       "ticker": "475430",
@@ -36506,7 +36493,7 @@
       "name": "한국제15호기업인수목적",
       "english_name": "Korea No.15 Special Purpose Acquisition Co., LTD.",
       "market": "KOSDAQ",
-      "sector": "SPAC(소속부없음)",
+      "sector": "관리종목(소속부없음)",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "20240626",
@@ -36525,6 +36512,19 @@
       "listing_date": "20250224",
       "par_value": 200.0,
       "listed_shares": 7126000
+    },
+    {
+      "ticker": "480200",
+      "isin": "KR7480200005",
+      "name": "인터엑스",
+      "english_name": "InterX Co.,Ltd.",
+      "market": "KOSDAQ",
+      "sector": "기술성장기업부",
+      "security_type": "주권",
+      "stock_type": "보통주",
+      "listing_date": "20261221",
+      "par_value": 500.0,
+      "listed_shares": 13958752
     },
     {
       "ticker": "480370",
