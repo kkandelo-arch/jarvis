@@ -1,7 +1,7 @@
 {
   "pipeline_version": "1.7",
-  "timestamp": "2026-12-22T07:00:47.513745+00:00",
-  "updated_at": "2026-12-22T07:02:38.363968+00:00",
+  "timestamp": "2026-12-22T09:09:59.059182+00:00",
+  "updated_at": "2026-12-22T09:11:23.060720+00:00",
   "status": "success",
   "current_step": null,
   "completed_steps": [
@@ -17,6 +17,7 @@
     "DART·SEC 기업 재무 및 공시 기반 분석 (보조)",
     "실제 편입기업 주요공시 감시 (보조)",
     "ETF별 투자 행동 의견 생성",
+    "보유 ETF 판정 알림 (W12-a)",
     "최종 데이터 기준일 자가검증"
   ],
   "target_market_date": "2026-12-21",
@@ -51,5 +52,5 @@
   "krx_etf_product_details_error_count": 0,
   "dc_etf_pre_screen_count": 1206,
   "discovery_attempts": 1,
-  "completed_at": "2026-12-22T07:02:38.363968+00:00"
+  "completed_at": "2026-12-22T09:11:23.060720+00:00"
 }
