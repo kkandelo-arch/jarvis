@@ -44,9 +44,10 @@ class GuardTest(unittest.TestCase):
         self.assertEqual(CAL.last_closed(at("2026-12-28T09:30"), g.CLOSE_DONE), date(2026, 12, 24))
 
     def test_daily(self):
-        def f(day, status="success_with_warnings"):
+        def f(day, status="success_with_warnings", kospi="same"):
             return {"data/daily_data_pipeline.json": {"target_market_date": day, "status": status,
-                                                      "data_dates": {"etf_master": day, "etf_discovery": day}}}
+                                                      "data_dates": {"etf_master": day, "etf_discovery": day}},
+                    "data/risk_score.json": {"market_data_as_of": day if kospi == "same" else kospi}}
         # E32: 09:30 정시 run은 직전 거래일 자료를 받아야 하므로 실행
         self.assertTrue(ev("daily", "2026-12-17T09:30", f("2026-12-15")))
         self.assertFalse(ev("daily", "2026-12-17T09:30", f("2026-12-16")))
@@ -57,6 +58,16 @@ class GuardTest(unittest.TestCase):
         self.assertFalse(ev("daily", "2026-12-19T10:00", f("2026-12-18")))
         self.assertFalse(ev("daily", "2026-12-28T09:30", f("2026-12-24")))
         self.assertTrue(ev("daily", "2026-12-17T09:30", f("2026-12-16", "failed")))
+        # W11 B'(313차): Daily 기준일이 최신이어도 KOSPI 기준일이 마지막 마감 거래일보다 앞서면 실행 (12-22 08:13, F85)
+        self.assertTrue(ev("daily", "2026-12-22T09:15", f("2026-12-21", kospi="2026-12-18")))
+        self.assertFalse(ev("daily", "2026-12-22T09:15", f("2026-12-21")))
+        # risk_score의 KOSPI 기준일이 없거나 파일이 없으면 판단 불가라 실행
+        self.assertTrue(ev("daily", "2026-12-22T09:15", f("2026-12-21", kospi=None)))
+        no_risk = f("2026-12-21")
+        del no_risk["data/risk_score.json"]
+        self.assertTrue(ev("daily", "2026-12-22T09:15", no_risk))
+        # 12-19(토) 10:00: 마지막 마감 거래일 12-18, KOSPI 12-17이면 실행 (F68 사례)
+        self.assertTrue(ev("daily", "2026-12-19T10:00", f("2026-12-18", kospi="2026-12-17")))
 
     def test_unreadable_or_missing_key_runs(self):
         self.assertTrue(ev("daily", "2026-12-16T04:41", {}))

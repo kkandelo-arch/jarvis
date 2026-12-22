@@ -92,14 +92,20 @@ def at(d, t):
     return datetime.combine(d, t, tzinfo=KST)
 
 
+RISK_FILE = "data/risk_score.json"  # W11 B'(313차): Daily 가드는 KOSPI 기준일도 본다
+
+
 def d_daily(now, cal, read):
     d = read(FILES["daily"])
     tgt = cal.last_closed(now, CLOSE_DONE)  # E32: 마지막으로 마감한 거래일 (공개 시각 기준은 D1-2 지연 판단에만)
     dates = d["data_dates"]
     got = min(to_date(d["target_market_date"]), to_date(dates["etf_master"]), to_date(dates["etf_discovery"]))
     status = str(d.get("status") or "")
-    ok = status.startswith("success") and got >= tgt
-    return not ok, f"대상 {tgt}, 기준일 {got}, 상태 {status}"
+    # W11 B'(313차): Daily 기준일이 최신이어도 risk_score의 KOSPI 기준일이 마지막 마감 거래일보다 앞서면
+    # (Yahoo 직전 거래일 행 지연, F58·F85) 다시 실행한다. 파일·값이 없으면 evaluate가 판단 불가로 실행한다.
+    kospi = to_date(read(RISK_FILE)["market_data_as_of"])
+    ok = status.startswith("success") and got >= tgt and kospi >= tgt
+    return not ok, f"대상 {tgt}, 기준일 {got}, KOSPI {kospi}, 상태 {status}"
 
 
 def d_stock_master(now, cal, read):
