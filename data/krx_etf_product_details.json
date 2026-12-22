@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "collected_at": "2026-12-21T23:13:47.789618+00:00",
+  "collected_at": "2026-12-22T02:14:07.893648+00:00",
   "source": "KRX KIND ETF 상품 상세",
-  "scope": "full_current_krx_etf_population",
-  "master_count": 1199,
-  "verified_count": 1199,
-  "unverified_count": 0,
+  "scope": "verified_subset",
+  "master_count": 1206,
+  "verified_count": 1198,
+  "unverified_count": 8,
   "records": [
     {
       "name": "TIGER 엔비디아미국채커버드콜밸런스(합성)",
@@ -65,26 +65,6 @@
       "source": "KRX KIND ETF 상품 상세",
       "source_url": "https://kind.krx.co.kr/disclosure/etfisudetail.do?isuCd=KR70000J0003&menuIndex=0&method=searchEftIsuDetail",
       "source_checked_at": "2026-12-02T05:30:24.632881+00:00",
-      "source_status": "live_verified"
-    },
-    {
-      "name": "HK 26-12 회사채(AA-이상)액티브",
-      "english_name": "HK 26-12 Coporate Bond Active",
-      "isin": "KR70000Y0004",
-      "ticker": "0000Y0",
-      "listing_date": "2024-12-24",
-      "fund_type": "수익증권형",
-      "underlying_index": "KAP 26-12 크레딧 채권 총수익지수(AA-이상)",
-      "tracking_multiple_text": "일반 (1)",
-      "tracking_multiple": 1.0,
-      "issuer": "흥국자산운용(주)",
-      "total_fee_pct": "0.065",
-      "tax_type": "배당소득세(보유기간과세)",
-      "issuer_homepage": "http://www.hkfund.co.kr/sub_tofund_10.html",
-      "product_description": "- 이 투자신탁은 유가증권시장 상장규정 제113조에 따른 액티브상장지수펀드로, KAP자산평가에서 산출 및 발표하는 KAP 26-12 크레딧 채권 총수익지수(AA-이상)을 비교지수로 하여 비교지수 대비 초과성과를 목표로 투자신탁재산을 운용함을 목적으로 합니다. - 국내 우량 크레딧 채권에 투자하는 존속기한이 있는 액티브 채권 ETF로 AA- 이상의 특수채, 통안채, 은행채, 기타 금융채, 회사채 등 다양한 섹터에 분산투자 합니다.",
-      "source": "KRX KIND ETF 상품 상세",
-      "source_url": "https://kind.krx.co.kr/disclosure/etfisudetail.do?isuCd=KR70000Y0004&menuIndex=0&method=searchEftIsuDetail",
-      "source_checked_at": "2026-12-02T05:30:30.867210+00:00",
       "source_status": "live_verified"
     },
     {
@@ -23989,9 +23969,50 @@
     }
   ],
   "note": "상품 상세 연결·구조자료이며 DC 적격성 판정이나 운용사 투자설명서 연결을 의미하지 않음.",
-  "requested_count": 1199,
-  "fetched_count": 0,
-  "cached_count": 1199,
-  "error_count": 0,
-  "errors": []
+  "requested_count": 1206,
+  "fetched_count": 8,
+  "cached_count": 1198,
+  "error_count": 8,
+  "errors": [
+    {
+      "ticker": "0285K0",
+      "isin": "KR70285K0006",
+      "error": "HTTPError: 403 Client Error: Forbidden for url: https://kind.krx.co.kr/disclosure/etfisudetail.do?isuCd=KR70285K0006&menuIndex=0&method=searchEftIsuDetail"
+    },
+    {
+      "ticker": "0286E0",
+      "isin": "KR70286E0003",
+      "error": "HTTPError: 403 Client Error: Forbidden for url: https://kind.krx.co.kr/disclosure/etfisudetail.do?isuCd=KR70286E0003&menuIndex=0&method=searchEftIsuDetail"
+    },
+    {
+      "ticker": "0289C0",
+      "isin": "KR70289C0002",
+      "error": "HTTPError: 403 Client Error: Forbidden for url: https://kind.krx.co.kr/disclosure/etfisudetail.do?isuCd=KR70289C0002&menuIndex=0&method=searchEftIsuDetail"
+    },
+    {
+      "ticker": "0284X0",
+      "isin": "KR70284X0002",
+      "error": "HTTPError: 403 Client Error: Forbidden for url: https://kind.krx.co.kr/disclosure/etfisudetail.do?isuCd=KR70284X0002&menuIndex=0&method=searchEftIsuDetail"
+    },
+    {
+      "ticker": "0278H0",
+      "isin": "KR70278H0000",
+      "error": "HTTPError: 403 Client Error: Forbidden for url: https://kind.krx.co.kr/disclosure/etfisudetail.do?isuCd=KR70278H0000&menuIndex=0&method=searchEftIsuDetail"
+    },
+    {
+      "ticker": "0278L0",
+      "isin": "KR70278L0004",
+      "error": "HTTPError: 403 Client Error: Forbidden for url: https://kind.krx.co.kr/disclosure/etfisudetail.do?isuCd=KR70278L0004&menuIndex=0&method=searchEftIsuDetail"
+    },
+    {
+      "ticker": "0281D0",
+      "isin": "KR70281D0009",
+      "error": "HTTPError: 403 Client Error: Forbidden for url: https://kind.krx.co.kr/disclosure/etfisudetail.do?isuCd=KR70281D0009&menuIndex=0&method=searchEftIsuDetail"
+    },
+    {
+      "ticker": "0288A0",
+      "isin": "KR70288A0005",
+      "error": "HTTPError: 403 Client Error: Forbidden for url: https://kind.krx.co.kr/disclosure/etfisudetail.do?isuCd=KR70288A0005&menuIndex=0&method=searchEftIsuDetail"
+    }
+  ]
 }
