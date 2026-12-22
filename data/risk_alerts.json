@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-22T00:16:52.795504+00:00",
+  "timestamp": "2026-12-22T00:33:25.748522+00:00",
   "market_session": "장중 잠정",
   "target_count": 32,
   "checked_count": 32,
@@ -9,56 +9,56 @@
       "ticker": "0183J0",
       "name": "TIGER 미국우주테크",
       "origin": "보유종목",
-      "band_days": 170
+      "band_days": 171
     },
     {
       "ticker": "0218J0",
       "name": "RISE 미국우주&로봇TOP2미국채혼합50",
       "origin": "보유종목",
-      "band_days": 109
+      "band_days": 110
     },
     {
       "ticker": "0167A0",
       "name": "SOL AI반도체TOP2플러스",
       "origin": "기본(거래대금상위)",
-      "band_days": 190
+      "band_days": 191
     },
     {
       "ticker": "0148J0",
       "name": "TIGER 코리아휴머노이드로봇산업",
       "origin": "기본(거래대금상위)",
-      "band_days": 236
+      "band_days": 237
     },
     {
       "ticker": "0219E0",
       "name": "KODEX 200커버드콜액티브",
       "origin": "기본(거래대금상위)",
-      "band_days": 109
+      "band_days": 110
     },
     {
       "ticker": "0273T0",
       "name": "TIGER 미국3개지수액티브",
       "origin": "기본(거래대금상위)",
-      "band_days": 15
+      "band_days": 16
     },
     {
       "ticker": "0162Z0",
       "name": "RISE 삼성전자SK하이닉스채권혼합50",
       "origin": "기본(거래대금상위)",
-      "band_days": 202
+      "band_days": 203
     }
   ],
   "skipped": [],
-  "alert_count": 13,
+  "alert_count": 3,
   "alerts": [
     {
       "ticker": "0183J0",
       "name": "TIGER 미국우주테크",
       "origin": "보유종목",
       "type": "가격변동",
-      "level": "경고",
-      "change_pct": 9.95,
-      "message": "TIGER 미국우주테크 1일 급등 9.95%"
+      "level": "정상",
+      "change_pct": 1.04,
+      "message": "TIGER 미국우주테크 1일 급등 1.04%"
     },
     {
       "ticker": "0218J0",
@@ -66,62 +66,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정상",
-      "change_pct": 2.64,
-      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급등 2.64%"
-    },
-    {
-      "ticker": "102110",
-      "name": "TIGER 200",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": 3.05,
-      "message": "TIGER 200 1일 급등 3.05%"
-    },
-    {
-      "ticker": "0167A0",
-      "name": "SOL AI반도체TOP2플러스",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": 3.16,
-      "message": "SOL AI반도체TOP2플러스 1일 급등 3.16%"
-    },
-    {
-      "ticker": "091160",
-      "name": "KODEX 반도체",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": 3.27,
-      "message": "KODEX 반도체 1일 급등 3.27%"
-    },
-    {
-      "ticker": "148020",
-      "name": "RISE 200",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": 3.02,
-      "message": "RISE 200 1일 급등 3.02%"
-    },
-    {
-      "ticker": "395160",
-      "name": "KODEX AI반도체TOP2플러스",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": 3.16,
-      "message": "KODEX AI반도체TOP2플러스 1일 급등 3.16%"
-    },
-    {
-      "ticker": "498400",
-      "name": "KODEX 200타겟위클리커버드콜",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": 3.04,
-      "message": "KODEX 200타겟위클리커버드콜 1일 급등 3.04%"
+      "change_pct": -1.12,
+      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급락 1.12%"
     },
     {
       "ticker": "411060",
@@ -129,45 +75,9 @@
       "origin": "기본(거래대금상위)",
       "type": "리밸런싱검토",
       "level": "주의",
-      "band_position_pct": 3.7,
+      "band_position_pct": 2.9,
       "band_days": 252,
-      "message": "ACE KRX금현물 52주 밴드 하단 근접(3.7%) - 관망 후보(저평가구간)"
-    },
-    {
-      "ticker": "395270",
-      "name": "HANARO Fn K-반도체",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": 3.19,
-      "message": "HANARO Fn K-반도체 1일 급등 3.19%"
-    },
-    {
-      "ticker": "0219E0",
-      "name": "KODEX 200커버드콜액티브",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": 3.04,
-      "message": "KODEX 200커버드콜액티브 1일 급등 3.04%"
-    },
-    {
-      "ticker": "472150",
-      "name": "TIGER 배당커버드콜액티브",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": 3.41,
-      "message": "TIGER 배당커버드콜액티브 1일 급등 3.41%"
-    },
-    {
-      "ticker": "466930",
-      "name": "SOL 자동차TOP3플러스",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "경고",
-      "change_pct": 9.02,
-      "message": "SOL 자동차TOP3플러스 1일 급등 9.02%"
+      "message": "ACE KRX금현물 52주 밴드 하단 근접(2.9%) - 관망 후보(저평가구간)"
     }
   ]
 }
