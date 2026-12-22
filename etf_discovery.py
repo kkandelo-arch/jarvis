@@ -994,6 +994,23 @@ def main():
         "all_results": results,
     }
 
+    # W11 B'(315차): Daily가 같은 날 다시 실행돼도 같은 매수후보 알림을 반복하지 않는다.
+    # 직전 data/etf_discovery.json의 notification_log가 오늘(KST) 날짜면 그때 알린 종목명은 빼고 보낸다.
+    today_kst = datetime.now(timezone(timedelta(hours=9))).date().isoformat()
+    try:
+        with open("data/etf_discovery.json", "r", encoding="utf-8") as f:
+            prev_log = json.load(f).get("notification_log") or {}
+        already = set(prev_log.get("names") or []) if prev_log.get("kst_date") == today_kst else set()
+    except Exception:
+        already = set()
+    buy_candidates = [r for r in top5 if r.get("decision") == "매수후보"]  # 중복 제외 전
+    to_notify = [r for r in buy_candidates if str(r.get("name")) not in already]
+    output["notification_log"] = {
+        "kst_date": today_kst,
+        "names": sorted(already | {str(r.get("name")) for r in to_notify}),
+        "rule": "같은 KST 날짜에 같은 종목명 매수후보 알림은 1회 (W11 B', 315차)",
+    }
+
     os.makedirs("data", exist_ok=True)
     with open("data/etf_discovery.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
@@ -1001,8 +1018,8 @@ def main():
     print(json.dumps(top5, ensure_ascii=False, indent=2))
 
     # 알림 발송: top5 중 "매수후보" 등급이 있으면 종목별로 개별 발송
-    buy_candidates = [r for r in top5 if r.get("decision") == "매수후보"]
-    for r in buy_candidates:
+    print(f"[알림] 매수후보 {len(buy_candidates)}개 | 오늘(KST {today_kst}) 이미 알린 {len(buy_candidates) - len(to_notify)}개 제외 | 발송 대상 {len(to_notify)}개")
+    for r in to_notify:
         send_notification(
             title=f"🎯 DC 자비스 매수후보 · {r['name']}",
             body=f"{r['stars']}★ · 조정점수 {r['adjusted_score']}\n{r['reason']}",
