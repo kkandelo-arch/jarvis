@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "task": "W14-1b",
+  "collected_at": "2026-12-22T23:35:05.710709+00:00",
+  "release_tag": "etf-history-v1",
+  "requested_range": {
+    "start": "20200102",
+    "end": "20200110"
+  },
+  "source": "KRX Open API ETF 일별매매정보(etf_bydd_trd). KRX 실패 시 금융위원회 증권상품시세정보(공공데이터포털 getETFPriceInfo_V2)를 KRX 필드 이름으로 바꾼 값(krx_openapi.fetch_etf_daily_trade)",
+  "attribution": "출처: 한국거래소(KRX Open API), 금융위원회(공공데이터포털). 원값을 바꾸지 않고 저장",
+  "scope": "기준일마다 응답된 ETF 전종목을 거르지 않고 저장(그날 상장돼 있던 종목 전부). 평일만 요청",
+  "date_column": "request_bas_dd",
+  "files": [
+    {
+      "year": 2020,
+      "file": "etf_daily_2020.csv.gz",
+      "sha256": "3d60b9136be3d2545548422a67188b97ea58d8d37fc0267229bd2d5db9523003",
+      "bytes": 197307,
+      "days_file": "etf_daily_2020_days.json",
+      "days_sha256": "f3d698300a90f6265c275b407e00f813053d6e1ff14ac330cc344ae25d389879",
+      "rows": 3150,
+      "days_done": 7,
+      "days_with_rows": 7,
+      "zero_dates": [],
+      "failed_dates": {},
+      "first_date": "20200102",
+      "last_date": "20200110"
+    }
+  ],
+  "totals": {
+    "rows": 3150,
+    "bytes": 197307,
+    "days_done": 7,
+    "zero_dates": 0,
+    "failed_dates": 0
+  },
+  "this_run": {
+    "requested": 7,
+    "new_rows": 3150,
+    "zero_new": 0,
+    "failed_new": 0,
+    "pending_count": 0,
+    "pending_first": null,
+    "stopped_by_budget": false
+  }
+}
