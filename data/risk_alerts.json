@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-23T00:34:45.127271+00:00",
+  "timestamp": "2026-12-23T00:48:44.946237+00:00",
   "market_session": "장중 잠정",
   "target_count": 32,
   "checked_count": 32,
@@ -49,7 +49,7 @@
     }
   ],
   "skipped": [],
-  "alert_count": 2,
+  "alert_count": 3,
   "alerts": [
     {
       "ticker": "0183J0",
@@ -57,8 +57,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": -3.61,
-      "message": "TIGER 미국우주테크 1일 급락 3.61%"
+      "change_pct": -3.74,
+      "message": "TIGER 미국우주테크 1일 급락 3.74%"
     },
     {
       "ticker": "0218J0",
@@ -68,6 +68,15 @@
       "level": "정상",
       "change_pct": -0.05,
       "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급락 0.05%"
+    },
+    {
+      "ticker": "487240",
+      "name": "KODEX AI전력핵심설비",
+      "origin": "기본(거래대금상위)",
+      "type": "가격변동",
+      "level": "정보",
+      "change_pct": 3.15,
+      "message": "KODEX AI전력핵심설비 1일 급등 3.15%"
     }
   ]
 }
