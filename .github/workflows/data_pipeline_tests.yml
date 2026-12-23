@@ -58,7 +58,7 @@ on:
       - "tests/test_dc_etf_universe_policy.py"
       - "collect_etf_market_history.py"
       - "etf_discovery.py"
-      - "tests/test_etf_discovery_alerts.py"
+      - "tests/test_etf_discovery_alerts.py tests/test_etf_discovery_w14_metrics.py"
       - "tests/test_dc_etf_universe.py"
       - "investment_decisions.py"
       - "tests/test_daily_data_pipeline.py"

@@ -831,6 +831,235 @@ def format_buy_candidate_notification(item, as_of_date=None):
     return title, "\n".join(lines)
 
 
+W14_MODEL_VERSION = "CAND_COMP_A/1"
+W14_WEIGHTS = {
+    "msci_risk_adj_momentum": 0.50,
+    "tsmom_trend": 0.30,
+    "lowvol_drawdown": 0.20,
+}
+W14_MIN_COVERAGE_PCT = 65
+W14_VOL_FLOOR_PCT = 5.0
+W14_MIN_AUM_EOK = 100.0
+W14_MIN_AVG_TRADING_VALUE_EOK = 1.0
+W14_MIN_HISTORY_DAYS = 60
+W14_MAX_ABS_PREMIUM_PCT = 2.0
+
+
+def _positive_numeric_series(ohlcv, column):
+    if ohlcv is None or ohlcv.empty or column not in ohlcv.columns:
+        return pd.Series(dtype=float)
+    s = pd.to_numeric(ohlcv[column], errors="coerce")
+    return s.where(s > 0).dropna()
+
+
+def calculate_annualized_volatility(ohlcv, window=60, min_floor_pct=W14_VOL_FLOOR_PCT):
+    """60거래일 일간 수익률 기반 연환산 변동성(%)과 하한(5%) 적용 값을 반환한다."""
+    closes = _positive_numeric_series(ohlcv, "종가")
+    if len(closes) < window + 1:
+        return None, None
+    rets = closes.tail(window + 1).pct_change().dropna()
+    if len(rets) < window:
+        return None, None
+    std_daily = float(rets.std(ddof=1))
+    if pd.isna(std_daily):
+        return None, None
+    ann_vol = std_daily * (252 ** 0.5) * 100.0
+    floored = max(ann_vol, float(min_floor_pct))
+    return round(ann_vol, 2), round(floored, 2)
+
+
+def calculate_drawdown_metrics(ohlcv, window_long=252, window_short=60):
+    """60거래일/252거래일 고점대비 낙폭(%)과 252거래일 최대낙폭(MDD, %)을 반환한다."""
+    closes = _positive_numeric_series(ohlcv, "종가")
+    out = {
+        "drawdown_60d_pct": None,
+        "drawdown_252d_pct": None,
+        "mdd_252d_pct": None,
+    }
+    if len(closes) >= window_short:
+        w60 = closes.tail(window_short)
+        peak60 = float(w60.max())
+        if peak60 > 0:
+            out["drawdown_60d_pct"] = round((float(w60.iloc[-1]) / peak60 - 1.0) * 100.0, 2)
+    if len(closes) >= window_long:
+        w252 = closes.tail(window_long)
+        peak252 = float(w252.max())
+        if peak252 > 0:
+            out["drawdown_252d_pct"] = round((float(w252.iloc[-1]) / peak252 - 1.0) * 100.0, 2)
+        running_peak = w252.cummax()
+        dd_series = (w252 / running_peak - 1.0) * 100.0
+        out["mdd_252d_pct"] = round(float(dd_series.min()), 2)
+    return out
+
+
+def calculate_w14_raw_features(ohlcv):
+    """W14(CAND_COMP_A) 계산용 개별 ETF 원시 지표를 산출한다."""
+    closes = _positive_numeric_series(ohlcv, "종가")
+    ann_vol, floored_vol = calculate_annualized_volatility(ohlcv)
+    dd = calculate_drawdown_metrics(ohlcv)
+
+    ret_3m = None
+    ret_6_1 = None
+    ret_12_1 = None
+    ret_120d = None
+    tsmom_basis = None
+
+    if len(closes) >= 61:
+        ret_3m = round((float(closes.iloc[-1]) / float(closes.iloc[-61]) - 1.0) * 100.0, 2)
+    if len(closes) >= 121:
+        ret_120d = round((float(closes.iloc[-1]) / float(closes.iloc[-121]) - 1.0) * 100.0, 2)
+        tsmom_basis = "120d"
+    elif len(closes) >= 61:
+        ret_120d = ret_3m
+        tsmom_basis = "60d_fallback"
+    if len(closes) >= 126:
+        ret_6_1 = round((float(closes.iloc[-22]) / float(closes.iloc[-126]) - 1.0) * 100.0, 2)
+    if len(closes) >= 252:
+        base_idx = -253 if len(closes) >= 253 else -252
+        ret_12_1 = round((float(closes.iloc[-22]) / float(closes.iloc[base_idx]) - 1.0) * 100.0, 2)
+
+    m12_1_ra = round(ret_12_1 / floored_vol, 4) if (ret_12_1 is not None and floored_vol) else None
+    m6_1_ra = round(ret_6_1 / floored_vol, 4) if (ret_6_1 is not None and floored_vol) else None
+    m3_ra = round(ret_3m / floored_vol, 4) if (ret_3m is not None and floored_vol) else None
+    tsmom_ra = round(ret_120d / floored_vol, 4) if (ret_120d is not None and floored_vol) else None
+
+    # 안정성 원시값: 변동성이 낮고 낙폭이 얕을수록 높음 (부호 반전)
+    stability_dd = dd["mdd_252d_pct"] if dd["mdd_252d_pct"] is not None else dd["drawdown_60d_pct"]
+    lowvol_dd_raw = None
+    if ann_vol is not None and stability_dd is not None:
+        lowvol_dd_raw = round(-(ann_vol + abs(stability_dd)), 4)
+    elif ann_vol is not None:
+        lowvol_dd_raw = round(-ann_vol, 4)
+
+    return {
+        "ann_volatility_60d_pct": ann_vol,
+        "vol_floored_60d_pct": floored_vol,
+        "drawdown_60d_pct": dd["drawdown_60d_pct"],
+        "drawdown_252d_pct": dd["drawdown_252d_pct"],
+        "mdd_252d_pct": dd["mdd_252d_pct"],
+        "ret_3m_pct": ret_3m,
+        "ret_6_1_pct": ret_6_1,
+        "ret_12_1_pct": ret_12_1,
+        "ret_120d_pct": ret_120d,
+        "tsmom_basis": tsmom_basis,
+        "m12_1_ra": m12_1_ra,
+        "m6_1_ra": m6_1_ra,
+        "m3_ra": m3_ra,
+        "tsmom_ra": tsmom_ra,
+        "lowvol_dd_raw": lowvol_dd_raw,
+    }
+
+
+def _zscore_to_100(raw_map):
+    """횡단면 ±3.0 winsorized z-score를 0~100 점수로 변환한다."""
+    valid = {k: float(v) for k, v in raw_map.items() if v is not None and not pd.isna(v)}
+    if not valid:
+        return {}
+    if len(valid) == 1:
+        return {k: 50 for k in valid}
+    vals = list(valid.values())
+    mean = sum(vals) / len(vals)
+    var = sum((x - mean) ** 2 for x in vals) / len(vals)
+    std = var ** 0.5
+    if std <= 1e-12:
+        return {k: 50 for k in valid}
+    scores = {}
+    for k, v in valid.items():
+        z = max(-3.0, min(3.0, (v - mean) / std))
+        scores[k] = round(max(0.0, min(100.0, 50.0 + z * (50.0 / 3.0))))
+    return scores
+
+
+def rank_w14_cross_sectional_scores(raw_feature_map):
+    """전체 ETF 원시 지표를 횡단면 정규화해 CAND_COMP_A 종합 점수(0~100)를 산출한다."""
+    s_m12 = _zscore_to_100({t: f.get("m12_1_ra") for t, f in raw_feature_map.items()})
+    s_m6 = _zscore_to_100({t: f.get("m6_1_ra") for t, f in raw_feature_map.items()})
+    s_m3 = _zscore_to_100({t: f.get("m3_ra") for t, f in raw_feature_map.items()})
+    s_tsmom = _zscore_to_100({t: f.get("tsmom_ra") for t, f in raw_feature_map.items()})
+    s_stab = _zscore_to_100({t: f.get("lowvol_dd_raw") for t, f in raw_feature_map.items()})
+
+    ranked = {}
+    for ticker in raw_feature_map:
+        msci_parts = [v for v in (s_m12.get(ticker), s_m6.get(ticker), s_m3.get(ticker)) if v is not None]
+        msci_score = round(sum(msci_parts) / len(msci_parts)) if msci_parts else None
+        tsmom_score = s_tsmom.get(ticker)
+        stab_score = s_stab.get(ticker)
+
+        comp_map = {
+            "msci_risk_adj_momentum": msci_score,
+            "tsmom_trend": tsmom_score,
+            "lowvol_drawdown": stab_score,
+        }
+        avail = {k: v for k, v in comp_map.items() if v is not None}
+        avail_w = sum(W14_WEIGHTS[k] for k in avail)
+        coverage_pct = round(avail_w * 100)
+        if avail_w > 0 and coverage_pct >= W14_MIN_COVERAGE_PCT:
+            w14_score = round(sum(avail[k] * W14_WEIGHTS[k] for k in avail) / avail_w)
+        else:
+            w14_score = None
+
+        ranked[ticker] = {
+            "w14_opportunity_score": w14_score,
+            "w14_coverage_pct": coverage_pct,
+            "w14_msci_momentum_score": msci_score,
+            "w14_m12_1_score": s_m12.get(ticker),
+            "w14_m6_1_score": s_m6.get(ticker),
+            "w14_m3_score": s_m3.get(ticker),
+            "w14_tsmom_score": tsmom_score,
+            "w14_stability_score": stab_score,
+        }
+    return ranked
+
+
+def evaluate_investability_filter(ohlcv, premium_discount_pct=None):
+    """W14 사전 등록 DC 투자 가능성 필터(AUM·거래대금·거래이력·괴리율)를 점검한다."""
+    closes = _positive_numeric_series(ohlcv, "종가")
+    history_days = int(len(closes))
+
+    aum_eok = None
+    aum_series = _positive_numeric_series(ohlcv, "순자산총액")
+    if not aum_series.empty:
+        aum_eok = round(float(aum_series.iloc[-1]) / 1e8, 2)
+
+    avg_tv_eok = None
+    if ohlcv is not None and not ohlcv.empty:
+        if "거래대금" in ohlcv.columns:
+            tv = pd.to_numeric(ohlcv["거래대금"], errors="coerce").dropna().tail(20)
+            if not tv.empty:
+                avg_tv_eok = round(float(tv.mean()) / 1e8, 2)
+        elif {"종가", "거래량"}.issubset(ohlcv.columns):
+            c_num = pd.to_numeric(ohlcv["종가"], errors="coerce")
+            v_num = pd.to_numeric(ohlcv["거래량"], errors="coerce")
+            tv = (c_num * v_num).dropna().tail(20)
+            if not tv.empty:
+                avg_tv_eok = round(float(tv.mean()) / 1e8, 2)
+
+    abs_prem = None
+    if isinstance(premium_discount_pct, (int, float)) and not isinstance(premium_discount_pct, bool):
+        abs_prem = round(abs(float(premium_discount_pct)), 2)
+
+    failed = []
+    if aum_eok is None or aum_eok < W14_MIN_AUM_EOK:
+        detail = f"순자산 {aum_eok:.1f}억" if aum_eok is not None else "순자산 자료 없음"
+        failed.append(f"규모 부족({detail}, 기준 {int(W14_MIN_AUM_EOK)}억 이상)")
+    if avg_tv_eok is None or avg_tv_eok < W14_MIN_AVG_TRADING_VALUE_EOK:
+        detail = f"20일 평균 거래대금 {avg_tv_eok:.2f}억" if avg_tv_eok is not None else "거래대금 자료 없음"
+        failed.append(f"유동성 부족({detail}, 기준 {W14_MIN_AVG_TRADING_VALUE_EOK:.0f}억 이상)")
+    if history_days < W14_MIN_HISTORY_DAYS:
+        failed.append(f"상장 이력 짧음({history_days}거래일, 기준 {W14_MIN_HISTORY_DAYS}거래일 이상)")
+    if abs_prem is not None and abs_prem > W14_MAX_ABS_PREMIUM_PCT:
+        failed.append(f"가격 괴리 과다({abs_prem:.2f}%, 기준 {W14_MAX_ABS_PREMIUM_PCT:.1f}% 이내)")
+
+    return {
+        "investable": len(failed) == 0,
+        "investability_failed_reasons": failed,
+        "aum_eok": aum_eok,
+        "avg_trading_value_20d_eok": avg_tv_eok,
+        "history_trading_days": history_days,
+        "abs_premium_pct": abs_prem,
+    }
+
+
 def build_reason(mom_raw, band_raw, supply_raw, smart_score, smart_available, confidence_label):
     """ETF 자체 지표로 핵심 사유를 구성한다. 기업 점수는 이 문구에 섞지 않는다."""
     phrases = []
@@ -901,6 +1130,7 @@ def main():
 
     market_history, market_collection = load_etf_market_history(
         [ticker for ticker, _, _ in universe],
+        lookback_days=400,
         include_collection_metadata=True,
     )
     flow_pct_map = {}
@@ -911,6 +1141,11 @@ def main():
             flow_amount_map[ticker] = amount
             flow_pct_map[ticker] = flow_pct
     flow_score_map = rank_fund_flows(flow_pct_map)
+    w14_raw_map = {}
+    for ticker, history in market_history.items():
+        if history is not None and not history.empty:
+            w14_raw_map[ticker] = calculate_w14_raw_features(history)
+    w14_score_map = rank_w14_cross_sectional_scores(w14_raw_map)
     print(f"[정보] AUM/NAV 설정·환매 추정 산출 ETF {len(flow_score_map)}개")
     results = []
     for ticker, name, origin in universe:
@@ -945,6 +1180,9 @@ def main():
             nav = market_values["nav"]
             last_price = market_values["close"]
             premium_discount_pct = market_values["premium_discount_pct"]
+            w14_raw = w14_raw_map.get(ticker, {})
+            w14_scores = w14_score_map.get(ticker, {})
+            investability = evaluate_investability_filter(ohlcv, premium_discount_pct=premium_discount_pct)
 
             smart_entry = smart_score_map.get(ticker, {})
             smart_score = smart_entry.get("smart_score")
@@ -1032,6 +1270,29 @@ def main():
                         "dart_oldest_filing_date": smart_entry.get("oldest_filing_date"),
                         "dart_analysis_status": smart_entry.get("status") or ("정상" if smart_available else "자료 미확보/커버리지 부족"),
                         "dart_scoring_model": "financial_quality_v3_all_holdings_multi_market" if smart_available else None,
+                        "w14_model_version": W14_MODEL_VERSION,
+                        "w14_opportunity_score": w14_scores.get("w14_opportunity_score"),
+                        "w14_coverage_pct": w14_scores.get("w14_coverage_pct"),
+                        "w14_msci_momentum_score": w14_scores.get("w14_msci_momentum_score"),
+                        "w14_m12_1_score": w14_scores.get("w14_m12_1_score"),
+                        "w14_m6_1_score": w14_scores.get("w14_m6_1_score"),
+                        "w14_m3_score": w14_scores.get("w14_m3_score"),
+                        "w14_tsmom_score": w14_scores.get("w14_tsmom_score"),
+                        "w14_stability_score": w14_scores.get("w14_stability_score"),
+                        "ann_volatility_60d_pct": w14_raw.get("ann_volatility_60d_pct"),
+                        "drawdown_60d_pct": w14_raw.get("drawdown_60d_pct"),
+                        "drawdown_252d_pct": w14_raw.get("drawdown_252d_pct"),
+                        "mdd_252d_pct": w14_raw.get("mdd_252d_pct"),
+                        "ret_12_1_pct": w14_raw.get("ret_12_1_pct"),
+                        "ret_6_1_pct": w14_raw.get("ret_6_1_pct"),
+                        "ret_3m_pct": w14_raw.get("ret_3m_pct"),
+                        "ret_120d_pct": w14_raw.get("ret_120d_pct"),
+                        "tsmom_basis": w14_raw.get("tsmom_basis"),
+                        "aum_eok": investability["aum_eok"],
+                        "avg_trading_value_20d_eok": investability["avg_trading_value_20d_eok"],
+                        "history_trading_days": investability["history_trading_days"],
+                        "investable": investability["investable"],
+                        "investability_failed_reasons": investability["investability_failed_reasons"],
                     },
                 }
             )
@@ -1089,6 +1350,8 @@ def main():
         "flow_collection_scope": "전체 ETF 일별 순자산총액과 NAV로 설정/환매 추정; 투자자 유형별 순매매와는 별도 지표",
         "fund_flow_method": "20일 순설정 추정액 = Σ[AUM_t - AUM_(t-1) × NAV_t / NAV_(t-1)]; 점수는 전체 ETF 순설정률 백분위",
         "ranking_basis": "ETF 자체 모멘텀·추세·AUM/NAV 설정·환매 추정치의 가용 지표만 원가중치 재정규화",
+        "w14_model_version": W14_MODEL_VERSION,
+        "w14_weights": W14_WEIGHTS,
         "weights": {
             "base": {"momentum": 0.40, "band_52w": 0.20, "etf_flow_estimate": 0.40},
             "missing_metric_policy": "ETF 자체 가용 지표만 원가중치 재정규화",
