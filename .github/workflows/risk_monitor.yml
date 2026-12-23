@@ -2,7 +2,7 @@ name: DC 자비스 강화 모니터링
 
 on:
   schedule:
-    - cron: "7,22,37,52 0-6 * * 1-5"   # 평일 KST 09:00~06:45(UTC), 15분 간격 (장중 전체 커버)
+    - cron: "7,22,37,52 0-6 * * 1-5"   # 평일 KST 09:00~15:45(UTC 00~06), 15분 간격 (장중 전체 커버)
   workflow_dispatch: {}
 
 permissions:
@@ -35,10 +35,17 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt
+      - name: ETF 일별 시세 캐시 복원
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/etf_market_history
+          key: etf-market-history-
+          restore-keys: |
+            etf-market-history-
       - name: 강화 모니터링 실행
         env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
+          KRX_OPEN_API_KEY: ${{ secrets.KRX_OPEN_API_KEY }}
+          DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
         run: python risk_monitor.py
