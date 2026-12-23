@@ -1,16 +1,29 @@
 """
 DC 자비스 - Web Push 알림 발송 공용 모듈
 다른 스크립트에서 import해서 send_notification()을 호출하거나,
-커맨드라인에서 --title/--body/--url 인자로 직접 실행 가능.
+커맨드라인에서 --title/--body/--url/--ttl 인자로 직접 실행 가능.
 """
 import argparse
 import json
 import os
 import sys
 
-from pywebpush import webpush, WebPushException
+try:
+    from pywebpush import webpush, WebPushException
+except ImportError:  # pragma: no cover - 테스트·최소 환경 방어
+    webpush = None
+
+    class WebPushException(Exception):
+        def __init__(self, message="", response=None):
+            super().__init__(message)
+            self.response = response
+
 
 SUBSCRIPTION_FILE = "data/push_subscription.json"
+# RFC 8030 / B41: pywebpush 기본값 ttl=0(now-or-never)이면 수신 기기가 절전·오프라인일 때
+# 알림이 저장되지 않고 즉시 버려진다. 24시간(86400초) 보존으로 적시 전달을 보장한다.
+DEFAULT_TTL_SECONDS = 86400
+DEFAULT_TIMEOUT_SECONDS = 15
 
 
 def _load_subscription():
@@ -29,7 +42,32 @@ def _load_subscription():
         return None
 
 
-def send_notification(title, body, url=None, icon=None):
+def _normalize_ttl(ttl):
+    if ttl is None:
+        return DEFAULT_TTL_SECONDS
+    try:
+        return max(0, int(ttl))
+    except (TypeError, ValueError):
+        return DEFAULT_TTL_SECONDS
+
+
+def _normalize_timeout(timeout):
+    if timeout is None:
+        return DEFAULT_TIMEOUT_SECONDS
+    try:
+        return max(1, int(timeout))
+    except (TypeError, ValueError):
+        return DEFAULT_TIMEOUT_SECONDS
+
+
+def send_notification(
+    title,
+    body,
+    url=None,
+    icon=None,
+    ttl=DEFAULT_TTL_SECONDS,
+    timeout=DEFAULT_TIMEOUT_SECONDS,
+):
     """
     알림 1건 발송. 실패해도 예외를 던지지 않고 False를 반환한다.
     (알림 발송 실패로 다른 워크플로 전체가 죽지 않도록 하기 위함)
@@ -44,6 +82,10 @@ def send_notification(title, body, url=None, icon=None):
         print("[경고] VAPID_PRIVATE_KEY 또는 VAPID_SUBJECT 환경변수 없음")
         return False
 
+    if webpush is None:
+        print("[알림 발송 실패] pywebpush 모듈이 설치되어 있지 않음")
+        return False
+
     payload = {
         "title": title,
         "body": body,
@@ -52,20 +94,27 @@ def send_notification(title, body, url=None, icon=None):
     if icon:
         payload["icon"] = icon
 
+    effective_ttl = _normalize_ttl(ttl)
+    effective_timeout = _normalize_timeout(timeout)
+
     try:
         webpush(
             subscription_info=subscription,
             data=json.dumps(payload, ensure_ascii=False),
             vapid_private_key=private_key,
             vapid_claims={"sub": subject},
+            ttl=effective_ttl,
+            timeout=effective_timeout,
         )
         print(f"[알림 발송 성공] {title} - {body}")
         return True
     except WebPushException as e:
-        status = getattr(e.response, "status_code", None)
+        status = getattr(getattr(e, "response", None), "status_code", None)
         if status in (404, 410):
-            print(f"[알림 발송 실패] 구독이 만료/취소됨 (status={status}). "
-                  f"docs/index.html 페이지에서 재구독 필요.")
+            print(
+                f"[알림 발송 실패] 구독이 만료/취소됨 (status={status}). "
+                f"docs/index.html 페이지에서 재구독 필요."
+            )
         else:
             print(f"[알림 발송 실패] {e}")
         return False
@@ -80,9 +129,16 @@ def main():
     parser.add_argument("--body", required=True)
     parser.add_argument("--url", default=None)
     parser.add_argument("--icon", default=None)
+    parser.add_argument("--ttl", type=int, default=DEFAULT_TTL_SECONDS)
     args = parser.parse_args()
 
-    ok = send_notification(args.title, args.body, url=args.url, icon=args.icon)
+    ok = send_notification(
+        args.title,
+        args.body,
+        url=args.url,
+        icon=args.icon,
+        ttl=args.ttl,
+    )
     sys.exit(0 if ok else 1)
 
 
