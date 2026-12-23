@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-12-22T14:40:51.819846+00:00",
-  "date_used": "20261221",
-  "count": 2880,
+  "timestamp": "2026-12-23T04:16:02.988562+00:00",
+  "date_used": "20261222",
+  "count": 2881,
   "markets": {
     "KOSPI": 934,
-    "KOSDAQ": 1838,
+    "KOSDAQ": 1839,
     "KONEX": 108
   },
   "source": "KRX Open API stk/ksq/knx_isu_base_info",
@@ -865,7 +865,7 @@
       "stock_type": "보통주",
       "listing_date": "20251204",
       "par_value": 500.0,
-      "listed_shares": 65137661
+      "listed_shares": 65188661
     },
     {
       "ticker": "001000",
@@ -3543,7 +3543,7 @@
       "stock_type": "보통주",
       "listing_date": "19930603",
       "par_value": 100.0,
-      "listed_shares": 15000000
+      "listed_shares": 14810620
     },
     {
       "ticker": "004650",
@@ -5051,7 +5051,7 @@
       "stock_type": "보통주",
       "listing_date": "19940812",
       "par_value": 5000.0,
-      "listed_shares": 4007830
+      "listed_shares": 3935279
     },
     {
       "ticker": "007330",
@@ -5896,7 +5896,7 @@
       "stock_type": "보통주",
       "listing_date": "19891113",
       "par_value": 500.0,
-      "listed_shares": 341356672
+      "listed_shares": 357820960
     },
     {
       "ticker": "009415",
@@ -14159,7 +14159,7 @@
       "name": "오션인더블유",
       "english_name": "Ocean In W",
       "market": "KOSDAQ",
-      "sector": "중견기업부",
+      "sector": "관리종목(소속부없음)",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "20010802",
@@ -14952,7 +14952,7 @@
       "name": "옴니시스템",
       "english_name": "Omnisystem Co., Ltd",
       "market": "KOSDAQ",
-      "sector": "관리종목(소속부없음)",
+      "sector": "중견기업부",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "20070919",
@@ -20131,7 +20131,7 @@
       "stock_type": "보통주",
       "listing_date": "20090519",
       "par_value": 5000.0,
-      "listed_shares": 6294435
+      "listed_shares": 6288870
     },
     {
       "ticker": "099320",
@@ -22289,7 +22289,7 @@
       "stock_type": "보통주",
       "listing_date": "20150731",
       "par_value": 500.0,
-      "listed_shares": 44049210
+      "listed_shares": 37625987
     },
     {
       "ticker": "127980",
@@ -26202,7 +26202,7 @@
       "stock_type": "보통주",
       "listing_date": "20151105",
       "par_value": 500,
-      "listed_shares": 5557321
+      "listed_shares": 5554817
     },
     {
       "ticker": "218150",
@@ -27944,7 +27944,7 @@
       "stock_type": "보통주",
       "listing_date": "20190905",
       "par_value": 500.0,
-      "listed_shares": 8395000
+      "listed_shares": 8160000
     },
     {
       "ticker": "256630",
@@ -28646,7 +28646,7 @@
       "stock_type": "보통주",
       "listing_date": "20170605",
       "par_value": 500.0,
-      "listed_shares": 7663638
+      "listed_shares": 7563638
     },
     {
       "ticker": "268280",
@@ -28868,6 +28868,19 @@
       "listing_date": "20210910",
       "par_value": 500.0,
       "listed_shares": 10966000
+    },
+    {
+      "ticker": "273940",
+      "isin": "KR7273940007",
+      "name": "데스틴파워",
+      "english_name": "DestinPower Inc.",
+      "market": "KOSDAQ",
+      "sector": "기술성장기업부",
+      "security_type": "주권",
+      "stock_type": "보통주",
+      "listing_date": "20261222",
+      "par_value": 500.0,
+      "listed_shares": 14373425
     },
     {
       "ticker": "274090",
@@ -36901,7 +36914,7 @@
       "stock_type": "보통주",
       "listing_date": "20250520",
       "par_value": 500.0,
-      "listed_shares": 14753287
+      "listed_shares": 14773287
     },
     {
       "ticker": "489480",
