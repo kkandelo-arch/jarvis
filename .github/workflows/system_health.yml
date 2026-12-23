@@ -39,10 +39,17 @@ jobs:
           # 306차 D1-2b: 복구 dispatch는 tick(간격·상한) 한 곳에서 한다. 강제 전체갱신일 때만 여기서 Daily를 직접 dispatch
           CHECK_ONLY: ${{ inputs.force_all != true }}
         run: python system_health.py
+      - name: 운영 이상 적시 알림 점검 (S7+)
+        if: github.ref == 'refs/heads/main'
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+        run: python ops_alerts.py --mode health-check
       - name: 결과 커밋
         run: |
           git config user.name "dc-jarvis-bot"
           git config user.email "actions@github.com"
           git add data/system_health.json
+          if [ -f data/ops_alert_state.json ]; then git add data/ops_alert_state.json; fi
           git diff --cached --quiet || git commit -m "시스템 자가검증 결과 갱신"
           bash ci/push_with_retry.sh

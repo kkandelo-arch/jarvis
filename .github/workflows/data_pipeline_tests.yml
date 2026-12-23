@@ -19,6 +19,8 @@ on:
       - "tests/test_tick.py"
       - "tests/test_etf_discovery_metrics.py"
       - "tests/test_s3_2_auto_switch.py"
+      - "ops_alerts.py"
+      - "tests/test_s7_stability.py"
       - "data/system_health.json"
       - "build_etf_master_list.py"
       - "tests/test_build_etf_master_list.py"
@@ -77,6 +79,8 @@ on:
       - "tests/test_tick.py"
       - "tests/test_etf_discovery_metrics.py"
       - "tests/test_s3_2_auto_switch.py"
+      - "ops_alerts.py"
+      - "tests/test_s7_stability.py"
       - "data/system_health.json"
       - "build_etf_master_list.py"
       - "tests/test_build_etf_master_list.py"
@@ -132,7 +136,7 @@ jobs:
       - name: Install test dependencies
         run: python -m pip install pandas requests pywebpush pykrx==1.2.10
       - name: Compile collection and decision modules
-        run: python -m py_compile market_schedule.py ci/run_guard.py ci/tick.py data_freshness.py build_dart_corp_map.py daily_data_pipeline.py system_health.py build_etf_master_list.py build_krx_etf_listing_master.py build_krx_etf_finder.py krx_web_session.py verify_krx_etf_reference_sources.py verify_dart_fund_disclosures.py collect_krx_etf_product_details.py build_dc_etf_pre_screen.py collect_issuer_etf_documents.py collect_etf_market_history.py etf_discovery.py investment_decisions.py
+        run: python -m py_compile market_schedule.py ops_alerts.py ci/run_guard.py ci/tick.py data_freshness.py build_dart_corp_map.py daily_data_pipeline.py system_health.py build_etf_master_list.py build_krx_etf_listing_master.py build_krx_etf_finder.py krx_web_session.py verify_krx_etf_reference_sources.py verify_dart_fund_disclosures.py collect_krx_etf_product_details.py build_dc_etf_pre_screen.py collect_issuer_etf_documents.py collect_etf_market_history.py etf_discovery.py investment_decisions.py
       - name: Run collection and ETF decision regression tests
         run: |
           python -m unittest discover -s tests -p "test_dart_corp_map.py" -v
@@ -162,6 +166,7 @@ jobs:
           python -m unittest discover -s tests -p "test_tick.py" -v
           python -m unittest discover -s tests -p "test_etf_discovery_metrics.py" -v
           python -m unittest discover -s tests -p "test_s3_2_auto_switch.py" -v
+          python -m unittest discover -s tests -p "test_s7_stability.py" -v
           python -m unittest discover -s tests -p "test_w9_freshness_rules.py" -v
           python -m unittest discover -s tests -p "test_data_freshness.py" -v
           python -m unittest discover -s tests -p "test_collect_etf_market_history.py" -v

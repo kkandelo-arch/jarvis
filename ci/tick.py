@@ -23,6 +23,7 @@ import market_schedule as ms  # noqa: E402
 # etf_ranking: 마감(15:40) 뒤 생성만 인정(B21) / etfro: 제공처 16:15 갱신 뒤
 POLICY = {
     "daily": ("daily_data_pipeline.yml", "08:00", "13:00", 60, 4),
+    "risk_score": ("risk_score.yml", "08:30", "15:00", 90, 2),
     "risk_monitor": ("risk_monitor.yml", "09:00", "16:30", 14, 32),
     "stock_master": ("build_stock_master_list.yml", "13:15", "20:00", 90, 3),
     "etf_ranking": ("build_etf_ranking.yml", "15:45", "19:00", 60, 3),
@@ -52,7 +53,16 @@ def _times(runs):
     return [(parse_kst(x["createdAt"]), x) for x in runs]
 
 
-def plan(now, guard_run, runs, policy):
+FAILED_CONCLUSIONS = {"failure", "timed_out", "startup_failure"}
+
+
+def plan(now, guard_run, runs, policy, max_consecutive_failures=2, no_progress_limit=None):
+    """정책·회로차단(Circuit Breaker, B48·S7+) 평가.
+
+    - max_consecutive_failures: 오늘 완료된 dispatch 중 최근 N건이 연속 실패면 추가 재시도 중단.
+    - no_progress_limit: 오늘 성공 완료된 dispatch가 N건 이상인데도 가드가 여전히 미충족이면
+      같은 원천 결측 반복(F110)으로 보고 헛실행 중단.
+    """
     _, start, end, gap, cap = policy
     if not in_window(now, start, end):
         return False, f"창 밖({start}~{end})"
@@ -65,9 +75,22 @@ def plan(now, guard_run, runs, policy):
         last = max(t for t, _ in ts)
         if now - last < timedelta(minutes=gap):
             return False, f"마지막 run {last:%m-%d %H:%M}, 최소 간격 {gap}분 안"
-    n = sum(1 for t, x in ts if x.get("event") == "workflow_dispatch" and t.date() == now.date())
+    today_dispatches = sorted(
+        [(t, x) for t, x in ts if x.get("event") == "workflow_dispatch" and t.date() == now.date()],
+        key=lambda item: item[0],
+        reverse=True,
+    )
+    n = len(today_dispatches)
     if n >= cap:
         return False, f"오늘 dispatch {n}회, 상한 {cap}"
+    if max_consecutive_failures and n >= max_consecutive_failures:
+        recent = today_dispatches[:max_consecutive_failures]
+        if all(str(x.get("conclusion") or "").lower() in FAILED_CONCLUSIONS for _, x in recent):
+            return False, f"오늘 연속 실패 {max_consecutive_failures}회로 재실행 중단(회로차단)"
+    if no_progress_limit is not None:
+        succeeded = sum(1 for _, x in today_dispatches if str(x.get("conclusion") or "").lower() == "success")
+        if succeeded >= no_progress_limit:
+            return False, f"오늘 성공 실행 {succeeded}회에도 기준일 미진전(무효 재실행 차단)"
     return True, f"dispatch(오늘 {n + 1}/{cap})"
 
 
@@ -109,7 +132,7 @@ def gh(args):
 
 def runs_of(repo, wf):
     return json.loads(gh(["run", "list", "--repo", repo, "--workflow", wf, "--limit", "40",
-                          "--json", "status,event,createdAt"]) or "[]")
+                          "--json", "status,event,createdAt,conclusion"]) or "[]")
 
 
 def main():
@@ -153,7 +176,10 @@ def main():
                 else:
                     run, reason = g.evaluate(key, "schedule", now, cal, read)
                     guard = ("실행" if run else "건너뜀") + f"({reason})"
-                    go, why = plan(now, run, runs_of(a.repo, wf) if run else [], eff_pol)
+                    no_prog = 2 if key in ("daily", "risk_score") else None
+                    if key == "risk_score" and now.hour < ms.PORTAL_CACHE_READY_HOUR_KST:
+                        no_prog = 1  # 오전 1회 미진전 시 13시 공공데이터포털 공개 후 2차 시도까지 대기
+                    go, why = plan(now, run, runs_of(a.repo, wf) if run else [], eff_pol, no_progress_limit=no_prog)
             if go and not a.dry_run:
                 gh(["workflow", "run", wf, "--repo", a.repo, "--ref", "main"])
                 why += " 요청 완료"
