@@ -1,8 +1,8 @@
 # 자비스 작업 기록 (작업 전 필수 확인)
 
-기록 버전: 58
-마지막 갱신: 2026-12-23 (363차, 2027년 KRX 휴장일 16거래일 확장 + W4 실측 비교 도구·워크플로 + 기록 v58)
-코드 기준 커밋: 77a6900 (PR #79, fix(F108): 비거래일 Daily 실행 막기 + 기록 v52). dc-jarvis-bot의 data 커밋과 기록만 바꾼 커밋은 제외(v53에서 git log로 확인)
+기록 버전: 59
+마지막 갱신: 2026-12-23 (364차)
+코드 기준 커밋: f963cc5 (PR #85)
 
 ## 0. 이 파일을 쓰는 규칙
 - 사람·AI 모두 작업을 시작하기 전에 이 파일 전체를 읽는다.
@@ -136,6 +136,7 @@
 | F112 | DW50·DW51(358~359차, 12-23) 및 S3-2+ 구현(360차): (1) PR #82(34bdddb) 사후 run 2건(pages build and deployment, Investment decision regression tests) 모두 completed/success 확정. (2) 원문 전수 확인(102개 .py, 29개 워크플로, 174건 전역 참조)에서 확인된 추가 안정성 취약점: PUBLISH_HOUR_KST·KRX_HOLIDAYS·tick 창(11:00 하드코딩) 5개 파일 분산, etf_discovery.py market_data_source KRX 하드코딩, data_pipeline_tests.yml 테스트 3건(test_tick·test_run_guard_non_session·test_etf_discovery_metrics) 누락, daily_data_pipeline.yml R36 자기 yml push path 잔존, KRX_HOLIDAYS 2027-02-09 만료(2027-01-10 경고 시작). (3) S3-2+ PR로 market_schedule.py 단일 진실 원천(SSOT) 신설, 2027-01-29 00:00 KST 자동 전환(출처·공개시각 11→14·tick 창·백업 cron 14:17/14:27·포털 공개 전 schedule 가드), F102 휴장일·출처별 확정 시각(KRX 08시/포털 13시) 재수집, 출처 메타 정확화, 진단 워크플로 포털 지원, CI 누락 시험 편입·R36 정리 반영 | DW50·DW51 출력, 360차 PR |
 | F113 | DW52(361차, 12-23) 및 S7+ 안정성 보강(362차): (1) PR #83(c1a0b4a) 사후 pages build and deployment run 51303758289 completed/success 확정, 쓰기 run 0건. (2) 원문 확인: risk_score.py(297줄) Yahoo 단독·회귀 차단 없음, data/risk_score.json market_data_as_of 2026-12-21(회귀 잔존), daily_data_pipeline.yml·system_health.yml 알림 단계 없음, risk_score.yml concurrency·DATA_GO_KR_SERVICE_KEY·push_with_retry 없음. (3) S7+ PR 반영: risk_score.py 기준일 회귀 차단(preserve_newer_kospi_snapshot, Monotonic Watermark) 및 Yahoo 결측·지연 시 승인된 공공데이터포털 지수시세(F4·F57) 교차 폴백(실패 시 Yahoo 유지 R16), ci/run_guard.py W11 B 분리(d_daily KOSPI 조건 제거→d_risk_score 신설), ci/tick.py risk_score 정책(08:30~15:00, 90분, 하루 2회) 및 연속 실패·무효 재실행 회로차단(Circuit Breaker), ops_alerts.py 신설 및 Daily 최종 실패·공개 시각 후 지속 stale·휴장일 만료 30일 전 증상 기반 중복방지 알림 연동(E32 종료코드 0, main 전용 VAPID), tests/test_risk_score.py·test_run_guard.py·test_run_guard_non_session.py 갱신 및 test_s7_stability.py CI 편입 | DW52 출력, 362차 PR |
 | F114 | 363차(12-23): (1) PR #84(a6a0a20) 사후 Pages 배포 run(51306113373)이 completed/success로 종료됐고 쓰기 워크플로 실행은 0건임을 확정. (2) market_schedule.py KRX_HOLIDAYS를 2027년 KRX 평일 휴장일 16거래일 전체(2027-12-31까지, 2026년 2일 포함 총 18일)로 확장해 2027-01-10 조기 만료 경고를 해소(다음 경고 2027-12-01). (3) R6 사용자 사전 동의(363차)에 따라 S3-3(W4) 읽기 전용 KRX vs 공공데이터포털 ETF 실측 비교 도구(ci/compare_krx_portal.py)와 workflow_dispatch 전용 워크플로(.github/workflows/krx_portal_compare_w4.yml, contents: read)를 추가 | WR_holidays_2027b_363_out.txt, WR_holidays_w4_363_out.txt, 363차 PR |
+| F115 | 363~364차(12-23) PR #85(f963cc5) 사후 run 확정 및 S3-3(W4) KRX vs 공공데이터포털 실측 대조 완료: (1) PR #85(2027년 KRX 평일 휴장일 16거래일 확장·W4 비교 도구·기록 v58) 사후 run 51310194254(pages build and deployment) completed/success, 쓰기 run 0건. (2) R6 사용자 사전 동의 수용 후 krx_portal_compare_w4.yml(run 51310228855, completed/success, bas_dd=20261222) 실행 결과 KRX=1,206종목·공공데이터포털=1,206종목(공통 1,206, KRX단독 0, 포털단독 0). 핵심 5개 컬럼(종가·NAV·순자산총액·상장좌수·거래대금) 및 보조 6개 컬럼(시가·고가·저가·거래량·시가총액·등락률) 전부 1,206/1,206 정확일치(100.00%)·한쪽결측 0·중앙배율(P/K)=1.000000·최대절대오차 0.0000·최대상대오차 0.0000%. 대표 4종목(069500 KODEX 200 종가 80160/NAV 80344.78, 102110 TIGER 200 79965/80103.4, 360750 TIGER 미국S&P500 24400/24416.92, 133690 TIGER 미국나스닥100 164390/165317.7) 소수점까지 완전 일치. 2027-01-29 공공데이터포털 자동 전환 시 단위·티커·필드 보정 코드 불필요 확정 |
 
 ### B. 벤치마킹 근거 (R22: 코드·설정 개선 항목은 이 표에 근거가 있어야 PR을 만든다)
 | ID | 작업 | 근거 요약 | 출처(검색) | 반영 |
@@ -567,6 +568,7 @@
 - v56 2026-12-23 (360차): S3-2+(W5·W6 자동 전환 + 안정성 보강) 코드·시험·CI·기록 통합 PR. F112(DW50·DW51 확인 사실 및 안정성 보강 범위), B48(SRE·DataOps 무인 안정성 벤치마킹) 추가, 작업 순서 S3-2 완료 처리. 코드: market_schedule.py(단일 일정·휴장일·전환일 SSOT), krx_openapi.py(2027-01-29 auto→포털·출처 라벨), system_health.py(동적 11→14·메타 보강), ci/run_guard.py(단일 일정·포털 공개 전 schedule 가드), ci/tick.py(동적 daily/health 창), etf_discovery.py(F24 휴장일·KRX 08시/포털 13시 재수집·출처 라벨), 워크플로 4개(daily/health 14시대 백업 cron·R36 정리·진단 포털 대응·data_pipeline_tests 누락 시험 편입), tests/test_s3_2_auto_switch.py
 - v57 2026-12-23 (362차): S7+(안정성 핵심 보강) 코드·시험·CI·기록 통합 PR. F113(DW52 원문 확인 및 S7+ 구현), B48 반영 완료 갱신, 작업 순서 S7 완료·S3-3(W4, 기한 2027-01-15) 지금 지정, 순서 변경 이력 v57. 코드: risk_score.py(Monotonic Watermark 회귀 차단·공공데이터포털 지수시세 교차 폴백), ops_alerts.py(자가복구 불가 3증상 중복방지 알림), ci/run_guard.py(W11 B d_risk_score 분리), ci/tick.py(risk_score 정책·연속 실패/무효 재실행 회로차단), 워크플로 4개(risk_score.yml·daily_data_pipeline.yml·system_health.yml·data_pipeline_tests.yml), 시험 4개
 - v58 2026-12-23 (363차): PR #84 사후 run 확정(F114), 2027년 KRX 평일 휴장일 16거래일 전체 확장(B49, 만료 경고 2027-12-01), S3-3(W4) 읽기 전용 KRX vs 포털 비교 도구·워크플로 추가 및 시험 보강.
+- v59 2026-12-23 (364차): S3-3(W4) 완료 확정 및 S3(W14-1) 전환 기록 PR(문서 단독, 코드 변경 없음). F115(PR #85 사후 run 51310194254 completed/success + W4 실측 run 51310228855 bas_dd=20261222 1,206종목 11개 전 컬럼 100.00% 정확일치·오차 0.0000%·전환 보정 불필요 확정) 추가, 작업 순서 표 S3-3 완료 처리 및 S3(W14-1) 지금 지정
 
 
 
@@ -582,9 +584,9 @@
 | S3-1 | 기록 v51 | 목적 재확인(F104), 출처 전환 현황(F105), DW40 결과(F103), E79, R46, B45·B46, 5장 W5·W6 재정의(KRX 종료일 자동 전환), 작업 순서에 W4·W5·W6 행 추가 | 완료(PR, 347차) |
 | S3-2a | F108 비거래일 Daily 막기 | run_guard d_daily 맨 앞에서 주말·KRX_HOLIDAYS면 건너뜀. W11 B'는 거래일에만. 시험 test_run_guard 12-19 기대 변경·12-21 사례, test_run_guard_non_session 6개. 기한 12-25 08:00(휴장일 tick·cron 전) | 완료(PR, 350차) |
 | S3-2 | W5·W6 자동 전환 | 5장 W5·W6 재정의 (1)~(6)을 한 PR로: 날짜 기준 출처 전환, 공개 시각 11→14 한 곳에서 관리, F102 재수집 기준을 F24 기준으로 교체, 전환 뒤 실행 시간대(tick·system_health·cron), 진단 workflow KRX 직접 호출 정리, 시험. 원문(DW41 CR·SH·RG·TK·EF·WF·GK) 확인 뒤 작성 | 완료(PR, 360차) |
-| S3-3 | W4 | 같은 basDt로 KRX와 포털 값 비교(종가·NAV·순자산·상장좌수·거래대금). KRX가 살아 있는 동안 해야 함 | 지금(기한 2027-01-15) |
+| S3-3 | W4 | 같은 basDt로 KRX와 포털 값 비교(종가·NAV·순자산·상장좌수·거래대금). KRX가 살아 있는 동안 해야 함 | 완료(363차 PR #85 + W4 run 51310228855, 1,206종목 11컬럼 100.00% 일치) |
 | S3-4 | 전환 확인 | 확인 전용(R20 날짜 조건): 2027-01-29와 다음 영업일 02-01 run에서 출처 포털, KRX 호출 0, 기대 거래일·공개 시각 14시 동작 | 대기(2027-01-29) |
-| S3 | W14-1 | 과거 자료 확보(기존 출처 F4·W5 경로, W10-2 합침)와 점수·규모·노출 분포 측정 | 대기 |
+| S3 | W14-1 | 과거 자료 확보(기존 출처 F4·W5 경로, W10-2 합침)와 점수·규모·노출 분포 측정 | 지금 |
 | S4 | W14-2 | 점수 후보 사전 등록(W10-1 형식): 투자 가능성 필터, 모멘텀 기간 12-1, 위험 조정, 자금흐름 방향(B2), 같은 노출 중복 | 대기 |
 | S5 | W14-3 | 현 점수와 후보 점수 비교 측정 | 대기 |
 | S6 | W14-4 | 사용자 승인 뒤 판단 코드 교체. 보유 판정·대체 후보·매수 상위 10 알림(W12-b)을 W14 기준으로 전환 | 대기 |
