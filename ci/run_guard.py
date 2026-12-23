@@ -9,13 +9,19 @@ import json
 import os
 import re
 import subprocess
+import sys
 from datetime import date, datetime, time, timedelta, timezone
 
-KST = timezone(timedelta(hours=9))
-PUBLISH_HOUR_KST = 11  # system_health.py와 같은 값 (W9에서 한 곳으로 모은다)
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+import market_schedule as ms  # noqa: E402
+
+KST = ms.KST
+PUBLISH_HOUR_KST = ms.publish_hour_kst()
 OPEN = time(9, 0)
 CLOSE = time(15, 30)
-CLOSE_DONE = time(15, 40)  # 장 마감 15:30 + 여유, ETF 랭킹 cron(15:40 KST)과 같다
+CLOSE_DONE = time(*ms.CLOSE_DONE_HM_KST)  # 장 마감 15:30 + 여유, ETF 랭킹 cron(15:40 KST)과 같다
 ETFRO_READY = time(16, 15)  # 제공처 갱신 기준 시각
 
 FILES = {
@@ -29,8 +35,10 @@ FILES = {
 }
 
 
-def load_holidays(path="system_health.py"):
-    """system_health.py의 KRX_HOLIDAYS를 import 없이 읽는다 (pykrx import·네트워크를 피한다)."""
+def load_holidays(path=None):
+    """market_schedule.KRX_HOLIDAYS를 반환한다 (명시된 파일에 직접 정의가 있으면 우선 읽는다)."""
+    if path is None:
+        return ms.KRX_HOLIDAYS
     with open(path, encoding="utf-8") as f:
         tree = ast.parse(f.read())
     for node in ast.walk(tree):
@@ -42,7 +50,7 @@ def load_holidays(path="system_health.py"):
             }
             if days:
                 return frozenset(days)
-    raise ValueError("KRX_HOLIDAYS를 찾지 못함")
+    return ms.KRX_HOLIDAYS
 
 
 class Cal:
@@ -59,9 +67,10 @@ class Cal:
         return d
 
     def expected_day(self, now):
-        """system_health.expected_trading_day_for와 같은 기준: D는 다음 거래일 PUBLISH_HOUR_KST부터 공개. 가드 건너뜀 판단에는 쓰지 않는다(E32), D1-2 지연 판단용."""
+        """system_health.expected_trading_day_for와 같은 기준: D는 다음 거래일 publish_hour_kst(now)부터 공개. 가드 건너뜀 판단에는 쓰지 않는다(E32), D1-2 지연 판단용."""
         today = now.date()
-        latest = today if self.is_session(today) and now.hour >= PUBLISH_HOUR_KST else self.prev(today)
+        hour = ms.publish_hour_kst(now)
+        latest = today if self.is_session(today) and now.hour >= hour else self.prev(today)
         return self.prev(latest)
 
     def last_closed(self, now, ready):
@@ -100,6 +109,8 @@ def d_daily(now, cal, read):
     # 12-19(토) tick run이 확정 전 12-18 값을 저장했다(F102·F108). W11 B' KOSPI 재실행은 거래일에만 적용한다.
     if not cal.is_session(now.date()):
         return False, f"비거래일 {now:%Y-%m-%d}이라 건너뜀(F108)"
+    if ms.effective_market_data_source(now) == "portal" and now.hour < ms.PORTAL_CACHE_READY_HOUR_KST:
+        return False, f"포털 공개({ms.PORTAL_CACHE_READY_HOUR_KST:02d}:00 KST) 전이라 건너뜀(F5·W5)"
     d = read(FILES["daily"])
     tgt = cal.last_closed(now, CLOSE_DONE)  # E32: 마지막으로 마감한 거래일 (공개 시각 기준은 D1-2 지연 판단에만)
     dates = d["data_dates"]

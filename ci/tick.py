@@ -12,6 +12,11 @@ from datetime import datetime, timedelta
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import run_guard as g  # noqa: E402
 
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+import market_schedule as ms  # noqa: E402
+
 # 키: (워크플로 파일, 창 시작, 창 끝(KST), 최소 간격(분), 하루 최대 dispatch 수)
 # daily: 직전 거래일 자료는 다음 날 아침에 열림(12-16 04:41 없음, 10:08 있음)
 # stock_master: 공공데이터포털은 다음 영업일 13시 이후 개방, 상한으로 헛실행 제한
@@ -66,8 +71,22 @@ def plan(now, guard_run, runs, policy):
     return True, f"dispatch(오늘 {n + 1}/{cap})"
 
 
+def policy_for(key, now):
+    """전환일(2027-01-29) 기준으로 daily 창을 자동 전환한다 (S3-2/W5·W6)."""
+    pol = POLICY[key]
+    if key == "daily":
+        start, end = ms.daily_tick_window(now)
+        return (pol[0], start, end, pol[3], pol[4])
+    return pol
+
+
+def health_window_for(now):
+    """전환일 기준으로 system_health 창(시작, 끝, 완료 기준 시각)을 반환한다."""
+    return ms.health_tick_window(now)
+
+
 def plan_health(now, is_session, runs):
-    _, start, end = HEALTH
+    start, end, ready_after = health_window_for(now)
     if not is_session:
         return False, "거래일 아님"
     if not in_window(now, start, end):
@@ -75,9 +94,9 @@ def plan_health(now, is_session, runs):
     ts = _times(runs)
     if any(x.get("status") in ACTIVE for _, x in ts):
         return False, "대기·실행 중 run 있음"
-    done = [t for t, _ in ts if t.date() == now.date() and t.hour * 60 + t.minute >= minutes("11:00")]
+    done = [t for t, _ in ts if t.date() == now.date() and t.hour * 60 + t.minute >= minutes(ready_after)]
     if done:
-        return False, f"오늘 11:00 뒤 run 있음({max(done):%H:%M})"
+        return False, f"오늘 {ready_after} 뒤 run 있음({max(done):%H:%M})"
     return True, "dispatch(오늘 1/1)"
 
 
@@ -121,18 +140,20 @@ def main():
         try:
             if pol is None:
                 wf = HEALTH[0]
-                if in_window(now, HEALTH[1], HEALTH[2]):
+                h_start, h_end, _ = health_window_for(now)
+                if in_window(now, h_start, h_end):
                     go, why = plan_health(now, cal.is_session(now.date()), runs_of(a.repo, wf))
                 else:
-                    go, why = False, f"창 밖({HEALTH[1]}~{HEALTH[2]})"
+                    go, why = False, f"창 밖({h_start}~{h_end})"
             else:
-                wf = pol[0]
-                if not in_window(now, pol[1], pol[2]):
-                    go, why = False, f"창 밖({pol[1]}~{pol[2]})"
+                eff_pol = policy_for(key, now)
+                wf = eff_pol[0]
+                if not in_window(now, eff_pol[1], eff_pol[2]):
+                    go, why = False, f"창 밖({eff_pol[1]}~{eff_pol[2]})"
                 else:
                     run, reason = g.evaluate(key, "schedule", now, cal, read)
                     guard = ("실행" if run else "건너뜀") + f"({reason})"
-                    go, why = plan(now, run, runs_of(a.repo, wf) if run else [], pol)
+                    go, why = plan(now, run, runs_of(a.repo, wf) if run else [], eff_pol)
             if go and not a.dry_run:
                 gh(["workflow", "run", wf, "--repo", a.repo, "--ref", "main"])
                 why += " 요청 완료"

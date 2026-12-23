@@ -10,6 +10,8 @@ import re
 import pandas as pd
 import requests
 
+from market_schedule import KRX_OPEN_API_LAST_DAY, KRX_OPEN_API_LAST_DAY_STR
+
 BASE_ROOT = "https://data-dbg.krx.co.kr/svc/apis"
 BASE_URL = f"{BASE_ROOT}/etp/etf_bydd_trd"
 STOCK_DAILY_ENDPOINTS = {
@@ -254,11 +256,25 @@ def _require_date(bas_dd):
     return date
 
 
+def _is_krx_retired():
+    """S3-2/W5: KRX Open API 종료일(2027-01-29 00:00 KST)부터 auto 기본 출처를 포털로 전환."""
+    return _today_kst() >= KRX_OPEN_API_LAST_DAY_STR
+
+
 def _use_krx_first(api_key):
     source = _market_data_source()
     if source != "auto":
         return source == "krx"
+    if _is_krx_retired():
+        return False
     return bool(api_key or os.getenv("KRX_OPEN_API_KEY")) or not _portal_key()
+
+
+def describe_active_etf_market_source(api_key=None):
+    """현재 활성 ETF 일별 시세 기본 출처 라벨을 반환한다."""
+    if _use_krx_first(api_key):
+        return "KRX Open API etf_bydd_trd"
+    return "data.go.kr getETFPriceInfo_V2"
 
 
 def _can_fall_back():
