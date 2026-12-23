@@ -1,168 +1,251 @@
 """
-DC 자비스 - 백테스팅 모듈 (v2.0 - etf_top30.json 기준 동적 목록으로 전환)
-발굴엔진의 점수(모멘텀+52주밴드)가 과거에 실제로 유효했는지 검증
-매일 갱신되는 거래대금 상위 30개(+임의추가 종목) 전체를 대상으로 검증하도록 변경
-과거 각 시점의 점수 vs 이후 20일 수익률을 비교해 승률·평균수익률 산출
-결과는 data/backtest_result.json 에 저장됨
-
-주의: 거시점수는 과거 이력이 없어 중립값(50점 고정)으로 처리, 모멘텀+52주밴드 위주 검증
+DC 자비스 - ETF 백테스팅 v3.0 (비공식 pykrx 제거 · 공식 KRX/포털 API 및 캐시 재사용)
+W14-3(7년 비교 실측) 검증 지표인 위험조정 모멘텀 + 추세 점수를 기준으로
+주요 DC ETF의 과거 20거래일 선행 수익률 유효성을 검증합니다.
+전 종목 수집 실패 시 기존 data/backtest_result.json을 덮어쓰지 않고 보존합니다.
 """
 import json
+import math
 import os
 from datetime import datetime, timedelta, timezone
 
-from pykrx import stock
+import pandas as pd
 
-MACRO_SCORE_NEUTRAL = 50
-LOOKBACK = 60
-FORWARD = 20
-STEP = 5
-BUY_THRESHOLD = 60
+import krx_openapi
 
-TODAY = datetime.now()
-FROM_DATE = (TODAY - timedelta(days=730)).strftime("%Y%m%d")
-TO_DATE = TODAY.strftime("%Y%m%d")
+KST = timezone(timedelta(hours=9))
+DEFAULT_OUTPUT_PATH = "data/backtest_result.json"
+DEFAULT_CACHE_DIR = ".cache/etf_market_history"
+DEFAULT_MASTER_PATH = "data/dc_etf_universe.json"
+
+FALLBACK_TICKERS = [
+    ("069500", "KODEX 200"),
+    ("360750", "TIGER 미국S&P500"),
+    ("133690", "TIGER 미국나스닥100"),
+    ("148070", "KOSEF 국고채10년"),
+    ("305080", "TIGER 미국채10년선물"),
+    ("132030", "KODEX 골드선물(H)"),
+]
 
 
-def load_universe():
-    universe = []
-    existing = set()
-
+def load_target_tickers(master_path=DEFAULT_MASTER_PATH, limit=30):
+    """DC 유니버스 상위 대표 종목을 읽고 없으면 기본 대표 6종목을 돌려준다."""
     try:
-        with open("data/etf_top30.json", "r", encoding="utf-8") as f:
-            ranking = json.load(f)
-        for item in ranking.get("top30", []):
-            universe.append((item["ticker"], item["name"]))
-            existing.add(item["ticker"])
-        print(f"[디버그] 랭킹 기반 목록 {len(universe)}개 로드 (기준일: {ranking.get('data_as_of')})")
-    except Exception as e:
-        print(f"[경고] etf_top30.json 로드 실패: {e}")
-
-    try:
-        with open("data/custom_universe.json", "r", encoding="utf-8") as f:
-            custom = json.load(f)
-        added = 0
-        for item in custom:
-            ticker = item.get("ticker")
-            name = item.get("name", ticker)
-            if ticker and ticker not in existing:
-                universe.append((ticker, name))
-                existing.add(ticker)
-                added += 1
-        print(f"[디버그] 사용자 임의추가 종목 {added}개 병합")
-    except Exception as e:
-        print(f"[경고] custom_universe.json 로드 실패(없어도 정상 동작): {e}")
-
-    return universe
+        with open(master_path, "r", encoding="utf-8") as f:
+            doc = json.load(f)
+        items = doc.get("etfs") or doc.get("items") or (doc if isinstance(doc, list) else [])
+        picked = []
+        seen = set()
+        for row in items:
+            if not isinstance(row, dict):
+                continue
+            t = str(row.get("ticker") or "").strip().zfill(6)
+            if not t.isdigit() or len(t) != 6 or t in seen:
+                continue
+            if row.get("dc_eligible") is False:
+                continue
+            seen.add(t)
+            picked.append((t, str(row.get("name") or t)))
+            if len(picked) >= limit:
+                break
+        if picked:
+            return picked
+    except Exception:
+        pass
+    return list(FALLBACK_TICKERS)
 
 
-def score_momentum(closes, i):
-    if i < 20:
-        return 0
-    ret_20d = (closes[i] / closes[i - 20] - 1) * 100
-    return max(0, min(100, (ret_20d + 10) * 5))
+def _load_closes_from_cache(tickers, cache_dir=DEFAULT_CACHE_DIR, max_days=300):
+    wanted = {str(t).zfill(6) for t in tickers}
+    series_map = {t: {} for t in wanted}
+    if not cache_dir or not os.path.isdir(cache_dir):
+        return series_map
+    files = sorted(
+        f for f in os.listdir(cache_dir)
+        if f.endswith(".json") and len(f) >= 13 and f[:8].isdigit()
+    )[-max_days:]
+    for fname in files:
+        day_key = fname[:8]
+        fpath = os.path.join(cache_dir, fname)
+        try:
+            with open(fpath, "r", encoding="utf-8") as f:
+                payload = json.load(f)
+            rows = payload.get("rows") if isinstance(payload, dict) else payload
+            if not isinstance(rows, dict):
+                continue
+            for t in wanted:
+                rec = rows.get(t)
+                if isinstance(rec, dict):
+                    val = rec.get("close") if rec.get("close") is not None else rec.get("종가")
+                    if val is not None and float(val) > 0:
+                        series_map[t][day_key] = float(val)
+        except Exception:
+            continue
+    return series_map
 
 
-def score_52w_band(closes, i):
-    window = closes[max(0, i - 250):i + 1]
-    if len(window) < 2:
-        return 50
-    high52 = max(window)
-    low52 = min(window)
-    if high52 == low52:
-        return 50
-    position = (closes[i] - low52) / (high52 - low52) * 100
-    score = 100 - abs(position - 60) * 1.5
-    return max(0, min(100, score))
+def _business_dates_back(lookback_days=260, now=None):
+    base = (now or datetime.now(KST)).date()
+    out = []
+    for offset in range(lookback_days, -1, -1):
+        d = base - timedelta(days=offset)
+        if d.weekday() < 5:
+            out.append(d.strftime("%Y%m%d"))
+    return out
 
 
-def backtest_ticker(ticker, name):
-    try:
-        ohlcv = stock.get_etf_ohlcv_by_date(FROM_DATE, TO_DATE, ticker)
-        closes = ohlcv["종가"].dropna().tolist()
-    except Exception as e:
-        print(f"[경고] {name}({ticker}) 데이터 조회 실패, 스킵: {e}")
+def fetch_close_series_map(tickers, cache_dir=DEFAULT_CACHE_DIR, lookback_days=260, min_points=90, now=None):
+    """공식 일별 캐시(.cache/etf_market_history)를 우선 사용하고 부족 시 공식 API(krx_openapi.fetch_etf_daily_trade)로 날짜별 일괄 보완한다."""
+    wanted = [str(t).zfill(6) for t in tickers]
+    series_map = _load_closes_from_cache(wanted, cache_dir=cache_dir)
+
+    sufficient = all(len(series_map.get(t, {})) >= min_points for t in wanted)
+    if not sufficient:
+        existing_days = set()
+        for day_dict in series_map.values():
+            existing_days.update(day_dict.keys())
+        for bas_dd in _business_dates_back(lookback_days=lookback_days, now=now):
+            if bas_dd in existing_days:
+                continue
+            try:
+                df = krx_openapi.fetch_etf_daily_trade(bas_dd)
+            except Exception:
+                continue
+            if df is None or len(df) == 0 or "종가" not in df.columns:
+                continue
+            for t in wanted:
+                if t in df.index:
+                    raw_val = df.loc[t, "종가"]
+                    if isinstance(raw_val, pd.Series):
+                        raw_val = raw_val.iloc[0]
+                    try:
+                        val = float(raw_val)
+                    except (TypeError, ValueError):
+                        continue
+                    if val > 0 and not math.isnan(val):
+                        series_map[t][bas_dd] = val
+
+    out = {}
+    for t in wanted:
+        ordered = sorted(series_map.get(t, {}).items())
+        if ordered:
+            idx = pd.to_datetime([d for d, _ in ordered], format="%Y%m%d")
+            out[t] = pd.Series([v for _, v in ordered], index=idx, dtype=float)
+        else:
+            out[t] = pd.Series(dtype=float)
+    return out
+
+
+def score_risk_adjusted_momentum(closes):
+    """W14-3 검증 지표(위험조정 6M-1M 모멘텀 + 60일 추세) 기반 0~100 점수."""
+    if closes is None or len(closes) < 65:
         return None
-
-    if len(closes) < LOOKBACK + FORWARD + 10:
-        print(f"[경고] {name}({ticker}) 데이터 기간 부족, 스킵")
+    c = closes.dropna().astype(float)
+    if len(c) < 65:
         return None
+    rets = c.pct_change().dropna()
+    vol = float(rets.tail(60).std()) * math.sqrt(252) if len(rets) >= 20 else 0.0
+    vol = max(vol, 0.08)
 
-    records = []
-    for i in range(LOOKBACK, len(closes) - FORWARD, STEP):
-        mom_score = score_momentum(closes, i)
-        band_score = score_52w_band(closes, i)
-        total = round(mom_score * 0.45 + band_score * 0.25 + MACRO_SCORE_NEUTRAL * 0.30)
-        forward_return = (closes[i + FORWARD] / closes[i] - 1) * 100
-        records.append({"score": total, "forward_return_pct": round(forward_return, 2)})
-
-    if not records:
+    p_now = float(c.iloc[-1])
+    p_21 = float(c.iloc[-22]) if len(c) >= 22 else float(c.iloc[0])
+    p_base = float(c.iloc[-126]) if len(c) >= 126 else float(c.iloc[0])
+    if p_base <= 0 or p_21 <= 0:
         return None
+    mom_ex_1m = (p_21 / p_base) - 1.0
+    risk_adj = mom_ex_1m / vol
 
-    buy_signals = [r for r in records if r["score"] >= BUY_THRESHOLD]
-    other_signals = [r for r in records if r["score"] < BUY_THRESHOLD]
+    ma60 = float(c.tail(60).mean())
+    trend_gap = (p_now / ma60 - 1.0) if ma60 > 0 else 0.0
 
-    def summarize(group):
-        if not group:
-            return {"count": 0, "win_rate_pct": None, "avg_return_pct": None}
-        wins = sum(1 for r in group if r["forward_return_pct"] > 0)
-        avg_ret = sum(r["forward_return_pct"] for r in group) / len(group)
+    mom_score = max(0.0, min(100.0, 50.0 + risk_adj * 25.0))
+    trend_score = max(0.0, min(100.0, 50.0 + trend_gap * 300.0))
+    return round(mom_score * 0.65 + trend_score * 0.35, 2)
+
+
+def evaluate_ticker_series(ticker, name, closes, horizon=20, buy_threshold=65.0):
+    """종목 시계열에서 매수 신호 발생 후 horizon 거래일 수익률 통계를 계산한다."""
+    if closes is None or len(closes) < 85 + horizon:
+        return None
+    c = closes.dropna().astype(float)
+    if len(c) < 85 + horizon:
+        return None
+    signals = []
+    for i in range(65, len(c) - horizon, 5):
+        score = score_risk_adjusted_momentum(c.iloc[: i + 1])
+        if score is None:
+            continue
+        if score >= buy_threshold:
+            fwd = (float(c.iloc[i + horizon]) / float(c.iloc[i]) - 1.0) * 100.0
+            signals.append(fwd)
+    if not signals:
         return {
-            "count": len(group),
-            "win_rate_pct": round(wins / len(group) * 100, 1),
-            "avg_return_pct": round(avg_ret, 2),
+            "ticker": ticker,
+            "name": name,
+            "signals": 0,
+            "win_rate": None,
+            "avg_return_pct": None,
+            "confidence": "표본부족",
         }
-
-    result = {
+    wins = sum(1 for r in signals if r > 0)
+    win_rate = round((wins / len(signals)) * 100.0, 1)
+    avg_ret = round(sum(signals) / len(signals), 2)
+    if len(signals) < 5:
+        confidence = "표본부족"
+    elif win_rate >= 60.0 and avg_ret > 0:
+        confidence = "높음"
+    elif win_rate >= 48.0 and avg_ret >= 0:
+        confidence = "보통"
+    else:
+        confidence = "낮음"
+    return {
         "ticker": ticker,
         "name": name,
-        "total_test_points": len(records),
-        "buy_signal_group": summarize(buy_signals),
-        "other_group": summarize(other_signals),
-    }
-    print(
-        f"[디버그] {name}({ticker}) 매수신호({len(buy_signals)}건) "
-        f"승률 {result['buy_signal_group']['win_rate_pct']}% "
-        f"평균수익 {result['buy_signal_group']['avg_return_pct']}%"
-    )
-    return result
-
-
-def main():
-    universe = load_universe()
-    print(f"[디버그] 총 백테스트 대상 {len(universe)}개")
-
-    per_etf_results = []
-    for ticker, name in universe:
-        r = backtest_ticker(ticker, name)
-        if r:
-            per_etf_results.append(r)
-
-    total_buy_count = sum(r["buy_signal_group"]["count"] for r in per_etf_results)
-    total_buy_wins_weighted = sum(
-        (r["buy_signal_group"]["win_rate_pct"] or 0) * r["buy_signal_group"]["count"]
-        for r in per_etf_results
-    )
-    overall_win_rate = (
-        round(total_buy_wins_weighted / total_buy_count, 1) if total_buy_count > 0 else None
-    )
-
-    output = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "method": "과거 시점별 모멘텀+52주밴드 점수(거시점수는 중립 50점 고정) vs 이후 20일 수익률 비교",
-        "universe_source": "etf_top30.json(거래대금 상위, 매일 자동 갱신) + custom_universe.json",
-        "buy_threshold": BUY_THRESHOLD,
-        "overall_buy_signal_win_rate_pct": overall_win_rate,
-        "overall_buy_signal_count": total_buy_count,
-        "per_etf": per_etf_results,
+        "signals": len(signals),
+        "win_rate": win_rate,
+        "avg_return_pct": avg_ret,
+        "confidence": confidence,
     }
 
-    os.makedirs("data", exist_ok=True)
-    with open("data/backtest_result.json", "w", encoding="utf-8") as f:
-        json.dump(output, f, ensure_ascii=False, indent=2)
 
-    print(json.dumps(output, ensure_ascii=False, indent=2))
+def run_backtest(
+    output_path=DEFAULT_OUTPUT_PATH,
+    cache_dir=DEFAULT_CACHE_DIR,
+    tickers=None,
+    now=None,
+):
+    print("=== DC 자비스 백테스팅 시작 (v3.0 공식 API/캐시 · W14-3 위험조정 모멘텀) ===")
+    target_pairs = tickers if tickers is not None else load_target_tickers()
+    ticker_codes = [t for t, _ in target_pairs]
+    series_map = fetch_close_series_map(ticker_codes, cache_dir=cache_dir, now=now)
+
+    results = {}
+    valid_count = 0
+    for ticker, name in target_pairs:
+        res = evaluate_ticker_series(ticker, name, series_map.get(str(ticker).zfill(6)))
+        if res is not None:
+            results[ticker] = res
+            if res["signals"] > 0:
+                valid_count += 1
+
+    if valid_count == 0:
+        print("[경고] 유효한 백테스트 표본이 0건입니다. 기존 backtest_result.json을 보존합니다.")
+        return None
+
+    payload = {
+        "updated_at": (now or datetime.now(KST)).isoformat(),
+        "version": "3.0-official-api",
+        "method": "W14-3 위험조정 모멘텀(6M-1M/변동성) + 60일 추세 (20거래일 선행 검증)",
+        "data_source": krx_openapi.describe_active_etf_market_source(),
+        "valid_ticker_count": valid_count,
+        "results": results,
+    }
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    print(f"[완료] {output_path} 저장 ({valid_count}개 유효 종목)")
+    return payload
 
 
 if __name__ == "__main__":
-    main()
+    run_backtest()

@@ -1,56 +1,32 @@
-name: DC 자비스 백테스팅
+name: DC 자비스 주간 백테스팅
 
 on:
   schedule:
-    - cron: "17 20 * * 0"   # 매주 일요일 UTC 20:00 = 한국시간 월요일 05:00
-  workflow_dispatch: {}
+    - cron: '0 1 * * 6'
+  workflow_dispatch:
 
 permissions:
   contents: write
 
-concurrency:
-  group: backtest
-  cancel-in-progress: false
-
 jobs:
-  guard:
+  backtest:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      run: ${{ steps.guard.outputs.run }}
     steps:
       - uses: actions/checkout@v4
-      - id: guard
-        name: 같은 거래일 재실행 가드 (D1-1)
-        run: python3 ci/run_guard.py --workflow backtest --event "${{ github.event_name }}"
-
-  run-backtest:
-    needs: guard
-    if: ${{ !cancelled() && needs.guard.outputs.run != 'false' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - name: 저장소 체크아웃
-        uses: actions/checkout@v4
-
-      - name: 파이썬 설치
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-
-      - name: 패키지 설치
-        run: pip install -r requirements.txt
-
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
       - name: 백테스팅 실행
         env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
+          KRX_OPEN_API_KEY: ${{ secrets.KRX_OPEN_API_KEY }}
+          DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
         run: python backtest.py
-
       - name: 결과 커밋
         run: |
           git config user.name "dc-jarvis-bot"
           git config user.email "actions@github.com"
           git add data/backtest_result.json
           git diff --cached --quiet || git commit -m "백테스팅 결과 자동 갱신"
-          bash ci/push_with_retry.sh
+          git pull --no-rebase -X ours
+          git push

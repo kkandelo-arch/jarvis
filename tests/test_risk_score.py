@@ -219,5 +219,67 @@ class RiskScoreStabilityS7Tests(unittest.TestCase):
         self.assertAlmostEqual(float(df["Close"].iloc[-1]), 5173.41)
 
 
+
+
+class RiskScoreContinuousAndSummaryTests(unittest.TestCase):
+    def test_vix_scoring_is_continuous_without_step_cliff(self):
+        s_low = rs.score_vix(24.9)
+        s_high = rs.score_vix(25.1)
+        self.assertLessEqual(abs(s_high - s_low), 2)
+        self.assertGreater(rs.score_vix(35.0), rs.score_vix(25.0))
+        self.assertGreater(rs.score_vix(25.0), rs.score_vix(15.0))
+
+    def test_hy_and_yield_curve_scoring_are_monotonic(self):
+        self.assertLess(rs.score_hy_spread(3.0), rs.score_hy_spread(5.0))
+        self.assertLess(rs.score_hy_spread(5.0), rs.score_hy_spread(8.0))
+        self.assertGreater(rs.score_yield_curve(-0.5), rs.score_yield_curve(0.0))
+        self.assertGreater(rs.score_yield_curve(0.0), rs.score_yield_curve(0.8))
+
+    def test_kospi_drawdown_uses_60_trading_day_peak(self):
+        dates = pd.bdate_range("2026-07-01", periods=65, tz="Asia/Seoul")
+        closes = [3000.0] + [2640.0] * 64  # 60일 이전 고점 제외, 60일 내 고점 기준 확인
+        closes[5] = 3000.0  # 최근 60거래일 안에 고점 3000 배치
+        hist = pd.DataFrame({"Close": closes}, index=dates)
+        with mock.patch.object(rs, "_closed_history_with_portal_fallback", return_value=(hist, False)) as m_hist:
+            res = rs.score_kospi_drawdown(now=datetime(2026, 10, 5, 16, 0, tzinfo=rs.KST))
+        self.assertEqual(m_hist.call_args.kwargs.get("period"), "4mo")
+        self.assertEqual(res["window_days"], 60)
+        self.assertAlmostEqual(res["value"], -12.0, places=1)
+        self.assertGreaterEqual(res["score"], 75)
+
+    def test_ciss_synergy_bonus_applies_on_simultaneous_high_stress(self):
+        comps_two = {
+            "vix": component(32.0, 80),
+            "high_yield_spread": component(7.0, 85),
+            "yield_curve_10y2y": component(0.5, 25),
+            "kospi_drawdown_pct": component(-3.0, 25),
+        }
+        res_two = build_risk_result(comps_two)
+        self.assertEqual(res_two["high_stress_count"], 2)
+        self.assertEqual(res_two["synergy_bonus"], 5)
+        self.assertEqual(res_two["composite_score"], res_two["base_composite_score"] + 5)
+
+        comps_three = dict(comps_two)
+        comps_three["kospi_drawdown_pct"] = component(-13.0, 82)
+        res_three = build_risk_result(comps_three)
+        self.assertEqual(res_three["high_stress_count"], 3)
+        self.assertEqual(res_three["synergy_bonus"], 10)
+        self.assertEqual(res_three["composite_score"], min(100, res_three["base_composite_score"] + 10))
+
+    def test_intuitive_summary_fields_are_populated(self):
+        comps = {
+            "vix": component(27.4, 61),
+            "high_yield_spread": component(4.2, 31),
+            "yield_curve_10y2y": component(0.4, 34),
+            "kospi_drawdown_pct": component(-11.2, 76),
+        }
+        res = build_risk_result(comps)
+        self.assertIn(res["level"], res["level_badge"])
+        self.assertTrue(res["summary_text"].startswith(res["level_badge"]))
+        self.assertEqual(len(res["top_drivers"]), 2)
+        self.assertEqual(res["top_drivers"][0]["key"], "kospi_drawdown_pct")
+        self.assertTrue(len(res["action_guide"]) > 5)
+
+
 if __name__ == "__main__":
     unittest.main()
