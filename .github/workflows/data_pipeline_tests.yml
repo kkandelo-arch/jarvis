@@ -58,6 +58,7 @@ on:
       - "tests/test_dc_etf_universe_policy.py"
       - "collect_etf_market_history.py"
       - "etf_discovery.py"
+      - "tests/test_etf_discovery_alerts.py"
       - "tests/test_dc_etf_universe.py"
       - "investment_decisions.py"
       - "tests/test_daily_data_pipeline.py"
@@ -183,4 +184,5 @@ jobs:
           python -m unittest discover -s tests -p "test_etf_master_snapshot_scope.py" -v
           python -m unittest discover -s tests -p "test_dc_etf_universe_policy.py" -v
           python -m unittest discover -s tests -p "test_investment_decisions.py" -v
+          python -m unittest discover -s tests -p "test_etf_discovery_alerts.py" -v
           python -m unittest discover -s tests -p "test_backtest.py" -v
