@@ -105,7 +105,7 @@ def _portal_service_key():
     return (os.environ.get("DATA_GO_KR_SERVICE_KEY") or "").strip()
 
 
-def fetch_portal_index_closes(ticker, now=None, lookback_days=75, session=None, timeout=20):
+def fetch_portal_index_closes(ticker, now=None, lookback_days=130, session=None, timeout=20):
     """공공데이터포털 지수시세 API(F4·F57)에서 코스피/코스닥 일별 종가 DataFrame을 조회한다."""
     idx_name = PORTAL_INDEX_NAMES.get(ticker)
     key = _portal_service_key()
@@ -120,7 +120,7 @@ def fetch_portal_index_closes(ticker, now=None, lookback_days=75, session=None, 
             params={
                 "serviceKey": key,
                 "resultType": "json",
-                "numOfRows": 100,
+                "numOfRows": 120,
                 "pageNo": 1,
                 "idxNm": idx_name,
                 "beginBasDt": begin_dt,
@@ -254,59 +254,86 @@ def get_yahoo_latest(ticker):
     return {"value": float(closes.iloc[-1]), "date": str(closes.index[-1].date())}
 
 
+def _piecewise_linear(value, points):
+    """구간별 선형 보간으로 계단식 점수 절벽을 제거한다 (B52)."""
+    val = float(value)
+    if val <= points[0][0]:
+        return round(points[0][1])
+    for idx in range(1, len(points)):
+        x0, y0 = points[idx - 1]
+        x1, y1 = points[idx]
+        if val <= x1:
+            ratio = (val - x0) / (x1 - x0) if x1 != x0 else 0.0
+            return round(y0 + ratio * (y1 - y0))
+    return round(points[-1][1])
+
+
 def score_vix(vix):
-    if vix < 15:
-        return 10
-    if vix < 25:
-        return 35
-    if vix < 35:
-        return 70
-    return 100
+    return _piecewise_linear(vix, [
+        (12.0, 5.0),
+        (15.0, 15.0),
+        (20.0, 30.0),
+        (25.0, 50.0),
+        (30.0, 72.0),
+        (35.0, 88.0),
+        (45.0, 100.0),
+    ])
 
 
 def score_hy_spread(spread):
-    if spread < 3.5:
-        return 10
-    if spread < 5:
-        return 40
-    if spread < 7:
-        return 70
-    return 100
+    return _piecewise_linear(spread, [
+        (3.0, 5.0),
+        (3.5, 15.0),
+        (4.5, 38.0),
+        (5.5, 62.0),
+        (7.0, 85.0),
+        (9.0, 100.0),
+    ])
 
 
 def score_yield_curve(spread_10y2y):
-    if spread_10y2y < 0:
-        return 80
-    if spread_10y2y < 0.5:
-        return 40
-    return 10
+    # 역전(-)이 깊을수록 고위험, 양(+)으로 충분히 정상화되면 저위험
+    return _piecewise_linear(spread_10y2y, [
+        (-1.0, 100.0),
+        (-0.5, 90.0),
+        (0.0, 75.0),
+        (0.25, 48.0),
+        (0.5, 25.0),
+        (1.0, 10.0),
+    ])
+
+
+def score_kospi_drawdown_value(drawdown_pct):
+    # 60거래일(약 3개월) 고점 대비 낙폭(%) 연속 점수화
+    return _piecewise_linear(drawdown_pct, [
+        (-20.0, 100.0),
+        (-15.0, 90.0),
+        (-10.0, 72.0),
+        (-5.0, 42.0),
+        (-2.0, 18.0),
+        (0.0, 8.0),
+    ])
 
 
 def score_kospi_drawdown(now=None):
-    history, used_portal = _closed_history_with_portal_fallback("^KS11", now=now, period="2mo")
+    history, used_portal = _closed_history_with_portal_fallback("^KS11", now=now, period="4mo")
     closes = history["Close"].dropna()
     if len(closes) < 5:
         raise ValueError("코스피 유효 종가가 5개 미만입니다.")
-    window = closes.tail(20)
+    window = closes.tail(60)
     median = window.median()
-    cleaned = window[(window >= median * 0.8) & (window <= median * 1.2)]
+    cleaned = window[(window >= median * 0.75) & (window <= median * 1.25)]
     if cleaned.empty:
         raise ValueError("코스피 이상치 제거 후 유효 데이터가 없습니다.")
-    high20 = cleaned.max()
+    high60 = cleaned.max()
     last = float(closes.iloc[-1])
-    drawdown = (last / float(high20) - 1) * 100
-    if drawdown > -2:
-        score = 10
-    elif drawdown > -5:
-        score = 40
-    elif drawdown > -10:
-        score = 70
-    else:
-        score = 100
+    drawdown = (last / float(high60) - 1) * 100
+    score = score_kospi_drawdown_value(drawdown)
     return {
         "value": round(drawdown, 2),
         "score": score,
         "date": str(closes.index[-1].date()),
+        "window_days": int(len(window)),
         "source": "data.go.kr Market Index API (Yahoo fallback)" if used_portal else "Yahoo Finance",
     }
 
@@ -380,24 +407,61 @@ def collect_component(name, collector, scorer, as_of_label):
         }
 
 
+COMPONENT_DISPLAY_META = {
+    "vix": ("VIX 공포지수", lambda v: f"{v:.1f}"),
+    "high_yield_spread": ("하이일드 스프레드", lambda v: f"{v:.2f}%p"),
+    "yield_curve_10y2y": ("미 장단기 금리차(10Y-2Y)", lambda v: f"{v:+.2f}%p"),
+    "kospi_drawdown_pct": ("코스피 60일 고점대비", lambda v: f"{v:+.1f}%"),
+}
+
+RISK_LEVEL_META = {
+    "안정": ("🟢 안정", "거시 스트레스 낮음 · 정상 기준에 따라 보유·매수후보 점검"),
+    "주의": ("🟡 주의", "일부 지표 변동성 확대 · 고위험 테마 신규 진입 신중"),
+    "경고": ("🟠 경고", "스트레스 심화 · 보유 ETF 위험 점검 및 분할 접근"),
+    "위험": ("🔴 위험", "복합 위기 구간 · 방어 비중 점검 및 매도/축소 신호 우선 확인"),
+}
+
+
 def build_risk_result(components, market_indices=None, now=None):
-    available_weight = sum(
-        WEIGHTS[key] for key, item in components.items()
-        if item.get("score") is not None and item.get("raw") is not None
-    )
+    available_items = [
+        (key, item)
+        for key, item in components.items()
+        if key in WEIGHTS and item.get("score") is not None and item.get("raw") is not None
+    ]
+    available_weight = sum(WEIGHTS[key] for key, _ in available_items)
     coverage_pct = round(available_weight * 100)
     if available_weight < MIN_COVERAGE:
         raise ValueError(
             f"위험도 산출 보류: 지표 가용 가중치 {coverage_pct}% "
             f"(최소 {round(MIN_COVERAGE * 100)}% 필요)"
         )
-    weighted = sum(
-        item["score"] * WEIGHTS[key]
-        for key, item in components.items()
-        if item.get("score") is not None and item.get("raw") is not None
-    )
-    composite = round(weighted / available_weight)
+    weighted = sum(item["score"] * WEIGHTS[key] for key, item in available_items)
+    base_composite = round(weighted / available_weight)
+
+    # CISS 개념 적용(B52): 2개 이상 지표가 동시에 고스트레스(>=75점)면 복합 위기 가산
+    high_stress_count = sum(1 for _, item in available_items if item["score"] >= 75)
+    synergy_bonus = 10 if high_stress_count >= 3 else (5 if high_stress_count == 2 else 0)
+    composite = min(100, base_composite + synergy_bonus)
+
     level = "안정" if composite < 30 else "주의" if composite < 55 else "경고" if composite < 80 else "위험"
+    level_badge, action_guide = RISK_LEVEL_META[level]
+
+    ranked_drivers = sorted(available_items, key=lambda pair: (-pair[1]["score"], -WEIGHTS[pair[0]]))
+    top_drivers = []
+    for key, item in ranked_drivers[:2]:
+        label, fmt = COMPONENT_DISPLAY_META.get(key, (key, lambda v: str(v)))
+        display_val = fmt(float(item["raw"]))
+        top_drivers.append({
+            "key": key,
+            "label": label,
+            "raw": item["raw"],
+            "display": display_val,
+            "score": item["score"],
+        })
+    driver_text = ", ".join(f"{d['label']} {d['display']}({d['score']}점)" for d in top_drivers)
+    synergy_note = f" · 복합위기 +{synergy_bonus}점" if synergy_bonus > 0 else ""
+    summary_text = f"{level_badge}({composite}점{synergy_note}) · 주요 원인: {driver_text}" if driver_text else f"{level_badge}({composite}점)"
+
     market_data_as_of = (components.get("kospi_drawdown_pct") or {}).get("as_of")
     if not market_data_as_of and market_indices:
         market_data_as_of = (market_indices.get("kospi") or {}).get("as_of")
@@ -411,22 +475,28 @@ def build_risk_result(components, market_indices=None, now=None):
         "market_data_as_of": market_data_as_of,
         "market_data_source": source_label,
         "composite_score": composite,
+        "base_composite_score": base_composite,
+        "synergy_bonus": synergy_bonus,
+        "high_stress_count": high_stress_count,
         "level": level,
+        "level_badge": level_badge,
+        "summary_text": summary_text,
+        "action_guide": action_guide,
+        "top_drivers": top_drivers,
         "coverage_pct": coverage_pct,
         "available_weight": round(available_weight, 2),
         "weights_used": {
             key: round(WEIGHTS[key] / available_weight, 4)
-            for key, item in components.items()
-            if item.get("score") is not None and item.get("raw") is not None
+            for key, _ in available_items
         },
         "components": components,
         "market_indices": market_indices or {},
         "data_quality": {
             "status": "정상" if coverage_pct == 100 else "부분수집",
-            "available_count": sum(1 for item in components.values() if item.get("score") is not None),
+            "available_count": len(available_items),
             "total_count": len(WEIGHTS),
             "missing": [key for key, item in components.items() if item.get("score") is None],
-            "rule": "가용 지표의 원래 가중치 합으로 재정규화; 가용 가중치 50% 미만이면 산출 보류",
+            "rule": "가용 지표의 원래 가중치 합으로 재정규화 + 동시 고스트레스(>=75점) 2개(+5)/3개+(+10) 복합 가산; 가용 가중치 50% 미만이면 산출 보류",
         },
     }
 
