@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-23T02:33:16.452217+00:00",
+  "timestamp": "2026-12-23T02:48:04.256879+00:00",
   "market_session": "장중 잠정",
   "target_count": 32,
   "checked_count": 32,
@@ -57,8 +57,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": -4.49,
-      "message": "TIGER 미국우주테크 1일 급락 4.49%"
+      "change_pct": -4.89,
+      "message": "TIGER 미국우주테크 1일 급락 4.89%"
     },
     {
       "ticker": "0218J0",
@@ -66,8 +66,8 @@
       "origin": "보유종목",
       "type": "가격변동",
       "level": "정상",
-      "change_pct": -0.32,
-      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급락 0.32%"
+      "change_pct": -0.59,
+      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급락 0.59%"
     },
     {
       "ticker": "381180",
@@ -75,8 +75,8 @@
       "origin": "기본(거래대금상위)",
       "type": "가격변동",
       "level": "정보",
-      "change_pct": -3.3,
-      "message": "TIGER 미국필라델피아반도체나스닥 1일 급락 3.3%"
+      "change_pct": -3.66,
+      "message": "TIGER 미국필라델피아반도체나스닥 1일 급락 3.66%"
     }
   ]
 }
