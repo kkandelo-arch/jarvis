@@ -2,6 +2,16 @@ name: KRX ETF single-date read-only diagnostic
 
 on:
   workflow_dispatch:
+    inputs:
+      market_data_source:
+        description: '진단 출처 (auto: 날짜 자동 전환, krx: KRX 직접, portal: 공공데이터포털)'
+        required: false
+        type: choice
+        default: auto
+        options:
+          - auto
+          - krx
+          - portal
 
 permissions:
   contents: read
@@ -26,6 +36,7 @@ jobs:
           KRX_OPEN_API_KEY: ${{ secrets.KRX_OPEN_API_KEY }}
           DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
           EXPECTED_KEY_LENGTH: ${{ vars.KRX_OPEN_API_KEY_LENGTH }}
+          MARKET_DATA_SOURCE: ${{ inputs.market_data_source || 'auto' }}
         run: |
           python - <<'PY'
           import errno
@@ -454,10 +465,22 @@ jobs:
 
           import os
 
-          result = run_once(
-              os.environ.get("KRX_OPEN_API_KEY", ""),
-              os.environ.get("EXPECTED_KEY_LENGTH", ""),
-          )
+          from krx_openapi import _use_krx_first, describe_active_etf_market_source
+          if _use_krx_first(os.environ.get("KRX_OPEN_API_KEY", "")):
+              result = run_once(
+                  os.environ.get("KRX_OPEN_API_KEY", ""),
+                  os.environ.get("EXPECTED_KEY_LENGTH", ""),
+              )
+          else:
+              frame = fetch_etf_daily_trade(REQUESTED_DATE)
+              print(f"ACTIVE_SOURCE={describe_active_etf_market_source()}")
+              print(f"REQUESTED_DATE={REQUESTED_DATE}")
+              print(f"ROW_COUNT={len(frame)}")
+              if frame.empty:
+                  print("PORTAL_DIAGNOSTIC=EMPTY")
+                  raise SystemExit(1)
+              print("PORTAL_DIAGNOSTIC=OK")
+              raise SystemExit(0)
 
           for line in output_lines(result):
               print(line)

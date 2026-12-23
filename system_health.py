@@ -10,6 +10,14 @@ import requests
 from pykrx import stock
 
 from data_freshness import build_freshness_metadata
+from market_schedule import (
+    CLOSE_DONE_HM_KST,
+    KRX_HOLIDAYS,
+    KRX_OPEN_API_LAST_DAY,
+    KST,
+    active_default_source,
+    publish_hour_kst,
+)
 
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN")
 REPO = os.environ.get("GITHUB_REPOSITORY")
@@ -27,18 +35,12 @@ RECOVERY_WORKFLOW = "daily_data_pipeline.yml"
 RECOVERY_EXEMPT_FILES = frozenset()  # W9(D2=C1): portfolio_snapshot 점검을 뺐다
 KRX_REFRESH_STEP = "KRX ETF 일별매매자료 기준일 갱신"
 
-KST = timezone(timedelta(hours=9))
 MARKET_CLOSE_HOUR_KST = 16
 
 # 거래일 조회 시 과거로 몇 일까지 넉넉하게 검색할지 (한국 최장 연휴도 10일을 넘긴 적 없음, 3배 여유)
 CALENDAR_LOOKBACK_DAYS = 30
 
-# KRX 평일 휴장일. pykrx 거래일 목록에는 '오늘'이 없고, 조회 실패 시 평일 달력으로 대체하므로 따로 뺀다.
-# 2027-02-09 이후 휴장일은 추가해야 한다.
-KRX_HOLIDAYS = frozenset(
-    datetime.strptime(d, "%Y-%m-%d").date()
-    for d in ("2026-12-25", "2026-12-31", "2027-01-01", "2027-02-08", "2027-02-09")
-)
+# KRX_HOLIDAYS는 market_schedule.py에서 단일 관리한다 (S3-2 / W5·W6).
 CALENDAR_FALLBACK = False
 CALENDAR_SESSIONS = []  # get_latest_trading_day가 쓴 거래일 목록 (risk_score 마감 기준 판정에 다시 쓴다)
 HOLIDAY_LIST_MARGIN_DAYS = 30
@@ -70,7 +72,7 @@ def _previous_weekday_session(from_date):
 # KRX Open API publishes session D on the next KST morning
 # (observed: not yet at 06:49, available by 10:18). Keep a margin and align with the 11:00 health check.
 # Raise to 14 if the source moves to data.go.kr (updated after 13:00 on the next business day).
-PUBLISH_HOUR_KST = 11
+PUBLISH_HOUR_KST = publish_hour_kst()
 
 
 def _sessions_with_today(sessions, today):
@@ -81,12 +83,14 @@ def _sessions_with_today(sessions, today):
     return sorted(known)
 
 
-def expected_trading_day_for(now_kst, sessions, publish_hour=PUBLISH_HOUR_KST):
+def expected_trading_day_for(now_kst, sessions, publish_hour=None):
     """Latest session whose data should already be published at now_kst.
 
     Session D counts as published from publish_hour KST on the next session after D.
     """
     now_kst = now_kst.astimezone(KST)
+    if publish_hour is None:
+        publish_hour = publish_hour_kst(now_kst)
     today = now_kst.date()
     days = _sessions_with_today(sessions, today)
     expected = None
@@ -96,7 +100,7 @@ def expected_trading_day_for(now_kst, sessions, publish_hour=PUBLISH_HOUR_KST):
     return expected
 
 
-CLOSE_DONE_HM_KST = (15, 40)  # ci/run_guard.py CLOSE_DONE와 같다 (장 마감 15:30 + 여유)
+# CLOSE_DONE_HM_KST는 market_schedule.py에서 단일 관리한다.
 
 
 def last_closed_trading_day_for(now_kst, sessions, close_done=CLOSE_DONE_HM_KST):
@@ -127,11 +131,12 @@ def get_latest_trading_day(now=None):
                     if _is_weekday_session(start + timedelta(days=i))]
     global CALENDAR_SESSIONS
     CALENDAR_SESSIONS = list(sessions)
-    expected = expected_trading_day_for(now, sessions)
+    hour = publish_hour_kst(now)
+    expected = expected_trading_day_for(now, sessions, publish_hour=hour)
     if expected is None:
         print("[경고] 공개 기준을 충족한 거래일을 찾지 못함, 어제 날짜로 대체")
         expected = today - timedelta(days=1)
-    print(f"[디버그] 기대 거래일: {expected} (현재 {now:%Y-%m-%d %H:%M} KST, 기준: 다음 거래일 {PUBLISH_HOUR_KST}시 공개)")
+    print(f"[디버그] 기대 거래일: {expected} (현재 {now:%Y-%m-%d %H:%M} KST, 기준: 다음 거래일 {hour}시 공개)")
     return expected
 
 
@@ -433,6 +438,9 @@ def main():
         "holiday_list_warning": holiday_warning,
         "force_all": FORCE_ALL,
         "calendar_source": "weekday_fallback" if CALENDAR_FALLBACK else "krx",
+        "publish_hour_kst": publish_hour_kst(now_kst),
+        "market_data_default_source": active_default_source(now_kst),
+        "krx_open_api_last_day": KRX_OPEN_API_LAST_DAY.isoformat(),
         "any_stale": any_stale,
         "checks": results,
     }

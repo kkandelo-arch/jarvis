@@ -13,7 +13,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 
 import pandas as pd
-from krx_openapi import fetch_etf_daily_trade
+from krx_openapi import describe_active_etf_market_source, fetch_etf_daily_trade
+from market_schedule import is_fetched_before_publish
 
 from send_push import send_notification
 
@@ -374,21 +375,8 @@ def _market_rows_problem(rows):
 
 
 def _fetched_before_next_weekday(date_key, fetched_at):
-    """fetched_at이 거래일 다음 평일 0시(KST)보다 이르면 True. 확정 전 값일 수 있다 (F102: 12-19 토요일 수집).
-    평일 휴장일은 모른다."""
-    if not fetched_at:
-        return False
-    try:
-        fetched = datetime.fromisoformat(str(fetched_at).replace("Z", "+00:00"))
-        day = datetime.strptime(str(date_key), "%Y%m%d")
-    except ValueError:
-        return False
-    if fetched.tzinfo is None:
-        fetched = fetched.replace(tzinfo=timezone.utc)
-    next_day = day + timedelta(days=1)
-    while next_day.weekday() >= 5:
-        next_day += timedelta(days=1)
-    return fetched < next_day.replace(tzinfo=_MARKET_KST)
+    """fetched_at이 다음 거래일(주말·KRX_HOLIDAYS 제외) 공개 시각(KRX 08시 / 포털 13시 KST) 전이면 True (S3-2·F24·F102)."""
+    return is_fetched_before_publish(date_key, fetched_at)
 
 
 def _cached_market_day_refresh_reason(date_key, payload, rows):
@@ -399,7 +387,7 @@ def _cached_market_day_refresh_reason(date_key, payload, rows):
     retry_cutoff = (TODAY - timedelta(days=MARKET_HISTORY_CACHE_RETRY_DAYS)).strftime("%Y%m%d")
     fetched_at = payload.get("fetched_at")
     if date_key >= retry_cutoff and _fetched_before_next_weekday(date_key, fetched_at):
-        return f"다음 평일 전 수집 (fetched_at {fetched_at})"
+        return f"다음 거래일 공개 시각 전 수집 (fetched_at {fetched_at})"
     return None
 
 
@@ -1025,7 +1013,7 @@ def main():
         "market_data_as_of": market_data_as_of,
         "judgment_target_date": judgment_target_date,
         "judgment_target_date_source": "daily_data_pipeline.target_market_date" if judgment_target_date else None,
-        "market_data_source": "KRX Open API etf_bydd_trd",
+        "market_data_source": describe_active_etf_market_source(),
         "source_as_of": market_collection.get("source_as_of"),
         "fetched_at": market_collection.get("fetched_at"),
         "market_data_total_ticker_count": market_collection.get("total_ticker_count"),

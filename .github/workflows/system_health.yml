@@ -2,7 +2,8 @@ name: DC 자비스 시스템 자가검증
 
 on:
   schedule:
-    - cron: "7 2 * * 1-5"   # 평일 한국시간 11:00, daily pipeline 완료 후 감시
+    - cron: "7 2 * * 1-5"   # 평일 한국시간 11:07, KRX 시기 daily 완료 후 감시
+    - cron: "27 5 * * 1-5"  # 평일 한국시간 14:27, 포털 전환(2027-01-29) 뒤 감시(S3-2)
   workflow_dispatch:
     inputs:
       force_all:

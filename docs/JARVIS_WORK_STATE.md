@@ -1,7 +1,7 @@
 # 자비스 작업 기록 (작업 전 필수 확인)
 
-기록 버전: 55
-마지막 갱신: 2026-12-23 (357차)
+기록 버전: 56
+마지막 갱신: 2026-12-23 (360차)
 코드 기준 커밋: 77a6900 (PR #79, fix(F108): 비거래일 Daily 실행 막기 + 기록 v52). dc-jarvis-bot의 data 커밋과 기록만 바꾼 커밋은 제외(v53에서 git log로 확인)
 
 ## 0. 이 파일을 쓰는 규칙
@@ -133,6 +133,7 @@
 | F109 | DW44~DW45(351~352차, 12-23 조회): (1) PR #79 squash merge 77a6900(mergedAt 2026-12-23T05:34:24Z, head ddb42a8, origin/main 커밋 제목에 [skip ci]). 바뀐 파일 4개(ci/run_guard.py, docs/JARVIS_WORK_STATE.md, tests/test_run_guard.py, tests/test_run_guard_non_session.py). PR 검사 4개(dashboard-ui, data-pipeline-tests, decision-tests, risk-score-tests) 통과, origin/main에서 test_run_guard 17개·test_tick 8개 통과. (2) tick.py 133줄이 g.evaluate(key, "schedule", now, cal, read)를 불러 tick dispatch도 F108 판단을 따른다. (3) origin/main 코드·자료로 본 가드 판단: 12-25 08:11·09:37, 12-26 10:11, 12-27 08:11, 12-31 08:11·09:37, 01-01 09:37 schedule은 실행 안 함(F108), 12-25 workflow_dispatch는 실행, 기대와 다름 0개. 거래일 대상은 12-24 08:11 → 12-23, 12-28 08:11 → 12-24, 01-04 08:11 → 12-30. (4) 77a6900으로 시작된 run은 pages-build-deployment(event dynamic) 1개이고, 같은 workflow가 data 커밋(d4f7c37, fa451ec, 3862677)마다 돈다. 그 밖의 run 0개. (5) 순서 변경 이력 표는 v33 다음에 v52가 있고 v34~v51 행은 없다(DW44 HV:). (6) DW45 시점 Daily target_market_date 2026-12-22(success_with_warnings), risk_score market_data_as_of 2026-12-21로 KOSPI 기준일이 Daily보다 하루 늦다(원인 미확인, DW46에서 읽음) | DW44·DW45 출력 |
 | F110 | DW47(354차, 12-23 16:37 KST 조회만): (1) 12-23 Daily run 6개. 08:14·09:29·10:44·11:59는 workflow_dispatch, actor github-actions[bot]으로 tick이 오늘 1/4~4/4로 dispatch했다. 1/4 판단은 '기준일 2026-12-21, KOSPI 2026-12-22'였고 2/4~4/4는 '기준일 2026-12-22, KOSPI 2026-12-21'(W11 B' 조건)이었다. 12:31 run 51238403565는 workflow_dispatch, actor·triggering kkandelo-arch로 tick dispatch가 아니다(시작 경위 미확인). 15:30 run 51266453558은 schedule, 가드 '실행(대상 2026-12-22, 기준일 2026-12-22, KOSPI 2026-12-21)'. (2) 6개 run 모두 시장 위험지표 단계에서 market_data_as_of 2026-12-21(KOSPI 5290.34, 낙폭 -4.13)로 risk_score를 다시 썼다(커밋 755f011·3b0e635·d595975·29e4b2e·570d9b9·4612498). (3) 12-22 16:02(7154e09)·18:11(5c03c49) 커밋의 risk_score는 KOSPI 2026-12-22(5173.41, 낙폭 -6.25)였고, 12-23 08:16(755f011)에 2026-12-21로 되돌아갔다. (4) 12-23 16:37 KST Yahoo ^KS11 chart API의 2026-12-22 close는 None이고 yfinance 1mo에는 12-22 행이 없다(12-21 5290.34 다음이 12-23 5223.44). 원인은 Yahoo의 12-22 종가 결측이며 재실행 6회는 KOSPI 기준일을 바꾸지 못했다. 대응은 S7 행에서 사용자 결정 대기 | DW47 출력(354차) |
 | F111 | DW49f(357차, 12-23 18:16 KST 원문 확인): (1) origin/main은 bac2368(17:39 system_health 자동 갱신)·e465eae(17:30 KRX 상장기업 마스터 갱신)로 이동, 목적 문서(92줄)·기록 문서(docs/JARVIS_WORK_STATE.md, 664줄) 모두 BOM 없음·CRLF 확인. (2) daily_data_pipeline.yml(128줄)은 guard→refresh 2개 job뿐이며 파이프라인 실패·경고 알림 단계 없음. tick.yml은 github.token으로 자기 자신 재호출, system_health.yml은 GITHUB_TOKEN(강제 전체갱신 때만 Daily dispatch). (3) 12-23 12:31:29 KST Daily run 51238403565(workflow_dispatch, actor=kkandelo-arch, trig=kkandelo-arch) 앞뒤 12:20~12:45 KST 9개 run 중 타 워크플로 PAT 호출 없음(시작 경위 미확인). (4) 상태 파일 원문: daily_data_pipeline.json(target=2026-12-22, success_with_warnings), risk_score.json(market_data_as_of=2026-12-21, KOSPI 12-21), system_health.json(any_stale=true, risk_score.json 오래됨), etf_market_history_manifest.json(2026-12-21, partial 1050/1199, 149 누락), risk_alerts.json(마감 뒤 32/32, alert_count=3), investment_decisions.json 미존재 | DW49c·DW49f 357차 |
+| F112 | DW50·DW51(358~359차, 12-23) 및 S3-2+ 구현(360차): (1) PR #82(34bdddb) 사후 run 2건(pages build and deployment, Investment decision regression tests) 모두 completed/success 확정. (2) 원문 전수 확인(102개 .py, 29개 워크플로, 174건 전역 참조)에서 확인된 추가 안정성 취약점: PUBLISH_HOUR_KST·KRX_HOLIDAYS·tick 창(11:00 하드코딩) 5개 파일 분산, etf_discovery.py market_data_source KRX 하드코딩, data_pipeline_tests.yml 테스트 3건(test_tick·test_run_guard_non_session·test_etf_discovery_metrics) 누락, daily_data_pipeline.yml R36 자기 yml push path 잔존, KRX_HOLIDAYS 2027-02-09 만료(2027-01-10 경고 시작). (3) S3-2+ PR로 market_schedule.py 단일 진실 원천(SSOT) 신설, 2027-01-29 00:00 KST 자동 전환(출처·공개시각 11→14·tick 창·백업 cron 14:17/14:27·포털 공개 전 schedule 가드), F102 휴장일·출처별 확정 시각(KRX 08시/포털 13시) 재수집, 출처 메타 정확화, 진단 워크플로 포털 지원, CI 누락 시험 편입·R36 정리 반영 | DW50·DW51 출력, 360차 PR |
 
 ### B. 벤치마킹 근거 (R22: 코드·설정 개선 항목은 이 표에 근거가 있어야 PR을 만든다)
 | ID | 작업 | 근거 요약 | 출처(검색) | 반영 |
@@ -184,6 +185,7 @@
 | B45 | W5 | KRX Open API 서비스 2027-01-29 종료, 12-25부터 인증키 신규 발급·기간 연장 중단, 같은 항목은 공공데이터포털에서 제공(창구 일원화), 종료 뒤 회원정보 일괄 파기 | krx.co.kr, tleaves.co.kr 검색 요약 (347차) | 자동 전환 기준일 2027-01-29 |
 | B46 | F102·W5 | KRX Open API FAQ: 영업일 기준 익일 08시 갱신, 확정 데이터만 제공(최초 제공값·정정 전 값 따로 없음). 12-18 순자산 0 관찰과 맞지 않아 0의 출처는 미확인 | openapi.krx.co.kr FAQ 검색 요약, 주소 없음 (346차) | 종료 예정 출처라 재수집 기준으로 쓰지 않음. 출처별 공개 시각(F5·B6)과 F24 기능을 쓴다 |
 | B47 | E83·R48 | PowerShell 5.1 실행기·외부 명령·YAML 검사 표준: (1) Parser::ParseFile AST 검사 후 일회성 -ExecutionPolicy Bypass -File 실행(Microsoft Learn), (2) Invoke-Native(Continue+$LASTEXITCODE)로 git stderr 오탐 방지 및 무따옴표 gh api created·--jq @tsv·git --format=%h%x09..., (3) File::ReadAllLines로 끝 CRLF 빈 줄 오인 방지, (4) YAML 들여쓰기 기준 on:→push: 블록(branches 단일/여러 줄·paths 매칭) R33 정밀 검사, (5) worktree 내 gh pr merge --squash와 원격 브랜치 삭제 분리 | 357차 반영(R48) | Microsoft Learn·GitHub Docs·git-scm |
+| B48 | S3-2+·S7+ | 무인 데이터 파이프라인 안정성 표준(Google SRE Workbook·DataOps): (1) 증상 기반 조치 가능 알림과 Alert Fatigue 방지(자동 복구 가능한 일시 장애는 알리지 않고 자가복구 불가 증상만 알림), (2) 회복 불가 장애 반복 재시도를 막는 Circuit Breaker와 단일 계층 Retry Budget, (3) 기준일(event-time) 회귀를 막는 Monotonic Watermark 및 검증된 직전 정상 데이터·대체 출처 Last-Good-Data Fallback | 360차 S3-2+(SSOT·무중단 전환·CI 보강) 반영, 다음 단계 S7+(KOSPI 회귀방지·포털 지수시세 폴백·회로차단·증상 알림) 반영 예정 | sre.google, incident.io, dev.to, databricks.com, thedataops.org |
 
 ## 3. 공공데이터 API 메모 (활용가이드 확인)
 
@@ -559,6 +561,7 @@
 - v53 2026-12-23 (351~353차): F109(DW44·DW45 결과, PR #79 merge와 F108 가드 판단 확인), E82(DW44 merge 확인 오류), R47 (4)(merge·run 확인 방법), 코드 기준 커밋 77a6900(PR #79). 코드 변경 없음. 작업 순서 '지금'은 S3-2 그대로
 - v54 2026-12-23 (354~355차): F110(DW47 결과: 12-23 KOSPI 기준일 12-22→12-21 회귀, Yahoo ^KS11 12-22 종가 결측, W11 B' 재실행 효과 없음), 작업 순서 S7 행에 F110과 결정 대기 표시. 코드 변경 없음(코드 기준 커밋 77a6900 유지). '지금'은 S3-2 그대로
 - v55 2026-12-23 (357차): F111(DW49f 원문 확인: origin/main bac2368, daily_data_pipeline.yml 알림 단계 없음, 12-23 12:31 Daily run 주체 조회 결과·시작 경위 미확인, 상태 파일 기준일 원문), B47(PowerShell 5.1 실행기·Invoke-Native·ReadAllLines·무따옴표 @tsv·R33 push 파싱), E83(357차 오류 5건 및 대응), R48(실행기·외부 명령·파일 검증·R33 파싱 규칙) 추가. docs/JARVIS_CORE_PURPOSE.md에 9장 운영 목적 절 추가(문서 2개 PR, 코드 변경 없음, 지금=S3-2 유지)
+- v56 2026-12-23 (360차): S3-2+(W5·W6 자동 전환 + 안정성 보강) 코드·시험·CI·기록 통합 PR. F112(DW50·DW51 확인 사실 및 안정성 보강 범위), B48(SRE·DataOps 무인 안정성 벤치마킹) 추가, 작업 순서 S3-2 완료 처리. 코드: market_schedule.py(단일 일정·휴장일·전환일 SSOT), krx_openapi.py(2027-01-29 auto→포털·출처 라벨), system_health.py(동적 11→14·메타 보강), ci/run_guard.py(단일 일정·포털 공개 전 schedule 가드), ci/tick.py(동적 daily/health 창), etf_discovery.py(F24 휴장일·KRX 08시/포털 13시 재수집·출처 라벨), 워크플로 4개(daily/health 14시대 백업 cron·R36 정리·진단 포털 대응·data_pipeline_tests 누락 시험 편입), tests/test_s3_2_auto_switch.py
 
 
 
@@ -573,7 +576,7 @@
 | S3-0 | F102 | Daily 일별 캐시 수정: 저장 전·읽을 때 NAV·순자산 양수 비율 검사, 다음 평일 전 수집분 재수집, 순설정 계산에서 0 이하 제외, 캐시 키 v3 (345차, 기록 v50과 같은 PR) | 완료(PR #77, 346차) |
 | S3-1 | 기록 v51 | 목적 재확인(F104), 출처 전환 현황(F105), DW40 결과(F103), E79, R46, B45·B46, 5장 W5·W6 재정의(KRX 종료일 자동 전환), 작업 순서에 W4·W5·W6 행 추가 | 완료(PR, 347차) |
 | S3-2a | F108 비거래일 Daily 막기 | run_guard d_daily 맨 앞에서 주말·KRX_HOLIDAYS면 건너뜀. W11 B'는 거래일에만. 시험 test_run_guard 12-19 기대 변경·12-21 사례, test_run_guard_non_session 6개. 기한 12-25 08:00(휴장일 tick·cron 전) | 완료(PR, 350차) |
-| S3-2 | W5·W6 자동 전환 | 5장 W5·W6 재정의 (1)~(6)을 한 PR로: 날짜 기준 출처 전환, 공개 시각 11→14 한 곳에서 관리, F102 재수집 기준을 F24 기준으로 교체, 전환 뒤 실행 시간대(tick·system_health·cron), 진단 workflow KRX 직접 호출 정리, 시험. 원문(DW41 CR·SH·RG·TK·EF·WF·GK) 확인 뒤 작성 | 지금 |
+| S3-2 | W5·W6 자동 전환 | 5장 W5·W6 재정의 (1)~(6)을 한 PR로: 날짜 기준 출처 전환, 공개 시각 11→14 한 곳에서 관리, F102 재수집 기준을 F24 기준으로 교체, 전환 뒤 실행 시간대(tick·system_health·cron), 진단 workflow KRX 직접 호출 정리, 시험. 원문(DW41 CR·SH·RG·TK·EF·WF·GK) 확인 뒤 작성 | 완료(PR, 360차) |
 | S3-3 | W4 | 같은 basDt로 KRX와 포털 값 비교(종가·NAV·순자산·상장좌수·거래대금). KRX가 살아 있는 동안 해야 함 | 대기(기한 2027-01-15) |
 | S3-4 | 전환 확인 | 확인 전용(R20 날짜 조건): 2027-01-29와 다음 영업일 02-01 run에서 출처 포털, KRX 호출 0, 기대 거래일·공개 시각 14시 동작 | 대기(2027-01-29) |
 | S3 | W14-1 | 과거 자료 확보(기존 출처 F4·W5 경로, W10-2 합침)와 점수·규모·노출 분포 측정 | 대기 |
