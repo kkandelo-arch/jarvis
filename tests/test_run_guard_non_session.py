@@ -48,9 +48,11 @@ class DailyNonSessionF108Test(unittest.TestCase):
 
     def test_session_days_still_run(self):
         self.assertTrue(g.d_daily(at("2026-12-24T10:00"), CAL, reader(files("2026-12-22")))[0])
-        # W11 B' 거래일 사례: 12-28(월) 자료 12-24, KOSPI 12-23이면 실행
-        self.assertTrue(g.d_daily(at("2026-12-28T10:00"), CAL, reader(files("2026-12-24", kospi="2026-12-23")))[0])
-        self.assertFalse(g.d_daily(at("2026-12-28T10:00"), CAL, reader(files("2026-12-24")))[0])
+        # W11 B(362차): 12-28(월) 자료 12-24, KOSPI 12-23이면 Daily는 건너뛰고 risk_score만 실행
+        self.assertFalse(g.d_daily(at("2026-12-28T10:00"), CAL, reader(files("2026-12-24", kospi="2026-12-23")))[0])
+        self.assertTrue(g.d_risk_score(at("2026-12-28T10:00"), CAL, reader(files("2026-12-24", kospi="2026-12-23")))[0])
+        self.assertFalse(g.d_risk_score(at("2026-12-28T10:00"), CAL, reader(files("2026-12-24")))[0])
+        self.assertFalse(g.d_risk_score(at("2026-12-25T10:00"), CAL, reader(files("2026-12-24", kospi="2026-12-23")))[0])
 
     def test_evaluate_schedule_skips_but_dispatch_runs(self):
         fs = reader(files("2026-12-23"))

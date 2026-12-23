@@ -78,6 +78,13 @@ jobs:
           VAPID_SUBJECT: ${{ github.ref == 'refs/heads/main' && secrets.VAPID_SUBJECT || '' }}
         run: python daily_data_pipeline.py
 
+      - name: 파이프라인 최종 실패 운영 알림 (S7+)
+        if: always() && steps.pipeline.outcome != 'success' && github.ref == 'refs/heads/main'
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+        run: python ops_alerts.py --mode daily-failure --pipeline-outcome "${{ steps.pipeline.outcome }}"
+
       - name: 수집 결과 및 캐시 저장
         if: always()
         env:
@@ -90,7 +97,7 @@ jobs:
           if [ "$PIPELINE_OUTCOME" = "success" ]; then
             git add -A -- data
           else
-            for file in data/daily_data_pipeline.json data/holding_alert_state.json data/krx_etf_listing_master.json data/krx_etf_product_details.json data/dc_etf_pre_screen.json data/etf_holdings_cache.json data/company_financial_cache.json data/holdings_refresh_state.json data/dc_etf_universe.json; do
+            for file in data/daily_data_pipeline.json data/holding_alert_state.json data/ops_alert_state.json data/krx_etf_listing_master.json data/krx_etf_product_details.json data/dc_etf_pre_screen.json data/etf_holdings_cache.json data/company_financial_cache.json data/holdings_refresh_state.json data/dc_etf_universe.json; do
               if [ -f "$file" ]; then git add -A -- "$file"; fi
             done
           fi

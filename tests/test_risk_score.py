@@ -121,5 +121,103 @@ class KrxClosedRowsTests(unittest.TestCase):
         self.assertEqual(source.count(".history("), 1)
 
 
+
+class RiskScoreStabilityS7Tests(unittest.TestCase):
+    """S7+(362차): KOSPI 기준일 회귀 차단(F110) 및 공공데이터포털 지수시세 교차 폴백(F57·R16)."""
+
+    def test_regression_guard_preserves_newer_kospi_snapshot(self):
+        prev_components = {
+            "vix": component(17.0, 35),
+            "high_yield_spread": component(3.5, 40),
+            "yield_curve_10y2y": component(0.2, 40),
+            "kospi_drawdown_pct": {"raw": -6.25, "score": 70, "as_of": "2026-12-22", "status": "정상", "error": None},
+        }
+        prev_indices = {
+            "kospi": {"label": "코스피", "value": 5173.41, "change_pct": -2.21, "as_of": "2026-12-22"},
+        }
+        previous = build_risk_result(prev_components, prev_indices, now=datetime(2026, 12, 22, 9, 0, tzinfo=timezone.utc))
+
+        # 12-23 Yahoo 결측으로 12-21 값으로 되돌아가려는 상황 (F110)
+        new_components = dict(prev_components)
+        new_components["kospi_drawdown_pct"] = {"raw": -4.13, "score": 40, "as_of": "2026-12-21", "status": "정상", "error": None}
+        new_indices = {
+            "kospi": {"label": "코스피", "value": 5290.34, "change_pct": 2.72, "as_of": "2026-12-21"},
+        }
+        candidate = build_risk_result(new_components, new_indices, now=datetime(2026, 12, 23, 0, 0, tzinfo=timezone.utc))
+
+        guarded = rs.preserve_newer_kospi_snapshot(candidate, previous)
+        self.assertTrue(guarded.get("regression_guard_applied"))
+        self.assertEqual(guarded["market_data_as_of"], "2026-12-22")
+        self.assertEqual(guarded["components"]["kospi_drawdown_pct"]["raw"], -6.25)
+        self.assertEqual(guarded["components"]["kospi_drawdown_pct"]["score"], 70)
+        self.assertTrue(guarded["components"]["kospi_drawdown_pct"]["preserved_from_previous"])
+        self.assertEqual(guarded["market_indices"]["kospi"]["as_of"], "2026-12-22")
+        self.assertEqual(guarded["market_indices"]["kospi"]["value"], 5173.41)
+
+    def test_newer_date_advances_normally_without_guard(self):
+        prev_components = {
+            "vix": component(17.0, 35),
+            "high_yield_spread": component(3.5, 40),
+            "yield_curve_10y2y": component(0.2, 40),
+            "kospi_drawdown_pct": {"raw": -4.13, "score": 40, "as_of": "2026-12-21", "status": "정상", "error": None},
+        }
+        previous = build_risk_result(prev_components, {"kospi": {"label": "코스피", "value": 5290.34, "change_pct": 2.72, "as_of": "2026-12-21"}})
+        new_components = dict(prev_components)
+        new_components["kospi_drawdown_pct"] = {"raw": -6.25, "score": 70, "as_of": "2026-12-22", "status": "정상", "error": None}
+        candidate = build_risk_result(new_components, {"kospi": {"label": "코스피", "value": 5173.41, "change_pct": -2.21, "as_of": "2026-12-22"}})
+
+        result = rs.preserve_newer_kospi_snapshot(candidate, previous)
+        self.assertFalse(result.get("regression_guard_applied", False))
+        self.assertEqual(result["market_data_as_of"], "2026-12-22")
+
+    def test_portal_fallback_supplements_missing_yahoo_date(self):
+        yahoo_df = pd.DataFrame(
+            {"Close": [5100.0, 5200.0, 5290.34]},
+            index=pd.DatetimeIndex([pd.Timestamp("2026-12-17"), pd.Timestamp("2026-12-18"), pd.Timestamp("2026-12-21")], tz="Asia/Seoul"),
+        )
+        portal_df = pd.DataFrame(
+            {"Close": [5290.34, 5173.41]},
+            index=pd.DatetimeIndex([pd.Timestamp("2026-12-21"), pd.Timestamp("2026-12-22")], tz="Asia/Seoul"),
+        )
+        with mock.patch.dict("os.environ", {"DATA_GO_KR_SERVICE_KEY": "test-key"}),              mock.patch.object(rs, "_closed_history", return_value=yahoo_df),              mock.patch.object(rs, "fetch_portal_index_closes", return_value=portal_df):
+            hist, used = rs._closed_history_with_portal_fallback("^KS11", now=kst(12, 23, 13, 30), period="2mo")
+        self.assertTrue(used)
+        self.assertEqual(str(hist.index[-1].date()), "2026-12-22")
+        self.assertAlmostEqual(float(hist["Close"].iloc[-1]), 5173.41)
+
+    def test_portal_fallback_failure_keeps_yahoo_result_r16(self):
+        yahoo_df = pd.DataFrame(
+            {"Close": [5100.0, 5290.34]},
+            index=pd.DatetimeIndex([pd.Timestamp("2026-12-18"), pd.Timestamp("2026-12-21")], tz="Asia/Seoul"),
+        )
+        with mock.patch.dict("os.environ", {"DATA_GO_KR_SERVICE_KEY": "test-key"}),              mock.patch.object(rs, "_closed_history", return_value=yahoo_df),              mock.patch.object(rs, "fetch_portal_index_closes", side_effect=RuntimeError("portal timeout")):
+            hist, used = rs._closed_history_with_portal_fallback("^KS11", now=kst(12, 23, 13, 30), period="2mo")
+        self.assertFalse(used)
+        self.assertEqual(str(hist.index[-1].date()), "2026-12-21")
+
+    def test_fetch_portal_index_closes_parses_official_schema(self):
+        fake_resp = mock.Mock(status_code=200)
+        fake_resp.json.return_value = {
+            "response": {
+                "header": {"resultCode": "00", "resultMsg": "NORMAL SERVICE."},
+                "body": {
+                    "items": {
+                        "item": [
+                            {"idxNm": "코스피", "basDt": "20261221", "clpr": "5290.34"},
+                            {"idxNm": "코스피", "basDt": "20261222", "clpr": "5173.41"},
+                            {"idxNm": "코스피 200", "basDt": "20261222", "clpr": "700.00"},
+                        ]
+                    }
+                },
+            }
+        }
+        fake_session = mock.Mock()
+        fake_session.get.return_value = fake_resp
+        with mock.patch.dict("os.environ", {"DATA_GO_KR_SERVICE_KEY": "test-key"}):
+            df = rs.fetch_portal_index_closes("^KS11", now=kst(12, 23, 13, 30), session=fake_session)
+        self.assertEqual([str(ts.date()) for ts in df.index], ["2026-12-21", "2026-12-22"])
+        self.assertAlmostEqual(float(df["Close"].iloc[-1]), 5173.41)
+
+
 if __name__ == "__main__":
     unittest.main()

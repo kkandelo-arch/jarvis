@@ -5,13 +5,23 @@ DC 자비스 - 위험도 스코어링 v1.4
 """
 import json
 import os
-from datetime import datetime, timedelta, timezone
+import re
+from datetime import date, datetime, timedelta, timezone
 
+import pandas as pd
 import requests
 import yfinance as yf
 
+try:
+    import market_schedule as ms
+except Exception:  # pragma: no cover - fallback when standalone
+    ms = None
+
 FRED_API_KEY = os.environ.get("FRED_API_KEY")
 FRED_BASE = "https://api.stlouisfed.org/fred/series/observations"
+PORTAL_INDEX_URL = "https://apis.data.go.kr/1160100/GetMarketIndexInfoService_V2/getStockMarketIndex_V2"
+PORTAL_INDEX_NAMES = {"^KS11": "코스피", "^KQ11": "코스닥"}
+DEFAULT_RISK_SCORE_PATH = "data/risk_score.json"
 
 WEIGHTS = {
     "vix": 0.30,
@@ -69,12 +79,171 @@ def drop_unclosed_krx_rows(history, now=None):
     return history.loc[keep]
 
 
+def _last_closed_korean_session(now=None):
+    now_kst = (now or datetime.now(timezone.utc)).astimezone(KST)
+    d = now_kst.date()
+    holidays = ms.KRX_HOLIDAYS if ms is not None else frozenset()
+    is_session = lambda day: day.weekday() < 5 and day not in holidays
+    if is_session(d) and (now_kst.hour, now_kst.minute) >= CLOSE_DONE_HM_KST:
+        return d
+    d -= timedelta(days=1)
+    while not is_session(d):
+        d -= timedelta(days=1)
+    return d
+
+
+def _parse_iso_date(value):
+    s = str(value or "").strip()
+    if re.fullmatch(r"\d{8}", s):
+        return date(int(s[:4]), int(s[4:6]), int(s[6:8]))
+    if len(s) >= 10 and re.fullmatch(r"\d{4}-\d{2}-\d{2}", s[:10]):
+        return date.fromisoformat(s[:10])
+    return None
+
+
+def _portal_service_key():
+    return (os.environ.get("DATA_GO_KR_SERVICE_KEY") or "").strip()
+
+
+def fetch_portal_index_closes(ticker, now=None, lookback_days=75, session=None, timeout=20):
+    """공공데이터포털 지수시세 API(F4·F57)에서 코스피/코스닥 일별 종가 DataFrame을 조회한다."""
+    idx_name = PORTAL_INDEX_NAMES.get(ticker)
+    key = _portal_service_key()
+    if not idx_name or not key:
+        return pd.DataFrame(columns=["Close"])
+    now_kst = (now or datetime.now(timezone.utc)).astimezone(KST)
+    begin_dt = (now_kst.date() - timedelta(days=lookback_days)).strftime("%Y%m%d")
+    client = session or requests
+    try:
+        response = client.get(
+            PORTAL_INDEX_URL,
+            params={
+                "serviceKey": key,
+                "resultType": "json",
+                "numOfRows": 100,
+                "pageNo": 1,
+                "idxNm": idx_name,
+                "beginBasDt": begin_dt,
+            },
+            timeout=timeout,
+        )
+    except requests.RequestException as exc:
+        raise RuntimeError(f"data.go.kr 지수시세 요청 실패: {type(exc).__name__}") from None
+    if response.status_code != 200:
+        raise RuntimeError(f"data.go.kr 지수시세 HTTP {response.status_code}")
+    payload = response.json()
+    root = payload.get("response") or {}
+    header = root.get("header") or {}
+    if str(header.get("resultCode")) != "00":
+        raise RuntimeError(f"data.go.kr 지수시세 오류: {header.get('resultCode')} {header.get('resultMsg')}")
+    body = root.get("body") or {}
+    items = (body.get("items") or {})
+    rows = items.get("item", []) if isinstance(items, dict) else []
+    if isinstance(rows, dict):
+        rows = [rows]
+    parsed = {}
+    for row in rows:
+        if str(row.get("idxNm") or "").strip() != idx_name:
+            continue
+        bas_dt = _parse_iso_date(row.get("basDt"))
+        raw_clpr = str(row.get("clpr") or "").replace(",", "").strip()
+        if not bas_dt or not raw_clpr:
+            continue
+        try:
+            val = float(raw_clpr)
+        except ValueError:
+            continue
+        if val > 0:
+            parsed[bas_dt] = val
+    if not parsed:
+        return pd.DataFrame(columns=["Close"])
+    ordered = sorted(parsed.items())
+    idx = pd.DatetimeIndex([pd.Timestamp(d) for d, _ in ordered], tz="Asia/Seoul")
+    frame = pd.DataFrame({"Close": [v for _, v in ordered]}, index=idx)
+    return drop_unclosed_krx_rows(frame, now=now)
+
+
+def merge_korean_index_history(yahoo_history, portal_history):
+    """Yahoo 일봉에 공공데이터포털 확정 종가를 날짜 기준으로 보완 병합한다 (S7+ / R16)."""
+    def _to_date_map(frame):
+        out = {}
+        if frame is None or len(frame) == 0 or "Close" not in frame.columns:
+            return out
+        series = frame["Close"].dropna()
+        idx = series.index
+        if getattr(idx, "tz", None) is not None:
+            idx = idx.tz_convert(KST)
+        for ts, val in zip(idx, series.values):
+            out[ts.date()] = float(val)
+        return out
+
+    ymap = _to_date_map(yahoo_history)
+    pmap = _to_date_map(portal_history)
+    if not pmap:
+        return yahoo_history, False
+    yahoo_max = max(ymap) if ymap else None
+    merged = dict(ymap)
+    used_portal = False
+    for d, val in pmap.items():
+        if d not in merged:
+            merged[d] = val
+            used_portal = True
+        elif yahoo_max is not None and d > yahoo_max:
+            merged[d] = val
+            used_portal = True
+    if not used_portal:
+        return yahoo_history, False
+    ordered = sorted(merged.items())
+    idx = pd.DatetimeIndex([pd.Timestamp(d) for d, _ in ordered], tz="Asia/Seoul")
+    return pd.DataFrame({"Close": [v for _, v in ordered]}, index=idx), True
+
+
 def _closed_history(ticker, now=None, **kwargs):
     """Yahoo 일봉 조회. 한국 지수는 마감한 행만 돌려준다 (W13)."""
     history = yf.Ticker(ticker).history(**kwargs)
     if ticker in KRX_INDEX_TICKERS:
         return drop_unclosed_krx_rows(history, now)
     return history
+
+
+def _closed_history_with_portal_fallback(ticker, now=None, **kwargs):
+    """한국 지수 조회 시 Yahoo 결측·지연이면 승인된 공공데이터포털 지수시세로 교차 보완한다 (S7+ / F57 / R16)."""
+    yahoo_err = None
+    try:
+        history = _closed_history(ticker, now=now, **kwargs)
+    except Exception as exc:
+        yahoo_err = exc
+        history = pd.DataFrame(columns=["Close"])
+
+    if ticker not in PORTAL_INDEX_NAMES:
+        if yahoo_err is not None:
+            raise yahoo_err
+        return history, False
+
+    closes = history["Close"].dropna() if (history is not None and "Close" in history.columns) else pd.Series(dtype=float)
+    last_date = None
+    if not closes.empty:
+        idx = closes.index
+        if getattr(idx, "tz", None) is not None:
+            idx = idx.tz_convert(KST)
+        last_date = idx[-1].date()
+    target_session = _last_closed_korean_session(now=now)
+    needs_portal = closes.empty or (last_date is not None and last_date < target_session)
+
+    if needs_portal and _portal_service_key():
+        try:
+            portal_frame = fetch_portal_index_closes(ticker, now=now)
+            merged, used_portal = merge_korean_index_history(history, portal_frame)
+            if used_portal:
+                print(f"[정보] {ticker} Yahoo 기준일({last_date}) 지연·결측 → 공공데이터포털 지수시세로 보완")
+                return merged, True
+        except Exception as exc:
+            # R16: 대체 경로 실패는 원래 결과보다 나빠지면 안 된다.
+            print(f"[경고] {ticker} 공공데이터포털 지수시세 보완 실패(Yahoo 결과 유지): {type(exc).__name__}: {str(exc)[:180]}")
+
+    if yahoo_err is not None and (history is None or len(history) == 0):
+        raise yahoo_err
+    return history, False
 
 
 def get_yahoo_latest(ticker):
@@ -113,8 +282,8 @@ def score_yield_curve(spread_10y2y):
     return 10
 
 
-def score_kospi_drawdown():
-    history = _closed_history("^KS11", period="2mo")
+def score_kospi_drawdown(now=None):
+    history, used_portal = _closed_history_with_portal_fallback("^KS11", now=now, period="2mo")
     closes = history["Close"].dropna()
     if len(closes) < 5:
         raise ValueError("코스피 유효 종가가 5개 미만입니다.")
@@ -138,6 +307,7 @@ def score_kospi_drawdown():
         "value": round(drawdown, 2),
         "score": score,
         "date": str(closes.index[-1].date()),
+        "source": "data.go.kr Market Index API (Yahoo fallback)" if used_portal else "Yahoo Finance",
     }
 
 
@@ -151,9 +321,9 @@ MARKET_INDEX_TICKERS = {
 }
 
 
-def get_daily_change(ticker_symbol):
+def get_daily_change(ticker_symbol, now=None):
     try:
-        history = _closed_history(ticker_symbol, period="1mo")
+        history, used_portal = _closed_history_with_portal_fallback(ticker_symbol, now=now, period="1mo")
         closes = history["Close"].dropna()
         if len(closes) < 2:
             raise ValueError("종가 데이터 2개 미만")
@@ -163,11 +333,14 @@ def get_daily_change(ticker_symbol):
         if len(cleaned) < 2:
             cleaned = recent
         last, prev = float(cleaned.iloc[-1]), float(cleaned.iloc[-2])
-        return {
+        result = {
             "value": round(last, 2),
             "change_pct": round((last / prev - 1) * 100, 2),
             "as_of": str(cleaned.index[-1].date()),
         }
+        if used_portal:
+            result["source"] = "data.go.kr Market Index API (Yahoo fallback)"
+        return result
     except Exception as exc:
         print(f"[경고] {ticker_symbol} 지수 조회 실패: {type(exc).__name__}: {exc}")
         return None
@@ -228,10 +401,15 @@ def build_risk_result(components, market_indices=None, now=None):
     market_data_as_of = (components.get("kospi_drawdown_pct") or {}).get("as_of")
     if not market_data_as_of and market_indices:
         market_data_as_of = (market_indices.get("kospi") or {}).get("as_of")
+    kospi_src = (components.get("kospi_drawdown_pct") or {}).get("source") or ""
+    if "data.go.kr" in kospi_src:
+        source_label = "Yahoo Finance + data.go.kr Market Index API (KOSPI fallback); FRED for macro components"
+    else:
+        source_label = "Yahoo Finance KOSPI index history; FRED for macro components"
     return {
         "timestamp": (now or datetime.now(timezone.utc)).isoformat(),
         "market_data_as_of": market_data_as_of,
-        "market_data_source": "Yahoo Finance KOSPI index history; FRED for macro components",
+        "market_data_source": source_label,
         "composite_score": composite,
         "level": level,
         "coverage_pct": coverage_pct,
@@ -251,6 +429,79 @@ def build_risk_result(components, market_indices=None, now=None):
             "rule": "가용 지표의 원래 가중치 합으로 재정규화; 가용 가중치 50% 미만이면 산출 보류",
         },
     }
+
+
+def load_existing_risk_score(path=DEFAULT_RISK_SCORE_PATH):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+
+
+def preserve_newer_kospi_snapshot(new_result, previous_result, now=None):
+    """기준일 회귀 차단(Monotonic Watermark, S7+ / F110 / B48).
+
+    이미 확보된 정상 KOSPI·지수 스냅샷보다 새 수집 기준일이 과거이거나 결측이면
+    과거 값으로 덮어쓰지 않고 직전 정상 스냅샷을 유지하며 사유를 기록한다.
+    """
+    if not isinstance(previous_result, dict):
+        return new_result
+
+    prev_comps = previous_result.get("components") or {}
+    new_comps = dict(new_result.get("components") or {})
+    prev_indices = previous_result.get("market_indices") or {}
+    new_indices = {k: dict(v) for k, v in (new_result.get("market_indices") or {}).items()}
+
+    prev_kospi = prev_comps.get("kospi_drawdown_pct") or {}
+    new_kospi = new_comps.get("kospi_drawdown_pct") or {}
+    prev_date = _parse_iso_date(prev_kospi.get("as_of") or previous_result.get("market_data_as_of"))
+    new_date = _parse_iso_date(new_kospi.get("as_of") or new_result.get("market_data_as_of"))
+
+    guarded = False
+    reasons = []
+
+    if prev_date and prev_kospi.get("score") is not None and prev_kospi.get("raw") is not None:
+        if new_date is None or new_date < prev_date:
+            preserved = dict(prev_kospi)
+            preserved["preserved_from_previous"] = True
+            preserved["regression_guard_note"] = (
+                f"새 수집 기준일({new_date.isoformat() if new_date else '없음'})이 "
+                f"기존({prev_date.isoformat()})보다 앞서 직전 정상값 유지"
+            )
+            new_comps["kospi_drawdown_pct"] = preserved
+            guarded = True
+            reasons.append(f"kospi_drawdown_pct({prev_date.isoformat()} 유지, 새 수집 {new_date.isoformat() if new_date else '없음'})")
+
+    # 개별 시장 지수(kospi/kosdaq 등)도 기준일 회귀 차단
+    for key, prev_item in prev_indices.items():
+        if not isinstance(prev_item, dict) or prev_item.get("value") is None:
+            continue
+        p_dt = _parse_iso_date(prev_item.get("as_of"))
+        n_item = new_indices.get(key) or {}
+        n_dt = _parse_iso_date(n_item.get("as_of"))
+        if p_dt and (n_dt is None or n_dt < p_dt or n_item.get("value") is None):
+            kept = dict(prev_item)
+            kept["preserved_from_previous"] = True
+            new_indices[key] = kept
+            guarded = True
+            reasons.append(f"market_indices.{key}({p_dt.isoformat()} 유지)")
+
+    if not guarded:
+        return new_result
+
+    ts_raw = new_result.get("timestamp")
+    now_dt = now
+    if now_dt is None and ts_raw:
+        try:
+            now_dt = datetime.fromisoformat(str(ts_raw).replace("Z", "+00:00"))
+        except ValueError:
+            now_dt = None
+    rebuilt = build_risk_result(new_comps, new_indices, now=now_dt)
+    rebuilt["regression_guard_applied"] = True
+    rebuilt["regression_guard_reason"] = "; ".join(reasons)
+    return rebuilt
 
 
 def main():
@@ -274,6 +525,8 @@ def main():
             "raw": dd["value"], "score": dd["score"], "as_of": dd["date"],
             "status": "정상", "error": None,
         }
+        if dd.get("source") and dd["source"] != "Yahoo Finance":
+            components["kospi_drawdown_pct"]["source"] = dd["source"]
     except Exception as exc:
         print(f"[경고] 코스피 낙폭 수집 실패: {type(exc).__name__}: {exc}")
         components["kospi_drawdown_pct"] = {
@@ -285,7 +538,9 @@ def main():
     result = build_risk_result(components, market_indices)
 
     os.makedirs("data", exist_ok=True)
-    path = "data/risk_score.json"
+    path = DEFAULT_RISK_SCORE_PATH
+    previous = load_existing_risk_score(path)
+    result = preserve_newer_kospi_snapshot(result, previous)
     temp_path = path + ".tmp"
     with open(temp_path, "w", encoding="utf-8") as file:
         json.dump(result, file, ensure_ascii=False, indent=2)

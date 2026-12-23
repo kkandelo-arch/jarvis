@@ -26,6 +26,7 @@ ETFRO_READY = time(16, 15)  # 제공처 갱신 기준 시각
 
 FILES = {
     "daily": "data/daily_data_pipeline.json",
+    "risk_score": "data/risk_score.json",
     "stock_master": "data/krx_stock_master.json",
     "etfro": "data/etfro_holdings.json",
     "etf_ranking": "data/etf_ranking.json",
@@ -101,12 +102,12 @@ def at(d, t):
     return datetime.combine(d, t, tzinfo=KST)
 
 
-RISK_FILE = "data/risk_score.json"  # W11 B'(313차): Daily 가드는 KOSPI 기준일도 본다
+RISK_FILE = FILES["risk_score"]
 
 
 def d_daily(now, cal, read):
     # F108(350차): 비거래일(주말·KRX_HOLIDAYS)에는 파일을 읽기 전에 건너뛴다. 직전 거래일 자료는 다음 거래일 공개 뒤 받는다.
-    # 12-19(토) tick run이 확정 전 12-18 값을 저장했다(F102·F108). W11 B' KOSPI 재실행은 거래일에만 적용한다.
+    # W11 B(362차, F90·F110): KOSPI 지연만으로 무거운 전체 Daily를 재실행하지 않고 d_risk_score로 분리한다.
     if not cal.is_session(now.date()):
         return False, f"비거래일 {now:%Y-%m-%d}이라 건너뜀(F108)"
     if ms.effective_market_data_source(now) == "portal" and now.hour < ms.PORTAL_CACHE_READY_HOUR_KST:
@@ -116,11 +117,18 @@ def d_daily(now, cal, read):
     dates = d["data_dates"]
     got = min(to_date(d["target_market_date"]), to_date(dates["etf_master"]), to_date(dates["etf_discovery"]))
     status = str(d.get("status") or "")
-    # W11 B'(313차): Daily 기준일이 최신이어도 risk_score의 KOSPI 기준일이 마지막 마감 거래일보다 앞서면
-    # (Yahoo 직전 거래일 행 지연, F58·F85) 다시 실행한다. 파일·값이 없으면 evaluate가 판단 불가로 실행한다.
+    ok = status.startswith("success") and got >= tgt
+    return not ok, f"대상 {tgt}, 기준일 {got}, 상태 {status}"
+
+
+def d_risk_score(now, cal, read):
+    """W11 B(362차, F90·F110): 거래일에 KOSPI 기준일이 직전 마감 거래일보다 앞설 때만 risk_score.yml을 단독 재실행한다."""
+    if not cal.is_session(now.date()):
+        return False, f"비거래일 {now:%Y-%m-%d}이라 건너뜀(F108)"
+    tgt = cal.last_closed(now, CLOSE_DONE)
     kospi = to_date(read(RISK_FILE)["market_data_as_of"])
-    ok = status.startswith("success") and got >= tgt and kospi >= tgt
-    return not ok, f"대상 {tgt}, 기준일 {got}, KOSPI {kospi}, 상태 {status}"
+    ok = kospi >= tgt
+    return not ok, f"대상 {tgt}, KOSPI {kospi}"
 
 
 def d_stock_master(now, cal, read):
@@ -168,6 +176,7 @@ def d_dart_corp_map(now, cal, read):
 
 DECIDERS = {
     "daily": d_daily,
+    "risk_score": d_risk_score,
     "stock_master": d_stock_master,
     "etfro": d_etfro,
     "etf_ranking": d_etf_ranking,
