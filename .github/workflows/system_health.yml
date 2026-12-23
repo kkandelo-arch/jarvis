@@ -32,8 +32,6 @@ jobs:
       - run: pip install -r requirements.txt
       - name: 자가검증 실행
         env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           FORCE_ALL: ${{ inputs.force_all }}
           # 306차 D1-2b: 복구 dispatch는 tick(간격·상한) 한 곳에서 한다. 강제 전체갱신일 때만 여기서 Daily를 직접 dispatch
