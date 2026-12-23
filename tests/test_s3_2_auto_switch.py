@@ -150,5 +150,93 @@ class FullIntegrationCutoverTests(unittest.TestCase):
         self.assertEqual(sh.expected_trading_day_for(kst("2027-02-01T14:00"), sessions), date(2027, 1, 29))
 
 
+
+
+class TestKrxHolidays2027(unittest.TestCase):
+    def test_2027_holidays_full_year_16_weekdays(self):
+        import market_schedule as ms
+        import system_health as sh
+
+        hol_2027 = sorted(d for d in ms.KRX_HOLIDAYS if d.year == 2027)
+        self.assertEqual(len(hol_2027), 16)
+        self.assertEqual(len(ms.KRX_HOLIDAYS), 18)
+        self.assertEqual(max(ms.KRX_HOLIDAYS), date(2027, 12, 31))
+        self.assertEqual(sh.KRX_HOLIDAYS, ms.KRX_HOLIDAYS)
+        for d in hol_2027:
+            self.assertLess(d.weekday(), 5, f"{d} must be a weekday")
+        # 2027 주요 대체공휴일 및 연말 휴장 포함 확인
+        self.assertIn(date(2027, 5, 3), ms.KRX_HOLIDAYS)
+        self.assertIn(date(2027, 7, 19), ms.KRX_HOLIDAYS)
+        self.assertIn(date(2027, 12, 31), ms.KRX_HOLIDAYS)
+        self.assertFalse(ms.is_trading_day(date(2027, 5, 3)))
+        self.assertFalse(ms.is_trading_day(date(2027, 7, 19)))
+        # 휴장일 만료 30일 전 경고 시점이 2027-01-10이 아니라 2027-12-01로 이동했는지 확인
+        self.assertFalse(sh.holiday_list_warning(date(2027, 1, 10)))
+        self.assertFalse(sh.holiday_list_warning(date(2027, 11, 30)))
+        self.assertTrue(sh.holiday_list_warning(date(2027, 12, 1)))
+
+
+class TestCompareKrxPortal(unittest.TestCase):
+    def test_compare_frames_exact_and_diff_detection(self):
+        import pandas as pd
+        import ci.compare_krx_portal as cmp_mod
+
+        krx_df = pd.DataFrame(
+            [
+                {
+                    "ticker": "069500",
+                    "name": "KODEX 200",
+                    "종가": 35000.0,
+                    "NAV": 35012.5,
+                    "순자산총액": 5000000000000.0,
+                    "상장좌수": 140000000.0,
+                    "거래대금": 250000000000.0,
+                },
+                {
+                    "ticker": "102110",
+                    "name": "TIGER 200",
+                    "종가": 34800.0,
+                    "NAV": 34810.0,
+                    "순자산총액": 2000000000000.0,
+                    "상장좌수": 57000000.0,
+                    "거래대금": 100000000000.0,
+                },
+            ]
+        ).set_index("ticker")
+
+        portal_df = pd.DataFrame(
+            [
+                {
+                    "ticker": "069500",
+                    "name": "KODEX 200",
+                    "종가": 35000.0,
+                    "NAV": 35012.5,
+                    "순자산총액": 5000000000000.0,
+                    "상장좌수": 140000000.0,
+                    "거래대금": 250000000000.0,
+                },
+                {
+                    "ticker": "102110",
+                    "name": "TIGER 200",
+                    "종가": 34800.0,
+                    "NAV": 34820.0,
+                    "순자산총액": 2000000000000.0,
+                    "상장좌수": 57000000.0,
+                    "거래대금": 100000000000.0,
+                },
+            ]
+        ).set_index("ticker")
+
+        report = cmp_mod.compare_frames(krx_df, portal_df, "20261222")
+        self.assertEqual(report["common_count"], 2)
+        self.assertEqual(report["columns"]["종가"]["exact_match"], 2)
+        self.assertEqual(report["columns"]["NAV"]["exact_match"], 1)
+        self.assertAlmostEqual(report["columns"]["종가"]["median_ratio"], 1.0, places=6)
+        lines = cmp_mod.format_report(report)
+        self.assertTrue(any(ln.startswith("[W4-CMP-SUMMARY]") for ln in lines))
+        self.assertTrue(any(ln.startswith("[W4-CMP-PRIMARY] col=NAV") for ln in lines))
+        self.assertTrue(any(ln.startswith("[W4-CMP-SAMPLE] 069500") for ln in lines))
+
+
 if __name__ == "__main__":
     unittest.main()
