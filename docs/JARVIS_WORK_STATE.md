@@ -1,8 +1,8 @@
 # 자비스 작업 기록 (작업 전 필수 확인)
 
-기록 버전: 59
-마지막 갱신: 2026-12-23 (364차)
-코드 기준 커밋: f963cc5 (PR #85)
+기록 버전: 60
+마지막 갱신: 2026-12-23 (365차)
+코드 기준 커밋: f963cc5 (PR #85, 2027 KRX 휴장일·W4 비교 도구) + 본 PR(send_push.py B41 TTL 보강). dc-jarvis-bot의 data 커밋과 기록만 바꾼 커밋은 제외
 
 ## 0. 이 파일을 쓰는 규칙
 - 사람·AI 모두 작업을 시작하기 전에 이 파일 전체를 읽는다.
@@ -137,6 +137,7 @@
 | F113 | DW52(361차, 12-23) 및 S7+ 안정성 보강(362차): (1) PR #83(c1a0b4a) 사후 pages build and deployment run 51303758289 completed/success 확정, 쓰기 run 0건. (2) 원문 확인: risk_score.py(297줄) Yahoo 단독·회귀 차단 없음, data/risk_score.json market_data_as_of 2026-12-21(회귀 잔존), daily_data_pipeline.yml·system_health.yml 알림 단계 없음, risk_score.yml concurrency·DATA_GO_KR_SERVICE_KEY·push_with_retry 없음. (3) S7+ PR 반영: risk_score.py 기준일 회귀 차단(preserve_newer_kospi_snapshot, Monotonic Watermark) 및 Yahoo 결측·지연 시 승인된 공공데이터포털 지수시세(F4·F57) 교차 폴백(실패 시 Yahoo 유지 R16), ci/run_guard.py W11 B 분리(d_daily KOSPI 조건 제거→d_risk_score 신설), ci/tick.py risk_score 정책(08:30~15:00, 90분, 하루 2회) 및 연속 실패·무효 재실행 회로차단(Circuit Breaker), ops_alerts.py 신설 및 Daily 최종 실패·공개 시각 후 지속 stale·휴장일 만료 30일 전 증상 기반 중복방지 알림 연동(E32 종료코드 0, main 전용 VAPID), tests/test_risk_score.py·test_run_guard.py·test_run_guard_non_session.py 갱신 및 test_s7_stability.py CI 편입 | DW52 출력, 362차 PR |
 | F114 | 363차(12-23): (1) PR #84(a6a0a20) 사후 Pages 배포 run(51306113373)이 completed/success로 종료됐고 쓰기 워크플로 실행은 0건임을 확정. (2) market_schedule.py KRX_HOLIDAYS를 2027년 KRX 평일 휴장일 16거래일 전체(2027-12-31까지, 2026년 2일 포함 총 18일)로 확장해 2027-01-10 조기 만료 경고를 해소(다음 경고 2027-12-01). (3) R6 사용자 사전 동의(363차)에 따라 S3-3(W4) 읽기 전용 KRX vs 공공데이터포털 ETF 실측 비교 도구(ci/compare_krx_portal.py)와 workflow_dispatch 전용 워크플로(.github/workflows/krx_portal_compare_w4.yml, contents: read)를 추가 | WR_holidays_2027b_363_out.txt, WR_holidays_w4_363_out.txt, 363차 PR |
 | F115 | 363~364차(12-23) PR #85(f963cc5) 사후 run 확정 및 S3-3(W4) KRX vs 공공데이터포털 실측 대조 완료: (1) PR #85(2027년 KRX 평일 휴장일 16거래일 확장·W4 비교 도구·기록 v58) 사후 run 51310194254(pages build and deployment) completed/success, 쓰기 run 0건. (2) R6 사용자 사전 동의 수용 후 krx_portal_compare_w4.yml(run 51310228855, completed/success, bas_dd=20261222) 실행 결과 KRX=1,206종목·공공데이터포털=1,206종목(공통 1,206, KRX단독 0, 포털단독 0). 핵심 5개 컬럼(종가·NAV·순자산총액·상장좌수·거래대금) 및 보조 6개 컬럼(시가·고가·저가·거래량·시가총액·등락률) 전부 1,206/1,206 정확일치(100.00%)·한쪽결측 0·중앙배율(P/K)=1.000000·최대절대오차 0.0000·최대상대오차 0.0000%. 대표 4종목(069500 KODEX 200 종가 80160/NAV 80344.78, 102110 TIGER 200 79965/80103.4, 360750 TIGER 미국S&P500 24400/24416.92, 133690 TIGER 미국나스닥100 164390/165317.7) 소수점까지 완전 일치. 2027-01-29 공공데이터포털 자동 전환 시 단위·티커·필드 보정 코드 불필요 확정 |
+| F116 | 365차(12-23): (1) PR #86(73b9abb, 기록 v59) 사후 Pages 배포 run 51311277727 completed/success 확정. (2) B41(RFC 8030) 근거로 send_push.py의 webpush 호출에 DEFAULT_TTL_SECONDS=86400(24시간)과 DEFAULT_TIMEOUT_SECONDS=15, CLI --ttl 인자, pywebpush 미설치 안전 가드를 반영해 수신 기기 일시 오프라인·절전 시 보유·위험·운영 알림 유실(ttl=0) 위험을 제거. (3) tests/test_send_push.py(8개 mock 시험) 신설 및 data_pipeline_tests.yml CI 편입. data/ 변경·외부 푸시 요청 0건 | 365차 PR, WR_push_ttl_s3_ctx_b_365_out |
 
 ### B. 벤치마킹 근거 (R22: 코드·설정 개선 항목은 이 표에 근거가 있어야 PR을 만든다)
 | ID | 작업 | 근거 요약 | 출처(검색) | 반영 |
@@ -181,7 +182,7 @@
 | B38 | W14-1 | KRX Open API: 인증키당 일 10,000회, ETF 일별매매정보는 2010-01-04 자료부터, 호출 1회에 기준일 1개. 포털 증권상품시세: 2021-11-16 등록, 개발계정 트래픽 10,000, numOfRows 최대 10,000(넘으면 pageNo) | krx.co.kr, data.go.kr·fsc.go.kr 검색 요약 (329차) | 수집 호출 수(2010-01-04~2026-12-21 평일 약 4,430회) 계산. 포털이 2021-11 이전 날짜를 주는지는 미확인 |
 | B39 | W14-1 | GitHub: 파일 50 MiB 넘으면 경고, 100 MiB 넘으면 push 거부. 저장소 1 GB 미만 권장(5 GB 미만 강력 권장). Release 자산은 파일당 2 GiB 미만, 총량 제한 없음. 공개 저장소 artifact·로그 보관은 최대 90일 | github.com(Docs) 검색 요약 (329차) | 과거 자료 저장 위치 선택지(6장 질문). artifact는 90일이라 제외 |
 | B40 | W14-1 | KRX Open API 약관(검색 요약): 결과에 대가 청구 금지, 결과에 다른 내용 삽입·왜곡·변조 금지, 인증키 양도 금지, pykrx 같은 비공식 라이브러리 금지. 포털의 일부 KRX 자료는 공공누리 1유형(출처 표시) | 웹 검색(주소 없음) (329차) | 저장소가 PUBLIC(F55)이라 과거 자료는 원값 그대로 두고 출처를 표시함 |
-| B41 | W12·알림 | pywebpush send의 ttl 기본값은 0이고, 0이면 수신 기기가 그 순간 연결돼 있지 않을 때 푸시 서비스가 메시지를 저장하지 않고 버림(now or never). 웹 푸시 규약(RFC 8030)은 TTL 헤더를 요구 | github.com(pywebpush), web.dev, RFC 8030 등 검색 요약 (330차) | D6: send_push.py에 ttl 지정 검토 |
+| B41 | W12·알림 | pywebpush send의 ttl 기본값은 0이고, 0이면 수신 기기가 그 순간 연결돼 있지 않을 때 푸시 서비스가 메시지를 저장하지 않고 버림(now or never). 웹 푸시 규약(RFC 8030)은 TTL 헤더를 요구 | github.com(pywebpush), web.dev, RFC 8030 등 검색 요약 (330차) | 365차 PR 반영 완료(send_push.py DEFAULT_TTL_SECONDS=86400, timeout=15, tests/test_send_push.py) |
 | B42 | W14-1 | 국내 ETF 상장폐지 2020년 29개, 2021년 25개, 2022년 6개, 2023년 14개, 2024년 50개(집계 시점에 따라 35~42개 보도), 2025년 50개. 2018~2022년은 모두 운용사 소규모 임의해지 | 자본시장연구원·연합인포맥스·뉴스1 등 검색 요약 (330차) | 별도 수집 없이 일별 전종목 저장에 포함. 측정 포함 여부는 W14-2 사전 등록 |
 | B43 | W14-1 | GitHub 호스트 러너는 작업(job)당 최대 6시간이고 늘릴 수 없음. 워크플로 실행 전체는 최대 35일. 기본 GITHUB_TOKEN으로 만든 push·태그·Release는 새 워크플로 실행을 만들지 않음(workflow_dispatch·repository_dispatch 제외) | docs.github.com 등 검색 요약 (331차) | 수집 시간 예산 300분·다시 실행하면 이어 받음. 목록 커밋이 Daily를 다시 돌리지 않음 |
 | B44 | F102 | 저장 전 검증: Great Expectations는 Expectation(값 없음 금지 등)을 Checkpoint로 자료가 들어올 때 실행해 잘못된 자료가 저장소에 닿기 전에 막는다. dbt는 not_null·expression_is_true(>= 0 등) 시험과 warn·error 심각도를 둔다. 늦게 확정되는 자료는 다시 받아도 결과가 같게(멱등) 설계한다. 국내 ETF NAV는 장 마감 뒤 저녁에 산출돼 다음 날 공개 | greatexpectations.io, getdbt.com, KB 검색 요약 (345차) | 저장 전 거부, 성공 캐시 읽을 때 재검사, 다음 평일 전 수집분 재수집, 캐시 키 v3로 반영 |
@@ -569,6 +570,7 @@
 - v57 2026-12-23 (362차): S7+(안정성 핵심 보강) 코드·시험·CI·기록 통합 PR. F113(DW52 원문 확인 및 S7+ 구현), B48 반영 완료 갱신, 작업 순서 S7 완료·S3-3(W4, 기한 2027-01-15) 지금 지정, 순서 변경 이력 v57. 코드: risk_score.py(Monotonic Watermark 회귀 차단·공공데이터포털 지수시세 교차 폴백), ops_alerts.py(자가복구 불가 3증상 중복방지 알림), ci/run_guard.py(W11 B d_risk_score 분리), ci/tick.py(risk_score 정책·연속 실패/무효 재실행 회로차단), 워크플로 4개(risk_score.yml·daily_data_pipeline.yml·system_health.yml·data_pipeline_tests.yml), 시험 4개
 - v58 2026-12-23 (363차): PR #84 사후 run 확정(F114), 2027년 KRX 평일 휴장일 16거래일 전체 확장(B49, 만료 경고 2027-12-01), S3-3(W4) 읽기 전용 KRX vs 포털 비교 도구·워크플로 추가 및 시험 보강.
 - v59 2026-12-23 (364차): S3-3(W4) 완료 확정 및 S3(W14-1) 전환 기록 PR(문서 단독, 코드 변경 없음). F115(PR #85 사후 run 51310194254 completed/success + W4 실측 run 51310228855 bas_dd=20261222 1,206종목 11개 전 컬럼 100.00% 정확일치·오차 0.0000%·전환 보정 불필요 확정) 추가, 작업 순서 표 S3-3 완료 처리 및 S3(W14-1) 지금 지정
+- v60 2026-12-23 (365차): B41 Web Push TTL 보강(send_push.py ttl=86400·timeout=15·ImportError 가드, tests/test_send_push.py 8개 시험, data_pipeline_tests.yml CI 편입) + F116(PR #86 사후 run 51311277727 확정 및 B41 반영 기록). 작업 순서 '지금'은 S3(W14-1c) 유지
 
 
 
