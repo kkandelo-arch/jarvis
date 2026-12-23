@@ -285,5 +285,105 @@ class ETFDiscoveryMetricTests(unittest.TestCase):
         self.assertIsInstance(score, int)
 
 
+
+import unittest
+
+
+class FundFlowZeroAumF102Test(unittest.TestCase):
+    """F102(345차): 12-18 하루치 순자산 0·확정 전 NAV가 캐시에 남은 사례."""
+
+    @staticmethod
+    def _flow_frame(zero_day=None):
+        import pandas as pd
+
+        index = pd.bdate_range("2026-11-02", periods=23)
+        nav = [100.0] * 16 + [103.0] * 7
+        aum = [1000.0 * value for value in nav]
+        if zero_day is not None:
+            aum[zero_day] = 0.0
+        return pd.DataFrame({"NAV": nav, "순자산총액": aum}, index=index)
+
+    @staticmethod
+    def _daily(aum, nav=(100.0, 200.0)):
+        import pandas as pd
+
+        return pd.DataFrame(
+            {"종가": list(nav), "NAV": list(nav), "순자산총액": [aum, aum]},
+            index=["111111", "222222"],
+        )
+
+    def _run_day(self, date_key, daily, cache_payload=None):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+
+        import etf_discovery
+
+        calls = []
+
+        def fake_fetch(bas_dd, *args, **kwargs):
+            calls.append(bas_dd)
+            return daily()
+
+        saved_attrs = (etf_discovery.MARKET_HISTORY_CACHE_DIR, etf_discovery.TODAY, etf_discovery.fetch_etf_daily_trade)
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                etf_discovery.MARKET_HISTORY_CACHE_DIR = tmp
+                etf_discovery.TODAY = datetime(2026, 12, 21)
+                etf_discovery.fetch_etf_daily_trade = fake_fetch
+                path = os.path.join(tmp, f"{date_key}.json")
+                if cache_payload is not None:
+                    with open(path, "w", encoding="utf-8") as f:
+                        json.dump(cache_payload, f, ensure_ascii=False)
+                rows, success = etf_discovery._load_or_fetch_market_day(date_key, {"111111", "222222"})
+                with open(path, "r", encoding="utf-8") as f:
+                    saved = json.load(f)
+            finally:
+                (etf_discovery.MARKET_HISTORY_CACHE_DIR, etf_discovery.TODAY,
+                 etf_discovery.fetch_etf_daily_trade) = saved_attrs
+        return rows, success, saved, calls
+
+    def test_zero_aum_day_is_treated_as_missing(self):
+        from etf_discovery import calculate_fund_flow
+
+        amount, flow_pct = calculate_fund_flow(self._flow_frame(zero_day=15))
+        self.assertIsNotNone(flow_pct)
+        self.assertAlmostEqual(float(flow_pct), 0.0, places=9)
+        self.assertAlmostEqual(float(amount), 0.0, places=9)
+
+    def test_zero_aum_response_is_not_saved_as_success(self):
+        rows, success, saved, calls = self._run_day("20261218", lambda: self._daily(0.0))
+        self.assertEqual(calls, ["20261218"])
+        self.assertFalse(success)
+        self.assertEqual(rows, {})
+        self.assertFalse(saved["success"])
+        self.assertIn("순자산총액", saved.get("rejected_reason", ""))
+
+    def test_cached_zero_aum_is_refetched(self):
+        cache = {"success": True, "fetched_at": "2026-12-21T00:37:00+00:00", "rows": {
+            "111111": {"NAV": 100.0, "순자산총액": 0.0}, "222222": {"NAV": 200.0, "순자산총액": 0.0}}}
+        rows, success, saved, calls = self._run_day("20261218", lambda: self._daily(5e10), cache)
+        self.assertEqual(calls, ["20261218"])
+        self.assertTrue(success)
+        self.assertGreater(rows["111111"]["순자산총액"], 0)
+
+    def test_cache_fetched_before_next_weekday_is_refetched(self):
+        cache = {"success": True, "fetched_at": "2026-12-19T01:15:10+00:00", "rows": {
+            "111111": {"NAV": 99.0, "순자산총액": 5e10}, "222222": {"NAV": 199.0, "순자산총액": 5e10}}}
+        rows, success, saved, calls = self._run_day("20261218", lambda: self._daily(5e10), cache)
+        self.assertEqual(calls, ["20261218"])
+        self.assertTrue(success)
+        self.assertEqual(rows["111111"]["NAV"], 100.0)
+
+    def test_cache_fetched_on_next_weekday_is_kept(self):
+        cache = {"success": True, "fetched_at": "2026-12-21T00:37:00+00:00", "rows": {
+            "111111": {"NAV": 99.0, "순자산총액": 5e10}, "222222": {"NAV": 199.0, "순자산총액": 5e10}}}
+        rows, success, saved, calls = self._run_day("20261218", lambda: self._daily(5e10), cache)
+        self.assertEqual(calls, [])
+        self.assertTrue(success)
+        self.assertEqual(rows["111111"]["NAV"], 99.0)
+
+
 if __name__ == "__main__":
     unittest.main()
