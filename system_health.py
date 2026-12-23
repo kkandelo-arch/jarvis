@@ -7,7 +7,6 @@ import time
 from datetime import datetime, timezone, timedelta
 
 import requests
-from pykrx import stock
 
 from data_freshness import build_freshness_metadata
 from market_schedule import (
@@ -117,18 +116,11 @@ def get_latest_trading_day(now=None):
     now = (now or datetime.now(KST)).astimezone(KST)
     today = now.date()
     start = today - timedelta(days=CALENDAR_LOOKBACK_DAYS)
-    sessions = []
-    try:
-        raw_days = stock.get_previous_business_days(fromdate=start.strftime("%Y%m%d"), todate=today.strftime("%Y%m%d"))
-        sessions = [_to_date(d) for d in raw_days]
-        print(f"[디버그] 최근 {CALENDAR_LOOKBACK_DAYS}일 내 거래일 개수: {len(sessions)}, 마지막: {max(sessions) if sessions else None}")
-    except Exception as e:
-        print(f"[경고] 거래일 조회 실패, 평일 달력으로 대체: {e}")
-    if not sessions:
-        global CALENDAR_FALLBACK
-        CALENDAR_FALLBACK = True
-        sessions = [start + timedelta(days=i) for i in range(CALENDAR_LOOKBACK_DAYS + 1)
-                    if _is_weekday_session(start + timedelta(days=i))]
+    sessions = [
+        start + timedelta(days=i)
+        for i in range(CALENDAR_LOOKBACK_DAYS + 1)
+        if _is_weekday_session(start + timedelta(days=i))
+    ]
     global CALENDAR_SESSIONS
     CALENDAR_SESSIONS = list(sessions)
     hour = publish_hour_kst(now)
@@ -136,26 +128,15 @@ def get_latest_trading_day(now=None):
     if expected is None:
         print("[경고] 공개 기준을 충족한 거래일을 찾지 못함, 어제 날짜로 대체")
         expected = today - timedelta(days=1)
-    print(f"[디버그] 기대 거래일: {expected} (현재 {now:%Y-%m-%d %H:%M} KST, 기준: 다음 거래일 {hour}시 공개)")
+    print(f"[디버그] 기대 거래일: {expected} (현재 {now:%Y-%m-%d %H:%M} KST, 기준: 다음 거래일 {hour}시 공개, 공식 달력)")
     return expected
 
 
 def get_previous_trading_day(from_date):
     """from_date보다 이전의 가장 최근 거래일을 반환한다."""
-    try:
-        fromdate = (from_date - timedelta(days=CALENDAR_LOOKBACK_DAYS)).strftime("%Y%m%d")
-        todate = (from_date - timedelta(days=1)).strftime("%Y%m%d")
-        raw_days = stock.get_previous_business_days(fromdate=fromdate, todate=todate)
-        days = sorted(_to_date(d) for d in raw_days)
-        print(f"[디버그] {from_date} 이전 거래일 후보: {days[-3:] if days else '없음'}")
-        if days:
-            return max(days)
-        print("[경고] 검색 범위 내 직전 거래일을 찾지 못함, 평일 달력으로 대체")
-    except Exception as e:
-        print(f"[경고] 직전 거래일 조회 실패: {e}")
-    global CALENDAR_FALLBACK
-    CALENDAR_FALLBACK = True
-    return _previous_weekday_session(from_date)
+    prev = _previous_weekday_session(from_date)
+    print(f"[디버그] {from_date} 직전 거래일: {prev} (공식 달력)")
+    return prev
 
 
 def get_timestamp(data):
@@ -437,7 +418,7 @@ def main():
         "holiday_list_until": max(KRX_HOLIDAYS).isoformat(),
         "holiday_list_warning": holiday_warning,
         "force_all": FORCE_ALL,
-        "calendar_source": "weekday_fallback" if CALENDAR_FALLBACK else "krx",
+        "calendar_source": "weekday_fallback" if CALENDAR_FALLBACK else "market_schedule",
         "publish_hour_kst": publish_hour_kst(now_kst),
         "market_data_default_source": active_default_source(now_kst),
         "krx_open_api_last_day": KRX_OPEN_API_LAST_DAY.isoformat(),

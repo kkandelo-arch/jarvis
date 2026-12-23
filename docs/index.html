@@ -637,7 +637,32 @@ async function loadDashboard() {
     const healthCheckedMs = health.timestamp ? Date.parse(health.timestamp) : NaN;
     const healthOutdated = Boolean(pipelineStatus?.completed_at && health.timestamp
       && (!Number.isFinite(pipelineCompletedMs) || !Number.isFinite(healthCheckedMs) || pipelineCompletedMs > healthCheckedMs));
-    const stale = healthOutdated || krxAttemptFailed || marketChecks.some(item => !(String(item.status || "").startsWith("정상") || ["normal", "ok", "fresh", "정상", "분석 유니버스 확인 필요", "유니버스 미확정"].includes(String(item.status || "").toLowerCase())) || ["오래됨", "확인불가(미래 수집시각)"].includes(String(item.freshness_status || "")));
+    const isAdvisoryStatus = status => {
+      const s = String(status || "").trim();
+      return s.startsWith("지연(") || s.startsWith("장중 값(");
+    };
+    const isNormalOrAdvisory = status => {
+      const s = String(status || "").trim();
+      const low = s.toLowerCase();
+      return s.startsWith("정상")
+        || ["normal", "ok", "fresh", "정상", "분석 유니버스 확인 필요", "유니버스 미확정"].includes(low)
+        || isAdvisoryStatus(s);
+    };
+    const isStaleCheck = item => !isNormalOrAdvisory(item.status)
+      || ["오래됨", "확인불가(미래 수집시각)"].includes(String(item.freshness_status || ""));
+    const checkDisplayName = item => {
+      if (item.data_type) return item.data_type;
+      const map = {
+        "data/etf_master_list.json": "ETF 목록",
+        "data/etf_discovery.json": "ETF 분석",
+        "data/risk_score.json": "시장 위험도",
+        "data/dart_smart_scores.json": "공시 점수",
+      };
+      return map[item.file] || String(item.file || "항목").replace("data/", "");
+    };
+    const staleItems = marketChecks.filter(isStaleCheck);
+    const advisoryItems = marketChecks.filter(item => !isStaleCheck(item) && isAdvisoryStatus(item.status));
+    const stale = healthOutdated || krxAttemptFailed || staleItems.length > 0;
     const displayDate = value => {
       const raw = String(value ?? "-").trim();
       // 숫자형/문자형 YYYYMMDD 모두 YYYY-MM-DD로 통일한다.
@@ -744,7 +769,13 @@ async function loadDashboard() {
       '<div class="item-reason">레버리지·인버스·선물형·리츠 ETF는 제외하고 일반 1배 ETF는 기본 편입합니다. 합성 ETF는 합성이라는 이유만으로 제외하지 않습니다. 이는 Jarvis 분석 유니버스 분류이며 법률상 적격성 인증이나 증권사별 주문가능 검증이 아닙니다.</div>' +
     '</div>';
     const judgementTargetDate = (investmentActions?.actions || []).map(item => item.judgment_target_date).find(Boolean) || null;
-    const dataStatusLabel = healthOutdated ? "⚠️ 최신 수집 후 검증 미갱신" : stale ? "⚠️ 원천 데이터 확인 필요" : "✅ 원천 기준일 확인 완료";
+    const staleDetail = staleItems.length ? ` (${Array.from(new Set(staleItems.map(checkDisplayName))).join(", ")})` : "";
+    const advisoryDetail = !stale && advisoryItems.length ? ` (${Array.from(new Set(advisoryItems.map(checkDisplayName))).join(", ")} 마감 반영 대기)` : "";
+    const dataStatusLabel = healthOutdated
+      ? "최신 수집 후 검증 미갱신"
+      : stale
+        ? `원천 데이터 확인 필요${staleDetail}`
+        : `원천 기준일 확인 완료${advisoryDetail}`;
     html += `<div id="dataStatus" class="freshness ${stale ? 'stale' : ''}">
       <div>데이터 상태: ${dataStatusLabel}</div>
       <div>판단 기준일 ${judgementTargetDate ? displayDate(judgementTargetDate) : "기준일 확인 불가"} · 기대 거래일 ${displayDate(health.expected_trading_day || "")}</div>
@@ -1724,7 +1755,7 @@ function organizeDashboardScreens() {
     ["decisions", "판단", "보유 여부와 관계없이 ETF별 다섯 가지 행동판정과 근거"],
     ["discovery", "발굴", "새로운 ETF 기회와 시장 환경을 함께 검토"],
     ["watch", "감시", "보유·관심 ETF의 위기 신호와 확인이 필요한 변화"],
-    ["data", "데이터 상태 상세", "원천 조회·비교 \?능 여부·수집 \?류를 \?인"],
+    ["data", "데이터 상태 상세", "원천 조회·비교 가능 여부·수집 오류를 확인"],
   ];
   const screens = new Map();
   definitions.forEach(([key, label, description]) => {
