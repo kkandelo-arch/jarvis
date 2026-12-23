@@ -33,9 +33,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/etf_market_history
-          key: etf-market-history-v1-${{ github.run_id }}
+          key: etf-market-history-v3-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
-            etf-market-history-v1-
+            etf-market-history-v3-${{ runner.os }}-
 
       - name: 파이썬 설치
         uses: actions/setup-python@v5
