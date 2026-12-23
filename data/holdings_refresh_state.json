@@ -351,7 +351,7 @@
       "retry_after_hours": 72
     },
     "498270": {
-      "last_attempt_at": "2026-12-17T02:07:37.663805+00:00",
+      "last_attempt_at": "2026-12-23T00:30:51.392012+00:00",
       "status": "가중치 미제공",
       "retry_after_hours": 72
     },
@@ -361,12 +361,12 @@
       "retry_after_hours": 72
     },
     "0227L0": {
-      "last_attempt_at": "2026-12-14T03:18:43.123368+00:00",
+      "last_attempt_at": "2026-12-23T00:30:51.392012+00:00",
       "status": "가중치 미제공",
       "retry_after_hours": 72
     },
     "0041D0": {
-      "last_attempt_at": "2026-12-11T17:53:46.502541+00:00",
+      "last_attempt_at": "2026-12-23T00:30:51.392012+00:00",
       "status": "가중치 미제공",
       "retry_after_hours": 72
     },
@@ -376,7 +376,7 @@
       "retry_after_hours": 72
     },
     "0023A0": {
-      "last_attempt_at": "2026-12-15T07:12:28.241571+00:00",
+      "last_attempt_at": "2026-12-23T00:30:51.392012+00:00",
       "status": "가중치 미제공",
       "retry_after_hours": 72
     },
@@ -386,7 +386,7 @@
       "retry_after_hours": 72
     },
     "0018Z0": {
-      "last_attempt_at": "2026-12-16T03:47:29.840488+00:00",
+      "last_attempt_at": "2026-12-23T00:30:51.392012+00:00",
       "status": "가중치 미제공",
       "retry_after_hours": 72
     },
@@ -401,7 +401,7 @@
       "retry_after_hours": 72
     },
     "0023B0": {
-      "last_attempt_at": "2026-12-17T02:07:37.663805+00:00",
+      "last_attempt_at": "2026-12-23T00:30:51.392012+00:00",
       "status": "가중치 미제공",
       "retry_after_hours": 72
     },
@@ -444,8 +444,23 @@
       "last_attempt_at": "2026-12-22T23:15:38.353416+00:00",
       "status": "가중치 미제공",
       "retry_after_hours": 72
+    },
+    "0083S0": {
+      "last_attempt_at": "2026-12-23T00:30:51.392012+00:00",
+      "status": "가중치 미제공",
+      "retry_after_hours": 72
+    },
+    "0102A0": {
+      "last_attempt_at": "2026-12-23T00:30:51.392012+00:00",
+      "status": "가중치 미제공",
+      "retry_after_hours": 72
+    },
+    "0118S0": {
+      "last_attempt_at": "2026-12-23T00:30:51.392012+00:00",
+      "status": "가중치 미제공",
+      "retry_after_hours": 72
     }
   },
-  "updated_at": "2026-12-22T23:16:15.265722+00:00",
+  "updated_at": "2026-12-23T00:31:30.470962+00:00",
   "manual_retry_reason": "Retry held ETFs after official constituent ratio fallback implementation"
 }
