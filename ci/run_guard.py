@@ -96,6 +96,10 @@ RISK_FILE = "data/risk_score.json"  # W11 B'(313차): Daily 가드는 KOSPI 기�
 
 
 def d_daily(now, cal, read):
+    # F108(350차): 비거래일(주말·KRX_HOLIDAYS)에는 파일을 읽기 전에 건너뛴다. 직전 거래일 자료는 다음 거래일 공개 뒤 받는다.
+    # 12-19(토) tick run이 확정 전 12-18 값을 저장했다(F102·F108). W11 B' KOSPI 재실행은 거래일에만 적용한다.
+    if not cal.is_session(now.date()):
+        return False, f"비거래일 {now:%Y-%m-%d}이라 건너뜀(F108)"
     d = read(FILES["daily"])
     tgt = cal.last_closed(now, CLOSE_DONE)  # E32: 마지막으로 마감한 거래일 (공개 시각 기준은 D1-2 지연 판단에만)
     dates = d["data_dates"]
