@@ -66,8 +66,10 @@ class GuardTest(unittest.TestCase):
         no_risk = f("2026-12-21")
         del no_risk["data/risk_score.json"]
         self.assertTrue(ev("daily", "2026-12-22T09:15", no_risk))
-        # 12-19(토) 10:00: 마지막 마감 거래일 12-18, KOSPI 12-17이면 실행 (F68 사례)
-        self.assertTrue(ev("daily", "2026-12-19T10:00", f("2026-12-18", kospi="2026-12-17")))
+        # F108(350차): 비거래일(12-19 토)에는 KOSPI가 늦어도 실행하지 않는다. W11 B'는 거래일에만 적용
+        self.assertFalse(ev("daily", "2026-12-19T10:00", f("2026-12-18", kospi="2026-12-17")))
+        # W11 B' 거래일 사례: 12-21(월) 10:00 자료 12-18, KOSPI 12-17이면 실행
+        self.assertTrue(ev("daily", "2026-12-21T10:00", f("2026-12-18", kospi="2026-12-17")))
 
     def test_unreadable_or_missing_key_runs(self):
         self.assertTrue(ev("daily", "2026-12-16T04:41", {}))
