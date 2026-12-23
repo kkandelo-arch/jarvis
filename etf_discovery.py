@@ -773,6 +773,64 @@ def get_decision(adjusted_score, confidence_label):
     return DECISION_TIERS[tier_idx]
 
 
+def describe_band_zone(band_raw):
+    """52주 밴드 위치(0~100)를 쉬운 한국어 구간명으로 바꾼다."""
+    if band_raw is None:
+        return None
+    try:
+        val = float(band_raw)
+    except (TypeError, ValueError):
+        return None
+    if val <= 10:
+        return "바닥 근처"
+    if val <= 30:
+        return "낮은 편"
+    if val < 70:
+        return "중간대"
+    if val < 90:
+        return "높은 편"
+    return "최고가 근처"
+
+
+def format_buy_candidate_notification(item, as_of_date=None):
+    """매수후보 푸시 알림을 이모지 없는 쉬운 말투로 구성한다."""
+    item = item or {}
+    name = str(item.get("name") or item.get("ticker") or "ETF")
+    score = item.get("adjusted_score")
+    if isinstance(score, (int, float)):
+        score_txt = f"{int(round(float(score)))}점"
+    else:
+        score_txt = "점수 확인 필요"
+    title = f"[매수후보 발견] {name} ({score_txt})"
+
+    lines = []
+    reason = str(item.get("reason") or "").strip()
+    if reason:
+        lines.append(f"추천 이유: {reason}")
+
+    metrics = []
+    mom = item.get("mom_raw")
+    if isinstance(mom, (int, float)):
+        metrics.append(f"최근 1개월 {mom:+.1f}%")
+    zone = describe_band_zone(item.get("band_raw"))
+    if zone:
+        metrics.append(f"1년 가격대 {zone}")
+    prem = item.get("premium_discount_pct")
+    if isinstance(prem, (int, float)):
+        metrics.append(f"실제가치 대비 {prem:+.2f}%")
+    if metrics:
+        lines.append(" | ".join(metrics))
+
+    tail = []
+    ref_date = as_of_date or item.get("observation_date")
+    if ref_date:
+        tail.append(f"기준일 {ref_date}")
+    tail.append("눌러서 상세 보기")
+    lines.append(" | ".join(tail))
+
+    return title, "\n".join(lines)
+
+
 def build_reason(mom_raw, band_raw, supply_raw, smart_score, smart_available, confidence_label):
     """ETF 자체 지표로 핵심 사유를 구성한다. 기업 점수는 이 문구에 섞지 않는다."""
     phrases = []
@@ -791,9 +849,9 @@ def build_reason(mom_raw, band_raw, supply_raw, smart_score, smart_available, co
 
     if band_raw is not None:
         if band_raw >= 90:
-            phrases.append("52주 밴드 상단 근접(과열 주의)")
+            phrases.append("1년 최고가 부근(과열 주의)")
         elif band_raw <= 10:
-            phrases.append("52주 밴드 하단(저가 구간)")
+            phrases.append("1년 바닥 부근(추가 하락 주의)")
 
     if confidence_label == "낮음":
         phrases.append("신호 신뢰도 낮음(주의)")
@@ -1069,9 +1127,12 @@ def main():
     # 알림 발송: top5 중 "매수후보" 등급이 있으면 종목별로 개별 발송
     print(f"[알림] 매수후보 {len(buy_candidates)}개 | 오늘(KST {today_kst}) 이미 알린 {len(buy_candidates) - len(to_notify)}개 제외 | 발송 대상 {len(to_notify)}개")
     for r in to_notify:
+        ntitle, nbody = format_buy_candidate_notification(
+            r, as_of_date=market_data_as_of or today_kst
+        )
         send_notification(
-            title=f"🎯 DC 자비스 매수후보 · {r['name']}",
-            body=f"{r['stars']}★ · 조정점수 {r['adjusted_score']}\n{r['reason']}",
+            title=ntitle,
+            body=nbody,
             url="https://kkandelo-arch.github.io/jarvis/",
         )
 
