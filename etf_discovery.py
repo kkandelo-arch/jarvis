@@ -200,6 +200,9 @@ MARKET_HISTORY_CACHE_DIR = ".cache/etf_market_history"
 MARKET_HISTORY_CACHE_RETENTION_DAYS = 400
 MARKET_HISTORY_CACHE_RETRY_DAYS = 7
 MARKET_HISTORY_WORKERS = 4
+# F102(345차): 하루치 응답에서 값이 있는 NAV·순자산총액 가운데 양수 비율 하한
+MARKET_HISTORY_MIN_POSITIVE_RATIO = 0.9
+_MARKET_KST = timezone(timedelta(hours=9))
 
 
 def _market_day_cache_path(date_key):
@@ -355,6 +358,51 @@ def _cached_market_metadata(payload, date_key):
     }
 
 
+def _market_rows_problem(rows):
+    """값이 있는 NAV·순자산총액 가운데 양수 비율이 하한보다 낮으면 이유를 돌려준다 (F102: 12-18 순자산 0)."""
+    if not isinstance(rows, dict) or not rows:
+        return None
+    for field in ("NAV", "순자산총액"):
+        values = [row.get(field) for row in rows.values() if isinstance(row, dict)]
+        numeric = pd.to_numeric(pd.Series(values, dtype="object"), errors="coerce").dropna()
+        if numeric.empty:
+            continue
+        positive = int((numeric > 0).sum())
+        if positive < len(numeric) * MARKET_HISTORY_MIN_POSITIVE_RATIO:
+            return f"{field} 양수 {positive}/{len(numeric)}"
+    return None
+
+
+def _fetched_before_next_weekday(date_key, fetched_at):
+    """fetched_at이 거래일 다음 평일 0시(KST)보다 이르면 True. 확정 전 값일 수 있다 (F102: 12-19 토요일 수집).
+    평일 휴장일은 모른다."""
+    if not fetched_at:
+        return False
+    try:
+        fetched = datetime.fromisoformat(str(fetched_at).replace("Z", "+00:00"))
+        day = datetime.strptime(str(date_key), "%Y%m%d")
+    except ValueError:
+        return False
+    if fetched.tzinfo is None:
+        fetched = fetched.replace(tzinfo=timezone.utc)
+    next_day = day + timedelta(days=1)
+    while next_day.weekday() >= 5:
+        next_day += timedelta(days=1)
+    return fetched < next_day.replace(tzinfo=_MARKET_KST)
+
+
+def _cached_market_day_refresh_reason(date_key, payload, rows):
+    """성공으로 저장된 캐시도 읽을 때 다시 검사한다. 다시 받을 이유가 없으면 None (F102)."""
+    problem = _market_rows_problem(rows)
+    if problem:
+        return problem
+    retry_cutoff = (TODAY - timedelta(days=MARKET_HISTORY_CACHE_RETRY_DAYS)).strftime("%Y%m%d")
+    fetched_at = payload.get("fetched_at")
+    if date_key >= retry_cutoff and _fetched_before_next_weekday(date_key, fetched_at):
+        return f"다음 평일 전 수집 (fetched_at {fetched_at})"
+    return None
+
+
 def _load_or_fetch_market_day(date_key, wanted, include_metadata=False):
     """하루치 전종목 데이터를 캐시에서 읽고, 없으면 KRX API로 수집한다."""
     def result(rows, success, metadata):
@@ -368,15 +416,20 @@ def _load_or_fetch_market_day(date_key, wanted, include_metadata=False):
                 payload = json.load(f)
             rows = payload.get("rows", {})
             metadata = _cached_market_metadata(payload, date_key)
+            refresh_reason = None
             if payload.get("success"):
-                return result(rows, True, metadata)
+                refresh_reason = _cached_market_day_refresh_reason(date_key, payload, rows)
+                if refresh_reason is None:
+                    return result(rows, True, metadata)
+                print(f"[경고] ETF 일별 캐시 {date_key} 재수집: {refresh_reason}")
             # A recent empty response may mean KRX has not published the day's
             # finalized data yet. Retry it on the next run; only age out old
             # empty dates as non-trading days to avoid repeated holiday calls.
             retry_cutoff = (TODAY - timedelta(days=MARKET_HISTORY_CACHE_RETRY_DAYS)).strftime("%Y%m%d")
-            if date_key < retry_cutoff:
+            if refresh_reason is None and date_key < retry_cutoff:
                 return result(rows, False, metadata)
-            print(f"[정보] 최근 미게시/빈 KRX 응답 {date_key}, 다음 수집에서 재시도")
+            if refresh_reason is None:
+                print(f"[정보] 최근 미게시/빈 KRX 응답 {date_key}, 다음 수집에서 재시도")
         except Exception as exc:
             print(f"[경고] ETF 일별 캐시 {date_key} 손상, 재수집: {exc}")
 
@@ -393,7 +446,12 @@ def _load_or_fetch_market_day(date_key, wanted, include_metadata=False):
                 daily.index = daily.index.astype(str)
                 selected = daily.loc[daily.index.intersection(wanted)]
                 rows = json.loads(selected.to_json(orient="index"))
-                payload = {"success": True, **metadata, "rows": rows}
+                problem = _market_rows_problem(rows)
+                if problem:
+                    print(f"[경고] KRX ETF 일별 응답 {date_key} 저장 거부: {problem}")
+                    payload = {"success": False, **metadata, "rejected_reason": problem, "rows": {}}
+                else:
+                    payload = {"success": True, **metadata, "rows": rows}
             temp = path + ".tmp"
             with open(temp, "w", encoding="utf-8") as f:
                 json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
@@ -665,6 +723,9 @@ def calculate_fund_flow(ohlcv, window=20):
         return None, None
     nav = pd.to_numeric(ohlcv["NAV"], errors="coerce")
     aum = pd.to_numeric(ohlcv["순자산총액"], errors="coerce")
+    # F102: 0 이하 NAV·순자산총액은 값 없음으로 본다(12-18 순자산 0이 순설정 약 -100%로 계산된 사례)
+    nav = nav.where(nav > 0)
+    aum = aum.where(aum > 0)
     daily_flow = aum - aum.shift(1) * nav.div(nav.shift(1))
     flows = daily_flow.dropna().tail(window)
     base_aum = aum.dropna().tail(window).mean()

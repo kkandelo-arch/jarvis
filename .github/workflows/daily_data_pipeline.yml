@@ -58,10 +58,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/etf_market_history
-          key: etf-market-history-v2-${{ runner.os }}-${{ github.run_id }}
+          key: etf-market-history-v3-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
-            etf-market-history-v2-${{ runner.os }}-
-            etf-market-history-v1-
+            etf-market-history-v3-${{ runner.os }}-
 
       - name: 패키지 설치
         run: pip install -r requirements.txt
