@@ -1,82 +1,11 @@
 {
-  "timestamp": "2026-12-23T06:49:19.290478+00:00",
-  "market_session": "마감 뒤",
-  "target_count": 32,
-  "checked_count": 32,
+  "timestamp": "2026-12-24T00:02:22.613874+00:00",
+  "market_session": "intraday_provisional",
+  "target_count": 0,
+  "checked_count": 0,
   "skipped_count": 0,
-  "band_short_history": [
-    {
-      "ticker": "0183J0",
-      "name": "TIGER 미국우주테크",
-      "origin": "보유종목",
-      "band_days": 172
-    },
-    {
-      "ticker": "0218J0",
-      "name": "RISE 미국우주&로봇TOP2미국채혼합50",
-      "origin": "보유종목",
-      "band_days": 111
-    },
-    {
-      "ticker": "0167A0",
-      "name": "SOL AI반도체TOP2플러스",
-      "origin": "기본(거래대금상위)",
-      "band_days": 192
-    },
-    {
-      "ticker": "0219E0",
-      "name": "KODEX 200커버드콜액티브",
-      "origin": "기본(거래대금상위)",
-      "band_days": 111
-    },
-    {
-      "ticker": "0148J0",
-      "name": "TIGER 코리아휴머노이드로봇산업",
-      "origin": "기본(거래대금상위)",
-      "band_days": 238
-    },
-    {
-      "ticker": "0273T0",
-      "name": "TIGER 미국3개지수액티브",
-      "origin": "기본(거래대금상위)",
-      "band_days": 17
-    },
-    {
-      "ticker": "0162Z0",
-      "name": "RISE 삼성전자SK하이닉스채권혼합50",
-      "origin": "기본(거래대금상위)",
-      "band_days": 204
-    }
-  ],
+  "band_short_history": [],
   "skipped": [],
-  "alert_count": 3,
-  "alerts": [
-    {
-      "ticker": "0183J0",
-      "name": "TIGER 미국우주테크",
-      "origin": "보유종목",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": -4.73,
-      "message": "TIGER 미국우주테크 1일 급락 4.73%"
-    },
-    {
-      "ticker": "0218J0",
-      "name": "RISE 미국우주&로봇TOP2미국채혼합50",
-      "origin": "보유종목",
-      "type": "가격변동",
-      "level": "정상",
-      "change_pct": -0.27,
-      "message": "RISE 미국우주&로봇TOP2미국채혼합50 1일 급락 0.27%"
-    },
-    {
-      "ticker": "381180",
-      "name": "TIGER 미국필라델피아반도체나스닥",
-      "origin": "기본(거래대금상위)",
-      "type": "가격변동",
-      "level": "정보",
-      "change_pct": -3.53,
-      "message": "TIGER 미국필라델피아반도체나스닥 1일 급락 3.53%"
-    }
-  ]
+  "alert_count": 0,
+  "alerts": []
 }
