@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-12-23T14:26:50.364377+00:00",
-  "date_used": "20261222",
-  "count": 2881,
+  "timestamp": "2026-12-24T04:17:38.993633+00:00",
+  "date_used": "20261223",
+  "count": 2882,
   "markets": {
     "KOSPI": 934,
-    "KOSDAQ": 1839,
+    "KOSDAQ": 1840,
     "KONEX": 108
   },
   "source": "KRX Open API stk/ksq/knx_isu_base_info",
@@ -20,7 +20,7 @@
       "stock_type": "보통주",
       "listing_date": "19760324",
       "par_value": 1000.0,
-      "listed_shares": 27931470
+      "listed_shares": 27717930
     },
     {
       "ticker": "000040",
@@ -2191,7 +2191,7 @@
       "stock_type": "보통주",
       "listing_date": "19750930",
       "par_value": 500.0,
-      "listed_shares": 68547521
+      "listed_shares": 65547521
     },
     {
       "ticker": "002710",
@@ -5116,7 +5116,7 @@
       "stock_type": "보통주",
       "listing_date": "19950708",
       "par_value": 500.0,
-      "listed_shares": 27078586
+      "listed_shares": 28507155
     },
     {
       "ticker": "007530",
@@ -7979,6 +7979,19 @@
       "listed_shares": 6000000
     },
     {
+      "ticker": "0159M0",
+      "isin": "KR70159M0007",
+      "name": "엠디에스코리아",
+      "english_name": "MDS Korea Co., Ltd.",
+      "market": "KOSDAQ",
+      "sector": "중견기업부",
+      "security_type": "주권",
+      "stock_type": "보통주",
+      "listing_date": "20261223",
+      "par_value": 500.0,
+      "listed_shares": 7090000
+    },
+    {
       "ticker": "016090",
       "isin": "KR7016090003",
       "name": "대현보통주",
@@ -8790,7 +8803,7 @@
       "name": "글로본",
       "english_name": "GLOBON CO., LTD.",
       "market": "KOSDAQ",
-      "sector": "중견기업부",
+      "sector": "관리종목(소속부없음)",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "19920604",
@@ -9986,7 +9999,7 @@
       "name": "광진실업",
       "english_name": "KwangjinInd",
       "market": "KOSDAQ",
-      "sector": "중견기업부",
+      "sector": "관리종목(소속부없음)",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "19960103",
@@ -15204,7 +15217,7 @@
       "stock_type": "보통주",
       "listing_date": "20080415",
       "par_value": 500.0,
-      "listed_shares": 27236231
+      "listed_shares": 27354024
     },
     {
       "ticker": "059270",
@@ -15828,7 +15841,7 @@
       "stock_type": "보통주",
       "listing_date": "20021119",
       "par_value": 500.0,
-      "listed_shares": 27913793
+      "listed_shares": 28179122
     },
     {
       "ticker": "065350",
@@ -15945,7 +15958,7 @@
       "stock_type": "보통주",
       "listing_date": "20030121",
       "par_value": 500.0,
-      "listed_shares": 16093838
+      "listed_shares": 26569360
     },
     {
       "ticker": "065650",
@@ -16686,7 +16699,7 @@
       "stock_type": "보통주",
       "listing_date": "20070620",
       "par_value": 500.0,
-      "listed_shares": 10244824
+      "listed_shares": 9911414
     },
     {
       "ticker": "069460",
@@ -17947,7 +17960,7 @@
       "stock_type": "보통주",
       "listing_date": "20050624",
       "par_value": 500.0,
-      "listed_shares": 34963330
+      "listed_shares": 35873836
     },
     {
       "ticker": "082270",
@@ -18155,7 +18168,7 @@
       "stock_type": "보통주",
       "listing_date": "20051011",
       "par_value": 500.0,
-      "listed_shares": 14677249
+      "listed_shares": 13992114
     },
     {
       "ticker": "084010",
@@ -18948,7 +18961,7 @@
       "stock_type": "보통주",
       "listing_date": "20180823",
       "par_value": 100.0,
-      "listed_shares": 26586065
+      "listed_shares": 26656065
     },
     {
       "ticker": "089980",
@@ -23524,7 +23537,7 @@
       "stock_type": "보통주",
       "listing_date": "20121115",
       "par_value": 500.0,
-      "listed_shares": 18974358
+      "listed_shares": 18323220
     },
     {
       "ticker": "155660",
@@ -30622,7 +30635,7 @@
       "stock_type": "보통주",
       "listing_date": "20190918",
       "par_value": 500.0,
-      "listed_shares": 15260000
+      "listed_shares": 17307579
     },
     {
       "ticker": "317240",
@@ -31064,7 +31077,7 @@
       "stock_type": "보통주",
       "listing_date": "20210806",
       "par_value": 5000.0,
-      "listed_shares": 477120437
+      "listed_shares": 476850437
     },
     {
       "ticker": "323990",
@@ -34886,7 +34899,7 @@
       "stock_type": "보통주",
       "listing_date": "20221007",
       "par_value": 500.0,
-      "listed_shares": 47747561
+      "listed_shares": 47762561
     },
     {
       "ticker": "443060",
@@ -35432,7 +35445,7 @@
       "stock_type": "보통주",
       "listing_date": "20240517",
       "par_value": 500.0,
-      "listed_shares": 14822749
+      "listed_shares": 14850469
     },
     {
       "ticker": "456040",
@@ -36654,7 +36667,7 @@
       "stock_type": "보통주",
       "listing_date": "20260812",
       "par_value": 500.0,
-      "listed_shares": 22285460
+      "listed_shares": 22296260
     },
     {
       "ticker": "483650",
@@ -36771,7 +36784,7 @@
       "stock_type": "보통주",
       "listing_date": "20251103",
       "par_value": 100.0,
-      "listed_shares": 21451080
+      "listed_shares": 21486105
     },
     {
       "ticker": "487360",
@@ -37031,7 +37044,7 @@
       "stock_type": "보통주",
       "listing_date": "20260320",
       "par_value": 500.0,
-      "listed_shares": 14845961
+      "listed_shares": 14862486
     },
     {
       "ticker": "493330",
