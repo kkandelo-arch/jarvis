@@ -1,21 +1,21 @@
 {
-  "timestamp": "2026-12-24T00:17:15.984422+00:00",
-  "market_data_as_of": "2026-12-23",
-  "market_data_source": "Yahoo Finance + data.go.kr Market Index API (KOSPI fallback); FRED for macro components",
+  "timestamp": "2026-12-24T06:41:28.442328+00:00",
+  "market_data_as_of": "2026-12-24",
+  "market_data_source": "Yahoo Finance KOSPI index history; FRED for macro components",
   "composite_score": 43,
   "base_composite_score": 43,
   "synergy_bonus": 0,
   "high_stress_count": 1,
   "level": "주의",
   "level_badge": "🟡 주의",
-  "summary_text": "🟡 주의(43점) · 주요 원인: 코스피 60일 고점대비 -21.2%(100점), 미 장단기 금리차(10Y-2Y) +0.17%p(57점)",
+  "summary_text": "🟡 주의(43점) · 주요 원인: 코스피 60일 고점대비 -20.6%(100점), 미 장단기 금리차(10Y-2Y) +0.17%p(57점)",
   "action_guide": "일부 지표 변동성 확대 · 고위험 테마 신규 진입 신중",
   "top_drivers": [
     {
       "key": "kospi_drawdown_pct",
       "label": "코스피 60일 고점대비",
-      "raw": -21.17,
-      "display": "-21.2%",
+      "raw": -20.58,
+      "display": "-20.6%",
       "score": 100
     },
     {
@@ -57,51 +57,48 @@
       "error": null
     },
     "kospi_drawdown_pct": {
-      "raw": -21.17,
+      "raw": -20.58,
       "score": 100,
-      "as_of": "2026-12-23",
+      "as_of": "2026-12-24",
       "status": "정상",
-      "error": null,
-      "source": "data.go.kr Market Index API (Yahoo fallback)"
+      "error": null
     }
   },
   "market_indices": {
     "kospi": {
       "label": "코스피",
-      "value": 5223.44,
-      "change_pct": 0.97,
-      "as_of": "2026-12-23",
-      "source": "data.go.kr Market Index API (Yahoo fallback)"
+      "value": 5262.37,
+      "change_pct": 0.75,
+      "as_of": "2026-12-24"
     },
     "kosdaq": {
       "label": "코스닥",
-      "value": 740.53,
-      "change_pct": -0.5,
-      "as_of": "2026-12-23",
-      "source": "data.go.kr Market Index API (Yahoo fallback)"
+      "value": 737.52,
+      "change_pct": -0.41,
+      "as_of": "2026-12-24"
     },
     "sp500": {
       "label": "S&P500",
       "value": 7378.44,
-      "change_pct": 0.4,
+      "change_pct": 0.82,
       "as_of": "2026-12-23"
     },
     "nasdaq": {
       "label": "나스닥",
       "value": 25028.96,
-      "change_pct": 0.05,
+      "change_pct": 1.14,
       "as_of": "2026-12-23"
     },
     "dow": {
       "label": "다우",
       "value": 50106.46,
-      "change_pct": 0.62,
+      "change_pct": 0.65,
       "as_of": "2026-12-23"
     },
     "usdkrw": {
       "label": "원달러환율",
-      "value": 1334.38,
-      "change_pct": -0.15,
+      "value": 1335.39,
+      "change_pct": -0.07,
       "as_of": "2026-12-24"
     }
   },
