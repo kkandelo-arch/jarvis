@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-24T08:40:19.363583+00:00",
+  "timestamp": "2026-12-24T12:42:45.269604+00:00",
   "expected_trading_day": "2026-12-23",
   "previous_trading_day": "2026-12-22",
   "holiday_list_until": "2027-12-31",
@@ -36,7 +36,7 @@
       "source_time_field": "source_as_of",
       "fetched_at": "2026-12-24T00:17:21.781029+00:00",
       "fetch_time_field": "fetched_at",
-      "data_age_hours": 8.38,
+      "data_age_hours": 12.42,
       "freshness_status": "정상",
       "date_field": "market_data_as_of",
       "expected_trading_day": "2026-12-23",
@@ -85,7 +85,7 @@
       "source_time_field": "source_as_of",
       "fetched_at": "2026-12-24T00:17:21.781029+00:00",
       "fetch_time_field": "fetched_at",
-      "data_age_hours": 8.38,
+      "data_age_hours": 12.42,
       "freshness_status": "정상",
       "date_field": "source_as_of",
       "expected_trading_day": "2026-12-23",
@@ -95,10 +95,10 @@
       "quality_status": "normal",
       "market_data_source_date_status": "normal",
       "latest_attempt": {
-        "status": "success",
-        "at": null,
+        "status": "failed",
+        "at": "2026-12-24T12:25:14.300495+00:00",
         "step": "KRX ETF 일별매매자료 기준일 갱신",
-        "error": null
+        "error": "CalledProcessError: Command '['/opt/hostedtoolcache/Python/3.11.18/x64/bin/python', 'build_etf_master_list.py']' returned non-zero exit status 1."
       },
       "status": "정상"
     },
@@ -112,7 +112,7 @@
       "source_time_field": "source_as_of",
       "fetched_at": "2026-12-24T00:17:21.781029+00:00",
       "fetch_time_field": "fetched_at",
-      "data_age_hours": 8.38,
+      "data_age_hours": 12.42,
       "freshness_status": "정상",
       "date_field": "source_as_of",
       "expected_trading_day": "2026-12-23",
@@ -122,10 +122,10 @@
       "quality_status": "normal",
       "market_data_source_date_status": "normal",
       "latest_attempt": {
-        "status": "success",
-        "at": null,
+        "status": "failed",
+        "at": "2026-12-24T12:25:14.300495+00:00",
         "step": "KRX ETF 일별매매자료 기준일 갱신",
-        "error": null
+        "error": "CalledProcessError: Command '['/opt/hostedtoolcache/Python/3.11.18/x64/bin/python', 'build_etf_master_list.py']' returned non-zero exit status 1."
       },
       "status": "정상"
     }
