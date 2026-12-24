@@ -1,9 +1,9 @@
 {
   "pipeline_version": "1.7",
-  "timestamp": "2026-12-23T23:02:01.614387+00:00",
-  "updated_at": "2026-12-23T23:11:13.899408+00:00",
-  "status": "failed",
-  "current_step": "전 ETF 일별 시세·NAV·수급 추정 수집 (3/3)",
+  "timestamp": "2026-12-24T00:17:03.943919+00:00",
+  "updated_at": "2026-12-24T00:18:13.863072+00:00",
+  "status": "success",
+  "current_step": null,
   "completed_steps": [
     "KRX ETF 전종목 기본정보 자동 수집",
     "KRX KIND ETF 공식 상품자료 연결",
@@ -11,17 +11,24 @@
     "KRX ETF 일별매매자료 기준일 갱신",
     "시장 위험지표 수집",
     "전 ETF 일별 시세·NAV·수급 추정 수집 (1/3)",
-    "전 ETF 일별 시세·NAV·수급 추정 수집 (2/3)",
-    "전 ETF 일별 시세·NAV·수급 추정 수집 (3/3)"
+    "보유·매수검토 ETF 구성자료 갱신 (회당 최대 20개)",
+    "편입자산 출처·커버리지 감사",
+    "검증된 국내 편입기업 주가·거래활동 분석",
+    "DART·SEC 기업 재무 및 공시 기반 분석 (보조)",
+    "실제 편입기업 주요공시 감시 (보조)",
+    "ETF별 투자 행동 의견 생성",
+    "보유 ETF 판정 알림 (W12-a)",
+    "최종 데이터 기준일 자가검증"
   ],
-  "target_market_date": "2026-12-22",
+  "target_market_date": "2026-12-23",
   "data_dates": {
-    "krx_etf_listing_master": "2026-12-23",
-    "etf_master": "2026-12-22",
-    "etf_discovery": "2026-12-23"
+    "krx_etf_listing_master": "2026-12-24",
+    "etf_master": "2026-12-23",
+    "etf_discovery": "2026-12-23",
+    "health_expected_trading_day": "2026-12-22"
   },
   "warnings": [],
-  "error": "RuntimeError: ETF full-universe history is stale: expected 2026-12-22, received 2026-12-23.",
+  "error": null,
   "source_availability": {
     "krx_etf_daily": "authenticated",
     "krx_etf_listing_master": "retrieved",
@@ -29,7 +36,8 @@
     "dc_etf_pre_screen": "retrieved",
     "dart_fundamentals_and_disclosures": "enabled",
     "issuer_holdings_pdf": "enabled",
-    "fred_macro": "enabled"
+    "fred_macro": "enabled",
+    "krx_login": "authenticated"
   },
   "skipped_steps": [],
   "krx_etf_listing_master_count": 1206,
@@ -43,6 +51,6 @@
   "krx_etf_product_details_master_count": 1206,
   "krx_etf_product_details_error_count": 0,
   "dc_etf_pre_screen_count": 1206,
-  "discovery_attempts": 3,
-  "failed_at": "2026-12-23T23:11:13.899408+00:00"
+  "discovery_attempts": 1,
+  "completed_at": "2026-12-24T00:18:13.863072+00:00"
 }
