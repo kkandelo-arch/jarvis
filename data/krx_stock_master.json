@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-12-24T14:27:53.740993+00:00",
-  "date_used": "20261223",
-  "count": 2882,
+  "timestamp": "2026-12-25T04:18:47.850827+00:00",
+  "date_used": "20261224",
+  "count": 2883,
   "markets": {
     "KOSPI": 934,
-    "KOSDAQ": 1840,
+    "KOSDAQ": 1841,
     "KONEX": 108
   },
   "source": "KRX Open API stk/ksq/knx_isu_base_info",
@@ -2477,7 +2477,7 @@
       "stock_type": "보통주",
       "listing_date": "19841019",
       "par_value": 500.0,
-      "listed_shares": 30079501
+      "listed_shares": 31079501
     },
     {
       "ticker": "003070",
@@ -3140,7 +3140,7 @@
       "stock_type": "보통주",
       "listing_date": "20260701",
       "par_value": 100.0,
-      "listed_shares": 18850400
+      "listed_shares": 18853200
     },
     {
       "ticker": "004000",
@@ -3192,7 +3192,7 @@
       "stock_type": "보통주",
       "listing_date": "19910208",
       "par_value": 500.0,
-      "listed_shares": 9200000
+      "listed_shares": 9100000
     },
     {
       "ticker": "004090",
@@ -6702,7 +6702,7 @@
       "stock_type": "보통주",
       "listing_date": "19891214",
       "par_value": 5000.0,
-      "listed_shares": 10018784
+      "listed_shares": 10018785
     },
     {
       "ticker": "011370",
@@ -7953,6 +7953,19 @@
       "listed_shares": 29228750
     },
     {
+      "ticker": "0158J0",
+      "isin": "KR70158J0003",
+      "name": "제논",
+      "english_name": "GenON. Inc.",
+      "market": "KOSDAQ",
+      "sector": "중견기업부",
+      "security_type": "주권",
+      "stock_type": "보통주",
+      "listing_date": "20261224",
+      "par_value": 500.0,
+      "listed_shares": 13896900
+    },
+    {
       "ticker": "0158S0",
       "isin": "KR70158S0002",
       "name": "엘리스그룹",
@@ -8561,7 +8574,7 @@
       "stock_type": "보통주",
       "listing_date": "20141114",
       "par_value": 500.0,
-      "listed_shares": 77377800
+      "listed_shares": 77350186
     },
     {
       "ticker": "018290",
@@ -10719,7 +10732,7 @@
       "stock_type": "보통주",
       "listing_date": "20000622",
       "par_value": 500.0,
-      "listed_shares": 175165419
+      "listed_shares": 175570993
     },
     {
       "ticker": "032830",
@@ -15217,7 +15230,7 @@
       "stock_type": "보통주",
       "listing_date": "20080415",
       "par_value": 500.0,
-      "listed_shares": 27354024
+      "listed_shares": 26584024
     },
     {
       "ticker": "059270",
@@ -15711,7 +15724,7 @@
       "stock_type": "보통주",
       "listing_date": "20021204",
       "par_value": 500.0,
-      "listed_shares": 22351062
+      "listed_shares": 22345522
     },
     {
       "ticker": "064550",
@@ -21397,15 +21410,15 @@
     {
       "ticker": "114630",
       "isin": "KR7114630007",
-      "name": "폴라리스우노",
-      "english_name": "POLARIS UNO",
+      "name": "우노머티리얼즈",
+      "english_name": "UNO MATERIALS",
       "market": "KOSDAQ",
       "sector": "우량기업부",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "20100115",
       "par_value": 2500.0,
-      "listed_shares": 17235248
+      "listed_shares": 23235248
     },
     {
       "ticker": "114810",
@@ -21808,7 +21821,7 @@
       "stock_type": "보통주",
       "listing_date": "20110209",
       "par_value": 500.0,
-      "listed_shares": 12262191
+      "listed_shares": 12112191
     },
     {
       "ticker": "121800",
@@ -23966,7 +23979,7 @@
       "stock_type": "보통주",
       "listing_date": "20180824",
       "par_value": 500.0,
-      "listed_shares": 13046473
+      "listed_shares": 13043084
     },
     {
       "ticker": "173940",
@@ -24733,7 +24746,7 @@
       "stock_type": "보통주",
       "listing_date": "20141105",
       "par_value": 500.0,
-      "listed_shares": 6216363
+      "listed_shares": 5967709
     },
     {
       "ticker": "192650",
@@ -31719,8 +31732,8 @@
     {
       "ticker": "342870",
       "isin": "KR7342870003",
-      "name": "오아",
-      "english_name": "OA Co., Ltd.",
+      "name": "오아투엑스",
+      "english_name": "OATOX",
       "market": "KOSDAQ",
       "sector": "중견기업부",
       "security_type": "주권",
@@ -32429,7 +32442,7 @@
       "stock_type": "보통주",
       "listing_date": "20230330",
       "par_value": 500.0,
-      "listed_shares": 64516006
+      "listed_shares": 64529846
     },
     {
       "ticker": "359090",
@@ -33417,7 +33430,7 @@
       "stock_type": "보통주",
       "listing_date": "20221111",
       "par_value": 500.0,
-      "listed_shares": 12784128
+      "listed_shares": 15123528
     },
     {
       "ticker": "384470",
@@ -34340,7 +34353,7 @@
       "stock_type": "보통주",
       "listing_date": "20221028",
       "par_value": 500.0,
-      "listed_shares": 22946681
+      "listed_shares": 22996721
     },
     {
       "ticker": "417860",
@@ -34769,7 +34782,7 @@
       "stock_type": "보통주",
       "listing_date": "20240321",
       "par_value": 500.0,
-      "listed_shares": 32531447
+      "listed_shares": 32595971
     },
     {
       "ticker": "438700",
@@ -35146,7 +35159,7 @@
       "stock_type": "보통주",
       "listing_date": "20240703",
       "par_value": 500.0,
-      "listed_shares": 8186843
+      "listed_shares": 8342745
     },
     {
       "ticker": "450520",
@@ -35778,7 +35791,7 @@
       "name": "라메디텍",
       "english_name": "LAMEDITECH Co., Ltd.",
       "market": "KOSDAQ",
-      "sector": "기술성장기업부",
+      "sector": "관리종목(소속부없음)",
       "security_type": "주권",
       "stock_type": "보통주",
       "listing_date": "20240617",
