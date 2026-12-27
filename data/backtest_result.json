@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T05:08:08.650772+09:00",
+  "updated_at": "2026-12-28T05:09:26.461342+09:00",
   "version": "3.0-official-api",
   "method": "W14-3 위험조정 모멘텀(6M-1M/변동성) + 60일 추세 (20거래일 선행 검증)",
   "data_source": "KRX Open API etf_bydd_trd",
