@@ -1,190 +1,18 @@
 {
-  "timestamp": "2026-12-27T23:09:47.565429+00:00",
+  "timestamp": "2026-12-28T07:23:15.368265+00:00",
   "source": "KRX PDF (upstream pykrx authenticated session)",
   "selection": "portfolio_then_buy_review_then_buy_wait",
   "max_per_run": 20,
-  "queue_count": 458,
+  "queue_count": 464,
   "skipped_fresh": 0,
-  "skipped_recent_failure": 0,
+  "skipped_recent_failure": 5,
   "attempted": 20,
   "success": 20,
-  "weighted_success": 15,
-  "weight_unavailable": 5,
+  "weighted_success": 17,
+  "weight_unavailable": 3,
   "failed": 0,
-  "remaining_uncached_or_stale": 438,
+  "remaining_uncached_or_stale": 439,
   "results": [
-    {
-      "ticker": "0258B0",
-      "name": "1Q 미국AI테크플랫폼TOP10",
-      "brand": "1Q",
-      "priority": "매수 검토",
-      "score": 97,
-      "status": "가중치 미제공",
-      "unweighted_row_count": 12,
-      "quantity_change": {
-        "as_of": "20261224",
-        "compared_to": "20261223",
-        "change_count": 0,
-        "changes": [],
-        "interpretation": "CU당 구성수량 변화이며 비중·자금유입·실제 보유량 변화로 단정하지 않음"
-      },
-      "diagnostics": {
-        "ticker": "0258B0",
-        "etf_isin": "KR70258B0000",
-        "isin_source": "listing_master",
-        "trade_date": "20261224",
-        "status": "구성비중·평가금액 미제공",
-        "trading_days_checked": 1,
-        "row_count": 12,
-        "columns": [
-          "티커",
-          "구성종목표준코드",
-          "MKT_ID",
-          "SECUGRP_ID",
-          "구성종목명",
-          "계약수",
-          "금액",
-          "시가총액",
-          "비중"
-        ],
-        "amount_rows": 0,
-        "ratio_rows": 0,
-        "raw_samples": [
-          {
-            "티커": "US02079K3059",
-            "구성종목표준코드": "US02079K3059",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "ALPHABET INC - CL A",
-            "계약수": "278.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US0231351067",
-            "구성종목표준코드": "US0231351067",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "AMAZON.COM INC",
-            "계약수": "225.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US03703U1079",
-            "구성종목표준코드": "US03703U1079",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "Anthropic PBC",
-            "계약수": "340.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US22788C1053",
-            "구성종목표준코드": "US22788C1053",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "CROWDSTRIKE HOLDINGS INC - A",
-            "계약수": "45.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US23804L1035",
-            "구성종목표준코드": "US23804L1035",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "DATADOG INC - CLASS A",
-            "계약수": "20.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US5949181045",
-            "구성종목표준코드": "US5949181045",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "MICROSOFT CORP",
-            "계약수": "168.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US30303M1027",
-            "구성종목표준코드": "US30303M1027",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "Meta Platforms Inc",
-            "계약수": "71.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US6974351057",
-            "구성종목표준코드": "US6974351057",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "PALO ALTO NETWORKS INC",
-            "계약수": "28.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US69608A1088",
-            "구성종목표준코드": "US69608A1088",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "Palantir Technologies Inc",
-            "계약수": "111.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US8334451098",
-            "구성종목표준코드": "US8334451098",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "SNOWFLAKE INC-CLASS A",
-            "계약수": "63.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "KRD010010001",
-            "구성종목표준코드": "KRD010010001",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "원화현금",
-            "계약수": "-",
-            "금액": null,
-            "시가총액": "1,402,063",
-            "비중": null
-          },
-          {
-            "티커": "CASH00000001",
-            "구성종목표준코드": "CASH00000001",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "설정현금액",
-            "계약수": "-",
-            "금액": null,
-            "시가총액": "521,508,460",
-            "비중": null
-          }
-        ]
-      }
-    },
     {
       "ticker": "0243M0",
       "name": "DS AI반도체액티브",
@@ -199,503 +27,11 @@
       "weight_source": "COMPST_RTO"
     },
     {
-      "ticker": "463690",
-      "name": "KODEX 미국S&P500커뮤니케이션",
-      "brand": "KODEX",
-      "priority": "매수 검토",
-      "score": 96,
-      "status": "가중치 미제공",
-      "unweighted_row_count": 25,
-      "quantity_change": {
-        "as_of": "20261224",
-        "compared_to": "20261221",
-        "change_count": 22,
-        "changes": [
-          {
-            "code": "US00206R1023",
-            "name": "AT&T INC",
-            "change": "수량증가",
-            "previous_quantity": 1183.64,
-            "current_quantity": 1285.82,
-            "quantity_delta": 102.17999999999984
-          },
-          {
-            "code": "US02079K1079",
-            "name": "ALPHABET INC-CL C",
-            "change": "수량증가",
-            "previous_quantity": 183.09,
-            "current_quantity": 234.64,
-            "quantity_delta": 51.54999999999998
-          },
-          {
-            "code": "US02079K3059",
-            "name": "ALPHABET INC-CL A",
-            "change": "수량증가",
-            "previous_quantity": 226.0,
-            "current_quantity": 288.0,
-            "quantity_delta": 62.0
-          },
-          {
-            "code": "US03831W1080",
-            "name": "AppLovin Corp",
-            "change": "수량감소",
-            "previous_quantity": 97.55,
-            "current_quantity": 65.73,
-            "quantity_delta": -31.819999999999993
-          },
-          {
-            "code": "US16119P1084",
-            "name": "CHARTER COMMUNICATIONS INC-A",
-            "change": "수량감소",
-            "previous_quantity": 93.64,
-            "current_quantity": 78.36,
-            "quantity_delta": -15.280000000000001
-          },
-          {
-            "code": "US20030N1019",
-            "name": "COMCAST CORP",
-            "change": "수량감소",
-            "previous_quantity": 1210.64,
-            "current_quantity": 1056.73,
-            "quantity_delta": -153.91000000000008
-          },
-          {
-            "code": "US2546871060",
-            "name": "WALT DISNEY CO/THE",
-            "change": "수량감소",
-            "previous_quantity": 285.73,
-            "current_quantity": 215.64,
-            "quantity_delta": -70.09000000000003
-          },
-          {
-            "code": "US2787681061",
-            "name": "EchoStar Corp",
-            "change": "수량감소",
-            "previous_quantity": 116.0,
-            "current_quantity": 95.09,
-            "quantity_delta": -20.909999999999997
-          },
-          {
-            "code": "US30303M1027",
-            "name": "Meta Platforms Inc-CL A",
-            "change": "수량증가",
-            "previous_quantity": 204.27,
-            "current_quantity": 225.36,
-            "quantity_delta": 21.090000000000003
-          },
-          {
-            "code": "US35137L1052",
-            "name": "FOX Corp Class A",
-            "change": "수량감소",
-            "previous_quantity": 275.55,
-            "current_quantity": 238.18,
-            "quantity_delta": -37.370000000000005
-          },
-          {
-            "code": "US35137L2043",
-            "name": "FOX Corp Class B",
-            "change": "수량감소",
-            "previous_quantity": 112.55,
-            "current_quantity": 92.0,
-            "quantity_delta": -20.549999999999997
-          },
-          {
-            "code": "US5380341090",
-            "name": "LIVE NATION ENTERTAINMENT IN",
-            "change": "수량감소",
-            "previous_quantity": 132.73,
-            "current_quantity": 108.64,
-            "quantity_delta": -24.08999999999999
-          },
-          {
-            "code": "US64110L1061",
-            "name": "NETFLIX",
-            "change": "수량증가",
-            "previous_quantity": 391.55,
-            "current_quantity": 479.0,
-            "quantity_delta": 87.44999999999999
-          },
-          {
-            "code": "US65249B1098",
-            "name": "NEWS CORP-CL A",
-            "change": "수량감소",
-            "previous_quantity": 302.09,
-            "current_quantity": 245.45,
-            "quantity_delta": -56.639999999999986
-          },
-          {
-            "code": "US65249B2088",
-            "name": "News Corp",
-            "change": "수량감소",
-            "previous_quantity": 99.82,
-            "current_quantity": 80.91,
-            "quantity_delta": -18.909999999999997
-          },
-          {
-            "code": "US6819191064",
-            "name": "OMNICOM GROUP",
-            "change": "수량감소",
-            "previous_quantity": 229.91,
-            "current_quantity": 186.91,
-            "quantity_delta": -43.0
-          },
-          {
-            "code": "US69932A2042",
-            "name": "Skydance Corp",
-            "change": "수량감소",
-            "previous_quantity": 456.91,
-            "current_quantity": 377.73,
-            "quantity_delta": -79.18
-          },
-          {
-            "code": "US75734B1008",
-            "name": "Reddit Inc",
-            "change": "수량감소",
-            "previous_quantity": 122.45,
-            "current_quantity": 100.64,
-            "quantity_delta": -21.810000000000002
-          },
-          {
-            "code": "US87256C1018",
-            "name": "TKO Group Holdings Inc",
-            "change": "수량감소",
-            "previous_quantity": 50.27,
-            "current_quantity": 40.73,
-            "quantity_delta": -9.540000000000006
-          },
-          {
-            "code": "US8725901040",
-            "name": "T-MOBILE US INC",
-            "change": "수량증가",
-            "previous_quantity": 167.91,
-            "current_quantity": 176.0,
-            "quantity_delta": 8.090000000000003
-          },
-          {
-            "code": "US8740541094",
-            "name": "TAKE-TWO INTERACTIVE SOFTWRE",
-            "change": "수량감소",
-            "previous_quantity": 141.0,
-            "current_quantity": 119.36,
-            "quantity_delta": -21.64
-          },
-          {
-            "code": "US92343V1044",
-            "name": "VERIZON COMMUNICATIONS INC",
-            "change": "수량감소",
-            "previous_quantity": 598.45,
-            "current_quantity": 593.18,
-            "quantity_delta": -5.2700000000000955
-          }
-        ],
-        "interpretation": "CU당 구성수량 변화이며 비중·자금유입·실제 보유량 변화로 단정하지 않음"
-      },
-      "diagnostics": {
-        "ticker": "463690",
-        "etf_isin": "KR7463690008",
-        "isin_source": "listing_master",
-        "trade_date": "20261224",
-        "status": "구성비중·평가금액 미제공",
-        "trading_days_checked": 1,
-        "row_count": 25,
-        "columns": [
-          "티커",
-          "구성종목표준코드",
-          "MKT_ID",
-          "SECUGRP_ID",
-          "구성종목명",
-          "계약수",
-          "금액",
-          "시가총액",
-          "비중"
-        ],
-        "amount_rows": 0,
-        "ratio_rows": 0,
-        "raw_samples": [
-          {
-            "티커": "US02079K3059",
-            "구성종목표준코드": "US02079K3059",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "ALPHABET INC-CL A",
-            "계약수": "288.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US02079K1079",
-            "구성종목표준코드": "US02079K1079",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "ALPHABET INC-CL C",
-            "계약수": "234.64",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US00206R1023",
-            "구성종목표준코드": "US00206R1023",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "AT&T INC",
-            "계약수": "1,285.82",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US03831W1080",
-            "구성종목표준코드": "US03831W1080",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "AppLovin Corp",
-            "계약수": "65.73",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US16119P1084",
-            "구성종목표준코드": "US16119P1084",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "CHARTER COMMUNICATIONS INC-A",
-            "계약수": "78.36",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US20030N1019",
-            "구성종목표준코드": "US20030N1019",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "COMCAST CORP",
-            "계약수": "1,056.73",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US2787681061",
-            "구성종목표준코드": "US2787681061",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "EchoStar Corp",
-            "계약수": "95.09",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US35137L1052",
-            "구성종목표준코드": "US35137L1052",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "FOX Corp Class A",
-            "계약수": "238.18",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US35137L2043",
-            "구성종목표준코드": "US35137L2043",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "FOX Corp Class B",
-            "계약수": "92.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US5380341090",
-            "구성종목표준코드": "US5380341090",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "LIVE NATION ENTERTAINMENT IN",
-            "계약수": "108.64",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US30303M1027",
-            "구성종목표준코드": "US30303M1027",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "Meta Platforms Inc-CL A",
-            "계약수": "225.36",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US64110L1061",
-            "구성종목표준코드": "US64110L1061",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "NETFLIX",
-            "계약수": "479.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US65249B1098",
-            "구성종목표준코드": "US65249B1098",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "NEWS CORP-CL A",
-            "계약수": "245.45",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US65249B2088",
-            "구성종목표준코드": "US65249B2088",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "News Corp",
-            "계약수": "80.91",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US6819191064",
-            "구성종목표준코드": "US6819191064",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "OMNICOM GROUP",
-            "계약수": "186.91",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US75734B1008",
-            "구성종목표준코드": "US75734B1008",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "Reddit Inc",
-            "계약수": "100.64",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US69932A2042",
-            "구성종목표준코드": "US69932A2042",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "Skydance Corp",
-            "계약수": "377.73",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US81369Y8527",
-            "구성종목표준코드": "US81369Y8527",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "State Street Communication Services Sect",
-            "계약수": "3.64",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US8725901040",
-            "구성종목표준코드": "US8725901040",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "T-MOBILE US INC",
-            "계약수": "176.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US8740541094",
-            "구성종목표준코드": "US8740541094",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "TAKE-TWO INTERACTIVE SOFTWRE",
-            "계약수": "119.36",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US87256C1018",
-            "구성종목표준코드": "US87256C1018",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "TKO Group Holdings Inc",
-            "계약수": "40.73",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US92343V1044",
-            "구성종목표준코드": "US92343V1044",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "VERIZON COMMUNICATIONS INC",
-            "계약수": "593.18",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US2546871060",
-            "구성종목표준코드": "US2546871060",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "WALT DISNEY CO/THE",
-            "계약수": "215.64",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "KRD010010001",
-            "구성종목표준코드": "KRD010010001",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "원화현금",
-            "계약수": "-",
-            "금액": null,
-            "시가총액": "5,238,354",
-            "비중": null
-          },
-          {
-            "티커": "CASH00000001",
-            "구성종목표준코드": "CASH00000001",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "설정현금액",
-            "계약수": "-",
-            "금액": null,
-            "시가총액": "901,028,812",
-            "비중": null
-          }
-        ]
-      }
-    },
-    {
       "ticker": "494330",
       "name": "ACE 라이프자산주주가치액티브",
       "brand": "ACE",
       "priority": "매수 검토",
-      "score": 95,
+      "score": 96,
       "status": "성공",
       "as_of": "2026-12-24",
       "row_count": 27,
@@ -704,11 +40,24 @@
       "weight_source": "COMPST_RTO"
     },
     {
+      "ticker": "227570",
+      "name": "TIGER 우량가치",
+      "brand": "TIGER",
+      "priority": "매수 검토",
+      "score": 93,
+      "status": "성공",
+      "as_of": "2026-12-24",
+      "row_count": 51,
+      "weighted_row_count": 51,
+      "weight_sum": 1.0,
+      "weight_source": "COMPST_RTO"
+    },
+    {
       "ticker": "244670",
       "name": "KODEX 밸류Plus",
       "brand": "KODEX",
       "priority": "매수 검토",
-      "score": 93,
+      "score": 92,
       "status": "성공",
       "as_of": "2026-12-24",
       "row_count": 49,
@@ -717,359 +66,17 @@
       "weight_source": "COMPST_RTO"
     },
     {
-      "ticker": "0083S0",
-      "name": "1Q 미국메디컬AI",
-      "brand": "1Q",
+      "ticker": "223190",
+      "name": "KODEX 200가치저변동",
+      "brand": "KODEX",
       "priority": "매수 검토",
       "score": 91,
-      "status": "가중치 미제공",
-      "unweighted_row_count": 13,
-      "quantity_change": {
-        "as_of": "20261224",
-        "compared_to": "20261222",
-        "change_count": 0,
-        "changes": [],
-        "interpretation": "CU당 구성수량 변화이며 비중·자금유입·실제 보유량 변화로 단정하지 않음"
-      },
-      "diagnostics": {
-        "ticker": "0083S0",
-        "etf_isin": "KR70083S0002",
-        "isin_source": "listing_master",
-        "trade_date": "20261224",
-        "status": "구성비중·평가금액 미제공",
-        "trading_days_checked": 1,
-        "row_count": 13,
-        "columns": [
-          "티커",
-          "구성종목표준코드",
-          "MKT_ID",
-          "SECUGRP_ID",
-          "구성종목명",
-          "계약수",
-          "금액",
-          "시가총액",
-          "비중"
-        ],
-        "amount_rows": 0,
-        "ratio_rows": 0,
-        "raw_samples": [
-          {
-            "티커": "US88025U1097",
-            "구성종목표준코드": "US88025U1097",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "10X GENOMICS INC-CLASS A",
-            "계약수": "630.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "CA00288U1066",
-            "구성종목표준코드": "CA00288U1066",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "ABCELLERA BIOLOGICS INC",
-            "계약수": "3,112.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US1421521071",
-            "구성종목표준코드": "US1421521071",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "CARIS LIFE SCIENCES INC",
-            "계약수": "1,822.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US40131M1099",
-            "구성종목표준코드": "US40131M1099",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "GUARDANT HEALTH INC",
-            "계약수": "313.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US4523271090",
-            "구성종목표준코드": "US4523271090",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "ILLUMINA INC",
-            "계약수": "389.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US58933Y1055",
-            "구성종목표준코드": "US58933Y1055",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "MERCK & CO INC",
-            "계약수": "799.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US60770K1079",
-            "구성종목표준코드": "US60770K1079",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "MODERNA INC",
-            "계약수": "698.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US75629V1044",
-            "구성종목표준코드": "US75629V1044",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "RECURSION PHARMACEUTICALS-A",
-            "계약수": "4,337.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US80810D1037",
-            "구성종목표준코드": "US80810D1037",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "SCHRODINGER INC",
-            "계약수": "1,443.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US88023B1035",
-            "구성종목표준코드": "US88023B1035",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "TEMPUS AI INC",
-            "계약수": "2,614.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US90184D1000",
-            "구성종목표준코드": "US90184D1000",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "TWIST BIOSCIENCE CORP",
-            "계약수": "242.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "KRD010010001",
-            "구성종목표준코드": "KRD010010001",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "원화현금",
-            "계약수": "-",
-            "금액": null,
-            "시가총액": "5,672,803",
-            "비중": null
-          },
-          {
-            "티커": "CASH00000001",
-            "구성종목표준코드": "CASH00000001",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "설정현금액",
-            "계약수": "-",
-            "금액": null,
-            "시가총액": "1,070,234,142",
-            "비중": null
-          }
-        ]
-      }
-    },
-    {
-      "ticker": "0227L0",
-      "name": "HANARO 미국에이전틱AI TOP2+",
-      "brand": "HANARO",
-      "priority": "매수 검토",
-      "score": 91,
-      "status": "가중치 미제공",
-      "unweighted_row_count": 12,
-      "quantity_change": {
-        "as_of": "20261224",
-        "compared_to": "20261222",
-        "change_count": 0,
-        "changes": [],
-        "interpretation": "CU당 구성수량 변화이며 비중·자금유입·실제 보유량 변화로 단정하지 않음"
-      },
-      "diagnostics": {
-        "ticker": "0227L0",
-        "etf_isin": "KR70227L0006",
-        "isin_source": "listing_master",
-        "trade_date": "20261224",
-        "status": "구성비중·평가금액 미제공",
-        "trading_days_checked": 1,
-        "row_count": 12,
-        "columns": [
-          "티커",
-          "구성종목표준코드",
-          "MKT_ID",
-          "SECUGRP_ID",
-          "구성종목명",
-          "계약수",
-          "금액",
-          "시가총액",
-          "비중"
-        ],
-        "amount_rows": 0,
-        "ratio_rows": 0,
-        "raw_samples": [
-          {
-            "티커": "US02079K3059",
-            "구성종목표준코드": "US02079K3059",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "ALPHABET INC-CL A",
-            "계약수": "325.84",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US03703U1079",
-            "구성종목표준코드": "US03703U1079",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "ANTHROPIC PBC-CL A",
-            "계약수": "748.27",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US0404132054",
-            "구성종목표준코드": "US0404132054",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "ARISTA NETWORKS INC",
-            "계약수": "103.14",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US22788C1053",
-            "구성종목표준코드": "US22788C1053",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "CROWDSTRIKE HOLDINGS INC - A",
-            "계약수": "75.35",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US23804L1035",
-            "구성종목표준코드": "US23804L1035",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "DATADOG INC - CLASS A",
-            "계약수": "109.86",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US24703L2025",
-            "구성종목표준코드": "US24703L2025",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "DELL TECHNOLOGIES -C",
-            "계약수": "62.18",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US30303M1027",
-            "구성종목표준코드": "US30303M1027",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "META PLATFORMS INC-CLASS A",
-            "계약수": "61.65",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US5949181045",
-            "구성종목표준코드": "US5949181045",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "MICROSOFT CORP",
-            "계약수": "71.36",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US6974351057",
-            "구성종목표준코드": "US6974351057",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "PALO ALTO NETWORKS INC",
-            "계약수": "50.35",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US8334451098",
-            "구성종목표준코드": "US8334451098",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "SNOWFLAKE INC",
-            "계약수": "67.84",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "KRD010010001",
-            "구성종목표준코드": "KRD010010001",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "원화현금",
-            "계약수": "-",
-            "금액": null,
-            "시가총액": "5,695,528",
-            "비중": null
-          },
-          {
-            "티커": "CASH00000001",
-            "구성종목표준코드": "CASH00000001",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "설정현금액",
-            "계약수": "-",
-            "금액": null,
-            "시가총액": "549,289,364",
-            "비중": null
-          }
-        ]
-      }
+      "status": "성공",
+      "as_of": "2026-12-24",
+      "row_count": 193,
+      "weighted_row_count": 192,
+      "weight_sum": 1.0,
+      "weight_source": "COMPST_RTO"
     },
     {
       "ticker": "0184V0",
@@ -1082,45 +89,6 @@
       "row_count": 18,
       "weighted_row_count": 18,
       "weight_sum": 1.0,
-      "weight_source": "COMPST_RTO"
-    },
-    {
-      "ticker": "293180",
-      "name": "HANARO 200",
-      "brand": "HANARO",
-      "priority": "매수 검토",
-      "score": 90,
-      "status": "성공",
-      "as_of": "2026-12-24",
-      "row_count": 200,
-      "weighted_row_count": 198,
-      "weight_sum": 1.0,
-      "weight_source": "COMPST_RTO"
-    },
-    {
-      "ticker": "371450",
-      "name": "TIGER 글로벌클라우드컴퓨팅INDXX",
-      "brand": "TIGER",
-      "priority": "매수 검토",
-      "score": 90,
-      "status": "성공",
-      "as_of": "2026-12-24",
-      "row_count": 44,
-      "weighted_row_count": 3,
-      "weight_sum": 1.0,
-      "weight_source": "VALU_AMT"
-    },
-    {
-      "ticker": "0103T0",
-      "name": "1Q K소버린AI",
-      "brand": "1Q",
-      "priority": "매수 검토",
-      "score": 89,
-      "status": "성공",
-      "as_of": "2026-12-24",
-      "row_count": 16,
-      "weighted_row_count": 15,
-      "weight_sum": 1.0002,
       "weight_source": "COMPST_RTO"
     },
     {
@@ -1137,19 +105,6 @@
       "weight_source": "COMPST_RTO"
     },
     {
-      "ticker": "418670",
-      "name": "TIGER 글로벌사이버보안INDXX",
-      "brand": "TIGER",
-      "priority": "매수 검토",
-      "score": 89,
-      "status": "성공",
-      "as_of": "2026-12-24",
-      "row_count": 36,
-      "weighted_row_count": 1,
-      "weight_sum": 1.0,
-      "weight_source": "VALU_AMT"
-    },
-    {
       "ticker": "448100",
       "name": "WON 200",
       "brand": "WON",
@@ -1163,176 +118,17 @@
       "weight_source": "COMPST_RTO"
     },
     {
-      "ticker": "496770",
-      "name": "PLUS 글로벌방산",
-      "brand": "PLUS",
+      "ticker": "0105D0",
+      "name": "SOL 한국AI소프트웨어",
+      "brand": "SOL",
       "priority": "매수 검토",
-      "score": 89,
-      "status": "가중치 미제공",
-      "unweighted_row_count": 12,
-      "quantity_change": {
-        "as_of": "20261224",
-        "compared_to": "20261222",
-        "change_count": 0,
-        "changes": [],
-        "interpretation": "CU당 구성수량 변화이며 비중·자금유입·실제 보유량 변화로 단정하지 않음"
-      },
-      "diagnostics": {
-        "ticker": "496770",
-        "etf_isin": "KR7496770009",
-        "isin_source": "listing_master",
-        "trade_date": "20261224",
-        "status": "구성비중·평가금액 미제공",
-        "trading_days_checked": 1,
-        "row_count": 12,
-        "columns": [
-          "티커",
-          "구성종목표준코드",
-          "MKT_ID",
-          "SECUGRP_ID",
-          "구성종목명",
-          "계약수",
-          "금액",
-          "시가총액",
-          "비중"
-        ],
-        "amount_rows": 0,
-        "ratio_rows": 0,
-        "raw_samples": [
-          {
-            "티커": "GB0002634946",
-            "구성종목표준코드": "GB0002634946",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "BAE SYSTEMS PLC",
-            "계약수": "2,263.00",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US3695501086",
-            "구성종목표준코드": "US3695501086",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "GENERAL DYNAMICS CORP",
-            "계약수": "166.03",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US4432011082",
-            "구성종목표준코드": "US4432011082",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "HOWMET AEROSPACE INC",
-            "계약수": "284.03",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "IT0003856405",
-            "구성종목표준코드": "IT0003856405",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "LEONARDO SPA",
-            "계약수": "1,054.29",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US5398301094",
-            "구성종목표준코드": "US5398301094",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "LOCKHEED MARTIN CORP",
-            "계약수": "101.94",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US6668071029",
-            "구성종목표준코드": "US6668071029",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "NORTHROP GRUMMAN CORP",
-            "계약수": "115.41",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "DE0007030009",
-            "구성종목표준코드": "DE0007030009",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "RHEINMETALL AG",
-            "계약수": "53.68",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "US75513E1010",
-            "구성종목표준코드": "US75513E1010",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "RTX CORP",
-            "계약수": "305.32",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "SE0021921269",
-            "구성종목표준코드": "SE0021921269",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "SAAB AB-B",
-            "계약수": "920.35",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "FR0000121329",
-            "구성종목표준코드": "FR0000121329",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "THALES SA",
-            "계약수": "237.03",
-            "금액": null,
-            "시가총액": "-",
-            "비중": null
-          },
-          {
-            "티커": "KRD010010001",
-            "구성종목표준코드": "KRD010010001",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "원화현금",
-            "계약수": "-",
-            "금액": null,
-            "시가총액": "3,619,968",
-            "비중": null
-          },
-          {
-            "티커": "CASH00000001",
-            "구성종목표준코드": "CASH00000001",
-            "MKT_ID": "",
-            "SECUGRP_ID": "",
-            "구성종목명": "설정현금액",
-            "계약수": "-",
-            "금액": null,
-            "시가총액": "854,976,010",
-            "비중": null
-          }
-        ]
-      }
+      "score": 88,
+      "status": "성공",
+      "as_of": "2026-12-24",
+      "row_count": 16,
+      "weighted_row_count": 16,
+      "weight_sum": 1.0,
+      "weight_source": "COMPST_RTO"
     },
     {
       "ticker": "0148J0",
@@ -1344,32 +140,6 @@
       "as_of": "2026-12-24",
       "row_count": 16,
       "weighted_row_count": 16,
-      "weight_sum": 1.0,
-      "weight_source": "COMPST_RTO"
-    },
-    {
-      "ticker": "0168K0",
-      "name": "TIGER 기술이전바이오액티브",
-      "brand": "TIGER",
-      "priority": "매수 검토",
-      "score": 88,
-      "status": "성공",
-      "as_of": "2026-12-24",
-      "row_count": 31,
-      "weighted_row_count": 31,
-      "weight_sum": 1.0,
-      "weight_source": "COMPST_RTO"
-    },
-    {
-      "ticker": "069660",
-      "name": "KIWOOM 200",
-      "brand": "KIWOOM",
-      "priority": "매수 검토",
-      "score": 88,
-      "status": "성공",
-      "as_of": "2026-12-24",
-      "row_count": 201,
-      "weighted_row_count": 199,
       "weight_sum": 1.0,
       "weight_source": "COMPST_RTO"
     },
@@ -1396,6 +166,2990 @@
       "as_of": "2026-12-24",
       "row_count": 302,
       "weighted_row_count": 301,
+      "weight_sum": 1.0,
+      "weight_source": "COMPST_RTO"
+    },
+    {
+      "ticker": "453080",
+      "name": "KIWOOM 미국나스닥100(H)",
+      "brand": "KIWOOM",
+      "priority": "매수 검토",
+      "score": 88,
+      "status": "가중치 미제공",
+      "unweighted_row_count": 103,
+      "quantity_change": {
+        "as_of": "20261224",
+        "compared_to": "20261221",
+        "change_count": 101,
+        "changes": [
+          {
+            "code": "CA82509L1076",
+            "name": "SHOPIFY INC - CLASS A",
+            "change": "수량감소",
+            "previous_quantity": 84.69,
+            "current_quantity": 84.49,
+            "quantity_delta": -0.20000000000000284
+          },
+          {
+            "code": "CA8849038812",
+            "name": "THOMSON REUTERS CORP",
+            "change": "수량감소",
+            "previous_quantity": 27.0,
+            "current_quantity": 26.94,
+            "quantity_delta": -0.05999999999999872
+          },
+          {
+            "code": "GB00BDCPN049",
+            "name": "COCA-COLA EUROPACIFIC PARTNE",
+            "change": "수량감소",
+            "previous_quantity": 29.81,
+            "current_quantity": 29.74,
+            "quantity_delta": -0.07000000000000028
+          },
+          {
+            "code": "IE000S9YS762",
+            "name": "LINDE PLC",
+            "change": "수량감소",
+            "previous_quantity": 32.17,
+            "current_quantity": 32.1,
+            "quantity_delta": -0.07000000000000028
+          },
+          {
+            "code": "IE00BKVD2N49",
+            "name": "SEAGATE TECHNOLOGY HOLDINGS",
+            "change": "수량감소",
+            "previous_quantity": 16.09,
+            "current_quantity": 16.05,
+            "quantity_delta": -0.03999999999999915
+          },
+          {
+            "code": "NL0009538784",
+            "name": "NXP SEMICONDUCTORS NV",
+            "change": "수량감소",
+            "previous_quantity": 17.66,
+            "current_quantity": 17.62,
+            "quantity_delta": -0.03999999999999915
+          },
+          {
+            "code": "NL0009805522",
+            "name": "NEBIUS GROUP NV",
+            "change": "수량감소",
+            "previous_quantity": 18.19,
+            "current_quantity": 18.15,
+            "quantity_delta": -0.0400000000000027
+          },
+          {
+            "code": "NL0015001FS8",
+            "name": "FERROVIAL NV",
+            "change": "수량감소",
+            "previous_quantity": 51.13,
+            "current_quantity": 51.01,
+            "quantity_delta": -0.12000000000000455
+          },
+          {
+            "code": "US00724F1012",
+            "name": "ADOBE INC",
+            "change": "수량감소",
+            "previous_quantity": 27.27,
+            "current_quantity": 27.21,
+            "quantity_delta": -0.05999999999999872
+          },
+          {
+            "code": "US0079031078",
+            "name": "ADVANCED MICRO DEVICES",
+            "change": "수량감소",
+            "previous_quantity": 115.98,
+            "current_quantity": 115.72,
+            "quantity_delta": -0.2600000000000051
+          },
+          {
+            "code": "US0090661010",
+            "name": "AIRBNB INC-CLASS A",
+            "change": "수량감소",
+            "previous_quantity": 29.75,
+            "current_quantity": 29.69,
+            "quantity_delta": -0.05999999999999872
+          },
+          {
+            "code": "US02079K1079",
+            "name": "ALPHABET INC-CL C",
+            "change": "수량감소",
+            "previous_quantity": 135.26,
+            "current_quantity": 134.95,
+            "quantity_delta": -0.3100000000000023
+          },
+          {
+            "code": "US02079K3059",
+            "name": "ALPHABET INC-CL A",
+            "change": "수량감소",
+            "previous_quantity": 142.76,
+            "current_quantity": 142.43,
+            "quantity_delta": -0.3299999999999841
+          },
+          {
+            "code": "US0231351067",
+            "name": "AMAZON.COM INC",
+            "change": "수량감소",
+            "previous_quantity": 262.17,
+            "current_quantity": 261.56,
+            "quantity_delta": -0.6100000000000136
+          },
+          {
+            "code": "US0255371017",
+            "name": "AMERICAN ELECTRIC POWER",
+            "change": "수량감소",
+            "previous_quantity": 38.16,
+            "current_quantity": 38.07,
+            "quantity_delta": -0.0899999999999963
+          },
+          {
+            "code": "US0311621009",
+            "name": "AMGEN INC",
+            "change": "수량감소",
+            "previous_quantity": 37.91,
+            "current_quantity": 37.82,
+            "quantity_delta": -0.0899999999999963
+          },
+          {
+            "code": "US0326541051",
+            "name": "ANALOG DEVICES INC",
+            "change": "수량감소",
+            "previous_quantity": 33.83,
+            "current_quantity": 33.75,
+            "quantity_delta": -0.0799999999999983
+          },
+          {
+            "code": "US03703U1079",
+            "name": "ANTHROPIC PBC-CL A",
+            "change": "수량감소",
+            "previous_quantity": 303.16,
+            "current_quantity": 302.46,
+            "quantity_delta": -0.7000000000000455
+          },
+          {
+            "code": "US0378331005",
+            "name": "APPLE INC",
+            "change": "수량감소",
+            "previous_quantity": 352.33,
+            "current_quantity": 351.52,
+            "quantity_delta": -0.8100000000000023
+          },
+          {
+            "code": "US0382221051",
+            "name": "APPLIED MATERIALS INC",
+            "change": "수량감소",
+            "previous_quantity": 55.61,
+            "current_quantity": 55.49,
+            "quantity_delta": -0.11999999999999744
+          },
+          {
+            "code": "US03831W1080",
+            "name": "APPLOVIN CORP-CLASS A",
+            "change": "수량감소",
+            "previous_quantity": 21.11,
+            "current_quantity": 21.06,
+            "quantity_delta": -0.05000000000000071
+          },
+          {
+            "code": "US0420682058",
+            "name": "ARM HOLDINGS PLC-ADR",
+            "change": "수량감소",
+            "previous_quantity": 30.92,
+            "current_quantity": 30.85,
+            "quantity_delta": -0.07000000000000028
+          },
+          {
+            "code": "US04626A1034",
+            "name": "ASTERA LABS INC",
+            "change": "수량감소",
+            "previous_quantity": 12.25,
+            "current_quantity": 12.22,
+            "quantity_delta": -0.02999999999999936
+          },
+          {
+            "code": "US0527691069",
+            "name": "AUTODESK INC",
+            "change": "수량감소",
+            "previous_quantity": 14.58,
+            "current_quantity": 14.54,
+            "quantity_delta": -0.040000000000000924
+          },
+          {
+            "code": "US0530151036",
+            "name": "AUTOMATIC DATA PROCESSING",
+            "change": "수량감소",
+            "previous_quantity": 27.66,
+            "current_quantity": 27.6,
+            "quantity_delta": -0.05999999999999872
+          },
+          {
+            "code": "US05464C1018",
+            "name": "AXON ENTERPRISE INC",
+            "change": "수량감소",
+            "previous_quantity": 5.71,
+            "current_quantity": 5.69,
+            "quantity_delta": -0.019999999999999574
+          },
+          {
+            "code": "US05722G1004",
+            "name": "BAKER HUGHES CO",
+            "change": "수량감소",
+            "previous_quantity": 69.59,
+            "current_quantity": 69.43,
+            "quantity_delta": -0.1599999999999966
+          },
+          {
+            "code": "US09857L1089",
+            "name": "BOOKING HOLDINGS INC",
+            "change": "수량감소",
+            "previous_quantity": 52.12,
+            "current_quantity": 52.0,
+            "quantity_delta": -0.11999999999999744
+          },
+          {
+            "code": "US11135F1012",
+            "name": "BROADCOM INC",
+            "change": "수량감소",
+            "previous_quantity": 172.95,
+            "current_quantity": 172.56,
+            "quantity_delta": -0.38999999999998636
+          },
+          {
+            "code": "US1264081035",
+            "name": "CSX CORP",
+            "change": "수량감소",
+            "previous_quantity": 129.18,
+            "current_quantity": 128.88,
+            "quantity_delta": -0.30000000000001137
+          },
+          {
+            "code": "US1273871087",
+            "name": "CADENCE DESIGN SYS INC",
+            "change": "수량감소",
+            "previous_quantity": 19.23,
+            "current_quantity": 19.18,
+            "quantity_delta": -0.05000000000000071
+          },
+          {
+            "code": "US17275R1023",
+            "name": "CISCO SYSTEMS INC",
+            "change": "수량감소",
+            "previous_quantity": 276.28,
+            "current_quantity": 275.64,
+            "quantity_delta": -0.6399999999999864
+          },
+          {
+            "code": "US1729081059",
+            "name": "CINTAS CORP",
+            "change": "수량감소",
+            "previous_quantity": 27.83,
+            "current_quantity": 27.76,
+            "quantity_delta": -0.06999999999999673
+          },
+          {
+            "code": "US20030N1019",
+            "name": "COMCAST CORP-CLASS A",
+            "change": "수량감소",
+            "previous_quantity": 248.19,
+            "current_quantity": 247.61,
+            "quantity_delta": -0.5799999999999841
+          },
+          {
+            "code": "US21037T1097",
+            "name": "CONSTELLATION ENERGY",
+            "change": "수량감소",
+            "previous_quantity": 24.64,
+            "current_quantity": 24.58,
+            "quantity_delta": -0.060000000000002274
+          },
+          {
+            "code": "US2172041061",
+            "name": "COPART INC",
+            "change": "수량감소",
+            "previous_quantity": 64.92,
+            "current_quantity": 64.77,
+            "quantity_delta": -0.15000000000000568
+          },
+          {
+            "code": "US22160K1051",
+            "name": "COSTCO WHOLESALE CORP",
+            "change": "수량감소",
+            "previous_quantity": 31.05,
+            "current_quantity": 30.98,
+            "quantity_delta": -0.07000000000000028
+          },
+          {
+            "code": "US22788C1053",
+            "name": "CROWDSTRIKE HOLDINGS INC - A",
+            "change": "편입",
+            "previous_quantity": null,
+            "current_quantity": 72.06,
+            "quantity_delta": 72.06
+          },
+          {
+            "code": "US23804L1035",
+            "name": "DATADOG INC - CLASS A",
+            "change": "수량감소",
+            "previous_quantity": 23.64,
+            "current_quantity": 23.58,
+            "quantity_delta": -0.060000000000002274
+          },
+          {
+            "code": "US25278X1090",
+            "name": "DIAMONDBACK ENERGY INC",
+            "change": "수량감소",
+            "previous_quantity": 19.56,
+            "current_quantity": 19.52,
+            "quantity_delta": -0.03999999999999915
+          },
+          {
+            "code": "US25809K1051",
+            "name": "DOORDASH INC - A",
+            "change": "수량감소",
+            "previous_quantity": 28.87,
+            "current_quantity": 28.81,
+            "quantity_delta": -0.060000000000002274
+          },
+          {
+            "code": "US30161N1019",
+            "name": "EXELON CORP",
+            "change": "수량감소",
+            "previous_quantity": 72.52,
+            "current_quantity": 72.36,
+            "quantity_delta": -0.1599999999999966
+          },
+          {
+            "code": "US30303M1027",
+            "name": "META PLATFORMS INC-CLASS A",
+            "change": "수량감소",
+            "previous_quantity": 80.23,
+            "current_quantity": 80.05,
+            "quantity_delta": -0.18000000000000682
+          },
+          {
+            "code": "US3119001044",
+            "name": "FASTENAL CO",
+            "change": "수량감소",
+            "previous_quantity": 80.4,
+            "current_quantity": 80.22,
+            "quantity_delta": -0.18000000000000682
+          },
+          {
+            "code": "US34959E1091",
+            "name": "FORTINET INC",
+            "change": "수량감소",
+            "previous_quantity": 51.49,
+            "current_quantity": 51.37,
+            "quantity_delta": -0.12000000000000455
+          },
+          {
+            "code": "US36266G1076",
+            "name": "GE HEALTHCARE TECHNOLOGY",
+            "change": "수량감소",
+            "previous_quantity": 31.69,
+            "current_quantity": 31.61,
+            "quantity_delta": -0.08000000000000185
+          },
+          {
+            "code": "US37045V1008",
+            "name": "GENERAL MOTORS CO",
+            "change": "수량감소",
+            "previous_quantity": 59.11,
+            "current_quantity": 58.98,
+            "quantity_delta": -0.13000000000000256
+          },
+          {
+            "code": "US3755581036",
+            "name": "GILEAD SCIENCES INC",
+            "change": "수량감소",
+            "previous_quantity": 86.92,
+            "current_quantity": 86.72,
+            "quantity_delta": -0.20000000000000284
+          },
+          {
+            "code": "US43300A2033",
+            "name": "HILTON WORLDWIDE HOLDINGS IN",
+            "change": "수량감소",
+            "previous_quantity": 15.59,
+            "current_quantity": 15.56,
+            "quantity_delta": -0.02999999999999936
+          },
+          {
+            "code": "US43849R1059",
+            "name": "HONEYWELL AEROSPACE INC",
+            "change": "수량감소",
+            "previous_quantity": 22.22,
+            "current_quantity": 22.17,
+            "quantity_delta": -0.04999999999999716
+          },
+          {
+            "code": "US4385162056",
+            "name": "HONEYWELL INTERNATIONAL INC",
+            "change": "수량감소",
+            "previous_quantity": 22.24,
+            "current_quantity": 22.19,
+            "quantity_delta": -0.04999999999999716
+          },
+          {
+            "code": "US45168D1046",
+            "name": "IDEXX LABORATORIES INC",
+            "change": "수량감소",
+            "previous_quantity": 5.52,
+            "current_quantity": 5.51,
+            "quantity_delta": -0.009999999999999787
+          },
+          {
+            "code": "US4581401001",
+            "name": "INTEL CORP",
+            "change": "수량감소",
+            "previous_quantity": 372.47,
+            "current_quantity": 371.61,
+            "quantity_delta": -0.8600000000000136
+          },
+          {
+            "code": "US4612021034",
+            "name": "INTUIT INC",
+            "change": "수량감소",
+            "previous_quantity": 18.46,
+            "current_quantity": 18.42,
+            "quantity_delta": -0.03999999999999915
+          },
+          {
+            "code": "US46120E6023",
+            "name": "INTUITIVE SURGICAL INC",
+            "change": "수량감소",
+            "previous_quantity": 24.29,
+            "current_quantity": 24.24,
+            "quantity_delta": -0.05000000000000071
+          },
+          {
+            "code": "US4824801009",
+            "name": "KLA CORP",
+            "change": "수량감소",
+            "previous_quantity": 91.31,
+            "current_quantity": 91.1,
+            "quantity_delta": -0.21000000000000796
+          },
+          {
+            "code": "US49271V1008",
+            "name": "KEURIG DR PEPPER INC",
+            "change": "수량감소",
+            "previous_quantity": 99.44,
+            "current_quantity": 99.21,
+            "quantity_delta": -0.23000000000000398
+          },
+          {
+            "code": "US4943681035",
+            "name": "KIMBERLY-CLARK CORP",
+            "change": "수량감소",
+            "previous_quantity": 43.01,
+            "current_quantity": 42.91,
+            "quantity_delta": -0.10000000000000142
+          },
+          {
+            "code": "US5128073062",
+            "name": "LAM RESEARCH CORP",
+            "change": "수량감소",
+            "previous_quantity": 87.54,
+            "current_quantity": 87.34,
+            "quantity_delta": -0.20000000000000284
+          },
+          {
+            "code": "US55024U1097",
+            "name": "LUMENTUM HOLDINGS INC",
+            "change": "수량감소",
+            "previous_quantity": 6.36,
+            "current_quantity": 6.34,
+            "quantity_delta": -0.020000000000000462
+          },
+          {
+            "code": "US5719032022",
+            "name": "MARRIOTT INTERNATIONAL -CL A",
+            "change": "수량감소",
+            "previous_quantity": 18.05,
+            "current_quantity": 18.0,
+            "quantity_delta": -0.05000000000000071
+          },
+          {
+            "code": "US5738741041",
+            "name": "MARVELL TECHNOLOGY INC",
+            "change": "수량감소",
+            "previous_quantity": 61.53,
+            "current_quantity": 61.39,
+            "quantity_delta": -0.14000000000000057
+          },
+          {
+            "code": "US58507V1070",
+            "name": "MEDLINE INC-CL A",
+            "change": "수량감소",
+            "previous_quantity": 61.57,
+            "current_quantity": 61.43,
+            "quantity_delta": -0.14000000000000057
+          },
+          {
+            "code": "US58733R1023",
+            "name": "MERCADOLIBRE INC",
+            "change": "수량감소",
+            "previous_quantity": 3.55,
+            "current_quantity": 3.54,
+            "quantity_delta": -0.009999999999999787
+          },
+          {
+            "code": "US5949181045",
+            "name": "MICROSOFT CORP",
+            "change": "수량감소",
+            "previous_quantity": 180.05,
+            "current_quantity": 179.63,
+            "quantity_delta": -0.4200000000000159
+          },
+          {
+            "code": "US5949724083",
+            "name": "STRATEGY INC",
+            "change": "수량감소",
+            "previous_quantity": 28.22,
+            "current_quantity": 28.16,
+            "quantity_delta": -0.05999999999999872
+          },
+          {
+            "code": "US5951121038",
+            "name": "MICRON TECHNOLOGY INC",
+            "change": "수량감소",
+            "previous_quantity": 73.61,
+            "current_quantity": 73.44,
+            "quantity_delta": -0.1700000000000017
+          },
+          {
+            "code": "US60770K1079",
+            "name": "MODERNA INC",
+            "change": "수량감소",
+            "previous_quantity": 28.36,
+            "current_quantity": 28.29,
+            "quantity_delta": -0.07000000000000028
+          },
+          {
+            "code": "US6092071058",
+            "name": "MONDELEZ INTERNATIONAL INC-A",
+            "change": "수량감소",
+            "previous_quantity": 88.71,
+            "current_quantity": 88.5,
+            "quantity_delta": -0.20999999999999375
+          },
+          {
+            "code": "US6098391054",
+            "name": "MONOLITHIC POWER SYSTEMS INC",
+            "change": "수량감소",
+            "previous_quantity": 3.42,
+            "current_quantity": 3.41,
+            "quantity_delta": -0.009999999999999787
+          },
+          {
+            "code": "US61174X1090",
+            "name": "MONSTER BEVERAGE CORP",
+            "change": "수량감소",
+            "previous_quantity": 137.18,
+            "current_quantity": 136.86,
+            "quantity_delta": -0.3199999999999932
+          },
+          {
+            "code": "US64110L1061",
+            "name": "NETFLIX INC",
+            "change": "수량감소",
+            "previous_quantity": 287.76,
+            "current_quantity": 287.1,
+            "quantity_delta": -0.6599999999999682
+          },
+          {
+            "code": "US67066G1040",
+            "name": "NVIDIA CORP",
+            "change": "수량감소",
+            "previous_quantity": 584.31,
+            "current_quantity": 582.96,
+            "quantity_delta": -1.349999999999909
+          },
+          {
+            "code": "US67103H1077",
+            "name": "OREILLY AUTOMOTIVE INC",
+            "change": "수량감소",
+            "previous_quantity": 56.21,
+            "current_quantity": 56.08,
+            "quantity_delta": -0.13000000000000256
+          },
+          {
+            "code": "US6937181088",
+            "name": "PACCAR INC",
+            "change": "수량감소",
+            "previous_quantity": 36.9,
+            "current_quantity": 36.81,
+            "quantity_delta": -0.0899999999999963
+          },
+          {
+            "code": "US69608A1088",
+            "name": "PALANTIR TECHNOLOGIES INC-A",
+            "change": "수량감소",
+            "previous_quantity": 161.65,
+            "current_quantity": 161.28,
+            "quantity_delta": -0.37000000000000455
+          },
+          {
+            "code": "US6974351057",
+            "name": "PALO ALTO NETWORKS INC",
+            "change": "수량감소",
+            "previous_quantity": 57.53,
+            "current_quantity": 57.4,
+            "quantity_delta": -0.13000000000000256
+          },
+          {
+            "code": "US7043261079",
+            "name": "PAYCHEX INC",
+            "change": "수량감소",
+            "previous_quantity": 24.95,
+            "current_quantity": 24.89,
+            "quantity_delta": -0.05999999999999872
+          },
+          {
+            "code": "US70450Y1038",
+            "name": "PAYPAL HOLDINGS INC",
+            "change": "수량감소",
+            "previous_quantity": 58.21,
+            "current_quantity": 58.08,
+            "quantity_delta": -0.13000000000000256
+          },
+          {
+            "code": "US7134481081",
+            "name": "PEPSICO INC",
+            "change": "수량감소",
+            "previous_quantity": 96.6,
+            "current_quantity": 96.38,
+            "quantity_delta": -0.21999999999999886
+          },
+          {
+            "code": "US7223041028",
+            "name": "PDD HOLDINGS INC",
+            "change": "수량감소",
+            "previous_quantity": 46.81,
+            "current_quantity": 46.7,
+            "quantity_delta": -0.10999999999999943
+          },
+          {
+            "code": "US7475251036",
+            "name": "QUALCOMM INC",
+            "change": "수량감소",
+            "previous_quantity": 74.98,
+            "current_quantity": 74.81,
+            "quantity_delta": -0.1700000000000017
+          },
+          {
+            "code": "US75886F1075",
+            "name": "REGENERON PHARMACEUTICALS",
+            "change": "수량감소",
+            "previous_quantity": 7.12,
+            "current_quantity": 7.11,
+            "quantity_delta": -0.009999999999999787
+          },
+          {
+            "code": "US7731211089",
+            "name": "ROCKET LAB CORP",
+            "change": "수량감소",
+            "previous_quantity": 44.29,
+            "current_quantity": 44.19,
+            "quantity_delta": -0.10000000000000142
+          },
+          {
+            "code": "US7766961061",
+            "name": "ROPER TECHNOLOGIES INC",
+            "change": "수량감소",
+            "previous_quantity": 6.94,
+            "current_quantity": 6.92,
+            "quantity_delta": -0.020000000000000462
+          },
+          {
+            "code": "US7782961038",
+            "name": "ROSS STORES INC",
+            "change": "수량감소",
+            "previous_quantity": 22.48,
+            "current_quantity": 22.43,
+            "quantity_delta": -0.05000000000000071
+          },
+          {
+            "code": "US80004C2008",
+            "name": "SANDISK CORP",
+            "change": "수량감소",
+            "previous_quantity": 82.09,
+            "current_quantity": 81.9,
+            "quantity_delta": -0.18999999999999773
+          },
+          {
+            "code": "US84615Q1031",
+            "name": "SPACE EXPLORATION TECH CORP",
+            "change": "수량감소",
+            "previous_quantity": 368.51,
+            "current_quantity": 367.66,
+            "quantity_delta": -0.8499999999999659
+          },
+          {
+            "code": "US8552441094",
+            "name": "STARBUCKS CORP",
+            "change": "수량감소",
+            "previous_quantity": 79.9,
+            "current_quantity": 79.71,
+            "quantity_delta": -0.19000000000001194
+          },
+          {
+            "code": "US8716071076",
+            "name": "SYNOPSYS INC",
+            "change": "수량감소",
+            "previous_quantity": 13.43,
+            "current_quantity": 13.4,
+            "quantity_delta": -0.02999999999999936
+          },
+          {
+            "code": "US8725901040",
+            "name": "T-MOBILE US INC",
+            "change": "수량감소",
+            "previous_quantity": 74.23,
+            "current_quantity": 74.06,
+            "quantity_delta": -0.1700000000000017
+          },
+          {
+            "code": "US8740541094",
+            "name": "TAKE-TWO INTERACTIVE SOFTWRE",
+            "change": "수량감소",
+            "previous_quantity": 13.12,
+            "current_quantity": 13.09,
+            "quantity_delta": -0.02999999999999936
+          },
+          {
+            "code": "US8807701029",
+            "name": "TERADYNE INC",
+            "change": "수량감소",
+            "previous_quantity": 10.94,
+            "current_quantity": 10.92,
+            "quantity_delta": -0.019999999999999574
+          },
+          {
+            "code": "US88160R1014",
+            "name": "TESLA INC",
+            "change": "수량감소",
+            "previous_quantity": 143.21,
+            "current_quantity": 142.88,
+            "quantity_delta": -0.3300000000000125
+          },
+          {
+            "code": "US8825081040",
+            "name": "TEXAS INSTRUMENTS INC",
+            "change": "수량감소",
+            "previous_quantity": 64.04,
+            "current_quantity": 63.89,
+            "quantity_delta": -0.15000000000000568
+          },
+          {
+            "code": "US92532F1003",
+            "name": "VERTEX PHARMACEUTICALS INC",
+            "change": "수량감소",
+            "previous_quantity": 17.77,
+            "current_quantity": 17.73,
+            "quantity_delta": -0.03999999999999915
+          },
+          {
+            "code": "US9311421039",
+            "name": "WALMART INC",
+            "change": "수량감소",
+            "previous_quantity": 390.87,
+            "current_quantity": 389.97,
+            "quantity_delta": -0.8999999999999773
+          },
+          {
+            "code": "US9581021055",
+            "name": "WESTERN DIGITAL CORP",
+            "change": "수량감소",
+            "previous_quantity": 26.23,
+            "current_quantity": 26.17,
+            "quantity_delta": -0.05999999999999872
+          },
+          {
+            "code": "US98138H1014",
+            "name": "WORKDAY INC-CLASS A",
+            "change": "수량감소",
+            "previous_quantity": 13.6,
+            "current_quantity": 13.56,
+            "quantity_delta": -0.03999999999999915
+          },
+          {
+            "code": "US98389B1008",
+            "name": "XCEL ENERGY INC",
+            "change": "수량감소",
+            "previous_quantity": 44.98,
+            "current_quantity": 44.88,
+            "quantity_delta": -0.09999999999999432
+          },
+          {
+            "code": "USN070592100",
+            "name": "ASML HOLDING NV-NY REG SHS",
+            "change": "수량감소",
+            "previous_quantity": 6.44,
+            "current_quantity": 6.43,
+            "quantity_delta": -0.010000000000000675
+          }
+        ],
+        "interpretation": "CU당 구성수량 변화이며 비중·자금유입·실제 보유량 변화로 단정하지 않음"
+      },
+      "diagnostics": {
+        "ticker": "453080",
+        "etf_isin": "KR7453080004",
+        "isin_source": "listing_master",
+        "trade_date": "20261224",
+        "status": "구성비중·평가금액 미제공",
+        "trading_days_checked": 1,
+        "row_count": 103,
+        "columns": [
+          "티커",
+          "구성종목표준코드",
+          "MKT_ID",
+          "SECUGRP_ID",
+          "구성종목명",
+          "계약수",
+          "금액",
+          "시가총액",
+          "비중"
+        ],
+        "amount_rows": 0,
+        "ratio_rows": 0,
+        "raw_samples": [
+          {
+            "티커": "US00724F1012",
+            "구성종목표준코드": "US00724F1012",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ADOBE INC",
+            "계약수": "27.21",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US0079031078",
+            "구성종목표준코드": "US0079031078",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ADVANCED MICRO DEVICES",
+            "계약수": "115.72",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US0090661010",
+            "구성종목표준코드": "US0090661010",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "AIRBNB INC-CLASS A",
+            "계약수": "29.69",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US02079K3059",
+            "구성종목표준코드": "US02079K3059",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ALPHABET INC-CL A",
+            "계약수": "142.43",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US02079K1079",
+            "구성종목표준코드": "US02079K1079",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ALPHABET INC-CL C",
+            "계약수": "134.95",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US0231351067",
+            "구성종목표준코드": "US0231351067",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "AMAZON.COM INC",
+            "계약수": "261.56",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US0255371017",
+            "구성종목표준코드": "US0255371017",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "AMERICAN ELECTRIC POWER",
+            "계약수": "38.07",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US0311621009",
+            "구성종목표준코드": "US0311621009",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "AMGEN INC",
+            "계약수": "37.82",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US0326541051",
+            "구성종목표준코드": "US0326541051",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ANALOG DEVICES INC",
+            "계약수": "33.75",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US03703U1079",
+            "구성종목표준코드": "US03703U1079",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ANTHROPIC PBC-CL A",
+            "계약수": "302.46",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US0378331005",
+            "구성종목표준코드": "US0378331005",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "APPLE INC",
+            "계약수": "351.52",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US0382221051",
+            "구성종목표준코드": "US0382221051",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "APPLIED MATERIALS INC",
+            "계약수": "55.49",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US03831W1080",
+            "구성종목표준코드": "US03831W1080",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "APPLOVIN CORP-CLASS A",
+            "계약수": "21.06",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US0420682058",
+            "구성종목표준코드": "US0420682058",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ARM HOLDINGS PLC-ADR",
+            "계약수": "30.85",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "USN070592100",
+            "구성종목표준코드": "USN070592100",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ASML HOLDING NV-NY REG SHS",
+            "계약수": "6.43",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US04626A1034",
+            "구성종목표준코드": "US04626A1034",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ASTERA LABS INC",
+            "계약수": "12.22",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US0527691069",
+            "구성종목표준코드": "US0527691069",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "AUTODESK INC",
+            "계약수": "14.54",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US0530151036",
+            "구성종목표준코드": "US0530151036",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "AUTOMATIC DATA PROCESSING",
+            "계약수": "27.60",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US05464C1018",
+            "구성종목표준코드": "US05464C1018",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "AXON ENTERPRISE INC",
+            "계약수": "5.69",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US05722G1004",
+            "구성종목표준코드": "US05722G1004",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "BAKER HUGHES CO",
+            "계약수": "69.43",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US09857L1089",
+            "구성종목표준코드": "US09857L1089",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "BOOKING HOLDINGS INC",
+            "계약수": "52.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US11135F1012",
+            "구성종목표준코드": "US11135F1012",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "BROADCOM INC",
+            "계약수": "172.56",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US1273871087",
+            "구성종목표준코드": "US1273871087",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "CADENCE DESIGN SYS INC",
+            "계약수": "19.18",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US1729081059",
+            "구성종목표준코드": "US1729081059",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "CINTAS CORP",
+            "계약수": "27.76",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US17275R1023",
+            "구성종목표준코드": "US17275R1023",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "CISCO SYSTEMS INC",
+            "계약수": "275.64",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "GB00BDCPN049",
+            "구성종목표준코드": "GB00BDCPN049",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "COCA-COLA EUROPACIFIC PARTNE",
+            "계약수": "29.74",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US20030N1019",
+            "구성종목표준코드": "US20030N1019",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "COMCAST CORP-CLASS A",
+            "계약수": "247.61",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US21037T1097",
+            "구성종목표준코드": "US21037T1097",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "CONSTELLATION ENERGY",
+            "계약수": "24.58",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US2172041061",
+            "구성종목표준코드": "US2172041061",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "COPART INC",
+            "계약수": "64.77",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US22160K1051",
+            "구성종목표준코드": "US22160K1051",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "COSTCO WHOLESALE CORP",
+            "계약수": "30.98",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US22788C1053",
+            "구성종목표준코드": "US22788C1053",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "CROWDSTRIKE HOLDINGS INC - A",
+            "계약수": "72.06",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US1264081035",
+            "구성종목표준코드": "US1264081035",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "CSX CORP",
+            "계약수": "128.88",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US23804L1035",
+            "구성종목표준코드": "US23804L1035",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "DATADOG INC - CLASS A",
+            "계약수": "23.58",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US25278X1090",
+            "구성종목표준코드": "US25278X1090",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "DIAMONDBACK ENERGY INC",
+            "계약수": "19.52",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US25809K1051",
+            "구성종목표준코드": "US25809K1051",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "DOORDASH INC - A",
+            "계약수": "28.81",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US30161N1019",
+            "구성종목표준코드": "US30161N1019",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "EXELON CORP",
+            "계약수": "72.36",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US3119001044",
+            "구성종목표준코드": "US3119001044",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "FASTENAL CO",
+            "계약수": "80.22",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "NL0015001FS8",
+            "구성종목표준코드": "NL0015001FS8",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "FERROVIAL NV",
+            "계약수": "51.01",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US34959E1091",
+            "구성종목표준코드": "US34959E1091",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "FORTINET INC",
+            "계약수": "51.37",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US36266G1076",
+            "구성종목표준코드": "US36266G1076",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "GE HEALTHCARE TECHNOLOGY",
+            "계약수": "31.61",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US37045V1008",
+            "구성종목표준코드": "US37045V1008",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "GENERAL MOTORS CO",
+            "계약수": "58.98",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US3755581036",
+            "구성종목표준코드": "US3755581036",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "GILEAD SCIENCES INC",
+            "계약수": "86.72",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US43300A2033",
+            "구성종목표준코드": "US43300A2033",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "HILTON WORLDWIDE HOLDINGS IN",
+            "계약수": "15.56",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US43849R1059",
+            "구성종목표준코드": "US43849R1059",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "HONEYWELL AEROSPACE INC",
+            "계약수": "22.17",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US4385162056",
+            "구성종목표준코드": "US4385162056",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "HONEYWELL INTERNATIONAL INC",
+            "계약수": "22.19",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US45168D1046",
+            "구성종목표준코드": "US45168D1046",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "IDEXX LABORATORIES INC",
+            "계약수": "5.51",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US4581401001",
+            "구성종목표준코드": "US4581401001",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "INTEL CORP",
+            "계약수": "371.61",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US4612021034",
+            "구성종목표준코드": "US4612021034",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "INTUIT INC",
+            "계약수": "18.42",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US46120E6023",
+            "구성종목표준코드": "US46120E6023",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "INTUITIVE SURGICAL INC",
+            "계약수": "24.24",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US49271V1008",
+            "구성종목표준코드": "US49271V1008",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "KEURIG DR PEPPER INC",
+            "계약수": "99.21",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US4943681035",
+            "구성종목표준코드": "US4943681035",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "KIMBERLY-CLARK CORP",
+            "계약수": "42.91",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US4824801009",
+            "구성종목표준코드": "US4824801009",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "KLA CORP",
+            "계약수": "91.10",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US5128073062",
+            "구성종목표준코드": "US5128073062",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "LAM RESEARCH CORP",
+            "계약수": "87.34",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "IE000S9YS762",
+            "구성종목표준코드": "IE000S9YS762",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "LINDE PLC",
+            "계약수": "32.10",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US55024U1097",
+            "구성종목표준코드": "US55024U1097",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "LUMENTUM HOLDINGS INC",
+            "계약수": "6.34",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US5719032022",
+            "구성종목표준코드": "US5719032022",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "MARRIOTT INTERNATIONAL -CL A",
+            "계약수": "18.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US5738741041",
+            "구성종목표준코드": "US5738741041",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "MARVELL TECHNOLOGY INC",
+            "계약수": "61.39",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US58507V1070",
+            "구성종목표준코드": "US58507V1070",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "MEDLINE INC-CL A",
+            "계약수": "61.43",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US58733R1023",
+            "구성종목표준코드": "US58733R1023",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "MERCADOLIBRE INC",
+            "계약수": "3.54",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US30303M1027",
+            "구성종목표준코드": "US30303M1027",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "META PLATFORMS INC-CLASS A",
+            "계약수": "80.05",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US5951121038",
+            "구성종목표준코드": "US5951121038",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "MICRON TECHNOLOGY INC",
+            "계약수": "73.44",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US5949181045",
+            "구성종목표준코드": "US5949181045",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "MICROSOFT CORP",
+            "계약수": "179.63",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US60770K1079",
+            "구성종목표준코드": "US60770K1079",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "MODERNA INC",
+            "계약수": "28.29",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US6092071058",
+            "구성종목표준코드": "US6092071058",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "MONDELEZ INTERNATIONAL INC-A",
+            "계약수": "88.50",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US6098391054",
+            "구성종목표준코드": "US6098391054",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "MONOLITHIC POWER SYSTEMS INC",
+            "계약수": "3.41",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US61174X1090",
+            "구성종목표준코드": "US61174X1090",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "MONSTER BEVERAGE CORP",
+            "계약수": "136.86",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "NL0009805522",
+            "구성종목표준코드": "NL0009805522",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "NEBIUS GROUP NV",
+            "계약수": "18.15",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US64110L1061",
+            "구성종목표준코드": "US64110L1061",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "NETFLIX INC",
+            "계약수": "287.10",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US67066G1040",
+            "구성종목표준코드": "US67066G1040",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "NVIDIA CORP",
+            "계약수": "582.96",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "NL0009538784",
+            "구성종목표준코드": "NL0009538784",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "NXP SEMICONDUCTORS NV",
+            "계약수": "17.62",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US67103H1077",
+            "구성종목표준코드": "US67103H1077",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "OREILLY AUTOMOTIVE INC",
+            "계약수": "56.08",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US6937181088",
+            "구성종목표준코드": "US6937181088",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "PACCAR INC",
+            "계약수": "36.81",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US69608A1088",
+            "구성종목표준코드": "US69608A1088",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "PALANTIR TECHNOLOGIES INC-A",
+            "계약수": "161.28",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US6974351057",
+            "구성종목표준코드": "US6974351057",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "PALO ALTO NETWORKS INC",
+            "계약수": "57.40",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US7043261079",
+            "구성종목표준코드": "US7043261079",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "PAYCHEX INC",
+            "계약수": "24.89",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US70450Y1038",
+            "구성종목표준코드": "US70450Y1038",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "PAYPAL HOLDINGS INC",
+            "계약수": "58.08",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US7223041028",
+            "구성종목표준코드": "US7223041028",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "PDD HOLDINGS INC",
+            "계약수": "46.70",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US7134481081",
+            "구성종목표준코드": "US7134481081",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "PEPSICO INC",
+            "계약수": "96.38",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US7475251036",
+            "구성종목표준코드": "US7475251036",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "QUALCOMM INC",
+            "계약수": "74.81",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US75886F1075",
+            "구성종목표준코드": "US75886F1075",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "REGENERON PHARMACEUTICALS",
+            "계약수": "7.11",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US7731211089",
+            "구성종목표준코드": "US7731211089",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ROCKET LAB CORP",
+            "계약수": "44.19",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US7766961061",
+            "구성종목표준코드": "US7766961061",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ROPER TECHNOLOGIES INC",
+            "계약수": "6.92",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US7782961038",
+            "구성종목표준코드": "US7782961038",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ROSS STORES INC",
+            "계약수": "22.43",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US80004C2008",
+            "구성종목표준코드": "US80004C2008",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "SANDISK CORP",
+            "계약수": "81.90",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "IE00BKVD2N49",
+            "구성종목표준코드": "IE00BKVD2N49",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "SEAGATE TECHNOLOGY HOLDINGS",
+            "계약수": "16.05",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "CA82509L1076",
+            "구성종목표준코드": "CA82509L1076",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "SHOPIFY INC - CLASS A",
+            "계약수": "84.49",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US84615Q1031",
+            "구성종목표준코드": "US84615Q1031",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "SPACE EXPLORATION TECH CORP",
+            "계약수": "367.66",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US8552441094",
+            "구성종목표준코드": "US8552441094",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "STARBUCKS CORP",
+            "계약수": "79.71",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US5949724083",
+            "구성종목표준코드": "US5949724083",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "STRATEGY INC",
+            "계약수": "28.16",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US8716071076",
+            "구성종목표준코드": "US8716071076",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "SYNOPSYS INC",
+            "계약수": "13.40",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US8725901040",
+            "구성종목표준코드": "US8725901040",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "T-MOBILE US INC",
+            "계약수": "74.06",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US8740541094",
+            "구성종목표준코드": "US8740541094",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "TAKE-TWO INTERACTIVE SOFTWRE",
+            "계약수": "13.09",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US8807701029",
+            "구성종목표준코드": "US8807701029",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "TERADYNE INC",
+            "계약수": "10.92",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US88160R1014",
+            "구성종목표준코드": "US88160R1014",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "TESLA INC",
+            "계약수": "142.88",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US8825081040",
+            "구성종목표준코드": "US8825081040",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "TEXAS INSTRUMENTS INC",
+            "계약수": "63.89",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "CA8849038812",
+            "구성종목표준코드": "CA8849038812",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "THOMSON REUTERS CORP",
+            "계약수": "26.94",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US92532F1003",
+            "구성종목표준코드": "US92532F1003",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "VERTEX PHARMACEUTICALS INC",
+            "계약수": "17.73",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US9311421039",
+            "구성종목표준코드": "US9311421039",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "WALMART INC",
+            "계약수": "389.97",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US9581021055",
+            "구성종목표준코드": "US9581021055",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "WESTERN DIGITAL CORP",
+            "계약수": "26.17",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US98138H1014",
+            "구성종목표준코드": "US98138H1014",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "WORKDAY INC-CLASS A",
+            "계약수": "13.56",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US98389B1008",
+            "구성종목표준코드": "US98389B1008",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "XCEL ENERGY INC",
+            "계약수": "44.88",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "KRD010010001",
+            "구성종목표준코드": "KRD010010001",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "원화현금",
+            "계약수": "-",
+            "금액": null,
+            "시가총액": "-46,089",
+            "비중": null
+          },
+          {
+            "티커": "CASH00000001",
+            "구성종목표준코드": "CASH00000001",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "설정현금액",
+            "계약수": "-",
+            "금액": null,
+            "시가총액": "2,119,297,319",
+            "비중": null
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "483330",
+      "name": "ACE 마이크로소프트밸류체인액티브",
+      "brand": "ACE",
+      "priority": "매수 검토",
+      "score": 88,
+      "status": "가중치 미제공",
+      "unweighted_row_count": 34,
+      "quantity_change": {
+        "as_of": "20261224",
+        "compared_to": "20261223",
+        "change_count": 30,
+        "changes": [
+          {
+            "code": "CA82509L1076",
+            "name": "Shopify Inc",
+            "change": "수량증가",
+            "previous_quantity": 101.0,
+            "current_quantity": 106.0,
+            "quantity_delta": 5.0
+          },
+          {
+            "code": "NL0009805522",
+            "name": "Nebius Group NV",
+            "change": "수량증가",
+            "previous_quantity": 53.0,
+            "current_quantity": 56.0,
+            "quantity_delta": 3.0
+          },
+          {
+            "code": "US00724F1012",
+            "name": "Adobe Inc",
+            "change": "수량증가",
+            "previous_quantity": 43.0,
+            "current_quantity": 45.0,
+            "quantity_delta": 2.0
+          },
+          {
+            "code": "US0079031078",
+            "name": "ADVANCED MICRO DEVICES",
+            "change": "수량증가",
+            "previous_quantity": 13.0,
+            "current_quantity": 14.0,
+            "quantity_delta": 1.0
+          },
+          {
+            "code": "US0231351067",
+            "name": "Amazon.com Inc",
+            "change": "수량증가",
+            "previous_quantity": 200.0,
+            "current_quantity": 211.0,
+            "quantity_delta": 11.0
+          },
+          {
+            "code": "US03703U1079",
+            "name": "Anthropic PBC",
+            "change": "수량증가",
+            "previous_quantity": 161.0,
+            "current_quantity": 169.0,
+            "quantity_delta": 8.0
+          },
+          {
+            "code": "US03831W1080",
+            "name": "AppLovin Corp",
+            "change": "수량증가",
+            "previous_quantity": 21.0,
+            "current_quantity": 22.0,
+            "quantity_delta": 1.0
+          },
+          {
+            "code": "US0420682058",
+            "name": "ARM Holdings PLC",
+            "change": "수량증가",
+            "previous_quantity": 22.0,
+            "current_quantity": 23.0,
+            "quantity_delta": 1.0
+          },
+          {
+            "code": "US1273871087",
+            "name": "Cadence Design Systems Inc",
+            "change": "수량증가",
+            "previous_quantity": 28.0,
+            "current_quantity": 30.0,
+            "quantity_delta": 2.0
+          },
+          {
+            "code": "US18915M1071",
+            "name": "Cloudflare Inc",
+            "change": "수량증가",
+            "previous_quantity": 36.0,
+            "current_quantity": 38.0,
+            "quantity_delta": 2.0
+          },
+          {
+            "code": "US21873S1087",
+            "name": "CoreWeave Inc",
+            "change": "수량증가",
+            "previous_quantity": 79.0,
+            "current_quantity": 83.0,
+            "quantity_delta": 4.0
+          },
+          {
+            "code": "US22788C1053",
+            "name": "CROWDSTRIKE HOLDINGS INC - A",
+            "change": "수량증가",
+            "previous_quantity": 83.0,
+            "current_quantity": 88.0,
+            "quantity_delta": 5.0
+          },
+          {
+            "code": "US23804L1035",
+            "name": "DATADOG INC - CLASS A",
+            "change": "수량증가",
+            "previous_quantity": 36.0,
+            "current_quantity": 38.0,
+            "quantity_delta": 2.0
+          },
+          {
+            "code": "US25402D1028",
+            "name": "DigitalOcean Holdings Inc",
+            "change": "수량증가",
+            "previous_quantity": 48.0,
+            "current_quantity": 50.0,
+            "quantity_delta": 2.0
+          },
+          {
+            "code": "US30303M1027",
+            "name": "Meta Platforms Inc-CL A",
+            "change": "수량증가",
+            "previous_quantity": 67.0,
+            "current_quantity": 70.0,
+            "quantity_delta": 3.0
+          },
+          {
+            "code": "US44812J1043",
+            "name": "Hut 8 Corp",
+            "change": "수량증가",
+            "previous_quantity": 62.0,
+            "current_quantity": 65.0,
+            "quantity_delta": 3.0
+          },
+          {
+            "code": "US4612021034",
+            "name": "INTUIT INC",
+            "change": "수량증가",
+            "previous_quantity": 32.0,
+            "current_quantity": 34.0,
+            "quantity_delta": 2.0
+          },
+          {
+            "code": "US5949181045",
+            "name": "MICROSOFT",
+            "change": "수량증가",
+            "previous_quantity": 207.0,
+            "current_quantity": 217.0,
+            "quantity_delta": 10.0
+          },
+          {
+            "code": "US60937P1066",
+            "name": "MongoDB Inc",
+            "change": "수량증가",
+            "previous_quantity": 18.0,
+            "current_quantity": 19.0,
+            "quantity_delta": 1.0
+          },
+          {
+            "code": "US67066G1040",
+            "name": "NVIDIA Corp",
+            "change": "수량증가",
+            "previous_quantity": 56.0,
+            "current_quantity": 59.0,
+            "quantity_delta": 3.0
+          },
+          {
+            "code": "US68389X1054",
+            "name": "ORACLE",
+            "change": "수량증가",
+            "previous_quantity": 133.0,
+            "current_quantity": 140.0,
+            "quantity_delta": 7.0
+          },
+          {
+            "code": "US69608A1088",
+            "name": "Palantir Technologies Inc",
+            "change": "수량증가",
+            "previous_quantity": 115.0,
+            "current_quantity": 121.0,
+            "quantity_delta": 6.0
+          },
+          {
+            "code": "US6974351057",
+            "name": "PALO ALTO NETWORKS INC",
+            "change": "수량증가",
+            "previous_quantity": 58.0,
+            "current_quantity": 61.0,
+            "quantity_delta": 3.0
+          },
+          {
+            "code": "US7710491033",
+            "name": "Roblox Coperation",
+            "change": "수량증가",
+            "previous_quantity": 127.0,
+            "current_quantity": 134.0,
+            "quantity_delta": 7.0
+          },
+          {
+            "code": "US79466L3024",
+            "name": "SALESFORCE INC",
+            "change": "수량증가",
+            "previous_quantity": 70.0,
+            "current_quantity": 74.0,
+            "quantity_delta": 4.0
+          },
+          {
+            "code": "US8030542042",
+            "name": "SAP SE",
+            "change": "수량증가",
+            "previous_quantity": 87.0,
+            "current_quantity": 91.0,
+            "quantity_delta": 4.0
+          },
+          {
+            "code": "US81762P1021",
+            "name": "SERVICENOW INC",
+            "change": "수량증가",
+            "previous_quantity": 98.0,
+            "current_quantity": 104.0,
+            "quantity_delta": 6.0
+          },
+          {
+            "code": "US8334451098",
+            "name": "Snowflake Inc   - CL A",
+            "change": "수량증가",
+            "previous_quantity": 37.0,
+            "current_quantity": 39.0,
+            "quantity_delta": 2.0
+          },
+          {
+            "code": "US8716071076",
+            "name": "SYNOPSYS INC",
+            "change": "수량증가",
+            "previous_quantity": 22.0,
+            "current_quantity": 23.0,
+            "quantity_delta": 1.0
+          },
+          {
+            "code": "US98138H1014",
+            "name": "WORKDAY INC-CLASS A",
+            "change": "수량증가",
+            "previous_quantity": 44.0,
+            "current_quantity": 47.0,
+            "quantity_delta": 3.0
+          }
+        ],
+        "interpretation": "CU당 구성수량 변화이며 비중·자금유입·실제 보유량 변화로 단정하지 않음"
+      },
+      "diagnostics": {
+        "ticker": "483330",
+        "etf_isin": "KR7483330007",
+        "isin_source": "listing_master",
+        "trade_date": "20261224",
+        "status": "구성비중·평가금액 미제공",
+        "trading_days_checked": 1,
+        "row_count": 34,
+        "columns": [
+          "티커",
+          "구성종목표준코드",
+          "MKT_ID",
+          "SECUGRP_ID",
+          "구성종목명",
+          "계약수",
+          "금액",
+          "시가총액",
+          "비중"
+        ],
+        "amount_rows": 0,
+        "ratio_rows": 0,
+        "raw_samples": [
+          {
+            "티커": "US0079031078",
+            "구성종목표준코드": "US0079031078",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ADVANCED MICRO DEVICES",
+            "계약수": "14.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US0420682058",
+            "구성종목표준코드": "US0420682058",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ARM Holdings PLC",
+            "계약수": "23.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US00724F1012",
+            "구성종목표준코드": "US00724F1012",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "Adobe Inc",
+            "계약수": "45.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US0231351067",
+            "구성종목표준코드": "US0231351067",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "Amazon.com Inc",
+            "계약수": "211.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US03703U1079",
+            "구성종목표준코드": "US03703U1079",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "Anthropic PBC",
+            "계약수": "169.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US03831W1080",
+            "구성종목표준코드": "US03831W1080",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "AppLovin Corp",
+            "계약수": "22.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US22788C1053",
+            "구성종목표준코드": "US22788C1053",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "CROWDSTRIKE HOLDINGS INC - A",
+            "계약수": "88.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US1273871087",
+            "구성종목표준코드": "US1273871087",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "Cadence Design Systems Inc",
+            "계약수": "30.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US18915M1071",
+            "구성종목표준코드": "US18915M1071",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "Cloudflare Inc",
+            "계약수": "38.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US21873S1087",
+            "구성종목표준코드": "US21873S1087",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "CoreWeave Inc",
+            "계약수": "83.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US23804L1035",
+            "구성종목표준코드": "US23804L1035",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "DATADOG INC - CLASS A",
+            "계약수": "38.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US25402D1028",
+            "구성종목표준코드": "US25402D1028",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "DigitalOcean Holdings Inc",
+            "계약수": "50.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US44812J1043",
+            "구성종목표준코드": "US44812J1043",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "Hut 8 Corp",
+            "계약수": "65.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US4612021034",
+            "구성종목표준코드": "US4612021034",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "INTUIT INC",
+            "계약수": "34.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "AU0000185993",
+            "구성종목표준코드": "AU0000185993",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "IREN Ltd",
+            "계약수": "109.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US5949181045",
+            "구성종목표준코드": "US5949181045",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "MICROSOFT",
+            "계약수": "217.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US30303M1027",
+            "구성종목표준코드": "US30303M1027",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "Meta Platforms Inc-CL A",
+            "계약수": "70.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US60937P1066",
+            "구성종목표준코드": "US60937P1066",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "MongoDB Inc",
+            "계약수": "19.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US67066G1040",
+            "구성종목표준코드": "US67066G1040",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "NVIDIA Corp",
+            "계약수": "59.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "NL0009805522",
+            "구성종목표준코드": "NL0009805522",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "Nebius Group NV",
+            "계약수": "56.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US68389X1054",
+            "구성종목표준코드": "US68389X1054",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ORACLE",
+            "계약수": "140.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US6974351057",
+            "구성종목표준코드": "US6974351057",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "PALO ALTO NETWORKS INC",
+            "계약수": "61.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US69608A1088",
+            "구성종목표준코드": "US69608A1088",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "Palantir Technologies Inc",
+            "계약수": "121.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US7710491033",
+            "구성종목표준코드": "US7710491033",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "Roblox Coperation",
+            "계약수": "134.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US79466L3024",
+            "구성종목표준코드": "US79466L3024",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "SALESFORCE INC",
+            "계약수": "74.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US8030542042",
+            "구성종목표준코드": "US8030542042",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "SAP SE",
+            "계약수": "91.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US81762P1021",
+            "구성종목표준코드": "US81762P1021",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "SERVICENOW INC",
+            "계약수": "104.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "JP3436100006",
+            "구성종목표준코드": "JP3436100006",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "SOFTBANK GROUP",
+            "계약수": "120.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US8716071076",
+            "구성종목표준코드": "US8716071076",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "SYNOPSYS INC",
+            "계약수": "23.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "CA82509L1076",
+            "구성종목표준코드": "CA82509L1076",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "Shopify Inc",
+            "계약수": "106.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US8334451098",
+            "구성종목표준코드": "US8334451098",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "Snowflake Inc   - CL A",
+            "계약수": "39.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US98138H1014",
+            "구성종목표준코드": "US98138H1014",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "WORKDAY INC-CLASS A",
+            "계약수": "47.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "KRD010010001",
+            "구성종목표준코드": "KRD010010001",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "원화현금",
+            "계약수": "-",
+            "금액": null,
+            "시가총액": "331,167",
+            "비중": null
+          },
+          {
+            "티커": "CASH00000001",
+            "구성종목표준코드": "CASH00000001",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "설정현금액",
+            "계약수": "-",
+            "금액": null,
+            "시가총액": "706,855,262",
+            "비중": null
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "0219B0",
+      "name": "KoAct 광통신&위성네트워크액티브",
+      "brand": "KoAct",
+      "priority": "매수 검토",
+      "score": 87,
+      "status": "성공",
+      "as_of": "2026-12-24",
+      "row_count": 38,
+      "weighted_row_count": 38,
+      "weight_sum": 1.0,
+      "weight_source": "COMPST_RTO"
+    },
+    {
+      "ticker": "293180",
+      "name": "HANARO 200",
+      "brand": "HANARO",
+      "priority": "매수 검토",
+      "score": 87,
+      "status": "성공",
+      "as_of": "2026-12-24",
+      "row_count": 200,
+      "weighted_row_count": 198,
+      "weight_sum": 1.0,
+      "weight_source": "COMPST_RTO"
+    },
+    {
+      "ticker": "328370",
+      "name": "PLUS 코스피TR",
+      "brand": "PLUS",
+      "priority": "매수 검토",
+      "score": 87,
+      "status": "성공",
+      "as_of": "2026-12-24",
+      "row_count": 667,
+      "weighted_row_count": 422,
+      "weight_sum": 1.0,
+      "weight_source": "COMPST_RTO"
+    },
+    {
+      "ticker": "403790",
+      "name": "MIDAS 코스피액티브",
+      "brand": "MIDAS",
+      "priority": "매수 검토",
+      "score": 87,
+      "status": "성공",
+      "as_of": "2026-12-24",
+      "row_count": 335,
+      "weighted_row_count": 302,
+      "weight_sum": 1.0,
+      "weight_source": "COMPST_RTO"
+    },
+    {
+      "ticker": "0018Z0",
+      "name": "RISE 미국양자컴퓨팅",
+      "brand": "RISE",
+      "priority": "매수 검토",
+      "score": 86,
+      "status": "가중치 미제공",
+      "unweighted_row_count": 22,
+      "quantity_change": {
+        "as_of": "20261224",
+        "compared_to": "20261222",
+        "change_count": 0,
+        "changes": [],
+        "interpretation": "CU당 구성수량 변화이며 비중·자금유입·실제 보유량 변화로 단정하지 않음"
+      },
+      "diagnostics": {
+        "ticker": "0018Z0",
+        "etf_isin": "KR70018Z0003",
+        "isin_source": "listing_master",
+        "trade_date": "20261224",
+        "status": "구성비중·평가금액 미제공",
+        "trading_days_checked": 1,
+        "row_count": 22,
+        "columns": [
+          "티커",
+          "구성종목표준코드",
+          "MKT_ID",
+          "SECUGRP_ID",
+          "구성종목명",
+          "계약수",
+          "금액",
+          "시가총액",
+          "비중"
+        ],
+        "amount_rows": 0,
+        "ratio_rows": 0,
+        "raw_samples": [
+          {
+            "티커": "US02079K3059",
+            "구성종목표준코드": "US02079K3059",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ALPHABET INC-CL A",
+            "계약수": "146.27",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US0231351067",
+            "구성종목표준코드": "US0231351067",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "AMAZON.COM INC",
+            "계약수": "135.68",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US17275R1023",
+            "구성종목표준코드": "US17275R1023",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "CISCO SYSTEMS INC",
+            "계약수": "240.18",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US26740W1099",
+            "구성종목표준코드": "US26740W1099",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "D-WAVE QUANTUM INC",
+            "계약수": "4,018.64",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US3463751087",
+            "구성종목표준코드": "US3463751087",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "FORMFACTOR INC",
+            "계약수": "251.64",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "KYG393871085",
+            "구성종목표준코드": "KYG393871085",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "GLOBALFOUNDRIES INC",
+            "계약수": "597.18",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US42824C1099",
+            "구성종목표준코드": "US42824C1099",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "HEWLETT PACKARD ENTERPRISE",
+            "계약수": "402.09",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US45676K1034",
+            "구성종목표준코드": "US45676K1034",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "INFLEQTION INC",
+            "계약수": "3,046.73",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US4592001014",
+            "구성종목표준코드": "US4592001014",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "INTL BUSINESS MACHINES CORP",
+            "계약수": "153.91",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US46222L1089",
+            "구성종목표준코드": "US46222L1089",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "IONQ INC",
+            "계약수": "1,265.32",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US49338L1035",
+            "구성종목표준코드": "US49338L1035",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "KEYSIGHT TECHNOLOGIES IN",
+            "계약수": "77.00",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US5738741041",
+            "구성종목표준코드": "US5738741041",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "MARVELL TECHNOLOGY INC",
+            "계약수": "196.45",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US5949181045",
+            "구성종목표준코드": "US5949181045",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "MICROSOFT CORP",
+            "계약수": "73.82",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US6974351057",
+            "구성종목표준코드": "US6974351057",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "PALO ALTO NETWORKS INC",
+            "계약수": "69.68",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US74768A1043",
+            "구성종목표준코드": "US74768A1043",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "QUANTINUUM INC-A",
+            "계약수": "642.68",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US74766W1080",
+            "구성종목표준코드": "US74766W1080",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "QUANTUM COMPUTING INC",
+            "계약수": "6,225.91",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US76655K1034",
+            "구성종목표준코드": "US76655K1034",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "RIGETTI COMPUTING INC",
+            "계약수": "3,472.82",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US82728C1027",
+            "구성종목표준코드": "US82728C1027",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "SILVACO GROUP INC",
+            "계약수": "943.27",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US9092143067",
+            "구성종목표준코드": "US9092143067",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "UNISYS CORP",
+            "계약수": "6,256.32",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US98980L1017",
+            "구성종목표준코드": "US98980L1017",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ZOOM COMMUNICATIONS INC",
+            "계약수": "53.55",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "KRD010010001",
+            "구성종목표준코드": "KRD010010001",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "원화현금",
+            "계약수": "-",
+            "금액": null,
+            "시가총액": "4,742,898",
+            "비중": null
+          },
+          {
+            "티커": "CASH00000001",
+            "구성종목표준코드": "CASH00000001",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "설정현금액",
+            "계약수": "-",
+            "금액": null,
+            "시가총액": "799,078,692",
+            "비중": null
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "278540",
+      "name": "KODEX MSCI Korea TR",
+      "brand": "KODEX",
+      "priority": "매수 검토",
+      "score": 86,
+      "status": "성공",
+      "as_of": "2026-12-24",
+      "row_count": 75,
+      "weighted_row_count": 75,
       "weight_sum": 1.0,
       "weight_source": "COMPST_RTO"
     }

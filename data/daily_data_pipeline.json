@@ -1,7 +1,7 @@
 {
   "pipeline_version": "1.7",
-  "timestamp": "2026-12-27T23:07:40.575342+00:00",
-  "updated_at": "2026-12-27T23:09:52.637784+00:00",
+  "timestamp": "2026-12-28T07:22:02.321793+00:00",
+  "updated_at": "2026-12-28T07:23:20.773701+00:00",
   "status": "success",
   "current_step": null,
   "completed_steps": [
@@ -22,10 +22,10 @@
   ],
   "target_market_date": "2026-12-24",
   "data_dates": {
-    "krx_etf_listing_master": "2026-12-27",
+    "krx_etf_listing_master": "2026-12-28",
     "etf_master": "2026-12-24",
     "etf_discovery": "2026-12-24",
-    "health_expected_trading_day": "2026-12-23"
+    "health_expected_trading_day": "2026-12-24"
   },
   "warnings": [],
   "error": null,
@@ -52,5 +52,5 @@
   "krx_etf_product_details_error_count": 0,
   "dc_etf_pre_screen_count": 1206,
   "discovery_attempts": 1,
-  "completed_at": "2026-12-27T23:09:52.637784+00:00"
+  "completed_at": "2026-12-28T07:23:20.773701+00:00"
 }

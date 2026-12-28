@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-27T23:08:17.355949+00:00",
-  "market_data_as_of": "2026-12-24",
+  "timestamp": "2026-12-28T07:22:11.872077+00:00",
+  "market_data_as_of": "2026-12-28",
   "market_data_source": "Yahoo Finance KOSPI index history; FRED for macro components",
   "composite_score": 41,
   "base_composite_score": 41,
@@ -8,14 +8,14 @@
   "high_stress_count": 1,
   "level": "주의",
   "level_badge": "🟡 주의",
-  "summary_text": "🟡 주의(41점) · 주요 원인: 코스피 60일 고점대비 -20.8%(100점), 미 장단기 금리차(10Y-2Y) +0.19%p(54점)",
+  "summary_text": "🟡 주의(41점) · 주요 원인: 코스피 60일 고점대비 -22.4%(100점), 미 장단기 금리차(10Y-2Y) +0.19%p(54점)",
   "action_guide": "일부 지표 변동성 확대 · 고위험 테마 신규 진입 신중",
   "top_drivers": [
     {
       "key": "kospi_drawdown_pct",
       "label": "코스피 60일 고점대비",
-      "raw": -20.82,
-      "display": "-20.8%",
+      "raw": -22.44,
+      "display": "-22.4%",
       "score": 100
     },
     {
@@ -57,9 +57,9 @@
       "error": null
     },
     "kospi_drawdown_pct": {
-      "raw": -20.82,
+      "raw": -22.44,
       "score": 100,
-      "as_of": "2026-12-24",
+      "as_of": "2026-12-28",
       "status": "정상",
       "error": null
     }
@@ -67,15 +67,15 @@
   "market_indices": {
     "kospi": {
       "label": "코스피",
-      "value": 5246.43,
-      "change_pct": 0.44,
-      "as_of": "2026-12-24"
+      "value": 5139.09,
+      "change_pct": -2.05,
+      "as_of": "2026-12-28"
     },
     "kosdaq": {
       "label": "코스닥",
-      "value": 737.23,
-      "change_pct": -0.45,
-      "as_of": "2026-12-24"
+      "value": 737.7,
+      "change_pct": 0.06,
+      "as_of": "2026-12-28"
     },
     "sp500": {
       "label": "S&P500",
@@ -97,9 +97,9 @@
     },
     "usdkrw": {
       "label": "원달러환율",
-      "value": 1333.2,
-      "change_pct": -0.23,
-      "as_of": "2026-12-27"
+      "value": 1338.48,
+      "change_pct": 0.17,
+      "as_of": "2026-12-28"
     }
   },
   "data_quality": {
