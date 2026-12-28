@@ -1,7 +1,7 @@
 {
-  "timestamp": "2026-12-28T14:10:31.730235+00:00",
-  "date_used": "20261224",
-  "response_source_date": "20261224",
+  "timestamp": "2026-12-28T23:11:13.517793+00:00",
+  "date_used": "20261228",
+  "response_source_date": "20261228",
   "date_verification_status": "verified",
   "count": 1206,
   "count_semantics": "KRX ETF daily-trading response rows for date_used; not the full listed ETF population",
