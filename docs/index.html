@@ -1034,21 +1034,21 @@ async function loadDashboard() {
           : String(a.judgment_target_date).slice(0,10))
         : "기준일 확인 불가";
       const w14 = a.w14_metrics || {};
-      const inv = a.investability || {};
-      const crisisHtml = a.crisis_bypass_triggered
+      const crisisHtml = a.holding && a.crisis_bypass_triggered
         ? `<div class="decision-meta" style="color:var(--red);font-weight:700">급락 안전장치 발동: 큰 폭의 하락으로 자금 유입 여부와 관계없이 위험 점검을 우선합니다.</div>`
         : "";
-      const invHtml = inv.investable === false
-        ? `<div class="decision-meta" style="color:#b45309">신규 투자 제외 사유: ${escapeHtml((inv.reasons || []).join(", ") || "투자 가능 기준 미충족")}</div>`
+      const invReasons = Array.isArray(a.investability_failed_reasons) ? a.investability_failed_reasons : [];
+      const invHtml = a.investable === false
+        ? `<div class="decision-meta" style="color:#b45309">신규 투자 제외 사유: ${escapeHtml(invReasons.join(", ") || "투자 가능 기준 미충족")}</div>`
         : "";
       const w14ScoreParts = [];
-      if (w14.mom_risk_adj_score != null) w14ScoreParts.push(`위험조정 모멘텀 ${w14.mom_risk_adj_score}점(50%)`);
-      if (w14.trend_score != null) w14ScoreParts.push(`추세 ${w14.trend_score}점(30%)`);
-      if (w14.low_vol_dd_score != null) w14ScoreParts.push(`저변동·안정성 ${w14.low_vol_dd_score}점(20%)`);
+      if (w14.msci_momentum_score != null) w14ScoreParts.push(`위험조정 모멘텀 ${w14.msci_momentum_score}점(50%)`);
+      if (w14.tsmom_score != null) w14ScoreParts.push(`추세 ${w14.tsmom_score}점(30%)`);
+      if (w14.stability_score != null) w14ScoreParts.push(`저변동·안정성 ${w14.stability_score}점(20%)`);
       const w14PriceParts = [];
       if (a.momentum_20d_pct != null) w14PriceParts.push(`최근 1개월 ${a.momentum_20d_pct > 0 ? "+" : ""}${a.momentum_20d_pct}%`);
-      if (w14.dd_60d_pct != null) w14PriceParts.push(`3개월 고점 대비 ${w14.dd_60d_pct}%`);
-      if (w14.dd_252d_pct != null) w14PriceParts.push(`1년 고점 대비 ${w14.dd_252d_pct}%`);
+      if (w14.drawdown_60d_pct != null) w14PriceParts.push(`3개월 고점 대비 ${w14.drawdown_60d_pct}%`);
+      if (w14.drawdown_252d_pct != null) w14PriceParts.push(`1년 고점 대비 ${w14.drawdown_252d_pct}%`);
       return `<div class="decision-row">
       <div class="decision-main">
         <div class="decision-name">${a.name || a.ticker} <span class="tag">${a.holding ? "보유 중" : "신규 후보"}</span></div>
@@ -1375,11 +1375,11 @@ async function loadDashboard() {
         <div style="font-weight:700;margin-bottom:6px">종목별 분석 근거</div>
         ${metric("판정 / 조정점수", r.decision, r.adjusted_score == null ? "" : " · " + r.adjusted_score + "점")}
         ${metric("데이터 충족률", r.coverage_pct, "%")}
-        ${c.mom_risk_adj_score != null ? metric("위험조정 모멘텀 (50%)", c.mom_risk_adj_score, "점") : ""}
-        ${c.trend_score != null ? metric("추세 점수 (30%)", c.trend_score, "점") : ""}
-        ${c.low_vol_dd_score != null ? metric("저변동·안정성 (20%)", c.low_vol_dd_score, "점") : ""}
-        ${c.dd_60d_pct != null ? metric("3개월 고점 대비 낙폭", pct(c.dd_60d_pct)) : ""}
-        ${c.dd_252d_pct != null ? metric("1년 고점 대비 낙폭", pct(c.dd_252d_pct)) : ""}
+        ${c.w14_msci_momentum_score != null ? metric("위험조정 모멘텀 (50%)", c.w14_msci_momentum_score, "점") : ""}
+        ${c.w14_tsmom_score != null ? metric("추세 점수 (30%)", c.w14_tsmom_score, "점") : ""}
+        ${c.w14_stability_score != null ? metric("저변동·안정성 (20%)", c.w14_stability_score, "점") : ""}
+        ${c.drawdown_60d_pct != null ? metric("3개월 고점 대비 낙폭", pct(c.drawdown_60d_pct)) : ""}
+        ${c.drawdown_252d_pct != null ? metric("1년 고점 대비 낙폭", pct(c.drawdown_252d_pct)) : ""}
         ${metric("20거래일 가격 모멘텀", pct(c.momentum_20d_pct))}
         ${metric("52주 가격 밴드 위치", c.band_position_pct, "%")}
         ${metric("20일 추정 순설정액", c.supply_net_eok == null ? null : fmtNum(c.supply_net_eok), "억원")}
@@ -1657,21 +1657,24 @@ function openStockDetail(ticker, name) {
     addLine("종가 기준일", actionRecord.close_as_of || "기준일 확인 불가");
     addLine("ETF 기회점수", actionRecord.score == null ? "산출 불가" : `${actionRecord.score}점`);
     addLine("ETF 데이터 충족률", actionRecord.coverage_pct == null ? "자료 미확보" : `${actionRecord.coverage_pct}%`);
-    if (actionRecord.crisis_bypass_triggered) {
+    if ((heldDecision || actionRecord.holding) && actionRecord.crisis_bypass_triggered) {
       addLine("급락 안전장치", "발동 (큰 폭 하락으로 자금 유입과 무관하게 위험 우선 점검)");
     }
     if (actionRecord.momentum_20d_pct != null) {
       addLine("최근 1개월 수익률", `${actionRecord.momentum_20d_pct > 0 ? "+" : ""}${actionRecord.momentum_20d_pct}%`);
     }
     const w14Modal = actionRecord.w14_metrics || {};
-    if (w14Modal.dd_60d_pct != null) {
-      addLine("3개월 고점 대비", `${w14Modal.dd_60d_pct}%`);
+    if (w14Modal.drawdown_60d_pct != null) {
+      addLine("3개월 고점 대비", `${w14Modal.drawdown_60d_pct}%`);
     }
-    if (w14Modal.dd_252d_pct != null) {
-      addLine("1년 고점 대비", `${w14Modal.dd_252d_pct}%`);
+    if (w14Modal.drawdown_252d_pct != null) {
+      addLine("1년 고점 대비", `${w14Modal.drawdown_252d_pct}%`);
     }
-    if (actionRecord.investability && actionRecord.investability.investable === false) {
-      addLine("신규 투자 가능성", `제외 (${(actionRecord.investability.reasons || []).join(", ") || "기준 미충족"})`);
+    if (actionRecord.investable === false) {
+      const modalInvReasons = Array.isArray(actionRecord.investability_failed_reasons)
+        ? actionRecord.investability_failed_reasons
+        : [];
+      addLine("신규 투자 가능성", `제외 (${modalInvReasons.join(", ") || "기준 미충족"})`);
     }
     addLine("최근 20일 추정 순설정", actionRecord.fund_flow_net_eok == null ? "자료 미확보" : `${fmtNum(actionRecord.fund_flow_net_eok)}억원`);
     addLine("NAV 괴리율", actionRecord.nav_price_status !== "verified" || actionRecord.premium_discount_pct == null ? "검증되지 않음" : `${actionRecord.premium_discount_pct}% · 기준일 ${actionRecord.nav_as_of || "확인 불가"}`);

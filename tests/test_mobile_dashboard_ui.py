@@ -190,7 +190,7 @@ class MobileDashboardUiTests(unittest.TestCase):
                 ws_url = target["webSocketDebuggerUrl"]
 
                 async def cdp_session():
-                    async with websockets.connect(ws_url, origin=f"http://127.0.0.1:{port}", max_size=16_000_000) as ws:
+                    async with websockets.connect(ws_url, origin=f"http://127.0.0.1:{port}", max_size=64_000_000) as ws:
                         next_id = 0
                         async def command(method, params=None):
                             nonlocal next_id
