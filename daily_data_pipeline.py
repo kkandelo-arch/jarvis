@@ -418,6 +418,12 @@ def main():
         _run_step("ETF별 투자 행동 의견 생성", "investment_decisions.py", status)
         _run_step("보유 ETF 판정 알림 (W12-a)", "holding_alerts.py", status)
 
+        # 데이터 생성 완료 시각을 먼저 기록한 뒤 최종 자가검증을 실행해
+        # system_health.timestamp >= pipeline.completed_at 순서를 보장한다.
+        status["completed_at"] = _now()
+        status["updated_at"] = status["completed_at"]
+        _save_status(status)
+
         os.environ["CHECK_ONLY"] = "true"
         _run_step("최종 데이터 기준일 자가검증", "system_health.py", status)
         health = _load("data/system_health.json")
@@ -428,10 +434,10 @@ def main():
         if holiday_warning:
             status["warnings"].append(holiday_warning)
         status["data_dates"]["health_expected_trading_day"] = health.get("expected_trading_day")
+        status["health_checked_at"] = health.get("timestamp")
         status["status"] = "success_with_warnings" if status["warnings"] else "success"
         status["current_step"] = None
-        status["completed_at"] = _now()
-        status["updated_at"] = status["completed_at"]
+        status["updated_at"] = _now()
         _save_status(status)
         print(json.dumps(status, ensure_ascii=False, indent=2))
     except Exception as exc:

@@ -17,6 +17,8 @@ KST = timezone(timedelta(hours=9))
 DEFAULT_OUTPUT_PATH = "data/backtest_result.json"
 DEFAULT_CACHE_DIR = ".cache/etf_market_history"
 DEFAULT_MASTER_PATH = "data/dc_etf_universe.json"
+DEFAULT_LOOKBACK_DAYS = 730
+DEFAULT_MIN_POINTS = 320
 
 FALLBACK_TICKERS = [
     ("069500", "KODEX 200"),
@@ -55,7 +57,7 @@ def load_target_tickers(master_path=DEFAULT_MASTER_PATH, limit=30):
     return list(FALLBACK_TICKERS)
 
 
-def _load_closes_from_cache(tickers, cache_dir=DEFAULT_CACHE_DIR, max_days=300):
+def _load_closes_from_cache(tickers, cache_dir=DEFAULT_CACHE_DIR, max_days=800):
     wanted = {str(t).zfill(6) for t in tickers}
     series_map = {t: {} for t in wanted}
     if not cache_dir or not os.path.isdir(cache_dir):
@@ -84,7 +86,46 @@ def _load_closes_from_cache(tickers, cache_dir=DEFAULT_CACHE_DIR, max_days=300):
     return series_map
 
 
-def _business_dates_back(lookback_days=260, now=None):
+def _save_day_closes_to_cache(cache_dir, bas_dd, df):
+    """공식 API 일별 조회 결과의 유효 종가를 일별 캐시 파일로 저장해 다음 백테스트에서 재사용한다."""
+    if not cache_dir or df is None or len(df) == 0 or "종가" not in df.columns:
+        return
+    rows = {}
+    for idx, raw_val in df["종가"].items():
+        code = str(idx).strip().zfill(6)
+        if not code.isdigit() or len(code) != 6:
+            continue
+        if isinstance(raw_val, pd.Series):
+            raw_val = raw_val.iloc[0]
+        try:
+            val = float(raw_val)
+        except (TypeError, ValueError):
+            continue
+        if val > 0 and not math.isnan(val):
+            rows[code] = {"close": val}
+    if not rows:
+        return
+    try:
+        os.makedirs(cache_dir, exist_ok=True)
+        fpath = os.path.join(cache_dir, f"{bas_dd}.json")
+        if os.path.exists(fpath):
+            try:
+                with open(fpath, "r", encoding="utf-8") as f:
+                    existing = json.load(f)
+                prev_rows = existing.get("rows") if isinstance(existing, dict) else {}
+                if isinstance(prev_rows, dict):
+                    merged = dict(prev_rows)
+                    merged.update(rows)
+                    rows = merged
+            except Exception:
+                pass
+        with open(fpath, "w", encoding="utf-8") as f:
+            json.dump({"bas_dd": bas_dd, "rows": rows}, f, ensure_ascii=False)
+    except Exception:
+        pass
+
+
+def _business_dates_back(lookback_days=DEFAULT_LOOKBACK_DAYS, now=None):
     base = (now or datetime.now(KST)).date()
     out = []
     for offset in range(lookback_days, -1, -1):
@@ -94,8 +135,14 @@ def _business_dates_back(lookback_days=260, now=None):
     return out
 
 
-def fetch_close_series_map(tickers, cache_dir=DEFAULT_CACHE_DIR, lookback_days=260, min_points=90, now=None):
-    """공식 일별 캐시(.cache/etf_market_history)를 우선 사용하고 부족 시 공식 API(krx_openapi.fetch_etf_daily_trade)로 날짜별 일괄 보완한다."""
+def fetch_close_series_map(
+    tickers,
+    cache_dir=DEFAULT_CACHE_DIR,
+    lookback_days=DEFAULT_LOOKBACK_DAYS,
+    min_points=DEFAULT_MIN_POINTS,
+    now=None,
+):
+    """공식 일별 캐시(.cache/etf_market_history)를 우선 사용하고 부족 시 공식 API(krx_openapi.fetch_etf_daily_trade)로 날짜별 일괄 보완 후 캐시에 저장한다."""
     wanted = [str(t).zfill(6) for t in tickers]
     series_map = _load_closes_from_cache(wanted, cache_dir=cache_dir)
 
@@ -113,6 +160,7 @@ def fetch_close_series_map(tickers, cache_dir=DEFAULT_CACHE_DIR, lookback_days=2
                 continue
             if df is None or len(df) == 0 or "종가" not in df.columns:
                 continue
+            _save_day_closes_to_cache(cache_dir, bas_dd, df)
             for t in wanted:
                 if t in df.index:
                     raw_val = df.loc[t, "종가"]
