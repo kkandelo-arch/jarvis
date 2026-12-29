@@ -28,7 +28,7 @@ ACTION_TAG = {
     "데이터 부족": "확인 필요(자료 부족)",
 }
 REPLACE_ACTIONS = {"비중 축소 검토", "매도 검토"}
-REPLACE_CANDIDATE_ACTIONS = {"매수 검토", "소액 분할 매수"}
+REPLACE_CANDIDATE_ACTIONS = {"매수 검토", "분할 매수 검토", "소액 분할 매수"}
 
 _BRAND_RE = re.compile(
     r"^(?:KODEX|TIGER|KBSTAR|RISE|ACE|SOL|HANARO|KOSEF|KIWOOM|PLUS|ARIRANG|TIMEFOLIO|WOORI|WON|KINDEX|SMART|FOCUS|파워|마이다스|에셋플러스|히어로즈|하나|1Q|KoAct)\s+",
@@ -101,6 +101,7 @@ def replacement_candidates(actions, exclude_tickers, limit=3):
         a for a in (actions or [])
         if str(a.get("ticker") or "") not in excluded
         and a.get("action") in REPLACE_CANDIDATE_ACTIONS
+        and a.get("investable") is not False
         and _num(a.get("score")) is not None
     ]
     pool.sort(key=lambda a: (a.get("action") == "매수 검토", _num(a.get("score")) or -1.0, str(a.get("ticker") or "")), reverse=True)
@@ -124,7 +125,49 @@ def _metric_part(label, value, unit, signed=True):
     return f"{label} {n:+.1f}{unit}" if signed else f"{label} {n:.0f}{unit}"
 
 
-def format_alert(item, prev_action=None, candidates=None):
+def _item_judgment_date(item, doc=None):
+    for v in (
+        (item or {}).get("judgment_date"),
+        (item or {}).get("judgment_target_date"),
+        (((item or {}).get("judgment_evidence") or {}).get("market_data") or {}).get("target_date"),
+        (doc or {}).get("judgment_target_date"),
+    ):
+        s = str(v or "").strip()
+        if s:
+            return s
+    return ""
+
+
+def _item_momentum_20d(item):
+    comp = (item or {}).get("components") or {}
+    ev_metrics = (((item or {}).get("judgment_evidence") or {}).get("metrics") or {})
+    for v in (
+        comp.get("momentum_20d_pct"),
+        (item or {}).get("momentum_20d_pct"),
+        (ev_metrics.get("momentum_20d") or {}).get("value"),
+    ):
+        n = _num(v)
+        if n is not None:
+            return n
+    return None
+
+
+def _item_fund_flow_eok(item):
+    comp = (item or {}).get("components") or {}
+    ev_metrics = (((item or {}).get("judgment_evidence") or {}).get("metrics") or {})
+    for v in (
+        comp.get("fund_flow_20d_eok"),
+        comp.get("fund_flow_net_eok"),
+        (item or {}).get("fund_flow_net_eok"),
+        (ev_metrics.get("fund_flow_20d") or {}).get("value"),
+    ):
+        n = _num(v)
+        if n is not None:
+            return n
+    return None
+
+
+def format_alert(item, prev_action=None, candidates=None, doc=None):
     """이모지 없는 쉬운 말투의 보유 ETF 정기 판정 알림 제목·본문."""
     name = item.get("name") or item.get("ticker")
     action = item.get("holding_action") or "데이터 부족"
@@ -135,13 +178,16 @@ def format_alert(item, prev_action=None, candidates=None):
     else:
         title = f"[{tag}] 내 ETF | {name}"
 
-    comp = item.get("components") or {}
+    mom_20d = _item_momentum_20d(item)
+    flow_eok = _item_fund_flow_eok(item)
+    jdate = _item_judgment_date(item, doc)
+
     missing = []
     if _num(item.get("score")) is None:
         missing.append("종합점수")
-    if _num(comp.get("momentum_20d_pct")) is None:
+    if mom_20d is None:
         missing.append("최근 1개월 수익률")
-    if _num(comp.get("fund_flow_20d_eok")) is None:
+    if flow_eok is None:
         missing.append("자금 흐름")
 
     lines = []
@@ -151,8 +197,8 @@ def format_alert(item, prev_action=None, candidates=None):
     lines.append(
         " | ".join([
             _metric_part("종합", item.get("score"), "점", signed=False),
-            _metric_part("최근 1개월", comp.get("momentum_20d_pct"), "%", signed=True),
-            _metric_part("자금", comp.get("fund_flow_20d_eok"), "억", signed=True),
+            _metric_part("최근 1개월", mom_20d, "%", signed=True),
+            _metric_part("자금", flow_eok, "억", signed=True),
         ])
     )
     if missing:
@@ -160,6 +206,9 @@ def format_alert(item, prev_action=None, candidates=None):
 
     reason = item.get("holding_reason") or item.get("reason") or "상세 내용은 대시보드에서 확인하세요."
     lines.append(f"이유: {reason}")
+
+    if item.get("crisis_bypass_triggered"):
+        lines.append("긴급 점검: 큰 폭 하락으로 자금 유입 여부와 무관하게 위험 신호가 켜졌습니다.")
 
     nav_notice = str(item.get("nav_price_notice") or "").strip()
     if "주의" in nav_notice or "차단" in nav_notice:
@@ -176,7 +225,7 @@ def format_alert(item, prev_action=None, candidates=None):
         else:
             lines.append("갈아탈 후보: 지금은 조건에 맞는 마땅한 ETF가 없습니다")
 
-    lines.append(f"기준일 {item.get('judgment_date') or '확인 불가'}")
+    lines.append(f"기준일 {jdate or '확인 불가'}")
     return title, "\n".join(lines)
 
 
@@ -190,13 +239,13 @@ def build_alerts(doc, tickers, state):
         if item is None:
             warnings.append(f"{ticker}: 판단 자료에 없음")
             continue
-        date = str(item.get("judgment_date") or "")
+        date = _item_judgment_date(item, doc)
         prev = sent.get(ticker) or {}
         if date and prev.get("judgment_date") == date:
             continue
         action = item.get("holding_action") or "데이터 부족"
         cands = replacement_candidates(actions, tickers) if action in REPLACE_ACTIONS else []
-        title, body = format_alert(item, prev.get("holding_action"), cands)
+        title, body = format_alert(item, prev.get("holding_action"), cands, doc=doc)
         alerts.append({
             "ticker": ticker,
             "name": item.get("name"),

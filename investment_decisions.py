@@ -15,13 +15,26 @@ OPPORTUNITY_WEIGHTS = {
     "band_52w": 0.20,
     "etf_flow_estimate": 0.40,
 }
+W14_OPPORTUNITY_WEIGHTS = {
+    "risk_adj_momentum": 0.50,
+    "trend": 0.30,
+    "stability": 0.20,
+}
+W14_BUY_ENTRY_SCORE = 75
+W14_BUY_EXIT_SCORE = 65
+CRISIS_SELL_MAX_SCORE = 45
+CRISIS_SELL_DD_252D_PCT = -20.0
+CRISIS_SELL_MOM_20D_PCT = -15.0
+CRISIS_TRIM_MAX_SCORE = 50
+CRISIS_TRIM_DD_60D_PCT = -12.0
+CRISIS_TRIM_DD_252D_PCT = -15.0
 MIN_COVERAGE_PCT = 65
 DART_MAX_AGE_DAYS = 14
 DART_MIN_HOLDING_COVERAGE_PCT = 60
 DART_MIN_SCORED_HOLDINGS = 2
 NAV_PREMIUM_CAUTION_PCT = 1.0
 NAV_PREMIUM_BLOCK_PCT = 3.0
-DECISION_RULE_VERSION = "etf-risk-opportunity/1"
+DECISION_RULE_VERSION = "etf-risk-opportunity/cand-comp-a/2"
 
 
 def _number(value):
@@ -274,12 +287,63 @@ def build_constituent_signal_summary(entry, disclosure_data=None, full_holdings=
 
 
 def calculate_opportunity(item):
-    """ETF 자체 가격·추세·ETF 단위 자금흐름 추정치만으로 기회점수를 계산한다.
+    """ETF 자체 지표만으로 기회점수를 계산한다.
 
+    W14 CAND_COMP_A 지표(위험조정 모멘텀 50% + 추세 30% + 안정성 20%)가 있으면 이를 사용하고,
+    이전 형식 데이터는 기존 40/20/40 가중치로 자동 호환 계산한다.
     구성 종목/DART 점수와 시장 전체 위험도는 ETF 기회점수에 포함하지 않는다.
-    AUM/NAV 기반 자금흐름은 투자자 유형별 순매수가 아닌 설정·환매 추정치다.
     """
     c = item.get("components") or {}
+    w14_metrics = {
+        "risk_adj_momentum": _number(c.get("w14_msci_momentum_score")),
+        "trend": _number(c.get("w14_tsmom_score")),
+        "stability": _number(c.get("w14_stability_score")),
+    }
+    w14_direct = _number(c.get("w14_opportunity_score"))
+    has_w14 = (
+        any(v is not None for v in w14_metrics.values())
+        or w14_direct is not None
+        or bool(c.get("w14_model_version"))
+    )
+    if has_w14:
+        tsmom_basis = c.get("tsmom_basis")
+        trend_basis = (
+            "120거래일 추세(TSMOM)" if tsmom_basis == "120d"
+            else ("60거래일 대체 추세(TSMOM)" if tsmom_basis == "60d_fallback" else None)
+        )
+        available = {k: v for k, v in w14_metrics.items() if v is not None}
+        if available:
+            weight = sum(W14_OPPORTUNITY_WEIGHTS[k] for k in available)
+            coverage = round(weight / sum(W14_OPPORTUNITY_WEIGHTS.values()) * 100)
+            missing = [k for k, v in w14_metrics.items() if v is None]
+            if coverage < MIN_COVERAGE_PCT:
+                return {
+                    "score": None, "coverage_pct": coverage, "status": "판단보류",
+                    "missing": missing, "trend_basis": trend_basis,
+                    "scoring_model": "CAND_COMP_A/1",
+                }
+            score = round(sum(available[k] * W14_OPPORTUNITY_WEIGHTS[k] for k in available) / weight)
+            return {
+                "score": score, "coverage_pct": coverage,
+                "status": "정상" if coverage == 100 else "부분수집",
+                "missing": missing, "trend_basis": trend_basis,
+                "scoring_model": "CAND_COMP_A/1",
+            }
+        w14_cov = _number(c.get("w14_coverage_pct"))
+        coverage = round(w14_cov) if w14_cov is not None else (100 if w14_direct is not None else 0)
+        if w14_direct is None or coverage < MIN_COVERAGE_PCT:
+            return {
+                "score": None, "coverage_pct": coverage, "status": "판단보류",
+                "missing": [k for k, v in w14_metrics.items() if v is None],
+                "trend_basis": trend_basis, "scoring_model": "CAND_COMP_A/1",
+            }
+        return {
+            "score": round(w14_direct), "coverage_pct": coverage,
+            "status": "정상" if coverage == 100 else "부분수집",
+            "missing": [], "trend_basis": trend_basis,
+            "scoring_model": "CAND_COMP_A/1",
+        }
+
     metrics = {
         "momentum": _number(c.get("momentum_score")) if _number(c.get("momentum_20d_pct")) is not None else None,
         "band_52w": (_number(c.get("band_score")) if _number(c.get("band_position_pct")) is not None
@@ -297,14 +361,14 @@ def calculate_opportunity(item):
         return {
             "score": None, "coverage_pct": coverage, "status": "판단보류",
             "missing": [k for k, v in metrics.items() if v is None],
-            "trend_basis": trend_basis,
+            "trend_basis": trend_basis, "scoring_model": "legacy/1",
         }
     score = round(sum(available[k] * OPPORTUNITY_WEIGHTS[k] for k in available) / weight)
     return {
         "score": score, "coverage_pct": coverage,
         "status": "정상" if coverage == 100 else "부분수집",
         "missing": [k for k, v in metrics.items() if v is None],
-        "trend_basis": trend_basis,
+        "trend_basis": trend_basis, "scoring_model": "legacy/1",
     }
 
 
@@ -324,77 +388,166 @@ def action_display_label(action):
     }.get(action, action or "판정 자료 없음")
 
 
-def classify_opportunity_action(item, market_risk_score=None):
+def classify_opportunity_action(item, market_risk_score=None, prev_action=None):
     """ETF 자체 지표로 신규 매수 기회를 판정한다. 시장·구성 종목 신호는 판정 게이트가 아니다."""
     calc = calculate_opportunity(item)
     c = item.get("components") or {}
     premium, premium_exclusion = _validated_nav_premium(c)
+    investable = c.get("investable")
     if calc["score"] is None:
         reason = _append_premium_exclusion("ETF 자체 판단 데이터 충족률이 기준 미달입니다.", premium_exclusion)
         return {**calc, "action": "판단보류", "reason": reason,
+                "investable": investable, "hysteresis_applied": False,
                 "nav_premium_used_pct": premium, **_nav_price_fields(c, premium, premium_exclusion)}
     score = calc["score"]
     mom = _number(c.get("momentum_20d_pct"))
     flow = _number(c.get("fund_flow_net_eok") if c.get("fund_flow_net_eok") is not None else c.get("supply_net_eok"))
+    ret_120d = _number(c.get("ret_120d_pct"))
+    is_w14 = calc.get("scoring_model") == "CAND_COMP_A/1"
+
+    was_buy = prev_action in ("매수 검토", "분할 매수 검토")
+    buy_threshold = W14_BUY_EXIT_SCORE if was_buy else W14_BUY_ENTRY_SCORE
+    if is_w14:
+        buy_signal_ok = score >= buy_threshold and (ret_120d is None or ret_120d >= 0)
+    else:
+        buy_signal_ok = score >= buy_threshold and (mom is None or mom >= 0) and (flow is None or flow > 0)
+    hysteresis_applied = bool(was_buy and buy_signal_ok and score < W14_BUY_ENTRY_SCORE)
 
     if premium is not None and premium >= NAV_PREMIUM_BLOCK_PCT:
         action, reason = "매수 대기", f"NAV 대비 프리미엄이 {premium:.2f}%로 높아 현재 가격의 추격매수를 보류합니다."
-    elif score >= 75 and (mom is None or mom >= 0) and (flow is None or flow > 0):
+        hysteresis_applied = False
+    elif investable is False:
+        failed_reasons = c.get("investability_failed_reasons") or []
+        detail = ", ".join(str(x) for x in failed_reasons) if failed_reasons else "규모·유동성·상장기간·괴리율 기준 미충족"
+        action = "신규 투자 제외"
+        reason = f"DC 투자 가능성 기준을 충족하지 못해 신규 매수 후보에서 제외합니다({detail})."
+        hysteresis_applied = False
+    elif buy_signal_ok:
+        buf = " 직전 거래일 매수 후보 자격을 이탈 완충 구간으로 유지합니다." if hysteresis_applied else ""
         if premium is not None and premium >= NAV_PREMIUM_CAUTION_PCT:
-            action, reason = "분할 매수 검토", "ETF 자체 가격·추세와 자금흐름 지표가 양호하지만 NAV 괴리가 있어 분할 접근을 검토합니다."
+            action = "분할 매수 검토"
+            reason = (
+                "ETF 자체 위험조정 수익률·추세 지표가 양호하지만 NAV 프리미엄이 있어 분할 접근을 검토합니다."
+                if is_w14 else
+                "ETF 자체 가격·추세와 자금흐름 지표가 양호하지만 NAV 괴리가 있어 분할 접근을 검토합니다."
+            ) + buf
         else:
-            action, reason = "매수 검토", "ETF 자체 가격·추세와 자금흐름 지표가 함께 양호합니다."
+            action = "매수 검토"
+            reason = (
+                "ETF 자체 위험조정 수익률·추세·안정성 지표가 함께 양호합니다."
+                if is_w14 else
+                "ETF 자체 가격·추세와 자금흐름 지표가 함께 양호합니다."
+            ) + buf
     elif score >= 60:
-        action, reason = "매수 대기", "ETF 자체 기회 신호는 관찰할 수준이나 가격·자금흐름의 추가 확인이 필요합니다."
+        action, reason = "매수 대기", "ETF 자체 기회 신호는 관찰할 수준이나 추세와 여건의 추가 확인이 필요합니다."
     elif score >= 45:
         action, reason = "관망", "ETF 자체 기회 신호가 아직 충분히 강하지 않습니다."
     else:
         action, reason = "신규 투자 제외", "현재 ETF 자체 지표 조합에서 신규 투자 매력이 낮습니다."
     reason = _append_premium_exclusion(reason, premium_exclusion)
     return {**calc, "action": action, "reason": reason,
+            "investable": investable, "hysteresis_applied": hysteresis_applied,
             "nav_premium_used_pct": premium, **_nav_price_fields(c, premium, premium_exclusion)}
 
 
-def classify_holding_action(item, opportunity):
+def classify_holding_action(item, opportunity, prev_holding_action=None):
     """보유 ETF도 ETF 자체 지표만으로 유지·확대·축소·매도를 판정한다."""
     if opportunity["score"] is None:
         reason = opportunity.get("reason") or "ETF 자체 분석 데이터가 부족합니다. 자료 확보 전 비중 조정 판단을 보류합니다."
         if opportunity.get("nav_premium_exclusion_reason") and "괴리율 규칙 제외:" not in reason:
             reason = _append_premium_exclusion(reason, opportunity["nav_premium_exclusion_reason"])
-        return {**opportunity, "action": "판단보류", "reason": reason}
+        return {**opportunity, "action": "판단보류", "reason": reason,
+                "crisis_bypass_triggered": False, "hysteresis_applied": False}
     c = item.get("components") or {}
     score = opportunity["score"]
     mom = _number(c.get("momentum_20d_pct"))
     flow = _number(c.get("fund_flow_net_eok") if c.get("fund_flow_net_eok") is not None else c.get("supply_net_eok"))
+    ret_120d = _number(c.get("ret_120d_pct"))
+    dd_60 = _number(c.get("drawdown_60d_pct"))
+    dd_252 = _number(c.get("drawdown_252d_pct"))
     premium, premium_exclusion = _validated_nav_premium(c)
+    is_w14 = opportunity.get("scoring_model") == "CAND_COMP_A/1"
 
     # AUM/NAV 기반 flow 값은 ETF 전체 설정·환매 추정치이며 투자자 유형별 순매수가 아니다.
     # 가격 프리미엄은 추가 매수/확대만 제한하며, 매도·축소 신호를 덮지 않는다.
     if score < 35 and mom is not None and mom <= -10 and flow is not None and flow < 0:
         reason = "ETF 자체 기회점수가 낮고 가격 추세와 ETF 자금흐름 추정치가 함께 크게 악화됐습니다. ETF 투자 논리와 상품 여건을 재점검합니다."
-        return {**opportunity, "action": "매도 검토", "reason": _append_premium_exclusion(reason, premium_exclusion)}
+        return {**opportunity, "action": "매도 검토", "reason": _append_premium_exclusion(reason, premium_exclusion),
+                "crisis_bypass_triggered": False, "hysteresis_applied": False}
+
+    # W14-3 위기 우회 매도 규칙: 큰 폭의 가격 하락 시 자금 유입(저가매수) 여부와 무관하게 매도 점검
+    sell_dd_hit = dd_252 is not None and dd_252 <= CRISIS_SELL_DD_252D_PCT
+    sell_mom_hit = mom is not None and mom <= CRISIS_SELL_MOM_20D_PCT
+    if score < CRISIS_SELL_MAX_SCORE and (sell_dd_hit or sell_mom_hit):
+        parts = []
+        if sell_dd_hit:
+            parts.append(f"1년 고점 대비 {dd_252:.1f}%")
+        if sell_mom_hit:
+            parts.append(f"최근 1개월 {mom:.1f}%")
+        reason = (
+            f"ETF 자체 기회점수({score}점)가 낮고 큰 폭 하락({'·'.join(parts)})이 확인되어 "
+            "자금 유입 여부와 무관하게 매도 점검을 권고합니다."
+        )
+        return {**opportunity, "action": "매도 검토", "reason": _append_premium_exclusion(reason, premium_exclusion),
+                "crisis_bypass_triggered": True, "hysteresis_applied": False}
+
     if score < 45 and mom is not None and mom < -5 and flow is not None and flow < 0:
         reason = "ETF 자체 기회점수·가격 추세·자금흐름 추정치가 함께 약화됐습니다. 악화 지속성과 회복 가능성을 확인합니다."
-        return {**opportunity, "action": "비중 축소 검토", "reason": _append_premium_exclusion(reason, premium_exclusion)}
+        return {**opportunity, "action": "비중 축소 검토", "reason": _append_premium_exclusion(reason, premium_exclusion),
+                "crisis_bypass_triggered": False, "hysteresis_applied": False}
+
+    # W14-3 위기 우회 축소 규칙: 3개월 -12% 또는 1년 -15% 이상 낙폭 + 기회점수 50점 미만
+    trim_dd60_hit = dd_60 is not None and dd_60 <= CRISIS_TRIM_DD_60D_PCT
+    trim_dd252_hit = dd_252 is not None and dd_252 <= CRISIS_TRIM_DD_252D_PCT
+    if score < CRISIS_TRIM_MAX_SCORE and (trim_dd60_hit or trim_dd252_hit):
+        parts = []
+        if trim_dd60_hit:
+            parts.append(f"3개월 고점 대비 {dd_60:.1f}%")
+        if trim_dd252_hit:
+            parts.append(f"1년 고점 대비 {dd_252:.1f}%")
+        reason = (
+            f"ETF 자체 기회점수({score}점)가 낮고 낙폭({'·'.join(parts)})이 커져 "
+            "자금 유입 여부와 무관하게 일부 비중 축소를 검토합니다."
+        )
+        return {**opportunity, "action": "비중 축소 검토", "reason": _append_premium_exclusion(reason, premium_exclusion),
+                "crisis_bypass_triggered": True, "hysteresis_applied": False}
+
     if premium is not None and premium >= NAV_PREMIUM_BLOCK_PCT:
-        return {**opportunity, "action": "보유 유지", "reason": f"NAV 프리미엄이 {premium:.2f}%로 높아 추가매수만 보류합니다."}
-    if score >= 75 and (mom is None or mom >= 0) and (flow is None or flow > 0):
+        return {**opportunity, "action": "보유 유지", "reason": f"NAV 프리미엄이 {premium:.2f}%로 높아 추가매수만 보류합니다.",
+                "crisis_bypass_triggered": False, "hysteresis_applied": False}
+
+    was_add = prev_holding_action == "비중 확대 검토"
+    add_threshold = W14_BUY_EXIT_SCORE if was_add else W14_BUY_ENTRY_SCORE
+    if is_w14:
+        add_ok = score >= add_threshold and (ret_120d is None or ret_120d >= 0)
+    else:
+        add_ok = score >= add_threshold and (mom is None or mom >= 0) and (flow is None or flow > 0)
+    add_hysteresis = bool(was_add and add_ok and score < W14_BUY_ENTRY_SCORE)
+    if add_ok:
         note = f" NAV 프리미엄 {premium:.2f}%로 추가매수 가격은 주의가 필요합니다." if premium is not None and premium >= NAV_PREMIUM_CAUTION_PCT else ""
-        reason = "ETF 자체 기회점수와 가격·자금흐름 지표가 함께 양호합니다." + note
-        return {**opportunity, "action": "비중 확대 검토", "reason": _append_premium_exclusion(reason, premium_exclusion)}
+        buf = " 직전 거래일 비중 확대 의견을 이탈 완충 구간으로 유지합니다." if add_hysteresis else ""
+        reason = (
+            "ETF 자체 위험조정 수익률·추세·안정성 지표가 함께 양호합니다."
+            if is_w14 else
+            "ETF 자체 기회점수와 가격·자금흐름 지표가 함께 양호합니다."
+        ) + buf + note
+        return {**opportunity, "action": "비중 확대 검토", "reason": _append_premium_exclusion(reason, premium_exclusion),
+                "crisis_bypass_triggered": False, "hysteresis_applied": add_hysteresis}
+
     reason = "ETF 자체 지표에서 비중 축소·매도 기준에 해당하는 복수의 악화 신호가 확인되지 않아 유지합니다."
     if premium is not None and premium >= NAV_PREMIUM_CAUTION_PCT:
         reason += f" NAV 프리미엄 {premium:.2f}%로 추가매수 가격은 주의가 필요합니다."
     reason = _append_premium_exclusion(reason, premium_exclusion)
-    return {**opportunity, "action": "보유 유지", "reason": reason}
+    return {**opportunity, "action": "보유 유지", "reason": reason,
+            "crisis_bypass_triggered": False, "hysteresis_applied": False}
 
 
-def classify_action(item, is_holding, market_risk_score=None):
+def classify_action(item, is_holding, market_risk_score=None, prev_action=None, prev_holding_action=None):
     """신규/보유 여부에 따라 ETF 자체 분석 결과를 다섯 가지 행동 중 하나로 연결한다."""
-    opportunity = classify_opportunity_action(item, market_risk_score)
+    opportunity = classify_opportunity_action(item, market_risk_score, prev_action=prev_action)
     if not is_holding:
         return opportunity
-    holding = classify_holding_action(item, opportunity)
+    holding = classify_holding_action(item, opportunity, prev_holding_action=prev_holding_action)
     return {**holding, "opportunity_action": opportunity["action"],
             "opportunity_reason": opportunity["reason"]}
 
@@ -834,12 +987,50 @@ def build_company_signal_universe(results):
     return output
 
 
-def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dart_data=None, disclosure_data=None, holdings_cache=None, corp_map=None, market_data=None):
+def _w14_summary_fields(components):
+    c = components or {}
+    return {
+        "model_version": c.get("w14_model_version"),
+        "msci_momentum_score": _number(c.get("w14_msci_momentum_score")),
+        "tsmom_score": _number(c.get("w14_tsmom_score")),
+        "stability_score": _number(c.get("w14_stability_score")),
+        "ann_volatility_60d_pct": _number(c.get("ann_volatility_60d_pct")),
+        "drawdown_60d_pct": _number(c.get("drawdown_60d_pct")),
+        "drawdown_252d_pct": _number(c.get("drawdown_252d_pct")),
+        "mdd_252d_pct": _number(c.get("mdd_252d_pct")),
+        "ret_12_1_pct": _number(c.get("ret_12_1_pct")),
+        "ret_6_1_pct": _number(c.get("ret_6_1_pct")),
+        "ret_3m_pct": _number(c.get("ret_3m_pct")),
+        "ret_120d_pct": _number(c.get("ret_120d_pct")),
+        "aum_eok": _number(c.get("aum_eok")),
+        "avg_trading_value_20d_eok": _number(c.get("avg_trading_value_20d_eok")),
+        "history_trading_days": c.get("history_trading_days"),
+    }
+
+
+def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dart_data=None, disclosure_data=None, holdings_cache=None, corp_map=None, market_data=None, previous_actions=None):
     results = discovery.get("all_results") or discovery.get("top5") or []
     results, dart_status = apply_dart_scores(discovery, dart_data or {}, now=now, disclosure_data=disclosure_data, holdings_cache=holdings_cache, corp_map=corp_map, market_data=market_data)
     by_ticker = {str(x.get("ticker")): x for x in results if x.get("ticker")}
     held = {str(x.get("ticker")): x for x in (holdings or []) if x.get("ticker")}
     risk_score = _number((risk or {}).get("composite_score"))
+    current_target_date = _market_date((discovery or {}).get("judgment_target_date"))
+
+    prev_by_ticker = {}
+    if isinstance(previous_actions, dict) and previous_actions.get("actions"):
+        prev_target_date = _market_date(previous_actions.get("judgment_target_date"))
+        if not prev_target_date:
+            for row in previous_actions.get("actions") or []:
+                prev_target_date = _market_date(row.get("judgment_target_date") or row.get("judgment_date"))
+                if prev_target_date:
+                    break
+        # 같은 기준일 재실행 시에는 이전 상태를 적용하지 않아 멱등성을 보장한다.
+        if not (current_target_date and prev_target_date and current_target_date == prev_target_date):
+            prev_by_ticker = {
+                str(row.get("ticker")): row
+                for row in (previous_actions.get("actions") or [])
+                if row.get("ticker")
+            }
 
     actions = []
     for ticker, h in held.items():
@@ -859,12 +1050,26 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
                 "eligible_as_current_signal": False,
             })
             continue
-        opportunity = classify_opportunity_action(source, risk_score)
-        result = classify_holding_action(source, opportunity)
+        prev_row = prev_by_ticker.get(ticker) or {}
+        opportunity = classify_opportunity_action(source, risk_score, prev_action=prev_row.get("opportunity_action") or prev_row.get("action"))
+        result = classify_holding_action(source, opportunity, prev_holding_action=prev_row.get("holding_action") or prev_row.get("action"))
         evidence = build_judgment_evidence(discovery, source, opportunity, result)
+        src_comp = source.get("components") or {}
+        src_mom = _number(src_comp.get("momentum_20d_pct"))
+        src_flow = _number(src_comp.get("fund_flow_net_eok") if src_comp.get("fund_flow_net_eok") is not None else src_comp.get("supply_net_eok"))
+        src_jdate = _market_date(src_comp.get("judgment_target_date")) or current_target_date
         actions.append({
             "ticker": ticker, "name": h.get("name") or source.get("name", ticker),
             "holding": True, "score": result["score"], "coverage_pct": result["coverage_pct"],
+            "scoring_model": opportunity.get("scoring_model"),
+            "judgment_date": src_jdate,
+            "momentum_20d_pct": src_mom,
+            "components": {"momentum_20d_pct": src_mom, "fund_flow_20d_eok": src_flow},
+            "investable": src_comp.get("investable"),
+            "investability_failed_reasons": src_comp.get("investability_failed_reasons") or [],
+            "crisis_bypass_triggered": bool(result.get("crisis_bypass_triggered")),
+            "hysteresis_applied": bool(result.get("hysteresis_applied") or opportunity.get("hysteresis_applied")),
+            "w14_metrics": _w14_summary_fields(src_comp),
             "dart_score": source.get("components", {}).get("smart_score") if source.get("components", {}).get("smart_score_available") else None,
             "dart_coverage_pct": source.get("components", {}).get("dart_coverage_pct"),
             "dart_scored_holdings_count": source.get("components", {}).get("dart_scored_holdings_count"),
@@ -909,15 +1114,29 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
     for ticker, item in by_ticker.items():
         if ticker in held:
             continue
-        result = classify_opportunity_action(item, risk_score)
+        prev_row = prev_by_ticker.get(ticker) or {}
+        result = classify_opportunity_action(item, risk_score, prev_action=prev_row.get("opportunity_action") or prev_row.get("action"))
         # 보유 여부와 무관하게 동일한 ETF 자체 데이터로 보유 관점 판정을 함께 계산한다.
         # 사용자의 수량·평단·손익은 이 계산에 전달하지 않는다.
-        holding_result = classify_holding_action(item, result)
+        holding_result = classify_holding_action(item, result, prev_holding_action=prev_row.get("holding_action"))
         opportunity = result
         evidence = build_judgment_evidence(discovery, item, opportunity, holding_result)
+        item_comp = item.get("components") or {}
+        item_mom = _number(item_comp.get("momentum_20d_pct"))
+        item_flow = _number(item_comp.get("fund_flow_net_eok") if item_comp.get("fund_flow_net_eok") is not None else item_comp.get("supply_net_eok"))
+        item_jdate = _market_date(item_comp.get("judgment_target_date")) or current_target_date
         actions.append({
             "ticker": ticker, "name": item.get("name", ticker), "holding": False,
             "score": result["score"], "coverage_pct": result["coverage_pct"],
+            "scoring_model": opportunity.get("scoring_model"),
+            "judgment_date": item_jdate,
+            "momentum_20d_pct": item_mom,
+            "components": {"momentum_20d_pct": item_mom, "fund_flow_20d_eok": item_flow},
+            "investable": item_comp.get("investable"),
+            "investability_failed_reasons": item_comp.get("investability_failed_reasons") or [],
+            "crisis_bypass_triggered": bool(holding_result.get("crisis_bypass_triggered")),
+            "hysteresis_applied": bool(result.get("hysteresis_applied")),
+            "w14_metrics": _w14_summary_fields(item_comp),
             "opportunity_action": result["action"], "opportunity_reason": result["reason"],
             "holding_action": holding_result["action"],
             "holding_action_label": action_display_label(holding_result["action"]),
@@ -1006,7 +1225,8 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
     holding_actions = [x for x in actions if x["holding"]]
     return {
         "timestamp": (now or datetime.now(timezone.utc)).isoformat(),
-        "engine_version": "1.6",
+        "engine_version": "2.0",
+        "judgment_target_date": current_target_date,
         "decision_evidence_schema_version": 1,
         "decision_rule_version": DECISION_RULE_VERSION,
         "market_risk_score": risk_score,
@@ -1025,6 +1245,10 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
         "rules": {
             "rule_version": DECISION_RULE_VERSION,
             "opportunity_weights": OPPORTUNITY_WEIGHTS,
+            "w14_opportunity_weights": W14_OPPORTUNITY_WEIGHTS,
+            "buy_entry_score": W14_BUY_ENTRY_SCORE,
+            "buy_exit_score": W14_BUY_EXIT_SCORE,
+            "crisis_bypass_enabled": True,
             "minimum_data_coverage_pct": MIN_COVERAGE_PCT,
             "portfolio_weight_is_context_only": True,
             "nav_premium_caution_threshold_pct": NAV_PREMIUM_CAUTION_PCT,
@@ -1105,7 +1329,8 @@ def main():
         validate_discovery_for_decisions(discovery)
     except RuntimeError as error:
         raise SystemExit(f"최신 판단 생성 중단; 마지막 정상 판단 보존: {error}") from error
-    result = build_investment_actions(discovery, portfolio, holdings, risk, dart_data=dart_data, disclosure_data=disclosure_data, holdings_cache=holdings_cache, corp_map=corp_map, market_data=market_data)
+    previous_actions = load("data/investment_actions.json", {})
+    result = build_investment_actions(discovery, portfolio, holdings, risk, dart_data=dart_data, disclosure_data=disclosure_data, holdings_cache=holdings_cache, corp_map=corp_map, market_data=market_data, previous_actions=previous_actions)
     os.makedirs("data", exist_ok=True)
     save_investment_actions(discovery, result)
     print(json.dumps(result["summary"], ensure_ascii=False))
