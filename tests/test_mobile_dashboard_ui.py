@@ -307,6 +307,16 @@ class MobileDashboardUiTests(unittest.TestCase):
         self.assertLess(dom.index("id=\"todayDecision\""), dom.index("id=\"portfolioSection\""))
         self.assertIn('data-tab-screen="data"', dom)
 
+    def test_five_tabs_decision_board_and_quick_jump_without_overflow(self):
+        dom = self.run_page(mocked_page("normal"))
+        self.assertIn('id="decisionBoardSection"', dom)
+        self.assertIn('id="decisionFilterChips"', dom)
+        self.assertIn('data-jump-tab="decisions"', dom)
+        self.assertIn('data-jump-tab="discovery"', dom)
+        self.assertIn('data-jump-tab="watch"', dom)
+        self.assertIn('id="watchTabBadge"', dom)
+        self.assertIn('id="copySubJsonBtn"', dom)
+
     def test_save_home_and_detail_mobile_captures(self):
         CAPTURE_DIR.mkdir(parents=True, exist_ok=True)
         home = CAPTURE_DIR / "jarvis-home-mobile.png"
