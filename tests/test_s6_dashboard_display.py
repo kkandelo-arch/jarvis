@@ -47,6 +47,41 @@ class S6DashboardDisplayTests(unittest.TestCase):
             if any(k in line for k in ("급락 안전장치", "위험조정 모멘텀", "신규 투자 제외 사유", "과거 성과 부진")):
                 self.assertEqual(pat.findall(line), [], f"이모지 발견: {line}")
 
+    def test_real_json_keys_bound_and_stale_keys_absent(self):
+        expected = [
+            "w14.msci_momentum_score",
+            "w14.tsmom_score",
+            "w14.stability_score",
+            "w14.drawdown_60d_pct",
+            "w14.drawdown_252d_pct",
+            "a.investable === false",
+            "a.investability_failed_reasons",
+            "c.w14_msci_momentum_score",
+            "c.w14_tsmom_score",
+            "c.w14_stability_score",
+            "c.drawdown_60d_pct",
+            "c.drawdown_252d_pct",
+            "w14Modal.drawdown_60d_pct",
+            "w14Modal.drawdown_252d_pct",
+            "actionRecord.investable === false",
+            "actionRecord.investability_failed_reasons",
+        ]
+        for key in expected:
+            self.assertIn(key, self.html, f"필수 실제 키 누락: {key}")
+
+        stale_patterns = [
+            r"\b(?:a|actionRecord)\.investability\b",
+            r"\bw14\.(?:mom_risk_adj_score|trend_score|low_vol_dd_score|dd_60d_pct|dd_252d_pct)\b",
+            r"\bc\.(?:mom_risk_adj_score|trend_score|low_vol_dd_score|dd_60d_pct|dd_252d_pct)\b",
+            r"\bw14Modal\.(?:dd_60d_pct|dd_252d_pct)\b",
+        ]
+        for pat in stale_patterns:
+            self.assertIsNone(re.search(pat, self.html), f"구 키 잔존 패턴: {pat}")
+
+    def test_crisis_bypass_scoped_to_holdings(self):
+        self.assertIn("a.holding && a.crisis_bypass_triggered", self.html)
+        self.assertIn("(heldDecision || actionRecord.holding) && actionRecord.crisis_bypass_triggered", self.html)
+
 
 if __name__ == "__main__":
     unittest.main()
