@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-29T13:29:19.111602+00:00",
+  "timestamp": "2026-12-29T23:13:02.841196+00:00",
   "market_data_as_of": "2026-12-29",
   "market_data_source": "Yahoo Finance KOSPI index history; FRED for macro components",
   "composite_score": 39,
@@ -8,7 +8,7 @@
   "high_stress_count": 1,
   "level": "주의",
   "level_badge": "🟡 주의",
-  "summary_text": "🟡 주의(39점) · 주요 원인: 코스피 60일 고점대비 -17.9%(96점), 미 장단기 금리차(10Y-2Y) +0.19%p(54점)",
+  "summary_text": "🟡 주의(39점) · 주요 원인: 코스피 60일 고점대비 -17.9%(96점), 미 장단기 금리차(10Y-2Y) +0.22%p(51점)",
   "action_guide": "일부 지표 변동성 확대 · 고위험 테마 신규 진입 신중",
   "top_drivers": [
     {
@@ -21,9 +21,9 @@
     {
       "key": "yield_curve_10y2y",
       "label": "미 장단기 금리차(10Y-2Y)",
-      "raw": 0.19,
-      "display": "+0.19%p",
-      "score": 54
+      "raw": 0.22,
+      "display": "+0.22%p",
+      "score": 51
     }
   ],
   "coverage_pct": 100,
@@ -36,23 +36,23 @@
   },
   "components": {
     "vix": {
-      "raw": 14.82,
-      "score": 14,
-      "as_of": "2026-12-24",
+      "raw": 15.43,
+      "score": 16,
+      "as_of": "2026-12-28",
       "status": "정상",
       "error": null
     },
     "high_yield_spread": {
-      "raw": 3.53,
-      "score": 16,
-      "as_of": "2026-12-24",
+      "raw": 3.52,
+      "score": 15,
+      "as_of": "2026-12-28",
       "status": "정상",
       "error": null
     },
     "yield_curve_10y2y": {
-      "raw": 0.19,
-      "score": 54,
-      "as_of": "2026-12-28",
+      "raw": 0.22,
+      "score": 51,
+      "as_of": "2026-12-29",
       "status": "정상",
       "error": null
     },
@@ -61,7 +61,9 @@
       "score": 96,
       "as_of": "2026-12-29",
       "status": "정상",
-      "error": null
+      "error": null,
+      "preserved_from_previous": true,
+      "regression_guard_note": "새 수집 기준일(2026-12-28)이 기존(2026-12-29)보다 앞서 직전 정상값 유지"
     }
   },
   "market_indices": {
@@ -69,36 +71,38 @@
       "label": "코스피",
       "value": 5238.44,
       "change_pct": 1.93,
-      "as_of": "2026-12-29"
+      "as_of": "2026-12-29",
+      "preserved_from_previous": true
     },
     "kosdaq": {
       "label": "코스닥",
       "value": 761.8,
       "change_pct": 3.27,
-      "as_of": "2026-12-29"
+      "as_of": "2026-12-29",
+      "preserved_from_previous": true
     },
     "sp500": {
       "label": "S&P500",
-      "value": 7418.97,
-      "change_pct": -0.16,
-      "as_of": "2026-12-28"
+      "value": 7393.4,
+      "change_pct": -0.34,
+      "as_of": "2026-12-29"
     },
     "nasdaq": {
       "label": "나스닥",
-      "value": 25090.63,
-      "change_pct": -0.38,
-      "as_of": "2026-12-28"
+      "value": 24936.33,
+      "change_pct": -0.61,
+      "as_of": "2026-12-29"
     },
     "dow": {
       "label": "다우",
-      "value": 50481.92,
-      "change_pct": -0.11,
-      "as_of": "2026-12-28"
+      "value": 50455.94,
+      "change_pct": -0.05,
+      "as_of": "2026-12-29"
     },
     "usdkrw": {
       "label": "원달러환율",
-      "value": 1331.43,
-      "change_pct": -0.14,
+      "value": 1330.83,
+      "change_pct": -0.18,
       "as_of": "2026-12-29"
     }
   },
@@ -108,5 +112,7 @@
     "total_count": 4,
     "missing": [],
     "rule": "가용 지표의 원래 가중치 합으로 재정규화 + 동시 고스트레스(>=75점) 2개(+5)/3개+(+10) 복합 가산; 가용 가중치 50% 미만이면 산출 보류"
-  }
+  },
+  "regression_guard_applied": true,
+  "regression_guard_reason": "kospi_drawdown_pct(2026-12-29 유지, 새 수집 2026-12-28); market_indices.kospi(2026-12-29 유지); market_indices.kosdaq(2026-12-29 유지)"
 }
