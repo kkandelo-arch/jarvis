@@ -1,177 +1,177 @@
 {
-  "updated_at": "2026-12-29T10:47:42.463446+09:00",
+  "updated_at": "2026-12-30T05:14:03.256649+09:00",
   "version": "3.0-official-api",
   "method": "W14-3 위험조정 모멘텀(6M-1M/변동성) + 60일 추세 (20거래일 선행 검증)",
   "data_source": "KRX Open API etf_bydd_trd",
-  "valid_ticker_count": 2,
+  "valid_ticker_count": 25,
   "results": {
     "069500": {
       "ticker": "069500",
       "name": "KODEX 200",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 54,
+      "win_rate": 75.9,
+      "avg_return_pct": 8.07,
+      "confidence": "높음"
     },
     "069660": {
       "ticker": "069660",
       "name": "KIWOOM 200",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 54,
+      "win_rate": 75.9,
+      "avg_return_pct": 8.06,
+      "confidence": "높음"
     },
     "091160": {
       "ticker": "091160",
       "name": "KODEX 반도체",
-      "signals": 1,
-      "win_rate": 0.0,
-      "avg_return_pct": -26.75,
-      "confidence": "표본부족"
+      "signals": 50,
+      "win_rate": 70.0,
+      "avg_return_pct": 8.6,
+      "confidence": "높음"
     },
     "091170": {
       "ticker": "091170",
       "name": "KODEX 은행",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 37,
+      "win_rate": 59.5,
+      "avg_return_pct": 2.09,
+      "confidence": "보통"
     },
     "091180": {
       "ticker": "091180",
       "name": "KODEX 자동차",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 28,
+      "win_rate": 60.7,
+      "avg_return_pct": 2.89,
+      "confidence": "높음"
     },
     "091220": {
       "ticker": "091220",
       "name": "TIGER 은행",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 38,
+      "win_rate": 65.8,
+      "avg_return_pct": 2.66,
+      "confidence": "높음"
     },
     "091230": {
       "ticker": "091230",
       "name": "TIGER 반도체",
-      "signals": 2,
-      "win_rate": 0.0,
-      "avg_return_pct": -32.31,
-      "confidence": "표본부족"
+      "signals": 50,
+      "win_rate": 66.0,
+      "avg_return_pct": 8.69,
+      "confidence": "높음"
     },
     "099140": {
       "ticker": "099140",
       "name": "KODEX 차이나H",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 7,
+      "win_rate": 28.6,
+      "avg_return_pct": -1.1,
+      "confidence": "낮음"
     },
     "100910": {
       "ticker": "100910",
       "name": "KIWOOM KRX100",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 54,
+      "win_rate": 74.1,
+      "avg_return_pct": 8.29,
+      "confidence": "높음"
     },
     "101280": {
       "ticker": "101280",
       "name": "KODEX 일본TOPIX100",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 24,
+      "win_rate": 62.5,
+      "avg_return_pct": 0.91,
+      "confidence": "높음"
     },
     "102110": {
       "ticker": "102110",
       "name": "TIGER 200",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 54,
+      "win_rate": 77.8,
+      "avg_return_pct": 8.08,
+      "confidence": "높음"
     },
     "102780": {
       "ticker": "102780",
       "name": "KODEX 삼성그룹",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 52,
+      "win_rate": 80.8,
+      "avg_return_pct": 8.04,
+      "confidence": "높음"
     },
     "102960": {
       "ticker": "102960",
       "name": "KODEX 기계장비",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 41,
+      "win_rate": 65.9,
+      "avg_return_pct": 2.65,
+      "confidence": "높음"
     },
     "102970": {
       "ticker": "102970",
       "name": "KODEX 증권",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 46,
+      "win_rate": 60.9,
+      "avg_return_pct": 5.83,
+      "confidence": "높음"
     },
     "104520": {
       "ticker": "104520",
       "name": "KIWOOM 블루칩",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 44,
+      "win_rate": 54.5,
+      "avg_return_pct": 1.91,
+      "confidence": "보통"
     },
     "104530": {
       "ticker": "104530",
       "name": "KIWOOM 코리아고배당",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 38,
+      "win_rate": 60.5,
+      "avg_return_pct": 0.79,
+      "confidence": "높음"
     },
     "105010": {
       "ticker": "105010",
       "name": "TIGER 라틴35",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 36,
+      "win_rate": 44.4,
+      "avg_return_pct": 3.07,
+      "confidence": "낮음"
     },
     "105190": {
       "ticker": "105190",
       "name": "ACE 200",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 54,
+      "win_rate": 75.9,
+      "avg_return_pct": 8.04,
+      "confidence": "높음"
     },
     "105780": {
       "ticker": "105780",
       "name": "RISE 5대그룹주",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 49,
+      "win_rate": 69.4,
+      "avg_return_pct": 8.3,
+      "confidence": "높음"
     },
     "108450": {
       "ticker": "108450",
       "name": "ACE 삼성그룹섹터가중",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 51,
+      "win_rate": 80.4,
+      "avg_return_pct": 7.57,
+      "confidence": "높음"
     },
     "108590": {
       "ticker": "108590",
       "name": "TREX 200",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 54,
+      "win_rate": 75.9,
+      "avg_return_pct": 8.02,
+      "confidence": "높음"
     },
     "114100": {
       "ticker": "114100",
@@ -216,34 +216,34 @@
     "117460": {
       "ticker": "117460",
       "name": "KODEX 에너지화학",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 21,
+      "win_rate": 28.6,
+      "avg_return_pct": -3.87,
+      "confidence": "낮음"
     },
     "117680": {
       "ticker": "117680",
       "name": "KODEX 철강",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 26,
+      "win_rate": 42.3,
+      "avg_return_pct": -1.82,
+      "confidence": "낮음"
     },
     "117690": {
       "ticker": "117690",
       "name": "TIGER 차이나항셍30",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 11,
+      "win_rate": 45.5,
+      "avg_return_pct": -0.63,
+      "confidence": "낮음"
     },
     "117700": {
       "ticker": "117700",
       "name": "KODEX 건설",
-      "signals": 0,
-      "win_rate": null,
-      "avg_return_pct": null,
-      "confidence": "표본부족"
+      "signals": 41,
+      "win_rate": 46.3,
+      "avg_return_pct": 2.8,
+      "confidence": "낮음"
     }
   }
 }
