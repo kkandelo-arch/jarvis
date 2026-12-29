@@ -1,7 +1,7 @@
 {
-  "timestamp": "2026-12-29T01:45:55.343839+00:00",
+  "timestamp": "2026-12-29T04:44:19.128553+00:00",
   "market_data_as_of": "2026-12-28",
-  "market_data_source": "Yahoo Finance + data.go.kr Market Index API (KOSPI fallback); FRED for macro components",
+  "market_data_source": "Yahoo Finance KOSPI index history; FRED for macro components",
   "composite_score": 40,
   "base_composite_score": 40,
   "synergy_bonus": 0,
@@ -61,8 +61,7 @@
       "score": 100,
       "as_of": "2026-12-28",
       "status": "정상",
-      "error": null,
-      "source": "data.go.kr Market Index API (Yahoo fallback)"
+      "error": null
     }
   },
   "market_indices": {
@@ -70,15 +69,13 @@
       "label": "코스피",
       "value": 5139.09,
       "change_pct": -2.05,
-      "as_of": "2026-12-28",
-      "source": "data.go.kr Market Index API (Yahoo fallback)"
+      "as_of": "2026-12-28"
     },
     "kosdaq": {
       "label": "코스닥",
       "value": 737.7,
       "change_pct": 0.06,
-      "as_of": "2026-12-28",
-      "source": "data.go.kr Market Index API (Yahoo fallback)"
+      "as_of": "2026-12-28"
     },
     "sp500": {
       "label": "S&P500",
@@ -100,8 +97,8 @@
     },
     "usdkrw": {
       "label": "원달러환율",
-      "value": 1333.91,
-      "change_pct": 0.05,
+      "value": 1330.58,
+      "change_pct": -0.2,
       "as_of": "2026-12-29"
     }
   },
