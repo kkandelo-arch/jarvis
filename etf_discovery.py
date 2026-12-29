@@ -1084,8 +1084,6 @@ def build_reason(mom_raw, band_raw, supply_raw, smart_score, smart_available, co
 
     if confidence_label == "낮음":
         phrases.append("신호 신뢰도 낮음(주의)")
-    elif confidence_label in ("표본부족", "검증전"):
-        phrases.append("백테스트 미검증")
 
     if not phrases:
         phrases.append("특별한 신호 없이 중립적")
