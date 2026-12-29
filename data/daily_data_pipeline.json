@@ -1,7 +1,7 @@
 {
   "pipeline_version": "1.7",
-  "timestamp": "2026-12-28T23:10:29.272800+00:00",
-  "updated_at": "2026-12-28T23:16:39.459167+00:00",
+  "timestamp": "2026-12-29T01:45:45.699684+00:00",
+  "updated_at": "2026-12-29T01:46:52.272936+00:00",
   "status": "success",
   "current_step": null,
   "completed_steps": [
@@ -11,7 +11,6 @@
     "KRX ETF 일별매매자료 기준일 갱신",
     "시장 위험지표 수집",
     "전 ETF 일별 시세·NAV·수급 추정 수집 (1/3)",
-    "전 ETF 일별 시세·NAV·수급 추정 수집 (2/3)",
     "보유·매수검토 ETF 구성자료 갱신 (회당 최대 20개)",
     "편입자산 출처·커버리지 감사",
     "검증된 국내 편입기업 주가·거래활동 분석",
@@ -23,7 +22,7 @@
   ],
   "target_market_date": "2026-12-28",
   "data_dates": {
-    "krx_etf_listing_master": "2026-12-28",
+    "krx_etf_listing_master": "2026-12-29",
     "etf_master": "2026-12-28",
     "etf_discovery": "2026-12-28",
     "health_expected_trading_day": "2026-12-24"
@@ -52,6 +51,6 @@
   "krx_etf_product_details_master_count": 1206,
   "krx_etf_product_details_error_count": 0,
   "dc_etf_pre_screen_count": 1206,
-  "discovery_attempts": 2,
-  "completed_at": "2026-12-28T23:16:39.459167+00:00"
+  "discovery_attempts": 1,
+  "completed_at": "2026-12-29T01:46:52.272936+00:00"
 }

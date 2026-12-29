@@ -1,7 +1,7 @@
 {
-  "timestamp": "2026-12-28T23:11:21.100902+00:00",
+  "timestamp": "2026-12-29T01:45:55.343839+00:00",
   "market_data_as_of": "2026-12-28",
-  "market_data_source": "Yahoo Finance KOSPI index history; FRED for macro components",
+  "market_data_source": "Yahoo Finance + data.go.kr Market Index API (KOSPI fallback); FRED for macro components",
   "composite_score": 40,
   "base_composite_score": 40,
   "synergy_bonus": 0,
@@ -62,8 +62,7 @@
       "as_of": "2026-12-28",
       "status": "정상",
       "error": null,
-      "preserved_from_previous": true,
-      "regression_guard_note": "새 수집 기준일(2026-12-24)이 기존(2026-12-28)보다 앞서 직전 정상값 유지"
+      "source": "data.go.kr Market Index API (Yahoo fallback)"
     }
   },
   "market_indices": {
@@ -72,14 +71,14 @@
       "value": 5139.09,
       "change_pct": -2.05,
       "as_of": "2026-12-28",
-      "preserved_from_previous": true
+      "source": "data.go.kr Market Index API (Yahoo fallback)"
     },
     "kosdaq": {
       "label": "코스닥",
       "value": 737.7,
       "change_pct": 0.06,
       "as_of": "2026-12-28",
-      "preserved_from_previous": true
+      "source": "data.go.kr Market Index API (Yahoo fallback)"
     },
     "sp500": {
       "label": "S&P500",
@@ -101,9 +100,9 @@
     },
     "usdkrw": {
       "label": "원달러환율",
-      "value": 1337.93,
-      "change_pct": 0.13,
-      "as_of": "2026-12-28"
+      "value": 1333.91,
+      "change_pct": 0.05,
+      "as_of": "2026-12-29"
     }
   },
   "data_quality": {
@@ -112,7 +111,5 @@
     "total_count": 4,
     "missing": [],
     "rule": "가용 지표의 원래 가중치 합으로 재정규화 + 동시 고스트레스(>=75점) 2개(+5)/3개+(+10) 복합 가산; 가용 가중치 50% 미만이면 산출 보류"
-  },
-  "regression_guard_applied": true,
-  "regression_guard_reason": "kospi_drawdown_pct(2026-12-28 유지, 새 수집 2026-12-24); market_indices.kospi(2026-12-28 유지); market_indices.kosdaq(2026-12-28 유지)"
+  }
 }
