@@ -106,7 +106,7 @@
       "retry_after_hours": 72
     },
     "485810": {
-      "last_attempt_at": "2026-12-21T01:53:00.897251+00:00",
+      "last_attempt_at": "2026-12-29T13:29:31.694720+00:00",
       "status": "가중치 미제공",
       "retry_after_hours": 72
     },
@@ -156,11 +156,6 @@
       "retry_after_hours": 72
     },
     "0131A0": {
-      "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
-      "status": "인증/조회오류",
-      "retry_after_hours": 24
-    },
-    "0162M0": {
       "last_attempt_at": "2026-11-30T22:38:14.663748+00:00",
       "status": "인증/조회오류",
       "retry_after_hours": 24
@@ -536,6 +531,6 @@
       "retry_after_hours": 72
     }
   },
-  "updated_at": "2026-12-29T08:04:26.311929+00:00",
+  "updated_at": "2026-12-29T13:30:07.410707+00:00",
   "manual_retry_reason": "Retry held ETFs after official constituent ratio fallback implementation"
 }

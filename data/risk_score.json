@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-29T08:03:19.373644+00:00",
+  "timestamp": "2026-12-29T13:29:19.111602+00:00",
   "market_data_as_of": "2026-12-29",
   "market_data_source": "Yahoo Finance KOSPI index history; FRED for macro components",
   "composite_score": 39,
@@ -97,8 +97,8 @@
     },
     "usdkrw": {
       "label": "원달러환율",
-      "value": 1329.95,
-      "change_pct": -0.25,
+      "value": 1331.43,
+      "change_pct": -0.14,
       "as_of": "2026-12-29"
     }
   },
