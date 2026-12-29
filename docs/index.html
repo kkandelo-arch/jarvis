@@ -635,8 +635,13 @@ async function loadDashboard() {
     const krxAttemptFailed = hasFailedKrxAttempt(krxLatestAttempt);
     const pipelineCompletedMs = pipelineStatus?.completed_at ? Date.parse(pipelineStatus.completed_at) : NaN;
     const healthCheckedMs = health.timestamp ? Date.parse(health.timestamp) : NaN;
+    const sameRunHealthVerified = Boolean(
+      pipelineStatus?.health_checked_at && health.timestamp
+      && pipelineStatus.health_checked_at === health.timestamp
+    );
     const healthOutdated = Boolean(pipelineStatus?.completed_at && health.timestamp
-      && (!Number.isFinite(pipelineCompletedMs) || !Number.isFinite(healthCheckedMs) || pipelineCompletedMs > healthCheckedMs));
+      && !sameRunHealthVerified
+      && (!Number.isFinite(pipelineCompletedMs) || !Number.isFinite(healthCheckedMs) || (pipelineCompletedMs - healthCheckedMs) > 5000));
     const isAdvisoryStatus = status => {
       const s = String(status || "").trim();
       return s.startsWith("지연(") || s.startsWith("장중 값(");

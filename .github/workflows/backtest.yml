@@ -17,6 +17,13 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt
+      - name: 일별 ETF 시세 캐시 복원
+        uses: actions/cache@v4
+        with:
+          path: .cache/etf_market_history
+          key: etf-market-history-${{ github.run_id }}
+          restore-keys: |
+            etf-market-history-
       - name: 백테스팅 실행
         env:
           KRX_OPEN_API_KEY: ${{ secrets.KRX_OPEN_API_KEY }}

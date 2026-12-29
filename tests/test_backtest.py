@@ -1,3 +1,4 @@
+from unittest.mock import patch
 import json
 import os
 import tempfile
@@ -87,6 +88,31 @@ class BacktestOfficialApiTests(unittest.TestCase):
             with open(out_file, "r", encoding="utf-8") as f:
                 loaded = json.load(f)
             self.assertEqual(loaded, original)
+
+
+    def test_fetch_close_series_saves_api_result_to_cache_for_reuse(self):
+        fake_df = pd.DataFrame({"종가": [22000.0]}, index=["069500"])
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(bt.krx_openapi, "fetch_etf_daily_trade", return_value=fake_df) as api_mock:
+                first = bt.fetch_close_series_map(
+                    ["069500"],
+                    cache_dir=tmp,
+                    lookback_days=3,
+                    min_points=1,
+                    now=datetime(2026, 12, 29, 15, 0, tzinfo=bt.KST),
+                )
+            self.assertGreaterEqual(api_mock.call_count, 1)
+            self.assertGreaterEqual(len(first["069500"]), 1)
+
+            with patch.object(bt.krx_openapi, "fetch_etf_daily_trade", side_effect=AssertionError("should reuse cache")):
+                second = bt.fetch_close_series_map(
+                    ["069500"],
+                    cache_dir=tmp,
+                    lookback_days=3,
+                    min_points=1,
+                    now=datetime(2026, 12, 29, 15, 0, tzinfo=bt.KST),
+                )
+            self.assertEqual(len(second["069500"]), len(first["069500"]))
 
 
 if __name__ == "__main__":
