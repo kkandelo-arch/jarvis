@@ -342,17 +342,240 @@
     padding: 8px 10px; background: #dbeafe; border-radius: 8px; font-size: 13px; margin-bottom: 6px;
     display: flex; justify-content: space-between; align-items: center;
   }
+
+/* === 2차 PR: 모바일 5탭 UX 전면 개편 & 버튼 신뢰성 폴리싱 === */
+header {
+  gap: 8px;
+  padding: 10px 14px;
+}
+header h1 {
+  font-size: 16px;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+header .header-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+}
+header #quickAddHoldingBtn {
+  padding: 7px 11px;
+  font-size: 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.icon-btn {
+  min-width: 34px;
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .12s ease, background-color .15s ease;
+}
+.icon-btn:active, .manage-btn:active, .chip-filter:active, .quick-jump-card:active {
+  transform: scale(0.96);
+}
+.icon-btn.is-loading {
+  opacity: .55;
+  pointer-events: none;
+}
+.bottom-nav-inner button {
+  position: relative;
+}
+.bottom-nav-inner button.active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 20%;
+  right: 20%;
+  height: 2.5px;
+  border-radius: 999px;
+  background: var(--accent, #2563eb);
+}
+.tab-badge-count {
+  position: absolute;
+  top: 4px;
+  right: calc(50% - 22px);
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  display: none;
+}
+.tab-badge-count.visible {
+  display: inline-block;
+}
+.quick-jump-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.quick-jump-card {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, .28);
+  background: rgba(255, 255, 255, .92);
+  border-radius: 12px;
+  padding: 10px 8px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.quick-jump-card .qj-label {
+  font-size: 11px;
+  color: var(--text-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.quick-jump-card .qj-val {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.quick-jump-card.is-warn .qj-val { color: #dc2626; }
+.quick-jump-card.is-buy .qj-val { color: #1d4ed8; }
+.quick-jump-card .qj-sub {
+  font-size: 10px;
+  color: var(--text-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.filter-chip-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 8px 0 10px;
+}
+.chip-filter {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-sub);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1.2;
+}
+.chip-filter.active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+.decision-board-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.decision-board-item {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 12px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.decision-board-item:hover {
+  border-color: #94a3b8;
+  background: #f8fafc;
+}
+.decision-board-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.decision-board-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.decision-board-code {
+  font-size: 11px;
+  color: var(--text-sub);
+  margin-top: 2px;
+}
+.decision-board-reason {
+  font-size: 12px;
+  color: var(--text-sub);
+  margin-top: 6px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.decision-board-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--text-sub);
+}
+.decision-board-tag {
+  background: #f1f5f9;
+  color: #334155;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-weight: 600;
+}
+.decision-board-tag.held {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+.decision-board-empty {
+  padding: 18px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-sub);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+#copySubJsonBtn {
+  display: none;
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (max-width: 380px) {
+  header { padding: 10px 10px; }
+  header #quickAddHoldingBtn { padding: 6px 9px; font-size: 11px; }
+  .icon-btn { min-width: 32px; min-height: 32px; }
+}
+
 </style>
 </head>
 <body>
 
 <header>
   <h1>📈 DC 자비스</h1>
-  <div style="display:flex;gap:6px;align-items:center">
-    <button class="manage-btn primary" id="quickAddHoldingBtn" type="button">＋ 보유종목 추가</button>
-    <button class="icon-btn" id="refreshBtn" title="새로고침">🔄</button>
-    <button class="icon-btn" id="manageBtn" title="종목 관리">📋</button>
-    <button class="icon-btn" id="bellBtn" title="알림 설정">🔔</button>
+  <div class="header-actions">
+    <button class="manage-btn primary" id="quickAddHoldingBtn" type="button" aria-label="보유종목 추가">＋ 보유종목 추가</button>
+    <button class="icon-btn" id="refreshBtn" type="button" title="새로고침" aria-label="데이터 새로고침">🔄</button>
+    <button class="icon-btn" id="manageBtn" type="button" title="종목 관리" aria-label="종목 관리">📋</button>
+    <button class="icon-btn" id="bellBtn" type="button" title="알림 설정" aria-label="알림 설정">🔔</button>
   </div>
 </header>
 
@@ -366,8 +589,9 @@
     <p style="font-size:13px;color:var(--text-sub)">위험경보 / 매수후보 발견 시 이 기기로 알림을 받습니다.</p>
     <button id="subscribeBtn">알림 구독하기</button>
     <textarea id="subJson" style="display:none" readonly></textarea>
+    <button type="button" id="copySubJsonBtn">구독 정보 복사</button>
     <div id="subStatus" style="font-size:12px;color:var(--text-sub);margin-top:8px;"></div>
-    <button class="close" id="closeOverlay">닫기</button>
+    <button type="button" class="close" id="closeOverlay">닫기</button>
   </div>
 </div>
 
@@ -376,7 +600,7 @@
      <button type="button" class="active" data-tab="holdings" role="tab" aria-selected="true" aria-controls="screen-holdings"><strong>🏠</strong><span>홈</span></button>
     <button type="button" data-tab="decisions" role="tab" aria-selected="false" aria-controls="screen-decisions"><strong>📌</strong><span>판단</span></button>
     <button type="button" data-tab="discovery" role="tab" aria-selected="false" aria-controls="screen-discovery"><strong>🔎</strong><span>발굴</span></button>
-    <button type="button" data-tab="watch" role="tab" aria-selected="false" aria-controls="screen-watch"><strong>⚠️</strong><span>감시</span></button>
+    <button type="button" data-tab="watch" role="tab" aria-selected="false" aria-controls="screen-watch"><strong>⚠️</strong><span>감시</span><em id="watchTabBadge" class="tab-badge-count" aria-label="확인할 감시 건수"></em></button>
     <button type="button" data-tab="data" role="tab" aria-selected="false" aria-controls="screen-data"><strong>🗂️</strong><span>데이터</span></button>
   </div>
 </nav>
@@ -572,7 +796,7 @@ async function pollUntilFresh(requestedAt) {
     const pipeline = await fetchJson("daily_data_pipeline.json");
     if (pipeline && ["success", "success_with_warnings"].includes(pipeline.status)
         && pipeline.completed_at && new Date(pipeline.completed_at) > requestedAt) {
-      await loadDashboard();
+      await Promise.resolve(loadDashboard());
       showToast("✅ 최신 거래일 데이터 수집·분석·판정이 완료됐습니다.");
       return;
     }
@@ -1124,11 +1348,82 @@ async function loadDashboard() {
         </div>
       </details>
       ${pendingActions.length ? `<details class="decision-details"><summary>자료가 부족해 판단을 보류한 기록 ${pendingActions.length}개</summary><div class="decision-details-body">${pendingActions.slice(0,10).map(actionRow).join("")}</div></details>` : ""}
-      <div class="decision-disclaimer">${investmentActions.disclaimer || ""}</div>
+      <div class="quick-jump-strip" aria-label="핵심 화면 바로가기">
+      <button type="button" class="quick-jump-card" data-jump-tab="decisions">
+        <span class="qj-label">행동판정</span>
+        <span class="qj-val">${heldActions.length + newActions.length}건</span>
+        <span class="qj-sub">판단 탭 보기</span>
+      </button>
+      <button type="button" class="quick-jump-card is-buy" data-jump-tab="discovery">
+        <span class="qj-label">신규 기회</span>
+        <span class="qj-val">${newActions.length}건</span>
+        <span class="qj-sub">발굴 탭 보기</span>
+      </button>
+      <button type="button" class="quick-jump-card ${((alerts?.alerts?.length || 0) > 0) ? 'is-warn' : ''}" data-jump-tab="watch">
+        <span class="qj-label">변동 경보</span>
+        <span class="qj-val">${alerts?.alerts?.length || 0}건</span>
+        <span class="qj-sub">감시 탭 보기</span>
+      </button>
+    </div>
+    <div class="decision-disclaimer">${investmentActions.disclaimer || ""}</div>
     </section>`;
   } else {
     html += `<section id="todayDecision" class="decision-dashboard"><div class="decision-heading"><div><div class="eyebrow">ETF JUDGEMENT</div><h2>오늘의 투자 판단</h2><p>투자 행동 분석 결과를 기다리고 있습니다.</p></div></div><div class="decision-empty">투자 의견 데이터가 아직 생성되지 않았습니다. 데이터 갱신 후 다시 확인하세요.</div></section>`;
   }
+
+  // === 판단 탭: ETF 행동판정 전체 보드 (필터 칩 + 즉시 상세 진입) ===
+  const allBoardActions = [
+    ...(Array.isArray(investmentActions?.held_actions) ? investmentActions.held_actions : []),
+    ...(Array.isArray(investmentActions?.new_opportunities) ? investmentActions.new_opportunities : []),
+  ];
+  const boardSeen = new Set();
+  const dedupBoardActions = [];
+  allBoardActions.forEach((item) => {
+    const key = String(item?.ticker || item?.name || "");
+    if (!key || boardSeen.has(key)) return;
+    boardSeen.add(key);
+    dedupBoardActions.push(item);
+  });
+  const boardBucket = (item) => {
+    const st = String(item?.action_label || item?.action || item?.status || "");
+    if (st.includes("매도") || st.includes("축소") || st.includes("청산") || st.includes("제외")) return "reduce";
+    if (st.includes("매수") || st.includes("기회")) return "buy";
+    if (st.includes("분할") || st.includes("나눠")) return "split";
+    return "hold";
+  };
+  const boardCounts = { all: dedupBoardActions.length, reduce: 0, buy: 0, split: 0, hold: 0 };
+  dedupBoardActions.forEach((item) => { boardCounts[boardBucket(item)] += 1; });
+  const boardRowsHtml = dedupBoardActions.length ? dedupBoardActions.map((item) => {
+    const bucket = boardBucket(item);
+    const label = escapeHtml(item.action_label || item.action || item.status || "점검");
+    const name = escapeHtml(item.name || item.ticker || "");
+    const ticker = escapeHtml(item.ticker || "");
+    const reason = escapeHtml(item.reason || item.summary || "판단 근거는 항목을 눌러 상세에서 확인할 수 있습니다.");
+    const obsDate = escapeHtml(item.observation_date || item.judgment_target_date || "");
+    const heldTag = item.holding ? '<span class="decision-board-tag held">보유중</span>' : '';
+    const dateTag = obsDate ? `<span class="decision-board-tag">기준일 ${obsDate}</span>` : '';
+    const badgeCls = bucket === "reduce" ? "경고" : bucket === "buy" ? "매수후보" : bucket === "split" ? "관심종목" : "관망";
+    return `<div class="decision-board-item stock-open-row" data-board-bucket="${bucket}" data-ticker="${ticker}" data-name="${name}" role="button" tabindex="0">
+      <div class="decision-board-top">
+        <div style="min-width:0"><div class="decision-board-name">${name}</div><div class="decision-board-code">${ticker}</div></div>
+        <span class="badge ${badgeCls}">${label}</span>
+      </div>
+      <div class="decision-board-reason">${reason}</div>
+      <div class="decision-board-tags">${heldTag}${dateTag}</div>
+    </div>`;
+  }).join("") : '<div class="decision-board-empty">표시할 ETF 행동판정 자료가 없습니다.</div>';
+
+  html += `<section class="card" id="decisionBoardSection">
+    <p class="card-title">ETF 행동판정 요약 (${boardCounts.all}개) <span>항목을 눌러 상세 근거 확인</span></p>
+    <div class="filter-chip-row" id="decisionFilterChips" role="group" aria-label="행동판정 분류 필터">
+      <button type="button" class="chip-filter active" data-board-filter="all">전체 ${boardCounts.all}</button>
+      <button type="button" class="chip-filter" data-board-filter="reduce">축소·매도 ${boardCounts.reduce}</button>
+      <button type="button" class="chip-filter" data-board-filter="buy">매수후보 ${boardCounts.buy}</button>
+      <button type="button" class="chip-filter" data-board-filter="split">분할진입 ${boardCounts.split}</button>
+      <button type="button" class="chip-filter" data-board-filter="hold">유지·대기 ${boardCounts.hold}</button>
+    </div>
+    <div class="decision-board-list" id="decisionBoardList">${boardRowsHtml}</div>
+  </section>`;
 
   html += `<section class="card" id="companySignalsSection">
     <p class="card-title">ETF 구성종목 보조 근거 <span>${investmentActions?.timestamp ? timeAgo(investmentActions.timestamp) : companySignals?.timestamp ? timeAgo(companySignals.timestamp) : "자료 대기"}</span></p>
@@ -1446,7 +1741,12 @@ async function loadDashboard() {
       <div style="font-size:10px;color:var(--text-sub);margin-top:8px">
         현재 연결된 ETF 데이터 기준의 참고 결과입니다. 시장 공통 DC 적격 유니버스가 공식 근거로 확정되기 전까지 최종 대상 목록으로 간주하지 않습니다. TOP5는 데이터 커버리지와 ETF 자체 기회점수 기준 상위 항목이며, 매수추천 목록과 동일하지 않습니다.
       </div>
-      <button class="expand-btn" id="toggleAllBtn">감시대상 전체보기 (탭하면 근거 펼쳐짐) ▾</button>
+      <div class="filter-chip-row" id="discoveryFilterChips" role="group" aria-label="발굴 등급 필터">
+      <button type="button" class="chip-filter active" data-disc-filter="all">전체 보기</button>
+      <button type="button" class="chip-filter" data-disc-filter="매수">매수후보만</button>
+      <button type="button" class="chip-filter" data-disc-filter="관심">관심종목만</button>
+    </div>
+    <button type="button" class="expand-btn" id="toggleAllBtn">감시대상 전체보기 (탭하면 근거 펼쳐짐) ▾</button>
       <div id="allResultsBox" style="display:none;margin-top:6px">${allHtml}</div>
     </div>`;
   }
@@ -1536,26 +1836,24 @@ async function loadDashboard() {
   if (toggleBtn) {
     toggleBtn.addEventListener("click", () => {
       const box = document.getElementById("allResultsBox");
+      if (!box) return;
       const open = box.style.display !== "none";
       box.style.display = open ? "none" : "block";
-      toggleBtn.textContent = open ? "기본 30개 종목 전체보기 (탭하면 근거 펼쳐짐) ▾" : "접기 ▴";
+      toggleBtn.textContent = open ? "감시대상 전체보기 (탭하면 근거 펼쳐짐) ▾" : "접기 ▴";
     });
   }
 
-  const etfDetailRoot = document.getElementById("main");
-  if (etfDetailRoot) {
-    etfDetailRoot.addEventListener("click", (e) => {
-      const row = e.target.closest(".etf-detail-toggle");
-      if (!row) return;
-      const detail = row.nextElementSibling;
-      if (!detail || !detail.classList.contains("etf-detail")) return;
-      const open = detail.style.display !== "none";
-      detail.style.display = open ? "none" : "block";
-      const label = row.querySelector(".item-name span");
-      if (label) label.textContent = open ? "상세보기 ▾" : "상세접기 ▴";
-      const compactLabel = row.querySelector("span span");
-      if (compactLabel && !label) compactLabel.textContent = open ? "상세보기 ▾" : "상세접기 ▴";
-    });
+  // 감시 탭 배지 갱신
+  const watchBadgeEl = document.getElementById("watchTabBadge");
+  if (watchBadgeEl) {
+    const alertTotal = Array.isArray(alerts?.alerts) ? alerts.alerts.length : 0;
+    if (alertTotal > 0) {
+      watchBadgeEl.textContent = alertTotal > 9 ? "9+" : String(alertTotal);
+      watchBadgeEl.classList.add("visible");
+    } else {
+      watchBadgeEl.textContent = "";
+      watchBadgeEl.classList.remove("visible");
+    }
   }
 
   const triggerBtn = document.getElementById("triggerBtn");
@@ -1595,7 +1893,7 @@ document.getElementById("refreshBtn").addEventListener("click", async () => {
   const btn = document.getElementById("refreshBtn");
   btn.textContent = "⏳";
   btn.disabled = true;
-  await loadDashboard();
+  await Promise.resolve(loadDashboard());
   btn.textContent = "🔄";
   btn.disabled = false;
 });
@@ -1835,12 +2133,20 @@ function organizeDashboardScreens() {
     const content = node.textContent || "";
     let key = "data";
     if (["portfolioSection", "todayDecision", "dataStatus"].includes(id)) key = "holdings";
-    else if (["companySignalsSection"].includes(id)) key = "decisions";
+    else if (["decisionBoardSection", "companySignalsSection"].includes(id)) key = "decisions";
     else if (["discoverySection", "marketIndicesSection", "marketRiskSection"].includes(id)) key = "discovery";
     else if (["watchlistSection", "riskSection", "rebalanceSection"].includes(id)) key = "watch";
     else if (["discoveryDataStatus", "krxEtfListScope", "cuDataDetails", "refreshRequestPanel", "krxMarketHealthDetails", "pipelineStatusSummary"].includes(id) || content.includes("자동 수집 파이프라인") || content.includes("KRX CU 바스켓 구성수량 추적")) key = "data";
     screens.get(key).appendChild(node);
   });
+  // 감시 탭: 긴급 가격변동 경보 -> 리밸런싱 검토 -> 감시종목 순으로 우선순위 배치
+  const watchScreen = screens.get("watch");
+  if (watchScreen) {
+    ["riskSection", "rebalanceSection", "watchlistSection"].forEach((secId) => {
+      const el = watchScreen.querySelector(`#${secId}`);
+      if (el) watchScreen.appendChild(el);
+    });
+  }
   main.replaceChildren(...definitions.map(([key]) => screens.get(key)));
   setActiveTab(selectedTab, { scroll: false });
   history.replaceState({ jarvisTab: selectedTab }, "", `#tab=${selectedTab}`);
@@ -1877,6 +2183,76 @@ mainRoot.addEventListener("click", (event) => {
     document.getElementById("quickAddHoldingBtn").click();
     return;
   }
+  const jumpBtn = event.target.closest("[data-jump-tab]");
+  if (jumpBtn) {
+    event.preventDefault();
+    setActiveTab(jumpBtn.dataset.jumpTab, { pushHistory: true });
+    return;
+  }
+  const boardFilterBtn = event.target.closest("[data-board-filter]");
+  if (boardFilterBtn) {
+    event.preventDefault();
+    const selected = boardFilterBtn.dataset.boardFilter || "all";
+    document.querySelectorAll("#decisionFilterChips [data-board-filter]").forEach((btn) => {
+      btn.classList.toggle("active", btn === boardFilterBtn);
+    });
+    const list = document.getElementById("decisionBoardList");
+    if (list) {
+      let visibleCount = 0;
+      list.querySelectorAll(".decision-board-item").forEach((item) => {
+        const show = selected === "all" || item.dataset.boardBucket === selected;
+        item.style.display = show ? "" : "none";
+        if (show) visibleCount += 1;
+      });
+      let emptyEl = list.querySelector(".decision-board-filter-empty");
+      if (visibleCount === 0) {
+        if (!emptyEl) {
+          emptyEl = document.createElement("div");
+          emptyEl.className = "decision-board-empty decision-board-filter-empty";
+          emptyEl.textContent = "선택한 조건에 해당하는 ETF가 없습니다.";
+          list.appendChild(emptyEl);
+        }
+        emptyEl.style.display = "";
+      } else if (emptyEl) {
+        emptyEl.style.display = "none";
+      }
+    }
+    return;
+  }
+  const discFilterBtn = event.target.closest("[data-disc-filter]");
+  if (discFilterBtn) {
+    event.preventDefault();
+    const keyword = discFilterBtn.dataset.discFilter || "all";
+    document.querySelectorAll("#discoveryFilterChips [data-disc-filter]").forEach((btn) => {
+      btn.classList.toggle("active", btn === discFilterBtn);
+    });
+    const section = document.getElementById("discoverySection");
+    if (section) {
+      section.querySelectorAll(".etf-detail-toggle").forEach((toggleRow) => {
+        const badgeText = toggleRow.querySelector(".badge")?.textContent || toggleRow.textContent || "";
+        const match = keyword === "all" || badgeText.includes(keyword);
+        toggleRow.style.display = match ? "" : "none";
+        const detail = toggleRow.nextElementSibling;
+        if (detail && detail.classList.contains("etf-detail") && !match) {
+          detail.style.display = "none";
+        }
+      });
+    }
+    return;
+  }
+  const detailToggle = event.target.closest(".etf-detail-toggle");
+  if (detailToggle) {
+    const detail = detailToggle.nextElementSibling;
+    if (detail && detail.classList.contains("etf-detail")) {
+      const open = detail.style.display !== "none";
+      detail.style.display = open ? "none" : "block";
+      const label = detailToggle.querySelector(".item-name span");
+      if (label) label.textContent = open ? "상세보기 ▾" : "상세접기 ▴";
+      const compactLabel = detailToggle.querySelector("span span");
+      if (compactLabel && !label) compactLabel.textContent = open ? "상세보기 ▾" : "상세접기 ▴";
+    }
+    return;
+  }
   const row = event.target.closest(".stock-open-row");
   if (row) openStockDetail(row.dataset.ticker, row.dataset.name);
 });
@@ -1898,7 +2274,14 @@ detailOverlay.addEventListener("click", (event) => {
   if (event.target === detailOverlay) closeStockDetail();
 });
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && detailOverlay.style.display !== "none") closeStockDetail();
+  if (event.key !== "Escape") return;
+  if (detailOverlay.style.display !== "none") closeStockDetail();
+  const subOv = document.getElementById("subscribeOverlay");
+  if (subOv && subOv.style.display !== "none" && subOv.style.display !== "") subOv.style.display = "none";
+  const mgOv = document.getElementById("manageOverlay");
+  if (mgOv && mgOv.classList.contains("open")) mgOv.classList.remove("open");
+  const chOv = document.getElementById("chatOverlay");
+  if (chOv && chOv.classList.contains("open")) chOv.classList.remove("open");
 });
 
 // 대시보드 상단과 카드 내부 버튼은 동일한 등록 흐름을 사용합니다.
@@ -1931,6 +2314,20 @@ function urlBase64ToUint8Array(base64String) {
 const overlay = document.getElementById("subscribeOverlay");
 document.getElementById("bellBtn").addEventListener("click", () => { overlay.style.display = "flex"; });
 document.getElementById("closeOverlay").addEventListener("click", () => { overlay.style.display = "none"; });
+overlay.addEventListener("click", (event) => { if (event.target === overlay) overlay.style.display = "none"; });
+document.getElementById("copySubJsonBtn")?.addEventListener("click", async () => {
+  const jsonEl = document.getElementById("subJson");
+  const statusEl = document.getElementById("subStatus");
+  if (!jsonEl?.value) return;
+  try {
+    await navigator.clipboard.writeText(jsonEl.value);
+    if (statusEl) statusEl.textContent = "구독 정보를 클립보드에 복사했습니다.";
+  } catch (_) {
+    jsonEl.select();
+    document.execCommand("copy");
+    if (statusEl) statusEl.textContent = "구독 정보를 복사했습니다.";
+  }
+});
 
 document.getElementById("subscribeBtn").addEventListener("click", async () => {
   const statusEl = document.getElementById("subStatus");
@@ -1952,6 +2349,8 @@ document.getElementById("subscribeBtn").addEventListener("click", async () => {
 
     jsonEl.value = JSON.stringify(subscription.toJSON(), null, 2);
     jsonEl.style.display = "block";
+    const copyBtn = document.getElementById("copySubJsonBtn");
+    if (copyBtn) copyBtn.style.display = "block";
     statusEl.textContent = "✅ 구독 완료! 아래 내용을 복사해서 data/push_subscription.json에 붙여넣으세요.";
   } catch (err) {
     statusEl.textContent = "❌ 오류: " + err.message;
@@ -2386,6 +2785,7 @@ manageBody.addEventListener("click", async (e) => {
     }
     const expectedQuantity = currentQuantity + qty;
     statusEl.textContent = "처리 중...";
+    btn.disabled = true;
     const res = await postAction("/holdings", { type: "buy", ticker, quantity: qty, price });
     if (res.error) { statusEl.textContent = "❌ " + res.error; return; }
     statusEl.textContent = "서버 응답 수신. 추가매수 저장 상태 확인 중...";
@@ -2416,6 +2816,7 @@ manageBody.addEventListener("click", async (e) => {
     const expectedQuantity = currentQuantity - qty;
     const type = expectedQuantity === 0 ? "sell_all" : "sell_partial";
     statusEl.textContent = "처리 중...";
+    btn.disabled = true;
     const res = await postAction("/holdings", { type, ticker, quantity: qty });
     if (res.error) { statusEl.textContent = "❌ " + res.error; return; }
     statusEl.textContent = "서버 응답 수신. 매도 후 보유상태 확인 중...";
@@ -2465,10 +2866,12 @@ manageBody.addEventListener("click", async (e) => {
 
   if (action === "watch-remove") {
     if (!confirm("관심종목에서 삭제하시겠습니까?")) return;
+    btn.disabled = true;
     const res = await postAction("/watchlist", { type: "remove", ticker });
-    if (res.error) { alert("❌ " + res.error); return; }
+    if (res.error) { showToast("관심종목 삭제 실패: " + res.error, true); return; }
     await renderManagePanel();
-    showToast("✅ 관심종목에서 삭제됐습니다.");
+    await Promise.resolve(loadDashboard());
+    showToast("관심종목에서 삭제됐습니다.", false);
     return;
   }
 
@@ -2477,19 +2880,27 @@ manageBody.addEventListener("click", async (e) => {
     const stock = selectedStock.watchAdd;
     if (!stock) { statusEl.textContent = "종목을 검색해서 선택해주세요."; return; }
     statusEl.textContent = "처리 중...";
+    btn.disabled = true;
     const res = await postAction("/watchlist", { type: "add", ticker: stock.ticker, name: stock.name });
-    if (res.error) { statusEl.textContent = "❌ " + res.error; return; }
-    statusEl.textContent = "✅ 추가 완료!";
+    if (res.error) { statusEl.textContent = "등록 실패: " + res.error; return; }
+    statusEl.textContent = "추가 완료";
     await renderManagePanel();
+    await Promise.resolve(loadDashboard());
     return;
   }
   } catch (err) {
     const message = err?.name === "AbortError" ? "서버 응답 시간 초과" : (err?.message || "알 수 없는 오류");
     const action = activeButton?.dataset?.action;
-    const statusId = action === "add-submit" ? "add-status" : action === "watch-add-submit" ? "watch-add-status" : null;
+    const errTicker = activeButton?.dataset?.ticker;
+    const statusId = action === "add-submit" ? "add-status"
+      : action === "watch-add-submit" ? "watch-add-status"
+      : action === "buy-submit" && errTicker ? `buy-status-${errTicker}`
+      : action === "sell-submit" && errTicker ? `sell-status-${errTicker}`
+      : null;
     const statusEl = statusId ? document.getElementById(statusId) : null;
-    if (statusEl) statusEl.textContent = "❌ 등록 실패: " + message;
+    if (statusEl) statusEl.textContent = "요청 실패: " + message;
     else if (action === "add-toggle") alert("신규 등록창을 열지 못했습니다: " + message);
+    if (typeof showToast === "function") showToast("요청을 처리하지 못했습니다: " + message, true);
   } finally {
     if (activeButton) activeButton.disabled = false;
   }
