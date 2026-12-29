@@ -1033,10 +1033,28 @@ async function loadDashboard() {
           ? `${String(a.judgment_target_date).slice(0,4)}-${String(a.judgment_target_date).slice(4,6)}-${String(a.judgment_target_date).slice(6,8)}`
           : String(a.judgment_target_date).slice(0,10))
         : "기준일 확인 불가";
+      const w14 = a.w14_metrics || {};
+      const inv = a.investability || {};
+      const crisisHtml = a.crisis_bypass_triggered
+        ? `<div class="decision-meta" style="color:var(--red);font-weight:700">급락 안전장치 발동: 큰 폭의 하락으로 자금 유입 여부와 관계없이 위험 점검을 우선합니다.</div>`
+        : "";
+      const invHtml = inv.investable === false
+        ? `<div class="decision-meta" style="color:#b45309">신규 투자 제외 사유: ${escapeHtml((inv.reasons || []).join(", ") || "투자 가능 기준 미충족")}</div>`
+        : "";
+      const w14ScoreParts = [];
+      if (w14.mom_risk_adj_score != null) w14ScoreParts.push(`위험조정 모멘텀 ${w14.mom_risk_adj_score}점(50%)`);
+      if (w14.trend_score != null) w14ScoreParts.push(`추세 ${w14.trend_score}점(30%)`);
+      if (w14.low_vol_dd_score != null) w14ScoreParts.push(`저변동·안정성 ${w14.low_vol_dd_score}점(20%)`);
+      const w14PriceParts = [];
+      if (a.momentum_20d_pct != null) w14PriceParts.push(`최근 1개월 ${a.momentum_20d_pct > 0 ? "+" : ""}${a.momentum_20d_pct}%`);
+      if (w14.dd_60d_pct != null) w14PriceParts.push(`3개월 고점 대비 ${w14.dd_60d_pct}%`);
+      if (w14.dd_252d_pct != null) w14PriceParts.push(`1년 고점 대비 ${w14.dd_252d_pct}%`);
       return `<div class="decision-row">
       <div class="decision-main">
         <div class="decision-name">${a.name || a.ticker} <span class="tag">${a.holding ? "보유 중" : "신규 후보"}</span></div>
         <div class="decision-reason">${a.reason || "판정 근거가 아직 없습니다."}</div>
+        ${crisisHtml}
+        ${invHtml}
         <div class="decision-meta decision-target-date">실제 판단 기준일: ${targetDate}</div>
         ${renderDecisionActionLine(a, pipelineStatus, investmentActions.timestamp, actionBadge(a.action))}
         <div class="decision-meta">${a.ticker} · ${a.score == null ? "평가 점수 산출 불가" : "기회 평가 " + a.score + "점"} · 자료 확보율 ${a.coverage_pct ?? 0}%</div>
@@ -1044,6 +1062,8 @@ async function loadDashboard() {
         <details class="decision-evidence">
           <summary>수치와 세부 근거 보기</summary>
           <div class="decision-evidence-body">
+            ${w14ScoreParts.length ? `<div class="decision-meta">점수 구성(7년 실측 모델): ${w14ScoreParts.join(" · ")}</div>` : ""}
+            ${w14PriceParts.length ? `<div class="decision-meta">가격 흐름·낙폭: ${w14PriceParts.join(" · ")}</div>` : ""}
             ${a.holding && a.opportunity_action ? `<div class="decision-meta">신규 진입 기준으로 보면: ${a.opportunity_action}</div>` : ""}
             <div class="decision-meta">${a.fund_flow_net_eok == null ? "ETF 설정·환매 추정자료 미확보" : "최근 20일 추정 순설정 " + fmtNum(a.fund_flow_net_eok) + "억원 · 순설정률 " + (a.fund_flow_pct_20d > 0 ? "+" : "") + a.fund_flow_pct_20d + "%"}${!hasVerifiedNavPrice(a) ? "" : " · NAV 괴리율 " + (a.premium_discount_pct > 0 ? "+" : "") + a.premium_discount_pct + "%"}</div>
             <div class="decision-meta">${a.dart_score != null ? "DART 재무품질 " + a.dart_score + "점 · 구성종목 " + (a.dart_coverage_pct ?? 0) + "% · 공시 신선도 " + (a.dart_freshness_coverage_pct ?? 0) + "% · 분석 " + (a.dart_scored_holdings_count ?? 0) + "개" : "DART 재무점수는 신뢰도 기준 미충족으로 미반영"}</div>
@@ -1312,13 +1332,18 @@ async function loadDashboard() {
     const countHtml = ["매수기회","관심","관망","판단보류","기회부족"].map(k =>
       `<span class="tag">${k} ${counts[k] ?? 0}</span>`).join(" ");
     const sortNote = `<div style="font-size:11px;color:var(--text-sub);margin-bottom:10px">
-      아래 점수는 개별 ETF의 참고 지표입니다. 실제 매수·매도·보유 행동은 위의 투자 행동 의견과 데이터 충족률을 우선 확인하세요.
-      데이터 충족률 65% 미만은 점수와 무관하게 판단보류합니다. 백테스트는 점수 감점이 아닌 검증상태로만 표시합니다.
+      아래 점수는 7년 실측으로 검증된 위험조정 모멘텀(50%)·추세(30%)·저변동 안정성(20%) 기준입니다.
+      실제 매수·매도·보유 행동은 위의 오늘 투자 판단과 데이터 충족률을 우선 확인하세요. 데이터 충족률 65% 미만은 판단을 보류합니다.
     </div>`;
     const validationBadge = (r) => {
       const v = r.backtest_confidence || {};
-      const detail = v.backtest_sample_count ? `${v.label} · ${v.backtest_sample_count}건` : (v.label || "검증전");
-      return `<span class="badge 신뢰-검증전">백테스트 ${detail} · 참고용</span>`;
+      if (v.label === "낮음") {
+        return `<span class="badge 신뢰-검증전">과거 성과 부진 · 주의</span>`;
+      }
+      if (v.backtest_sample_count && v.label && !["검증전", "표본부족"].includes(v.label)) {
+        return `<span class="badge 신뢰-검증전">과거 검증 ${escapeHtml(v.label)} · ${v.backtest_sample_count}건</span>`;
+      }
+      return "";
     };
     const scoreText = (r) => r.adjusted_score == null ? "점수 산출 불가" : `기회점수 ${r.adjusted_score} · 데이터 충족률 ${r.coverage_pct ?? 0}%`;
     const dartPeriodTags = (r) => {
@@ -1343,10 +1368,18 @@ async function loadDashboard() {
       const c = r.components || {};
       const pct = (v) => v == null ? null : (v > 0 ? "+" : "") + v + "%";
       const bt = r.backtest_confidence || {};
+      const btText = bt.backtest_sample_count && bt.label && !["검증전", "표본부족"].includes(bt.label)
+        ? `${bt.label} · ${bt.backtest_sample_count}건`
+        : "7년 실측 모델 기준 (위험조정 모멘텀·추세·저변동)";
       return `<div class="etf-detail" style="display:none;padding:10px 8px 14px;background:#f8fafc;border-top:1px solid var(--border)">
         <div style="font-weight:700;margin-bottom:6px">종목별 분석 근거</div>
         ${metric("판정 / 조정점수", r.decision, r.adjusted_score == null ? "" : " · " + r.adjusted_score + "점")}
         ${metric("데이터 충족률", r.coverage_pct, "%")}
+        ${c.mom_risk_adj_score != null ? metric("위험조정 모멘텀 (50%)", c.mom_risk_adj_score, "점") : ""}
+        ${c.trend_score != null ? metric("추세 점수 (30%)", c.trend_score, "점") : ""}
+        ${c.low_vol_dd_score != null ? metric("저변동·안정성 (20%)", c.low_vol_dd_score, "점") : ""}
+        ${c.dd_60d_pct != null ? metric("3개월 고점 대비 낙폭", pct(c.dd_60d_pct)) : ""}
+        ${c.dd_252d_pct != null ? metric("1년 고점 대비 낙폭", pct(c.dd_252d_pct)) : ""}
         ${metric("20거래일 가격 모멘텀", pct(c.momentum_20d_pct))}
         ${metric("52주 가격 밴드 위치", c.band_position_pct, "%")}
         ${metric("20일 추정 순설정액", c.supply_net_eok == null ? null : fmtNum(c.supply_net_eok), "억원")}
@@ -1362,7 +1395,7 @@ async function loadDashboard() {
         ${metric("재무 분석기업 수", c.dart_scored_holdings_count, "개")}
         ${metric("재무 기준기간", (c.dart_report_periods || []).join(" / ") || null)}
         ${metric("가장 오래된 공시 접수일", c.dart_oldest_filing_date)}
-        ${metric("백테스트 검증", bt.label, bt.backtest_sample_count == null ? "" : " · " + bt.backtest_sample_count + "건")}
+        ${metric("검증 모델 기준", btText)}
         <div style="font-size:12px;color:var(--text-sub);margin-top:8px;line-height:1.5"><strong>판정 사유</strong><br>${r.reason || "제공된 사유 없음"}</div>
         <div style="font-size:10px;color:var(--text-sub);margin-top:8px">순설정액은 KRX 순자산총액과 NAV 변화를 이용한 ETF 전체 설정·환매 추정치이며, 기관·외국인 투자자별 순매매와는 다른 지표입니다. 괴리율은 가격과 NAV의 차이이며, 관련 공시 원인 연결은 별도 개선 중입니다.</div>
       </div>`;
@@ -1624,6 +1657,22 @@ function openStockDetail(ticker, name) {
     addLine("종가 기준일", actionRecord.close_as_of || "기준일 확인 불가");
     addLine("ETF 기회점수", actionRecord.score == null ? "산출 불가" : `${actionRecord.score}점`);
     addLine("ETF 데이터 충족률", actionRecord.coverage_pct == null ? "자료 미확보" : `${actionRecord.coverage_pct}%`);
+    if (actionRecord.crisis_bypass_triggered) {
+      addLine("급락 안전장치", "발동 (큰 폭 하락으로 자금 유입과 무관하게 위험 우선 점검)");
+    }
+    if (actionRecord.momentum_20d_pct != null) {
+      addLine("최근 1개월 수익률", `${actionRecord.momentum_20d_pct > 0 ? "+" : ""}${actionRecord.momentum_20d_pct}%`);
+    }
+    const w14Modal = actionRecord.w14_metrics || {};
+    if (w14Modal.dd_60d_pct != null) {
+      addLine("3개월 고점 대비", `${w14Modal.dd_60d_pct}%`);
+    }
+    if (w14Modal.dd_252d_pct != null) {
+      addLine("1년 고점 대비", `${w14Modal.dd_252d_pct}%`);
+    }
+    if (actionRecord.investability && actionRecord.investability.investable === false) {
+      addLine("신규 투자 가능성", `제외 (${(actionRecord.investability.reasons || []).join(", ") || "기준 미충족"})`);
+    }
     addLine("최근 20일 추정 순설정", actionRecord.fund_flow_net_eok == null ? "자료 미확보" : `${fmtNum(actionRecord.fund_flow_net_eok)}억원`);
     addLine("NAV 괴리율", actionRecord.nav_price_status !== "verified" || actionRecord.premium_discount_pct == null ? "검증되지 않음" : `${actionRecord.premium_discount_pct}% · 기준일 ${actionRecord.nav_as_of || "확인 불가"}`);
     const evidence = document.createElement("details");
