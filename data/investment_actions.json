@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-30T06:07:13.115315+00:00",
+  "timestamp": "2026-12-30T06:13:28.501140+00:00",
   "engine_version": "2.0",
   "judgment_target_date": "2026-12-29",
   "decision_evidence_schema_version": 1,
@@ -118163,7 +118163,7 @@
       "ticker": "461950",
       "name": "KODEX 2차전지핵심소재10",
       "holding": false,
-      "score": 52,
+      "score": 51,
       "coverage_pct": 100,
       "scoring_model": "CAND_COMP_A/1",
       "judgment_date": "2026-12-29",
@@ -118323,7 +118323,7 @@
         },
         "metrics": {
           "opportunity_score": {
-            "value": 52,
+            "value": 51,
             "unit": "점",
             "coverage_pct": 100,
             "as_of": "2026-12-29",
@@ -118508,7 +118508,7 @@
           "sell_review": {
             "conditions": [
               {
-                "actual": 52,
+                "actual": 51,
                 "operator": "<",
                 "threshold": 35,
                 "status": "미충족"
@@ -118531,7 +118531,7 @@
           "trim_review": {
             "conditions": [
               {
-                "actual": 52,
+                "actual": 51,
                 "operator": "<",
                 "threshold": 45,
                 "status": "미충족"
@@ -118559,7 +118559,7 @@
             "strong_buy_review": {
               "conditions": [
                 {
-                  "actual": 52,
+                  "actual": 51,
                   "operator": ">=",
                   "threshold": 75,
                   "status": "미충족"
@@ -118582,7 +118582,7 @@
             "buy_wait": {
               "conditions": [
                 {
-                  "actual": 52,
+                  "actual": 51,
                   "operator": ">=",
                   "threshold": 60,
                   "status": "미충족"
@@ -118593,7 +118593,7 @@
             "watch": {
               "conditions": [
                 {
-                  "actual": 52,
+                  "actual": 51,
                   "operator": ">=",
                   "threshold": 45,
                   "status": "충족"
@@ -123715,7 +123715,7 @@
       "ticker": "377990",
       "name": "TIGER Fn신재생에너지",
       "holding": false,
-      "score": 46,
+      "score": 45,
       "coverage_pct": 100,
       "scoring_model": "CAND_COMP_A/1",
       "judgment_date": "2026-12-29",
@@ -123749,7 +123749,7 @@
       "opportunity_reason": "ETF 자체 기회 신호가 아직 충분히 강하지 않습니다.",
       "holding_action": "비중 축소 검토",
       "holding_action_label": "일부 축소 검토",
-      "holding_reason": "ETF 자체 기회점수(46점)가 낮고 낙폭(3개월 고점 대비 -24.6%·1년 고점 대비 -49.6%)이 커져 자금 유입 여부와 무관하게 일부 비중 축소를 검토합니다.",
+      "holding_reason": "ETF 자체 기회점수(45점)가 낮고 낙폭(3개월 고점 대비 -24.6%·1년 고점 대비 -49.6%)이 커져 자금 유입 여부와 무관하게 일부 비중 축소를 검토합니다.",
       "dart_score": null,
       "dart_coverage_pct": null,
       "dart_scored_holdings_count": 0,
@@ -123875,7 +123875,7 @@
         },
         "metrics": {
           "opportunity_score": {
-            "value": 46,
+            "value": 45,
             "unit": "점",
             "coverage_pct": 100,
             "as_of": "2026-12-29",
@@ -124060,7 +124060,7 @@
           "sell_review": {
             "conditions": [
               {
-                "actual": 46,
+                "actual": 45,
                 "operator": "<",
                 "threshold": 35,
                 "status": "미충족"
@@ -124083,7 +124083,7 @@
           "trim_review": {
             "conditions": [
               {
-                "actual": 46,
+                "actual": 45,
                 "operator": "<",
                 "threshold": 45,
                 "status": "미충족"
@@ -124111,7 +124111,7 @@
             "strong_buy_review": {
               "conditions": [
                 {
-                  "actual": 46,
+                  "actual": 45,
                   "operator": ">=",
                   "threshold": 75,
                   "status": "미충족"
@@ -124134,7 +124134,7 @@
             "buy_wait": {
               "conditions": [
                 {
-                  "actual": 46,
+                  "actual": 45,
                   "operator": ">=",
                   "threshold": 60,
                   "status": "미충족"
@@ -124145,7 +124145,7 @@
             "watch": {
               "conditions": [
                 {
-                  "actual": 46,
+                  "actual": 45,
                   "operator": ">=",
                   "threshold": 45,
                   "status": "충족"
@@ -143694,7 +143694,7 @@
       "ticker": "253290",
       "name": "RISE 헬스케어채권혼합",
       "holding": false,
-      "score": 62,
+      "score": 61,
       "coverage_pct": 100,
       "scoring_model": "CAND_COMP_A/1",
       "judgment_date": "2026-12-29",
@@ -143854,7 +143854,7 @@
         },
         "metrics": {
           "opportunity_score": {
-            "value": 62,
+            "value": 61,
             "unit": "점",
             "coverage_pct": 100,
             "as_of": "2026-12-29",
@@ -144039,7 +144039,7 @@
           "sell_review": {
             "conditions": [
               {
-                "actual": 62,
+                "actual": 61,
                 "operator": "<",
                 "threshold": 35,
                 "status": "미충족"
@@ -144062,7 +144062,7 @@
           "trim_review": {
             "conditions": [
               {
-                "actual": 62,
+                "actual": 61,
                 "operator": "<",
                 "threshold": 45,
                 "status": "미충족"
@@ -144090,7 +144090,7 @@
             "strong_buy_review": {
               "conditions": [
                 {
-                  "actual": 62,
+                  "actual": 61,
                   "operator": ">=",
                   "threshold": 75,
                   "status": "미충족"
@@ -144113,7 +144113,7 @@
             "buy_wait": {
               "conditions": [
                 {
-                  "actual": 62,
+                  "actual": 61,
                   "operator": ">=",
                   "threshold": 60,
                   "status": "충족"
@@ -144124,7 +144124,7 @@
             "watch": {
               "conditions": [
                 {
-                  "actual": 62,
+                  "actual": 61,
                   "operator": ">=",
                   "threshold": 45,
                   "status": "충족"
@@ -276918,7 +276918,7 @@
       "ticker": "131890",
       "name": "ACE 삼성그룹동일가중",
       "holding": false,
-      "score": 62,
+      "score": 61,
       "coverage_pct": 100,
       "scoring_model": "CAND_COMP_A/1",
       "judgment_date": "2026-12-29",
@@ -277080,7 +277080,7 @@
         },
         "metrics": {
           "opportunity_score": {
-            "value": 62,
+            "value": 61,
             "unit": "점",
             "coverage_pct": 100,
             "as_of": "2026-12-29",
@@ -277265,7 +277265,7 @@
           "sell_review": {
             "conditions": [
               {
-                "actual": 62,
+                "actual": 61,
                 "operator": "<",
                 "threshold": 35,
                 "status": "미충족"
@@ -277288,7 +277288,7 @@
           "trim_review": {
             "conditions": [
               {
-                "actual": 62,
+                "actual": 61,
                 "operator": "<",
                 "threshold": 45,
                 "status": "미충족"
@@ -277316,7 +277316,7 @@
             "strong_buy_review": {
               "conditions": [
                 {
-                  "actual": 62,
+                  "actual": 61,
                   "operator": ">=",
                   "threshold": 75,
                   "status": "미충족"
@@ -277339,7 +277339,7 @@
             "buy_wait": {
               "conditions": [
                 {
-                  "actual": 62,
+                  "actual": 61,
                   "operator": ">=",
                   "threshold": 60,
                   "status": "충족"
@@ -277350,7 +277350,7 @@
             "watch": {
               "conditions": [
                 {
-                  "actual": 62,
+                  "actual": 61,
                   "operator": ">=",
                   "threshold": 45,
                   "status": "충족"
@@ -390506,7 +390506,7 @@
       "ticker": "498610",
       "name": "RISE 인도디지털성장",
       "holding": false,
-      "score": 58,
+      "score": 57,
       "coverage_pct": 100,
       "scoring_model": "CAND_COMP_A/1",
       "judgment_date": "2026-12-29",
@@ -390612,7 +390612,7 @@
         },
         "metrics": {
           "opportunity_score": {
-            "value": 58,
+            "value": 57,
             "unit": "점",
             "coverage_pct": 100,
             "as_of": "2026-12-29",
@@ -390797,7 +390797,7 @@
           "sell_review": {
             "conditions": [
               {
-                "actual": 58,
+                "actual": 57,
                 "operator": "<",
                 "threshold": 35,
                 "status": "미충족"
@@ -390820,7 +390820,7 @@
           "trim_review": {
             "conditions": [
               {
-                "actual": 58,
+                "actual": 57,
                 "operator": "<",
                 "threshold": 45,
                 "status": "미충족"
@@ -390848,7 +390848,7 @@
             "strong_buy_review": {
               "conditions": [
                 {
-                  "actual": 58,
+                  "actual": 57,
                   "operator": ">=",
                   "threshold": 75,
                   "status": "미충족"
@@ -390871,7 +390871,7 @@
             "buy_wait": {
               "conditions": [
                 {
-                  "actual": 58,
+                  "actual": 57,
                   "operator": ">=",
                   "threshold": 60,
                   "status": "미충족"
@@ -390882,7 +390882,7 @@
             "watch": {
               "conditions": [
                 {
-                  "actual": 58,
+                  "actual": 57,
                   "operator": ">=",
                   "threshold": 45,
                   "status": "충족"
