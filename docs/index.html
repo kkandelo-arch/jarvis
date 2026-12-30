@@ -1206,6 +1206,7 @@ function batchBadge(iso) {
 
 async function fetchLiveQuotes(tickers) {
   if (!tickers || tickers.length === 0) return null;
+  if (["127.0.0.1", "localhost"].includes(window.location.hostname)) return null;
   try {
     const res = await fetchWithTimeout(WORKER_BASE + "/quote", {
       method: "POST",
@@ -3807,6 +3808,10 @@ async function fetchHoldingsFromWorker() {
 
 // Worker 조회가 가능하면 서버의 현재 보유상태를 단일 기준으로 사용하고, 장애 때만 공개 JSON 스냅샷으로 대체합니다.
 async function loadHoldings() {
+  if (["127.0.0.1", "localhost"].includes(window.location.hostname)) {
+    const localSnapshot = await fetchJson("holdings.json");
+    if (Array.isArray(localSnapshot)) return localSnapshot;
+  }
   const [workerResult, snapshotResult] = await Promise.allSettled([
     fetchHoldingsFromWorker(),
     fetchJson("holdings.json")
