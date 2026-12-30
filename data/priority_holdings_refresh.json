@@ -1,17 +1,17 @@
 {
-  "timestamp": "2026-12-30T04:15:38.458985+00:00",
+  "timestamp": "2026-12-30T06:14:53.186129+00:00",
   "source": "KRX PDF (upstream pykrx authenticated session)",
   "selection": "portfolio_then_buy_review_then_buy_wait",
   "max_per_run": 20,
   "queue_count": 142,
-  "skipped_fresh": 17,
-  "skipped_recent_failure": 3,
+  "skipped_fresh": 20,
+  "skipped_recent_failure": 4,
   "attempted": 20,
   "success": 20,
   "weighted_success": 20,
   "weight_unavailable": 0,
   "failed": 0,
-  "remaining_uncached_or_stale": 102,
+  "remaining_uncached_or_stale": 98,
   "results": [
     {
       "ticker": "448490",
@@ -209,32 +209,6 @@
       "weight_source": "VALU_AMT"
     },
     {
-      "ticker": "0207G0",
-      "name": "SOL 우주항공밸류체인",
-      "brand": "SOL",
-      "priority": "매수 대기",
-      "score": 72,
-      "status": "성공",
-      "as_of": "2026-12-29",
-      "row_count": 11,
-      "weighted_row_count": 11,
-      "weight_sum": 1.0,
-      "weight_source": "COMPST_RTO"
-    },
-    {
-      "ticker": "140710",
-      "name": "KODEX 운송",
-      "brand": "KODEX",
-      "priority": "매수 대기",
-      "score": 71,
-      "status": "성공",
-      "as_of": "2026-12-29",
-      "row_count": 11,
-      "weighted_row_count": 11,
-      "weight_sum": 1.0,
-      "weight_source": "COMPST_RTO"
-    },
-    {
       "ticker": "438560",
       "name": "SOL 국고채3년",
       "brand": "SOL",
@@ -261,15 +235,41 @@
       "weight_source": "VALU_AMT"
     },
     {
-      "ticker": "214980",
-      "name": "KODEX 단기채권PLUS",
+      "ticker": "153130",
+      "name": "KODEX 단기채권",
       "brand": "KODEX",
       "priority": "매수 대기",
       "score": 69,
       "status": "성공",
       "as_of": "2026-12-29",
-      "row_count": 43,
-      "weighted_row_count": 41,
+      "row_count": 15,
+      "weighted_row_count": 13,
+      "weight_sum": 1.0,
+      "weight_source": "VALU_AMT"
+    },
+    {
+      "ticker": "273140",
+      "name": "KODEX 단기변동금리부채권액티브",
+      "brand": "KODEX",
+      "priority": "매수 대기",
+      "score": 69,
+      "status": "성공",
+      "as_of": "2026-12-29",
+      "row_count": 17,
+      "weighted_row_count": 15,
+      "weight_sum": 1.0,
+      "weight_source": "VALU_AMT"
+    },
+    {
+      "ticker": "497880",
+      "name": "SOL CD금리&머니마켓액티브",
+      "brand": "SOL",
+      "priority": "매수 대기",
+      "score": 68,
+      "status": "성공",
+      "as_of": "2026-12-29",
+      "row_count": 52,
+      "weighted_row_count": 51,
       "weight_sum": 1.0,
       "weight_source": "VALU_AMT"
     }
