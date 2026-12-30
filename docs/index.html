@@ -565,6 +565,303 @@ header #quickAddHoldingBtn {
   .icon-btn { min-width: 32px; min-height: 32px; }
 }
 
+
+/* === ETF CHECK 스타일 랭킹·테마·나란히 비교 UI === */
+.theme-flow-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.theme-flow-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft, #f8fafc);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  box-sizing: border-box;
+  transition: border-color .15s, background .15s;
+}
+.theme-flow-card.active {
+  border-color: var(--blue);
+  background: rgba(37, 99, 235, 0.08);
+}
+.theme-flow-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.theme-flow-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.theme-flow-count {
+  font-size: 11px;
+  color: var(--text-sub);
+  flex-shrink: 0;
+}
+.theme-flow-metrics {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.theme-flow-lead {
+  font-size: 11px;
+  color: var(--text-sub);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rank-toolbar {
+  margin: 10px 0 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--bg-soft, #f8fafc);
+  border: 1px solid var(--border);
+}
+.rank-toolbar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.rank-toolbar-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+.rank-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--text-sub);
+  cursor: pointer;
+}
+.rank-switch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rank-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  min-width: 0;
+}
+.rank-item-row:last-child { border-bottom: none; }
+.rank-num {
+  width: 22px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--blue);
+  flex-shrink: 0;
+  text-align: center;
+}
+.rank-main {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+.rank-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rank-sub {
+  font-size: 11px;
+  color: var(--text-sub);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rank-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.rank-metric-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 8px;
+  background: rgba(37, 99, 235, 0.08);
+  color: var(--text-main);
+  white-space: nowrap;
+}
+.compare-pick-btn {
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card-bg, #fff);
+  color: var(--text-sub);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.compare-pick-btn.is-picked {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+#compareTray {
+  display: none;
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  width: min(calc(100% - 20px), 520px);
+  z-index: 950;
+  background: #0f172a;
+  color: #f8fafc;
+  border-radius: 14px;
+  padding: 10px 12px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.35);
+  box-sizing: border-box;
+}
+.compare-tray-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.compare-tray-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.compare-tray-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  max-width: 140px;
+}
+.compare-tray-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.compare-tray-chip button {
+  background: none;
+  border: none;
+  color: #cbd5e1;
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 12px;
+}
+.compare-tray-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.compare-tray-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.compare-tray-btn.primary { background: #3b82f6; color: #fff; }
+.compare-tray-btn.ghost { background: rgba(255,255,255,0.14); color: #e2e8f0; }
+#compareModalOverlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(15, 23, 42, 0.6);
+  padding: 14px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+}
+#compareModalOverlay.open { display: flex; }
+.compare-modal-box {
+  width: min(100%, 760px);
+  max-height: 86vh;
+  background: var(--card-bg, #fff);
+  color: var(--text-main);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+.compare-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.compare-modal-head h3 { margin: 0; font-size: 16px; }
+.compare-table-wrap {
+  overflow: auto;
+  padding: 10px 14px 16px;
+  -webkit-overflow-scrolling: touch;
+}
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  min-width: 420px;
+}
+.compare-table th, .compare-table td {
+  padding: 8px 9px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+.compare-table th {
+  position: sticky;
+  top: 0;
+  background: var(--card-bg, #fff);
+  font-weight: 700;
+  z-index: 2;
+}
+.compare-table td:first-child, .compare-table th:first-child {
+  width: 112px;
+  color: var(--text-sub);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.compare-best {
+  font-weight: 800;
+  color: var(--blue);
+  background: rgba(37, 99, 235, 0.07);
+  border-radius: 6px;
+}
 </style>
 </head>
 <body>
@@ -592,6 +889,27 @@ header #quickAddHoldingBtn {
     <button type="button" id="copySubJsonBtn">구독 정보 복사</button>
     <div id="subStatus" style="font-size:12px;color:var(--text-sub);margin-top:8px;"></div>
     <button type="button" class="close" id="closeOverlay">닫기</button>
+  </div>
+</div>
+
+<div id="compareTray" aria-live="polite">
+  <div class="compare-tray-top">
+    <strong style="font-size:12px">ETF 나란히 비교 (<span id="compareTrayCount">0</span>/4)</strong>
+    <div class="compare-tray-actions">
+      <button type="button" class="compare-tray-btn ghost" id="clearCompareBtn">비우기</button>
+      <button type="button" class="compare-tray-btn primary" id="openCompareModalBtn">비교하기</button>
+    </div>
+  </div>
+  <div class="compare-tray-chips" id="compareTrayChips"></div>
+</div>
+
+<div id="compareModalOverlay" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+  <div class="compare-modal-box">
+    <div class="compare-modal-head">
+      <h3 id="compareModalTitle">ETF 나란히 비교</h3>
+      <button type="button" class="compare-pick-btn" id="closeCompareModalBtn">닫기</button>
+    </div>
+    <div class="compare-table-wrap" id="compareModalBody"></div>
   </div>
 </div>
 
@@ -1321,15 +1639,15 @@ async function loadDashboard() {
         ${heldActions.length ? heldActions.map(actionRow).join("") : '<div class="decision-empty">등록된 보유종목이 없습니다.</div>'}
       </div>
       <div class="decision-stats">
-        <div><strong>${opportunityGroups.currentBuyReviewCount}</strong><span>현재 신규 후보</span></div>
-        <div><strong>${currentHeldActions.length}</strong><span>최신성 확인된 보유 판단</span></div>
-        <div><strong>${currentHeldActions.filter(a => ["비중 축소 검토","매도 검토"].includes(a.action)).length}</strong><span>현재 투자논리 점검</span></div>
-        <div><strong>${currentPendingActions.length}</strong><span>현재 자료 부족</span></div>
+        <div><strong>${opportunityGroups.currentBuyReviewCount}</strong><span>오늘 매수 후보</span></div>
+        <div><strong>${currentHeldActions.length}</strong><span>보유 ETF 점검</span></div>
+        <div><strong>${currentHeldActions.filter(a => ["비중 축소 검토","매도 검토"].includes(a.action)).length}</strong><span>축소·매도 주의</span></div>
+        <div><strong>${currentPendingActions.length}</strong><span>자료 보완 대기</span></div>
       </div>
       <div class="decision-section">
-        <div class="decision-section-title"><span>현재 확인된 신규 판단</span><small>최신성 확인된 매수 후보 · 나눠서 진입 · 대기</small></div>
-        ${newActions.length ? newActions.slice(0,5).map(actionRow).join("") : '<div class="decision-empty">현재 최신성이 확인된 신규 판단이 없습니다.</div>'}
-        ${recordedNewActions.length ? `<details class="decision-evidence"><summary>마지막 기록된 신규 기회 ${recordedNewActions.length}개 (과거 또는 최신성 확인 불가)</summary><div class="decision-evidence-body">${recordedNewActions.slice(0,10).map(actionRow).join("")}</div></details>` : ""}
+        <div class="decision-section-title"><span>오늘의 신규 매수 후보</span><small>7년 실측 모델 기준 · 매수 후보 · 나눠서 진입 · 대기</small></div>
+        ${newActions.length ? newActions.slice(0,5).map(actionRow).join("") : '<div class="decision-empty">오늘은 신규 매수 기준에 해당하는 ETF가 없습니다.</div>'}
+        ${recordedNewActions.length ? `<details class="decision-evidence"><summary>참고: 직전 기준일 신규 후보 ${recordedNewActions.length}개</summary><div class="decision-evidence-body">${recordedNewActions.slice(0,10).map(actionRow).join("")}</div></details>` : ""}
       </div>
       <details class="decision-details">
         <summary>보유 현황 (참고정보)</summary>
@@ -1371,10 +1689,33 @@ async function loadDashboard() {
     html += `<section id="todayDecision" class="decision-dashboard"><div class="decision-heading"><div><div class="eyebrow">ETF JUDGEMENT</div><h2>오늘의 투자 판단</h2><p>투자 행동 분석 결과를 기다리고 있습니다.</p></div></div><div class="decision-empty">투자 의견 데이터가 아직 생성되지 않았습니다. 데이터 갱신 후 다시 확인하세요.</div></section>`;
   }
 
-  // === 판단 탭: ETF 행동판정 전체 보드 (필터 칩 + 즉시 상세 진입) ===
+  // === 판단 탭: ETF 행동판정 전체 보드 (행동 필요 종목 중심 · 신규 투자 제외 분리) ===
+  const rawActionsPool = Array.isArray(investmentActions?.actions) ? investmentActions.actions : [];
+  const excludedActionCount = rawActionsPool.filter(x => String(x?.action || "").includes("제외")).length;
+  const actionablePool = rawActionsPool.filter((x) => {
+    const act = String(x?.action || "");
+    if (x?.holding) return true;
+    if (!act || act.includes("제외") || act.includes("판단보류")) return false;
+    return x?.investable !== false;
+  });
+  const actionPriority = (x) => {
+    const act = String(x?.action_label || x?.action || "");
+    if (x?.holding && (act.includes("매도") || act.includes("축소"))) return 0;
+    if (x?.holding) return 1;
+    if (act.includes("분할") || act.includes("나눠")) return 3;
+    if (act.includes("매수 검토") || act.includes("매수후보")) return 2;
+    if (act.includes("매수 대기")) return 4;
+    return 5;
+  };
+  const prioritizedActions = [...actionablePool].sort((a, b) => {
+    const pa = actionPriority(a), pb = actionPriority(b);
+    if (pa !== pb) return pa - pb;
+    return Number(b?.opportunity_score ?? b?.adjusted_score ?? -1) - Number(a?.opportunity_score ?? a?.adjusted_score ?? -1);
+  });
   const allBoardActions = [
     ...(Array.isArray(investmentActions?.held_actions) ? investmentActions.held_actions : []),
     ...(Array.isArray(investmentActions?.new_opportunities) ? investmentActions.new_opportunities : []),
+    ...prioritizedActions.slice(0, 60),
   ];
   const boardSeen = new Set();
   const dedupBoardActions = [];
@@ -1386,9 +1727,9 @@ async function loadDashboard() {
   });
   const boardBucket = (item) => {
     const st = String(item?.action_label || item?.action || item?.status || "");
-    if (st.includes("매도") || st.includes("축소") || st.includes("청산") || st.includes("제외")) return "reduce";
-    if (st.includes("매수") || st.includes("기회")) return "buy";
+    if (st.includes("매도") || st.includes("축소") || st.includes("청산")) return "reduce";
     if (st.includes("분할") || st.includes("나눠")) return "split";
+    if (st.includes("매수 검토") || st.includes("매수후보") || st.includes("기회")) return "buy";
     return "hold";
   };
   const boardCounts = { all: dedupBoardActions.length, reduce: 0, buy: 0, split: 0, hold: 0 };
@@ -1414,7 +1755,7 @@ async function loadDashboard() {
   }).join("") : '<div class="decision-board-empty">표시할 ETF 행동판정 자료가 없습니다.</div>';
 
   html += `<section class="card" id="decisionBoardSection">
-    <p class="card-title">ETF 행동판정 요약 (${boardCounts.all}개) <span>항목을 눌러 상세 근거 확인</span></p>
+    <p class="card-title">ETF 행동판정 요약 (${boardCounts.all}개) <span>유동성 미달 등 제외 ${excludedActionCount}개 분리됨</span></p>
     <div class="filter-chip-row" id="decisionFilterChips" role="group" aria-label="행동판정 분류 필터">
       <button type="button" class="chip-filter active" data-board-filter="all">전체 ${boardCounts.all}</button>
       <button type="button" class="chip-filter" data-board-filter="reduce">축소·매도 ${boardCounts.reduce}</button>
@@ -1700,10 +2041,77 @@ async function loadDashboard() {
         <div style="font-size:10px;color:var(--text-sub);margin-top:8px">순설정액은 KRX 순자산총액과 NAV 변화를 이용한 ETF 전체 설정·환매 추정치이며, 기관·외국인 투자자별 순매매와는 다른 지표입니다. 괴리율은 가격과 NAV의 차이이며, 관련 공시 원인 연결은 별도 개선 중입니다.</div>
       </div>`;
     };
+    const classifyEtfTheme = (name) => {
+      const s = String(name || "").toUpperCase();
+      if (/AI|인공지능|반도체|소부장|소프트웨어|클라우드|로봇|에이전틱|사이버보안|엔비디아|테크TOP/.test(s)) return "AI·반도체";
+      if (/방산|조선|우주|항공|원자력|전력|인프라/.test(s)) return "방산·조선·전력";
+      if (/채권|국고채|국채|회사채|단기|CD금리|KOFR|SOFR|머니마켓|MMF|통안채|금리/.test(s)) return "채권·금리";
+      if (/배당|커버드콜|인컴|리츠/.test(s)) return "배당·인컴";
+      if (/2차전지|이차전지|배터리|전기차|태양광|신재생|친환경/.test(s)) return "2차전지·친환경";
+      if (/골드|금현물|금선물|은선물|원유|구리|원자재|농산물/.test(s)) return "금·원자재";
+      if (/미국|S&P|나스닥|NASDAQ|다우존스|빅테크/.test(s)) return "미국 대표지수";
+      if (/인도|중국|차이나|항셍|일본|니케이|유럽|베트남|글로벌/.test(s)) return "해외·글로벌";
+      if (/코스피|KOSPI|200|코스닥|밸류업|코리아|삼성그룹|은행|금융|지주/.test(s)) return "국내 대표·금융";
+      return "기타 테마";
+    };
+    window.__jarvisClassifyTheme = classifyEtfTheme;
+    window.__jarvisDiscoveryItems = discoveryItems;
+    window.__jarvisDiscoveryMap = new Map(discoveryItems.map(x => [String(x.ticker || ""), x]));
+
+    const themeMap = new Map();
+    discoveryItems.forEach((item) => {
+      const theme = classifyEtfTheme(item.name);
+      if (theme === "기타 테마") return;
+      const c = item.components || {};
+      const entry = themeMap.get(theme) || { theme, count: 0, flowSum: 0, momSum: 0, momCount: 0, leader: null };
+      entry.count += 1;
+      if (Number.isFinite(Number(c.fund_flow_net_eok))) entry.flowSum += Number(c.fund_flow_net_eok);
+      if (Number.isFinite(Number(c.momentum_20d_pct))) {
+        entry.momSum += Number(c.momentum_20d_pct);
+        entry.momCount += 1;
+      }
+      if (!entry.leader || Number(item.adjusted_score ?? -1) > Number(entry.leader.adjusted_score ?? -1)) {
+        entry.leader = item;
+      }
+      themeMap.set(theme, entry);
+    });
+    const themeRows = [...themeMap.values()]
+      .sort((a, b) => b.flowSum - a.flowSum)
+      .slice(0, 8);
+    const themeCardsHtml = themeRows.map((t) => {
+      const avgMom = t.momCount ? (t.momSum / t.momCount) : null;
+      const flowSign = t.flowSum > 0 ? "+" : "";
+      const flowCls = t.flowSum >= 0 ? "pnl-pos" : "pnl-neg";
+      const momTxt = avgMom === null ? "-" : `${avgMom >= 0 ? "+" : ""}${avgMom.toFixed(1)}%`;
+      const leadName = t.leader ? escapeHtml(t.leader.name) : "-";
+      return `<button type="button" class="theme-flow-card" data-theme-filter="${escapeHtml(t.theme)}">
+        <div class="theme-flow-head">
+          <span class="theme-flow-name">${escapeHtml(t.theme)}</span>
+          <span class="theme-flow-count">${t.count}개</span>
+        </div>
+        <div class="theme-flow-metrics">
+          <span class="${flowCls}">20일 ${flowSign}${Math.round(t.flowSum).toLocaleString()}억</span>
+          <span>평균 ${momTxt}</span>
+        </div>
+        <div class="theme-flow-lead">1위: ${leadName}</div>
+      </button>`;
+    }).join("");
+
+    html += `<div class="card" id="themeFlowSection">
+      <p class="card-title">테마별 자금흐름 요약 <span>탭하여 테마별 랭킹 필터</span></p>
+      <div style="font-size:11px;color:var(--text-sub);line-height:1.45">최근 20일 설정·환매 추정 순유입이 큰 테마 순입니다. 카드를 누르면 아래 랭킹이 해당 테마로 필터링됩니다.</div>
+      <div class="theme-flow-grid" id="themeFlowGrid">${themeCardsHtml}</div>
+    </div>`;
+
+    const compareBtnHtml = (ticker) => {
+      const picked = Array.isArray(window.__jarvisCompareTickers) && window.__jarvisCompareTickers.includes(String(ticker || ""));
+      return `<button type="button" class="compare-pick-btn${picked ? " is-picked" : ""}" data-compare-toggle="${escapeHtml(ticker || "")}">${picked ? "담김" : "+비교"}</button>`;
+    };
+
     let topHtml = discovery.top5.map(r => `
       <div class="etf-item">
         <div class="item-row etf-detail-toggle" data-ticker="${r.ticker || ""}" style="cursor:pointer">
-          <div>
+          <div style="min-width:0;flex:1">
             <div class="item-name">${r.name} <span style="font-size:10px;color:var(--blue)">상세보기 ▾</span></div>
             <div class="item-reason" style="color:var(--text-sub);font-size:11px">${scoreText(r)}</div>
             <div class="item-reason">${r.reason || ""}</div>
@@ -1714,7 +2122,10 @@ async function loadDashboard() {
               ${r.volume_evaluation ? `<span class="tag">거래량 ${r.volume_evaluation}</span>` : ""}
             </div>
           </div>
-          <span class="badge ${r.decision}">${r.decision}</span>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0">
+            <span class="badge ${r.decision}">${r.decision}</span>
+            ${compareBtnHtml(r.ticker)}
+          </div>
         </div>
         ${etfDetailHtml(r)}
       </div>`).join("");
@@ -1723,10 +2134,11 @@ async function loadDashboard() {
       allHtml = discovery.all_results.map(r => `
         <div class="all-item etf-item">
           <div class="compact-row etf-detail-toggle" data-ticker="${r.ticker || ""}" style="cursor:pointer">
-            <span>${r.name} <span style="color:var(--blue)">상세보기 ▾</span></span>
-            <span style="display:flex;gap:6px;align-items:center">
+            <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.name} <span style="color:var(--blue)">상세보기 ▾</span></span>
+            <span style="display:flex;gap:6px;align-items:center;flex-shrink:0">
               ${r.adjusted_score == null ? "점수없음" : r.adjusted_score + "점"}
               <span class="badge ${r.decision}" style="font-size:10px;padding:2px 8px">${r.decision}</span>
+              ${compareBtnHtml(r.ticker)}
             </span>
           </div>
           ${etfDetailHtml(r)}
@@ -1738,15 +2150,31 @@ async function loadDashboard() {
       <div class="tag-row" style="margin-bottom:8px">${countHtml}</div>
       ${sortNote}
       ${topHtml}
-      <div style="font-size:10px;color:var(--text-sub);margin-top:8px">
-        현재 연결된 ETF 데이터 기준의 참고 결과입니다. 시장 공통 DC 적격 유니버스가 공식 근거로 확정되기 전까지 최종 대상 목록으로 간주하지 않습니다. TOP5는 데이터 커버리지와 ETF 자체 기회점수 기준 상위 항목이며, 매수추천 목록과 동일하지 않습니다.
+      <div style="font-size:11px;color:var(--text-sub);margin-top:8px;line-height:1.45">
+        국내 상장 ETF 시세와 유동성 기준을 통과한 상위 5개 참고 목록입니다. 실제 주문 전 보유 계좌(DC·IRP)의 매매 가능 여부를 확인하세요.
+      </div>
+      <div class="rank-toolbar" id="discoveryRankBar">
+        <div class="rank-toolbar-head">
+          <span class="rank-toolbar-title" id="discoveryRankHeading">지표별 랭킹 TOP 15</span>
+          <label class="rank-toggle-label"><input type="checkbox" id="discoveryInvestableOnly" checked> 투자적격만 보기</label>
+        </div>
+        <div class="rank-switch-row" id="discoveryRankChips" role="group" aria-label="지표별 랭킹 기준">
+          <button type="button" class="chip-filter active" data-rank-sort="score">기회점수순</button>
+          <button type="button" class="chip-filter" data-rank-sort="flow">자금유입순</button>
+          <button type="button" class="chip-filter" data-rank-sort="momentum">20일 수익률순</button>
+          <button type="button" class="chip-filter" data-rank-sort="discount">괴리율(할인)순</button>
+          <button type="button" class="chip-filter" data-rank-sort="aum">순자산순</button>
+        </div>
+        <div id="discoveryActiveThemeTag" style="display:none;margin-top:6px;font-size:11px;color:var(--blue);font-weight:700"></div>
       </div>
       <div class="filter-chip-row" id="discoveryFilterChips" role="group" aria-label="발굴 등급 필터">
-      <button type="button" class="chip-filter active" data-disc-filter="all">전체 보기</button>
-      <button type="button" class="chip-filter" data-disc-filter="매수">매수후보만</button>
-      <button type="button" class="chip-filter" data-disc-filter="관심">관심종목만</button>
-    </div>
-    <button type="button" class="expand-btn" id="toggleAllBtn">감시대상 전체보기 (탭하면 근거 펼쳐짐) ▾</button>
+        <button type="button" class="chip-filter active" data-disc-filter="all">전체 (${discoveryItems.length})</button>
+        <button type="button" class="chip-filter" data-disc-filter="매수">매수후보 (${counts["매수기회"]})</button>
+        <button type="button" class="chip-filter" data-disc-filter="관심">관심종목 (${counts["관심"]})</button>
+      </div>
+      <div style="margin:8px 0 6px"><input id="discoveryQuickSearch" type="search" placeholder="ETF 이름 또는 종목코드 빠른 검색..." aria-label="발굴 ETF 검색" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border);border-radius:10px;font-size:13px;background:var(--card-bg);color:var(--text-main)"></div>
+      <div id="discoveryRankedList"></div>
+      <button type="button" class="expand-btn" id="toggleAllBtn" style="margin-top:8px">전체 ETF ${discoveryItems.length}개 보기 (탭하면 상세 펼쳐짐) ▾</button>
       <div id="allResultsBox" style="display:none;margin-top:6px">${allHtml}</div>
     </div>`;
   }
@@ -2140,6 +2568,13 @@ function organizeDashboardScreens() {
     screens.get(key).appendChild(node);
   });
   // 감시 탭: 긴급 가격변동 경보 -> 리밸런싱 검토 -> 감시종목 순으로 우선순위 배치
+  const discoveryScreen = screens.get("discovery");
+  if (discoveryScreen) {
+    const themeEl = main.querySelector("#themeFlowSection") || discoveryScreen.querySelector("#themeFlowSection");
+    const discEl = main.querySelector("#discoverySection") || discoveryScreen.querySelector("#discoverySection");
+    if (themeEl) discoveryScreen.prepend(themeEl);
+    if (discEl && themeEl) themeEl.after(discEl);
+  }
   const watchScreen = screens.get("watch");
   if (watchScreen) {
     ["riskSection", "rebalanceSection", "watchlistSection"].forEach((secId) => {
@@ -2148,6 +2583,12 @@ function organizeDashboardScreens() {
     });
   }
   main.replaceChildren(...definitions.map(([key]) => screens.get(key)));
+  if (typeof window.__jarvisRenderRankedDiscovery === "function") {
+    window.__jarvisRenderRankedDiscovery();
+  }
+  if (typeof window.__jarvisSyncCompareUi === "function") {
+    window.__jarvisSyncCompareUi();
+  }
   setActiveTab(selectedTab, { scroll: false });
   history.replaceState({ jarvisTab: selectedTab }, "", `#tab=${selectedTab}`);
 }
@@ -2176,6 +2617,273 @@ window.addEventListener("popstate", (event) => {
 });
 
 const mainRoot = document.getElementById("main");
+mainRoot.addEventListener("input", (event) => {
+  const input = event.target.closest("#discoveryQuickSearch");
+  if (!input) return;
+  const section = document.getElementById("discoverySection");
+  if (!section) return;
+  const q = input.value.trim().toLowerCase();
+  const allBox = section.querySelector("#allResultsBox");
+  const toggleBtn = section.querySelector("#toggleAllBtn");
+  if (q && allBox && allBox.style.display === "none") {
+    allBox.style.display = "block";
+    if (toggleBtn) toggleBtn.textContent = "전체 목록 접기 ▴";
+  }
+  if (window.__jarvisRankState) {
+    window.__jarvisRankState.query = q;
+    window.__jarvisRenderRankedDiscovery?.();
+  }
+  const activeFilter = section.querySelector("#discoveryFilterChips .chip-filter.active")?.dataset.discFilter || "all";
+  section.querySelectorAll(".etf-detail-toggle").forEach((toggleRow) => {
+    const badgeText = toggleRow.querySelector(".badge")?.textContent || "";
+    const rowText = (toggleRow.textContent || "").toLowerCase();
+    const matchBadge = activeFilter === "all" || badgeText.includes(activeFilter);
+    const matchQuery = !q || rowText.includes(q) || String(toggleRow.dataset.ticker || "").toLowerCase().includes(q);
+    const show = matchBadge && matchQuery;
+    toggleRow.style.display = show ? "" : "none";
+    const detail = toggleRow.nextElementSibling;
+    if (!show && detail && detail.classList.contains("etf-detail")) detail.style.display = "none";
+  });
+});
+window.__jarvisCompareTickers = window.__jarvisCompareTickers || [];
+window.__jarvisRankState = window.__jarvisRankState || { sort: "score", theme: "", decision: "all", investableOnly: true, query: "" };
+
+function __jarvisFormatRankMetric(item, sortKey) {
+  const c = item.components || {};
+  if (sortKey === "flow") {
+    const v = Number(c.fund_flow_net_eok);
+    return Number.isFinite(v) ? `${v >= 0 ? "+" : ""}${v.toFixed(1)}억` : "-";
+  }
+  if (sortKey === "momentum") {
+    const v = Number(c.momentum_20d_pct);
+    return Number.isFinite(v) ? `${v >= 0 ? "+" : ""}${v.toFixed(1)}%` : "-";
+  }
+  if (sortKey === "discount") {
+    const v = Number(c.premium_discount_pct);
+    return Number.isFinite(v) ? `${v >= 0 ? "+" : ""}${v.toFixed(2)}%` : "-";
+  }
+  if (sortKey === "aum") {
+    const v = Number(c.aum_eok);
+    return Number.isFinite(v) ? `${Math.round(v).toLocaleString()}억` : "-";
+  }
+  return item.adjusted_score == null ? "-" : `${item.adjusted_score}점`;
+}
+
+function __jarvisRankValue(item, sortKey) {
+  const c = item.components || {};
+  if (sortKey === "flow") return Number.isFinite(Number(c.fund_flow_net_eok)) ? Number(c.fund_flow_net_eok) : -1e12;
+  if (sortKey === "momentum") return Number.isFinite(Number(c.momentum_20d_pct)) ? Number(c.momentum_20d_pct) : -1e12;
+  if (sortKey === "discount") return Number.isFinite(Number(c.premium_discount_pct)) ? -Number(c.premium_discount_pct) : -1e12;
+  if (sortKey === "aum") return Number.isFinite(Number(c.aum_eok)) ? Number(c.aum_eok) : -1e12;
+  return Number.isFinite(Number(item.adjusted_score)) ? Number(item.adjusted_score) : -1e12;
+}
+
+window.__jarvisRenderRankedDiscovery = function() {
+  const listEl = document.getElementById("discoveryRankedList");
+  const items = Array.isArray(window.__jarvisDiscoveryItems) ? window.__jarvisDiscoveryItems : [];
+  if (!listEl || !items.length) return;
+  const st = window.__jarvisRankState;
+  const classify = window.__jarvisClassifyTheme || (() => "기타 테마");
+  const filtered = items.filter((item) => {
+    const c = item.components || {};
+    if (st.investableOnly && c.investable !== true) return false;
+    if (st.theme && classify(item.name) !== st.theme) return false;
+    if (st.decision !== "all" && !String(item.decision || "").includes(st.decision)) return false;
+    if (st.query) {
+      const hay = `${item.name || ""} ${item.ticker || ""}`.toLowerCase();
+      if (!hay.includes(st.query)) return false;
+    }
+    return true;
+  });
+  filtered.sort((a, b) => __jarvisRankValue(b, st.sort) - __jarvisRankValue(a, st.sort));
+  const heading = document.getElementById("discoveryRankHeading");
+  const sortLabels = { score: "기회점수순", flow: "20일 자금유입순", momentum: "20일 수익률순", discount: "괴리율(할인)순", aum: "순자산순" };
+  if (heading) heading.textContent = `${sortLabels[st.sort] || "기회점수순"} TOP ${Math.min(15, filtered.length)} (조건 충족 ${filtered.length}개)`;
+  const themeTag = document.getElementById("discoveryActiveThemeTag");
+  if (themeTag) {
+    if (st.theme) {
+      themeTag.style.display = "block";
+      themeTag.innerHTML = `선택 테마: ${escapeHtml(st.theme)} <button type="button" id="clearThemeFilterBtn" style="margin-left:6px;border:none;background:none;color:var(--blue);text-decoration:underline;cursor:pointer;font-size:11px">해제</button>`;
+    } else {
+      themeTag.style.display = "none";
+      themeTag.innerHTML = "";
+    }
+  }
+  if (!filtered.length) {
+    listEl.innerHTML = '<div class="empty" style="padding:14px 0">현재 필터 조건에 해당하는 ETF가 없습니다.</div>';
+    return;
+  }
+  const pickedSet = new Set(window.__jarvisCompareTickers || []);
+  listEl.innerHTML = filtered.slice(0, 15).map((r, idx) => {
+    const c = r.components || {};
+    const momTxt = Number.isFinite(Number(c.momentum_20d_pct)) ? `20일 ${Number(c.momentum_20d_pct) >= 0 ? "+" : ""}${Number(c.momentum_20d_pct).toFixed(1)}%` : "수익률 -";
+    const flowTxt = Number.isFinite(Number(c.fund_flow_net_eok)) ? `자금 ${Number(c.fund_flow_net_eok) >= 0 ? "+" : ""}${Number(c.fund_flow_net_eok).toFixed(1)}억` : "자금 -";
+    const aumTxt = Number.isFinite(Number(c.aum_eok)) ? `규모 ${Math.round(Number(c.aum_eok)).toLocaleString()}억` : "";
+    const picked = pickedSet.has(String(r.ticker || ""));
+    return `<div class="rank-item-row">
+      <div class="rank-num">${idx + 1}</div>
+      <div class="rank-main stock-open-row" data-ticker="${escapeHtml(r.ticker || "")}" data-name="${escapeHtml(r.name || "")}" role="button" tabindex="0">
+        <div class="rank-name">${escapeHtml(r.name || r.ticker)}</div>
+        <div class="rank-sub">${escapeHtml(r.ticker || "")} · ${momTxt} · ${flowTxt}${aumTxt ? " · " + aumTxt : ""}</div>
+      </div>
+      <div class="rank-right">
+        <span class="rank-metric-pill">${__jarvisFormatRankMetric(r, st.sort)}</span>
+        <button type="button" class="compare-pick-btn${picked ? " is-picked" : ""}" data-compare-toggle="${escapeHtml(r.ticker || "")}">${picked ? "담김" : "+비교"}</button>
+      </div>
+    </div>`;
+  }).join("");
+};
+
+window.__jarvisSyncCompareUi = function() {
+  const list = window.__jarvisCompareTickers || [];
+  const map = window.__jarvisDiscoveryMap || new Map();
+  const pickedSet = new Set(list);
+  document.querySelectorAll("[data-compare-toggle]").forEach((btn) => {
+    const tk = btn.dataset.compareToggle || "";
+    const on = pickedSet.has(tk);
+    btn.classList.toggle("is-picked", on);
+    btn.textContent = on ? "담김" : "+비교";
+  });
+  const tray = document.getElementById("compareTray");
+  const countEl = document.getElementById("compareTrayCount");
+  const chipsEl = document.getElementById("compareTrayChips");
+  if (!tray || !countEl || !chipsEl) return;
+  countEl.textContent = String(list.length);
+  if (!list.length) {
+    tray.style.display = "none";
+    chipsEl.innerHTML = "";
+    return;
+  }
+  tray.style.display = "block";
+  chipsEl.innerHTML = list.map((tk) => {
+    const item = map.get(tk);
+    const nm = escapeHtml(item?.name || tk);
+    return `<span class="compare-tray-chip"><span>${nm}</span><button type="button" data-compare-remove="${escapeHtml(tk)}" aria-label="제거">x</button></span>`;
+  }).join("");
+};
+
+function openCompareModal() {
+  const list = window.__jarvisCompareTickers || [];
+  const map = window.__jarvisDiscoveryMap || new Map();
+  const overlay = document.getElementById("compareModalOverlay");
+  const body = document.getElementById("compareModalBody");
+  if (!overlay || !body) return;
+  const items = list.map(tk => map.get(tk)).filter(Boolean);
+  if (!items.length) return;
+  const fmtSigned = (v, unit, d = 1) => Number.isFinite(Number(v)) ? `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(d)}${unit}` : "-";
+  const fmtWon = (v) => Number.isFinite(Number(v)) ? `${Math.round(Number(v)).toLocaleString()}원` : "-";
+  const fmtEok = (v) => Number.isFinite(Number(v)) ? `${Math.round(Number(v)).toLocaleString()}억` : "-";
+  const rows = [
+    { label: "판정 등급", get: x => x.decision || "-", best: null },
+    { label: "기회점수", get: x => x.adjusted_score == null ? "-" : `${x.adjusted_score}점`, num: x => Number(x.adjusted_score), mode: "max" },
+    { label: "투자적격", get: x => (x.components?.investable === true ? "통과" : "주의/제외") },
+    { label: "현재가(종가)", get: x => fmtWon(x.components?.close) },
+    { label: "실제가치(NAV)", get: x => fmtWon(x.components?.nav) },
+    { label: "괴리율", get: x => fmtSigned(x.components?.premium_discount_pct, "%", 2), num: x => Number.isFinite(Number(x.components?.premium_discount_pct)) ? Math.abs(Number(x.components.premium_discount_pct)) : NaN, mode: "min" },
+    { label: "20일 수익률", get: x => fmtSigned(x.components?.momentum_20d_pct, "%", 1), num: x => Number(x.components?.momentum_20d_pct), mode: "max" },
+    { label: "3개월 수익률", get: x => fmtSigned(x.components?.ret_3m_pct, "%", 1), num: x => Number(x.components?.ret_3m_pct), mode: "max" },
+    { label: "20일 자금유입", get: x => fmtSigned(x.components?.fund_flow_net_eok, "억", 1), num: x => Number(x.components?.fund_flow_net_eok), mode: "max" },
+    { label: "순자산(AUM)", get: x => fmtEok(x.components?.aum_eok), num: x => Number(x.components?.aum_eok), mode: "max" },
+    { label: "20일 거래대금", get: x => Number.isFinite(Number(x.components?.avg_trading_value_20d_eok)) ? `${Number(x.components.avg_trading_value_20d_eok).toFixed(1)}억` : "-", num: x => Number(x.components?.avg_trading_value_20d_eok), mode: "max" },
+    { label: "52주 가격위치", get: x => Number.isFinite(Number(x.components?.band_position_pct)) ? `${Number(x.components.band_position_pct).toFixed(1)}%` : "-" },
+    { label: "60일 변동성", get: x => Number.isFinite(Number(x.components?.ann_volatility_60d_pct)) ? `${Number(x.components.ann_volatility_60d_pct).toFixed(1)}%` : "-", num: x => Number(x.components?.ann_volatility_60d_pct), mode: "min" },
+    { label: "1년 최대낙폭", get: x => fmtSigned(x.components?.mdd_252d_pct, "%", 1), num: x => Number(x.components?.mdd_252d_pct), mode: "max" },
+    { label: "판정 사유", get: x => x.reason || "-" },
+  ];
+  const thead = `<tr><th>비교 항목</th>${items.map(x => `<th><div>${escapeHtml(x.name || x.ticker)}</div><div style="font-size:10px;color:var(--text-sub);font-weight:500">${escapeHtml(x.ticker || "")}</div></th>`).join("")}</tr>`;
+  const tbody = rows.map((row) => {
+    let bestVal = null;
+    if (row.num && items.length >= 2) {
+      const vals = items.map(row.num).filter(v => Number.isFinite(v));
+      if (vals.length >= 2) bestVal = row.mode === "min" ? Math.min(...vals) : Math.max(...vals);
+    }
+    const tds = items.map((x) => {
+      const v = row.num ? row.num(x) : NaN;
+      const isBest = bestVal !== null && Number.isFinite(v) && v === bestVal;
+      return `<td class="${isBest ? "compare-best" : ""}">${escapeHtml(String(row.get(x)))}</td>`;
+    }).join("");
+    return `<tr><td>${escapeHtml(row.label)}</td>${tds}</tr>`;
+  }).join("");
+  body.innerHTML = `<table class="compare-table"><thead>${thead}</thead><tbody>${tbody}</tbody></table>`;
+  overlay.classList.add("open");
+}
+
+document.addEventListener("click", (event) => {
+  const cmpBtn = event.target.closest("[data-compare-toggle]");
+  if (cmpBtn) {
+    event.preventDefault();
+    event.stopPropagation();
+    const tk = cmpBtn.dataset.compareToggle || "";
+    if (!tk) return;
+    const list = window.__jarvisCompareTickers || [];
+    const idx = list.indexOf(tk);
+    if (idx >= 0) {
+      list.splice(idx, 1);
+    } else {
+      if (list.length >= 4) {
+        alert("ETF 비교는 최대 4개까지 담을 수 있습니다.");
+        return;
+      }
+      list.push(tk);
+    }
+    window.__jarvisCompareTickers = list;
+    window.__jarvisSyncCompareUi();
+    return;
+  }
+  const rmBtn = event.target.closest("[data-compare-remove]");
+  if (rmBtn) {
+    event.preventDefault();
+    const tk = rmBtn.dataset.compareRemove || "";
+    window.__jarvisCompareTickers = (window.__jarvisCompareTickers || []).filter(x => x !== tk);
+    window.__jarvisSyncCompareUi();
+    return;
+  }
+  if (event.target.closest("#clearCompareBtn")) {
+    window.__jarvisCompareTickers = [];
+    window.__jarvisSyncCompareUi();
+    return;
+  }
+  if (event.target.closest("#openCompareModalBtn")) {
+    openCompareModal();
+    return;
+  }
+  if (event.target.closest("#closeCompareModalBtn") || event.target === document.getElementById("compareModalOverlay")) {
+    document.getElementById("compareModalOverlay")?.classList.remove("open");
+    return;
+  }
+  const rankBtn = event.target.closest("[data-rank-sort]");
+  if (rankBtn) {
+    event.preventDefault();
+    window.__jarvisRankState.sort = rankBtn.dataset.rankSort || "score";
+    document.querySelectorAll("#discoveryRankChips [data-rank-sort]").forEach(b => b.classList.toggle("active", b === rankBtn));
+    window.__jarvisRenderRankedDiscovery();
+    return;
+  }
+  const themeBtn = event.target.closest("[data-theme-filter]");
+  if (themeBtn) {
+    event.preventDefault();
+    const picked = themeBtn.dataset.themeFilter || "";
+    window.__jarvisRankState.theme = window.__jarvisRankState.theme === picked ? "" : picked;
+    document.querySelectorAll("#themeFlowGrid [data-theme-filter]").forEach(b => b.classList.toggle("active", b.dataset.themeFilter === window.__jarvisRankState.theme));
+    window.__jarvisRenderRankedDiscovery();
+    document.getElementById("discoveryRankBar")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    return;
+  }
+  if (event.target.closest("#clearThemeFilterBtn")) {
+    window.__jarvisRankState.theme = "";
+    document.querySelectorAll("#themeFlowGrid [data-theme-filter]").forEach(b => b.classList.remove("active"));
+    window.__jarvisRenderRankedDiscovery();
+    return;
+  }
+});
+
+document.addEventListener("change", (event) => {
+  if (event.target && event.target.id === "discoveryInvestableOnly") {
+    window.__jarvisRankState.investableOnly = Boolean(event.target.checked);
+    window.__jarvisRenderRankedDiscovery();
+  }
+});
+
 mainRoot.addEventListener("click", (event) => {
   const addButton = event.target.closest("#dashboardAddHoldingBtn");
   if (addButton) {
@@ -2226,17 +2934,27 @@ mainRoot.addEventListener("click", (event) => {
     document.querySelectorAll("#discoveryFilterChips [data-disc-filter]").forEach((btn) => {
       btn.classList.toggle("active", btn === discFilterBtn);
     });
+    if (typeof renderRankedDiscovery === "function") {
+      renderRankedDiscovery();
+    }
     const section = document.getElementById("discoverySection");
     if (section) {
-      section.querySelectorAll(".etf-detail-toggle").forEach((toggleRow) => {
-        const badgeText = toggleRow.querySelector(".badge")?.textContent || toggleRow.textContent || "";
-        const match = keyword === "all" || badgeText.includes(keyword);
-        toggleRow.style.display = match ? "" : "none";
-        const detail = toggleRow.nextElementSibling;
-        if (detail && detail.classList.contains("etf-detail") && !match) {
-          detail.style.display = "none";
-        }
-      });
+      const allBox = section.querySelector("#allResultsBox");
+      const q = (section.querySelector("#discoveryQuickSearch")?.value || "").trim().toLowerCase();
+      if (allBox) {
+        allBox.querySelectorAll(".etf-detail-toggle").forEach((toggleRow) => {
+          const badgeText = toggleRow.querySelector(".badge")?.textContent || toggleRow.textContent || "";
+          const rowText = (toggleRow.textContent || "").toLowerCase();
+          const matchBadge = keyword === "all" || badgeText.includes(keyword);
+          const matchQuery = !q || rowText.includes(q) || String(toggleRow.dataset.ticker || "").toLowerCase().includes(q);
+          const match = matchBadge && matchQuery;
+          toggleRow.style.display = match ? "" : "none";
+          const detail = toggleRow.nextElementSibling;
+          if (detail && detail.classList.contains("etf-detail") && !match) {
+            detail.style.display = "none";
+          }
+        });
+      }
     }
     return;
   }

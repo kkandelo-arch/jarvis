@@ -1303,7 +1303,7 @@ def main():
     if not results:
         raise SystemExit("[중단] ETF 발굴 결과가 0개입니다. 기존 발굴 파일은 보존합니다.")
 
-    results.sort(key=lambda x: (x.get("coverage_pct", 0) >= 65, x["adjusted_score"]), reverse=True)
+    results.sort(key=lambda x: (bool((x.get("components") or {}).get("investable", True)), x.get("coverage_pct", 0) >= 65, x["adjusted_score"]), reverse=True)
     top5 = results[:5]
 
     market_dates = sorted({

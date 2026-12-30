@@ -462,7 +462,7 @@ def main():
             dd60 = drawdown_60d(closes, current_price)
 
             level, sigma, daily_vol = classify_daily_move(change_pct, closes)
-            if level is not None:
+            if level is not None and (origin == "보유종목" or level in ("긴급", "경고")):
                 alert = {
                     "ticker": ticker,
                     "name": name,
@@ -482,7 +482,7 @@ def main():
                 alert["message"] = push_body
                 alerts.append(alert)
 
-            if pos is not None and (pos <= 5.0 or pos >= 95.0):
+            if origin == "보유종목" and (pos is not None and (pos <= 5.0 or pos >= 95.0)):
                 rebal = {
                     "ticker": ticker,
                     "name": name,

@@ -594,10 +594,25 @@ def _market_evidence_state(discovery, item):
     return "current"
 
 
-def _metric_evidence(value, unit, period, as_of, freshness, present=True):
+def _date_within_lag(end_str, as_of_str, max_lag_days=0):
+    if not end_str or not as_of_str:
+        return False
+    if end_str == as_of_str:
+        return True
+    if max_lag_days <= 0:
+        return False
+    try:
+        delta = (date.fromisoformat(as_of_str) - date.fromisoformat(end_str)).days
+    except ValueError:
+        return False
+    return 0 <= delta <= max_lag_days
+
+
+def _metric_evidence(value, unit, period, as_of, freshness, present=True, max_lag_days=0):
     period = period if isinstance(period, dict) else None
     end = _market_date(period.get("end")) if period else None
-    available = present and period is not None and end is not None and end == _market_date(as_of)
+    as_of_norm = _market_date(as_of)
+    available = present and period is not None and _date_within_lag(end, as_of_norm, max_lag_days=max_lag_days)
     return {
         "value": value,
         "unit": unit,
@@ -605,7 +620,7 @@ def _metric_evidence(value, unit, period, as_of, freshness, present=True):
         "period_end": end,
         "observations": period.get("observations") if period else None,
         "window": period.get("window") if period else None,
-        "as_of": _market_date(as_of),
+        "as_of": as_of_norm,
         "availability_status": "충족" if freshness == "current" and available else "평가 불가",
     }
 
@@ -639,9 +654,10 @@ def build_judgment_evidence(discovery, item, opportunity, holding_result=None):
         "band_252d_position": _metric_evidence(c.get("band_position_pct"), "%", c.get("band_252d_period"), target, freshness, c.get("band_position_pct") is not None),
         "momentum_60d_alternative": _metric_evidence(c.get("momentum_60d_pct"), "%", c.get("momentum_60d_period"), target, freshness, c.get("momentum_60d_pct") is not None),
         "trend_score_input": _metric_evidence(trend_value, "%", trend_period, target, freshness, trend_value is not None),
-        "fund_flow_20d": _metric_evidence(flow, "억원", c.get("fund_flow_period"), target, freshness, flow is not None),
-        "fund_flow_rate_20d": _metric_evidence(c.get("fund_flow_pct_20d"), "%", c.get("fund_flow_period"), target, freshness, c.get("fund_flow_pct_20d") is not None),
-        "fund_flow_relative_score": _metric_evidence(flow_score, "점", c.get("fund_flow_period"), target, freshness, flow_score is not None),
+        # KRX ETF 순자산총액/설정환매 집계는 공휴일·주말 포함 직전 1거래일(T-1, 최대 5일) 기준일 수 있음
+        "fund_flow_20d": _metric_evidence(flow, "억원", c.get("fund_flow_period"), target, freshness, flow is not None, max_lag_days=5),
+        "fund_flow_rate_20d": _metric_evidence(c.get("fund_flow_pct_20d"), "%", c.get("fund_flow_period"), target, freshness, c.get("fund_flow_pct_20d") is not None, max_lag_days=5),
+        "fund_flow_relative_score": _metric_evidence(flow_score, "점", c.get("fund_flow_period"), target, freshness, flow_score is not None, max_lag_days=5),
         "momentum_score": _metric_evidence(c.get("momentum_score"), "점", c.get("momentum_20d_period"), target, freshness, c.get("momentum_score") is not None),
         "trend_score": _metric_evidence(trend_score_value, "점", trend_period, target, freshness, trend_score_value is not None),
     }
