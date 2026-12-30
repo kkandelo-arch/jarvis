@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-30T06:13:28.501140+00:00",
+  "timestamp": "2026-12-30T06:14:39.496822+00:00",
   "engine_version": "2.0",
   "judgment_target_date": "2026-12-29",
   "decision_evidence_schema_version": 1,
@@ -56,7 +56,7 @@
     "valued_weight_total_pct": 0
   },
   "dart_status": {
-    "timestamp": "2026-12-30T04:15:42.128496+00:00",
+    "timestamp": "2026-12-30T06:14:39.060584+00:00",
     "fresh": true,
     "scoring_model": "financial_quality_v3_all_holdings_multi_market",
     "matched_etf_count": 0
@@ -443998,7 +443998,7 @@
     "discovery": "2026-12-30T04:14:54.215212+00:00",
     "portfolio": null,
     "risk": "2026-12-30T04:14:44.664311+00:00",
-    "dart": "2026-12-30T04:15:42.128496+00:00"
+    "dart": "2026-12-30T06:14:39.060584+00:00"
   },
   "disclaimer": "의견은 ETF 자체 데이터 기반의 규칙형 위기·기회 판정이며 자동 주문은 수행하지 않습니다. 구성 종목 분석은 보조 근거로만 사용합니다."
 }
