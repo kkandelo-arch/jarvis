@@ -1182,7 +1182,7 @@ async function pollUntilFresh(requestedAt) {
 
 async function loadDashboard() {
  try {
-  const [risk, discovery, portfolio, alerts, health, backtest, holdingsConfig, watchlistConfig, top30Config, rankingConfig, investmentActions, holdingsRefresh, pipelineStatus, listingMaster, productDetails, dcEtfPreScreen, holdingsCoverage, companySignals] = await Promise.all([
+  const [risk, discovery, portfolio, alerts, health, backtest, holdingsConfig, watchlistConfig, top30Config, rankingConfig, investmentActions, holdingsRefresh, pipelineStatus, listingMaster, productDetails, dcEtfPreScreen, holdingsCoverage, companySignals, krxInvestorFlow] = await Promise.all([
     fetchJson("risk_score.json"),
     fetchJson("etf_discovery.json"),
     fetchJson("portfolio_snapshot.json"),
@@ -1201,7 +1201,9 @@ async function loadDashboard() {
     fetchJson("dc_etf_pre_screen.json"),
     fetchJson("etf_holdings_coverage.json"),
     fetchJson("constituent_market_signals.json"),
+    fetchJson("krx_investor_flow.json").catch(() => null),
   ]);
+  window.__jarvisKrxInvestorFlow = krxInvestorFlow || null;
 
   // 보유종목 원본을 기준으로 표시하고, 평가 스냅샷은 가격/손익 보조자료로만 사용
   const holdingSource = Array.isArray(holdingsConfig) ? holdingsConfig : [];
@@ -1891,6 +1893,7 @@ async function loadDashboard() {
           <div class="item-reason">자비스 판정: <strong>${freshnessLabel}: ${freshness.isCurrent ? judgementLabel : "마지막으로 저장된 판단 · " + savedLabel}</strong></div>
           <div class="item-reason">판단 기준일: ${judgement?.judgment_target_date || "기준일 확인 불가"} · 종목 마지막 관측일: ${judgement?.observation_date || "기준일 확인 불가"}</div>
           <div class="item-reason">판정 근거: ${escapeHtml(judgement?.holding_reason || judgement?.reason || "판정 사유 자료 미확보")}</div>
+          ${(() => { const hf = formatInvestorFlowSummary(judgement, null, it.ticker); return hf ? `<div class="item-reason" style="color:var(--blue)">KRX 수급: ${escapeHtml(hf)}</div>` : ""; })()}
           <div class="item-reason">${it.currentPrice !== null ? `${it.hasLive ? "실시간 시세" : "최근 저장 가격 기준"} ${fmtNum(it.currentPrice)}원` : "최근 저장 가격 기준 확인 불가 · 보유정보는 정상 등록됨"}</div>
         </div>
         <div style="text-align:right">
@@ -2521,18 +2524,37 @@ function openStockDetail(ticker, name) {
     addLine("ETF 설정·환매 추정", components.fund_flow_net_eok == null && components.supply_net_eok == null ? "자료 미확보" : `${fmtNum(Number(components.fund_flow_net_eok ?? components.supply_net_eok))}억원`);
     addLine("NAV 괴리율", components.premium_discount_status !== "normal" || components.premium_discount_pct == null ? "자료 미확보" : `${components.premium_discount_pct}%`);
     addLine("NAV", components.nav == null ? "자료 미확보" : `${fmtNum(Number(components.nav))}원`);
-    const krxFlow = extractKrxInvestorFlow(actionRecord, analysis);
-    addLine("ETF 자체 기관 순매수", krxFlow.instText || "자료 미확보");
-    addLine("ETF 자체 외국인 순매수", krxFlow.frgnText || "자료 미확보");
-    if (krxFlow.indivText) addLine("ETF 자체 개인 순매수", krxFlow.indivText);
-    if (krxFlow.constInstText || krxFlow.constFrgnText) {
-      const cParts = [];
-      if (krxFlow.constInstText) cParts.push(`기관 ${krxFlow.constInstText}`);
-      if (krxFlow.constFrgnText) cParts.push(`외국인 ${krxFlow.constFrgnText}`);
-      if (krxFlow.constituentCount) cParts.push(`${krxFlow.constituentCount}종목 합산`);
-      addLine("국내 편입기업 합산 수급", cParts.join(" · "));
+    const krxFlow = extractKrxInvestorFlow(actionRecord, analysis, ticker);
+    const krxDateTag = krxFlow.asOf ? ` (${krxFlow.asOf} 기준)` : "";
+    if (krxFlow.hasEtfSelf) {
+      addLine("ETF 자체 기관 순매수", krxFlow.instEok == null ? "집계 없음" : `${fmtSignedEok(krxFlow.instEok, 2)}${krxDateTag}`);
+      addLine("ETF 자체 외국인 순매수", krxFlow.forEok == null ? "집계 없음" : `${fmtSignedEok(krxFlow.forEok, 2)}${krxDateTag}`);
+      if (krxFlow.indEok != null) addLine("ETF 자체 개인 순매수", `${fmtSignedEok(krxFlow.indEok, 2)}${krxDateTag}`);
+    } else if (!krxFlow.hasConstituent) {
+      addLine("ETF 자체 기관·외국인 순매수", "수집 범위 외 (보유·주요 거래 ETF 및 국내 주식형 편입기업 대상)");
     }
-    if (krxFlow.asOf) addLine("수급 자료 기준일", krxFlow.asOf);
+    if (krxFlow.hasConstituent) {
+      const cParts = [];
+      if (krxFlow.constInstEok != null) cParts.push(`기관 ${fmtSignedEok(krxFlow.constInstEok, 1)}`);
+      if (krxFlow.constForEok != null) cParts.push(`외국인 ${fmtSignedEok(krxFlow.constForEok, 1)}`);
+      const cScope = krxFlow.matchedCount != null
+        ? ` · 국내 편입 ${krxFlow.matchedCount}종목${krxFlow.matchedWeightPct != null ? " (" + krxFlow.matchedWeightPct + "%)" : ""}`
+        : "";
+      addLine("편입기업 합산 기관·외국인 수급", `${cParts.join(" · ")}${cScope}${krxDateTag}`);
+      if (krxFlow.weightedInstEok != null || krxFlow.weightedForEok != null) {
+        const wParts = [];
+        if (krxFlow.weightedInstEok != null) wParts.push(`기관 ${fmtSignedEok(krxFlow.weightedInstEok, 1)}`);
+        if (krxFlow.weightedForEok != null) wParts.push(`외국인 ${fmtSignedEok(krxFlow.weightedForEok, 1)}`);
+        addLine("편입비중 가중 수급", wParts.join(" · "));
+      }
+      if (krxFlow.topMovers.length) {
+        const moverStr = krxFlow.topMovers.slice(0, 3).map(m => {
+          const mv = m.combined_net_eok != null ? fmtSignedEok(m.combined_net_eok, 1) : "";
+          return `${m.name || m.code}(${mv})`;
+        }).join(", ");
+        addLine("주요 수급 편입종목", moverStr);
+      }
+    }
     addLine("DART 분석 상태", components.dart_analysis_status);
     addLine("DART 자료 기준일", components.dart_financial_data_as_of);
     addLine("판정 사유", analysis.reason);
@@ -2723,84 +2745,90 @@ function __fmtFlowWonOrEok(val, isEok = false) {
   return `${sign}${eok.toFixed(1)}억`;
 }
 
-function extractKrxInvestorFlow(actionRecord, analysis) {
+function extractKrxInvestorFlow(actionRecord, analysis, tickerOverride) {
+  const ticker = String(tickerOverride || actionRecord?.ticker || analysis?.ticker || "").trim();
   const c = analysis?.components || {};
-  const csA = actionRecord?.constituent_signals || {};
-  const csB = c?.constituent_signals || {};
-  const raw = actionRecord?.krx_investor_flow
-    || csA?.krx_investor_flow
-    || analysis?.krx_investor_flow
-    || c?.krx_investor_flow
-    || csB?.krx_investor_flow
+  const raw = actionRecord?.investor_flow
+    || actionRecord?.krx_investor_flow
+    || c.investor_flow
+    || c.krx_investor_flow
+    || actionRecord?.constituent_signals?.krx_investor_flow
     || null;
-  const etfObj = raw?.etf || raw?.etf_flow || raw || {};
-  const constObj = raw?.constituents || raw?.constituent_sum || raw?.holdings || {};
+  const globalFlow = window.__jarvisKrxInvestorFlow || null;
+  const ef = (raw && typeof raw === "object" ? (raw.etf_flow || raw.etf_self || raw.etf) : null)
+    || (ticker && globalFlow?.etf_flows ? globalFlow.etf_flows[ticker] : null)
+    || null;
+  const cf = (raw && typeof raw === "object" ? (raw.constituent_flow || raw.constituent || raw.domestic_constituent) : null)
+    || (ticker && globalFlow?.etf_constituent_flows ? globalFlow.etf_constituent_flows[ticker] : null)
+    || null;
 
-  const pickVal = (obj, keys) => {
-    if (!obj || typeof obj !== "object") return { val: null, isEok: false };
-    for (const [k, isEok] of keys) {
-      if (obj[k] !== undefined && obj[k] !== null && Number.isFinite(Number(obj[k]))) {
-        return { val: Number(obj[k]), isEok };
-      }
-    }
-    return { val: null, isEok: false };
+  const numOrNull = (v) => (v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
+  const krwToEok = (v) => {
+    const n = numOrNull(v);
+    return n == null ? null : Math.round((n / 1e8) * 100) / 100;
   };
 
-  const inst = pickVal(etfObj, [
-    ["institution_net_buy_eok", true], ["inst_net_buy_eok", true], ["institution_net_eok", true],
-    ["etf_institution_net_buy_eok", true], ["institution_net_buy", false], ["inst_net_buy", false],
-    ["institution", false], ["기관", false]
-  ]);
-  const frgn = pickVal(etfObj, [
-    ["foreign_net_buy_eok", true], ["foreigner_net_buy_eok", true], ["foreign_net_eok", true],
-    ["etf_foreign_net_buy_eok", true], ["foreign_net_buy", false], ["foreigner_net_buy", false],
-    ["foreign", false], ["외국인", false]
-  ]);
-  const indiv = pickVal(etfObj, [
-    ["individual_net_buy_eok", true], ["retail_net_buy_eok", true], ["individual_net_eok", true],
-    ["individual_net_buy", false], ["retail_net_buy", false], ["individual", false], ["개인", false]
-  ]);
+  const instEok = numOrNull(ef?.institution_net_eok) ?? krwToEok(ef?.institution_net_krw) ?? krwToEok(c.etf_institution_net_buy);
+  const forEok = numOrNull(ef?.foreign_net_eok) ?? krwToEok(ef?.foreign_net_krw) ?? krwToEok(c.etf_foreign_net_buy);
+  const indEok = numOrNull(ef?.individual_net_eok) ?? krwToEok(ef?.individual_net_krw);
+  const otherEok = numOrNull(ef?.other_corp_net_eok) ?? krwToEok(ef?.other_corp_net_krw);
 
-  const cInst = pickVal(constObj, [
-    ["institution_net_buy_eok", true], ["inst_net_buy_eok", true], ["institution_net_eok", true],
-    ["institution_net_buy", false], ["institution", false]
-  ]);
-  const cFrgn = pickVal(constObj, [
-    ["foreign_net_buy_eok", true], ["foreigner_net_buy_eok", true], ["foreign_net_eok", true],
-    ["foreign_net_buy", false], ["foreign", false]
-  ]);
+  const constInstEok = numOrNull(cf?.sum_institution_net_eok) ?? numOrNull(cf?.institution_net_eok);
+  const constForEok = numOrNull(cf?.sum_foreign_net_eok) ?? numOrNull(cf?.foreign_net_eok);
+  const weightedInstEok = numOrNull(cf?.weighted_institution_net_eok);
+  const weightedForEok = numOrNull(cf?.weighted_foreign_net_eok);
+  const matchedCount = numOrNull(cf?.matched_domestic_count);
+  const matchedWeightPct = numOrNull(cf?.matched_domestic_weight_pct);
+  const topMovers = Array.isArray(cf?.top_movers) ? cf.top_movers : [];
+  const asOf = raw?.date_used || raw?.as_of || raw?.trade_date || globalFlow?.date_used || null;
 
-  const fbInst = inst.val !== null ? inst : (Number.isFinite(Number(c.etf_institution_net_buy)) ? { val: Number(c.etf_institution_net_buy), isEok: false } : { val: null, isEok: false });
-  const fbFrgn = frgn.val !== null ? frgn : (Number.isFinite(Number(c.etf_foreign_net_buy)) ? { val: Number(c.etf_foreign_net_buy), isEok: false } : { val: null, isEok: false });
-
-  const asOf = raw?.as_of || raw?.trade_date || raw?.date || etfObj?.as_of || etfObj?.trade_date || csA?.investor_flow_as_of || null;
-  const fetchedAt = raw?.fetched_at || raw?.collected_at || null;
-  const hasAny = fbInst.val !== null || fbFrgn.val !== null || indiv.val !== null || cInst.val !== null || cFrgn.val !== null;
-
+  const hasEtfSelf = instEok != null || forEok != null || indEok != null;
+  const hasConstituent = constInstEok != null || constForEok != null;
   return {
-    hasAny,
-    instText: fbInst.val !== null ? __fmtFlowWonOrEok(fbInst.val, fbInst.isEok) : null,
-    frgnText: fbFrgn.val !== null ? __fmtFlowWonOrEok(fbFrgn.val, fbFrgn.isEok) : null,
-    indivText: indiv.val !== null ? __fmtFlowWonOrEok(indiv.val, indiv.isEok) : null,
-    constInstText: cInst.val !== null ? __fmtFlowWonOrEok(cInst.val, cInst.isEok) : null,
-    constFrgnText: cFrgn.val !== null ? __fmtFlowWonOrEok(cFrgn.val, cFrgn.isEok) : null,
+    hasAny: hasEtfSelf || hasConstituent,
+    hasEtfSelf,
+    hasConstituent,
+    instEok,
+    forEok,
+    indEok,
+    otherEok,
+    constInstEok,
+    constForEok,
+    weightedInstEok,
+    weightedForEok,
+    matchedCount,
+    matchedWeightPct,
+    topMovers,
     asOf,
-    fetchedAt,
-    status: raw?.status || null,
-    constituentCount: constObj?.matched_count ?? constObj?.count ?? raw?.constituent_count ?? null,
   };
 }
 
-function formatInvestorFlowSummary(actionRecord, analysis) {
-  const f = extractKrxInvestorFlow(actionRecord, analysis);
+function fmtSignedEok(val, digits = 1) {
+  if (val == null || !Number.isFinite(Number(val))) return null;
+  const n = Number(val);
+  const fixed = Math.abs(n) >= 100 ? Math.round(n).toLocaleString() : n.toFixed(digits);
+  return `${n > 0 ? "+" : ""}${fixed}억원`;
+}
+
+function formatInvestorFlowSummary(actionRecord, analysis, tickerOverride) {
+  const f = extractKrxInvestorFlow(actionRecord, analysis, tickerOverride);
   if (!f.hasAny) return "";
   const parts = [];
-  if (f.instText) parts.push(`기관 ${f.instText}`);
-  if (f.frgnText) parts.push(`외국인 ${f.frgnText}`);
-  if (!parts.length && f.constInstText) parts.push(`편입기업 기관 ${f.constInstText}`);
-  if (!parts.length && f.constFrgnText) parts.push(`편입기업 외국인 ${f.constFrgnText}`);
-  if (f.asOf) parts.push(`기준 ${f.asOf}`);
-  return parts.join(" · ");
+  if (f.hasEtfSelf) {
+    const sub = [];
+    if (f.instEok != null) sub.push(`기관 ${fmtSignedEok(f.instEok, 2)}`);
+    if (f.forEok != null) sub.push(`외국인 ${fmtSignedEok(f.forEok, 2)}`);
+    if (f.indEok != null) sub.push(`개인 ${fmtSignedEok(f.indEok, 2)}`);
+    parts.push(`ETF 자체 ${sub.join(" · ")}`);
+  }
+  if (f.hasConstituent) {
+    const sub = [];
+    if (f.constInstEok != null) sub.push(`기관 ${fmtSignedEok(f.constInstEok, 1)}`);
+    if (f.constForEok != null) sub.push(`외국인 ${fmtSignedEok(f.constForEok, 1)}`);
+    const scope = f.matchedCount != null ? ` (국내 ${f.matchedCount}종목 합산)` : "";
+    parts.push(`편입기업 ${sub.join(" · ")}${scope}`);
+  }
+  return parts.join(" / ") + (f.asOf ? ` (${f.asOf} 기준)` : "");
 }
 
 const mainRoot = document.getElementById("main");
