@@ -193,3 +193,30 @@ Jarvis는 퇴직연금 DC제도에서 투자 대상으로 삼는 국내 상장 E
 - workflow 기대 버전을 실제 앱 버전 `2026-12-03-01`로 정정한 후 UI validation run `47000108023` / job `143890... `(run-level success)로 `completed/success` 확인. 따라서 데이터 신선도 화면 필드 및 UI 정적 검증은 통과.
 - UI 정적 검증은 브라우저에서 실제 화면 동작, 실제 system_health JSON 값, ETF 상세 화면 신선도 표시를 증명하지 않는다. 이들은 여전히 별도 미완료다.
 - PR #13은 Draft/open/unmerged 상태를 유지한다. 상세 head SHA는 GitHub PR에서 재확인한다.
+
+---
+
+## 14. 2026-12-29 ~ 2026-12-30 누적 개발·검증 현황 (기준: `JARVIS_WORK_STATE.md` v66)
+
+> 참고: 2026-12-03 이후 장기 작업·결정·PR 이력은 `docs/JARVIS_WORK_STATE.md`(현재 v66)와 `docs/JARVIS_DECISION_IMPLEMENTATION_LOG.md`에서 통합 관리된다.
+
+### 14.1 2026-12-29 v65 후속 반영 (PR #98~#100)
+- `a8dcce6c` (PR #98): S6-3 실제 JSON 키 교정·보유 한정 급락 경고·모바일 테스트 한도 정비.
+- `dac46037` (PR #99): `system_health` 동기화 순서 교정 및 백테스트 이력 깊이 확장.
+- `54aae6a6` (PR #100): 깨진 대시보드 버튼 복구 및 모바일 UX 개편.
+
+### 14.2 2026-12-30 완료 커밋 8건 (`b3749810` ~ `342cefc3`)
+- `b3749810` (13:13): 수급 신선도 개선, Top5 투자 가능성 보강, ETF CHECK형 랭킹·테마·비교 UI 구축.
+- `69ec9f24` (13:59): 5탭 재구성, 홈 허브 인터랙티브 버튼 및 발굴/감시 역할 정리.
+- `1e20f1cc` (15:12): `krx_investor_flow.py` 신설 및 `data/krx_investor_flow.json` 파이프라인 연결, KST 타임스탬프 통일, 구성종목 시세·공시 복구 보강.
+- `0a40706e` (16:50): 판단 라벨 UI 1차 통일, 상세 화면 수급 연결, 모바일 가독성 개선.
+- `1df8f5bc` (16:58): `krx_investor_flow.json`을 종목 상세 모달·보유 카드에 직접 연동.
+- `7fc65256` (17:29): 하단 내비게이션 5탭 → 3탭(홈 / 발굴 / 내 자산) 통합 및 `APP_VERSION` 상향.
+- `03774fbb` (18:19): 내 자산 탭 재정리, 푸시 알림 연결 검증·자동저장(`cloudflare/subscribe_route_snippet.js`, `send_push.py`, `ops_alerts.py`), KRX 휴장일 자동 동기화(`sync_krx_holidays.py`) 및 운영 자동화 보강.
+- `342cefc3` (18:44): 모바일 터치 타깃 보정, 고아 알림 캡션 수정, `data/push_status.json` 404 해소, Playwright UI 검증 워크플로(`.github/workflows/ui-validation.yml`) 고도화.
+
+### 14.3 2026-12-30 최종 수정(로컬 워킹트리) 및 검증 결과
+- **수정 범위**: 판단 용어 단일화 및 NAV 프리미엄 +2.0% 진입 보류 방어 강화(`investment_decisions.py`, `holding_alerts.py`, `krx_investor_flow.py`, `refresh_priority_etf_holdings.py`), 대시보드(`docs/index.html`) 판단 보드 `매수 검토` 20건 노출 교정·홈/보드/발굴 3곳 동기화·발굴 필터 `document` 위임 보정·구 용어/배지 제거, 단위테스트 6종 동기화.
+- **단위테스트**: `512 / 512` 전체 통과.
+- **실제 Chrome 구동 검증**: 모바일(390×844) · 데스크톱(1280×900) 전 항목 PASS (JS 예외·콘솔 error 0건, 3탭·상세 모달 가로 넘침 0px, 매수 검토 3곳 20건·배지 일치, 진입 보류 랭킹 121개·전체목록 131건, 빠른검색 `반도체` 15건, 상세·챗봇 모달 정상, 구 용어·구 배지 0건).
+- **배포 전 잔여 확인**: 로컬 `data/investment_actions.json` 타임스탬프가 `data/daily_data_pipeline.json` `completed_at`보다 이후이므로, 커밋 전 `data/investment_actions.json` 원복(코드·기록만 배포) 또는 로컬 파이프라인 전체 재실행으로 정합성 확보 필요.

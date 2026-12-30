@@ -1194,3 +1194,54 @@
 
 - 문서 수정은 대상 브랜치 `feat/stock-first-signal-prioritization`에 각각 순차 반영한다.
 - 문서 변경은 제품 요구사항의 정렬이며 코드·실데이터·CI 검증 완료를 뜻하지 않는다. PR #13은 Draft·미병합·미배포 상태를 유지.
+
+---
+
+## 2026-12-29 ~ 2026-12-30 — v65 이후 후속 개선, 12-30 8개 커밋 및 판단 용어 단일화·대시보드 동기화 (기록 v66)
+
+### 1. 2026-12-29 v65 이후 후속 반영 (PR #98~#100)
+- `a8dcce6c` (15:45, PR #98): S6-3 실제 JSON 키 교정, 보유 종목 한정 급락 경고 적용, 모바일 테스트 한도 정비 (`docs/index.html`, `tests/test_mobile_dashboard_ui.py`, `tests/test_s6_dashboard_display.py`).
+- `dac46037` (17:02, PR #99): 자가검증(`system_health`) 동기화 순서 교정 및 백테스트 이력 깊이 확장 (`.github/workflows/backtest.yml`, `backtest.py`, `daily_data_pipeline.py`, `docs/index.html`, `tests/test_backtest.py`).
+- `e94b153d` / `54aae6a6` (17:17, PR #100): 깨진 대시보드 버튼 복구 및 모바일 5탭 UX 개편 (`docs/index.html`, `tests/test_mobile_dashboard_ui.py`).
+
+### 2. 2026-12-30 완료 커밋 8건 (시간순 전체)
+1. `b3749810` (13:13) — 수급 신선도 개선, Top5 투자 가능성 보강, ETF CHECK형 랭킹·테마·비교 UI 구축
+   - 변경: `etf_discovery.py`, `investment_decisions.py`, `risk_monitor.py`, `docs/index.html`, `data/etf_discovery.json`, `data/investment_actions.json`, `tests/test_ui_and_flow_freshness.py`.
+2. `69ec9f24` (13:59) — 5탭 재구성, 홈 허브 인터랙티브 버튼, 발굴·감시 역할 정리
+   - 변경: `docs/index.html`.
+3. `1e20f1cc` (15:12) — KRX 투자자별 수급 수집기 신설, KST 타임스탬프 통일, 구성종목 시세·공시 복구 보강
+   - 변경: `krx_investor_flow.py`(신규), `data/krx_investor_flow.json`(신규), `daily_data_pipeline.py`, `constituent_market_monitor.py`, `constituent_disclosure_monitor.py`, `investment_decisions.py`, `docs/index.html`, `data/constituent_market_signals.json`, `data/investment_actions.json`, `tests/test_krx_investor_flow_and_recovery.py`.
+4. `0a40706e` (16:50) — 판단 라벨 UI 1차 통일, 상세 화면 KRX 투자자 수급 연결, 모바일 가독성 개선
+   - 변경: `docs/index.html`.
+5. `1df8f5bc` (16:58) — `data/krx_investor_flow.json`을 종목 상세 모달과 보유 카드에 직접 연동
+   - 변경: `docs/index.html`.
+6. `7fc65256` (17:29) — 하단 내비게이션 5탭 → 3탭(홈 / 발굴 / 내 자산) 통합 및 `APP_VERSION` 상향
+   - 변경: `docs/index.html`, `tests/test_mobile_dashboard_ui.py`.
+7. `03774fbb` (18:19) — 내 자산 탭 재정리, 푸시 알림 연결 검증·자동저장, 장기 운영 자동화 보강
+   - 변경: `sync_krx_holidays.py`(신규, KRX 휴장일 자동 동기화), `cloudflare/subscribe_route_snippet.js`(신규), `market_schedule.py`, `ops_alerts.py`, `send_push.py`, `system_health.py`, `docs/index.html`, `.github/workflows/daily_data_pipeline.yml`, `.github/workflows/risk_monitor.yml`, `.github/workflows/system_health.yml`, `tests/test_auto_ops_and_assets_ui.py`.
+8. `342cefc3` (18:44) — 모바일 터치 타깃 보정, 고아 알림 캡션 수정, `data/push_status.json` 404 해소, Playwright UI 검증 워크플로 고도화
+   - 변경: `docs/index.html`, `data/push_status.json`, `.github/workflows/ui-validation.yml`.
+
+### 3. 2026-12-30 최종 수정 (로컬 워킹트리, 커밋 대기)
+- **판단 용어 단일화 및 가격 방어 기준 강화**:
+  - `investment_decisions.py`: `NAV_PREMIUM_BLOCK_PCT` `3.0% → 2.0%` 상향, `NAV_PREMIUM_CAUTION_PCT=1.0%` 구간 `매수 검토(가격 주의)`로 명확화, `action_display_label`과 `classify_opportunity_action`을 단일 용어 체계(`매수 검토` / `진입 보류` / `보류·관찰` / `후보 제외` / `추가 매수` / `보유 유지` / `비중 축소` / `매도 검토` / `판단 보류`)로 통일, `buy_actions` 집계에 `매수 검토(가격 주의)` 포함.
+  - `holding_alerts.py`: `REPLACE_CANDIDATE_ACTIONS`에 `매수 검토(가격 주의)` 추가.
+  - `krx_investor_flow.py`: `_collect_priority_etf_tickers()` 우선 수집 대상에 `매수 검토(가격 주의)` 추가.
+  - `refresh_priority_etf_holdings.py`: `build_priority_queue()`와 `_cache_ttl()`에 `매수 검토(가격 주의)`·`진입 보류` 반영.
+- **대시보드 정합성 및 인터랙션 수정 (`docs/index.html`)**:
+  - 판단 보드 정렬 키(`score`)와 `uiActionLabel` 기반 버킷/우선순위 교정으로 `매수 검토` 20건이 최상단에 정상 노출되도록 수정.
+  - 홈 KPI(`20`) · 판단 보드(`20`) · 발굴 탭(`조건 충족 20개`) 3곳의 수치·배지를 단일 최종 판단(`discFinalLabel`) 기준으로 동기화.
+  - `[data-disc-filter]` 클릭 핸들러를 `document` 이벤트 위임으로 보정해 발굴 탭 필터(`매수 검토` / `진입 보류` / `보류·관찰`)가 정상 동작하도록 수정.
+  - 구 문구(`오늘의 신규 매수 후보` → `오늘의 매수 검토 ETF`)·구 배지 완전 제거, 급락 안전장치(1개월 -15%·3개월 -25%) 및 NAV 괴리율 +2.0% 진입 보류 설명 명시.
+- **단위테스트 동기화 (6개 파일)**:
+  - `tests/test_investment_decisions.py`, `tests/test_decision_freshness_ui.py`, `tests/test_s6_w14_decisions.py`, `tests/test_s6_dashboard_display.py`(기록 버전 `>= 65` 검증 포함), `tests/test_krx_investor_flow_and_recovery.py`, `tests/test_priority_holdings_refresh.py`.
+
+### 4. 검증 결과 및 커밋·배포 전 주의사항
+- **단위테스트**: `python -m unittest discover -s tests` `512 / 512` 전체 통과.
+- **실제 Chrome 구동 검증 (`DR-554`, 모바일 390×844 · 데스크톱 1280×900 모두 PASS)**:
+  - JS 예외 0건, 콘솔 error 0건, 홈/발굴/내 자산 3탭 및 종목 상세 모달 가로 넘침 `0px`.
+  - `매수 검토` 3곳 일치: 홈 KPI(`20`) = 판단 보드(`20`, 배지 일치) = 발굴 탭(`조건 충족 20개`, 배지 일치).
+  - 발굴 `진입 보류` 랭킹(투자 가능 `121개`, 배지 일치) · 전체목록(`131건`), 빠른 검색(`반도체` 15건), 홈/발굴 상세 모달 및 챗봇 모달 열기·닫기 정상, 구 용어·구 배지 잔존 0건.
+- **커밋·배포 전 주의 (`data/investment_actions.json`)**:
+  - 로컬 단독 재실행 시각(`2026-12-30T10:43:56Z`)이 `data/daily_data_pipeline.json`의 `completed_at`(`2026-12-30T07:15:25Z`)보다 이후이므로, 그대로 커밋·배포하면 `getDecisionFreshnessView()` 신선도 게이트가 홈 상단 `오늘 매수 후보`를 `0`으로 잠금.
+  - 코드·기록만 커밋(`data/investment_actions.json` 원복)하거나 로컬 파이프라인 전체 재실행 후 동시 커밋 필요.

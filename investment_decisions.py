@@ -33,7 +33,7 @@ DART_MAX_AGE_DAYS = 14
 DART_MIN_HOLDING_COVERAGE_PCT = 60
 DART_MIN_SCORED_HOLDINGS = 2
 NAV_PREMIUM_CAUTION_PCT = 1.0
-NAV_PREMIUM_BLOCK_PCT = 3.0
+NAV_PREMIUM_BLOCK_PCT = 2.0
 DECISION_RULE_VERSION = "etf-risk-opportunity/cand-comp-a/2"
 
 
@@ -373,19 +373,26 @@ def calculate_opportunity(item):
 
 
 def action_display_label(action):
-    """Translate internal rule codes into plain-language labels for the app."""
+    """Translate internal rule codes into unified plain-language labels for the app."""
     return {
-        "매수 검토": "신규 매수 후보",
-        "분할 매수 검토": "나눠서 진입 검토",
-        "매수 대기": "지금은 매수 대기",
-        "관망": "추가 관찰",
-        "신규 투자 제외": "현재 후보에서 제외",
-        "비중 확대 검토": "추가 매수 검토",
-        "보유 유지": "계속 보유",
-        "비중 축소 검토": "일부 축소 검토",
-        "매도 검토": "매도 여부 점검",
-        "판단보류": "자료 부족 · 판단 보류",
-    }.get(action, action or "판정 자료 없음")
+        "매수 검토": "매수 검토",
+        "매수 검토(가격 주의)": "매수 검토",
+        "분할 매수 검토": "매수 검토",
+        "진입 보류": "진입 보류",
+        "매수 대기": "진입 보류",
+        "보류·관찰": "보류·관찰",
+        "관망": "보류·관찰",
+        "후보 제외": "후보 제외",
+        "신규 투자 제외": "후보 제외",
+        "비중 확대 검토": "추가 매수",
+        "추가 매수": "추가 매수",
+        "보유 유지": "보유 유지",
+        "비중 축소 검토": "비중 축소",
+        "비중 축소": "비중 축소",
+        "매도 검토": "매도 검토",
+        "판단보류": "판단 보류",
+        "판단 보류": "판단 보류",
+    }.get(action, action or "판단 보류")
 
 
 def classify_opportunity_action(item, market_risk_score=None, prev_action=None):
@@ -402,7 +409,7 @@ def classify_opportunity_action(item, market_risk_score=None, prev_action=None):
                 f"DC 투자 가능성 기준을 충족하지 못해 신규 매수 후보에서 제외합니다({detail}).",
                 premium_exclusion,
             )
-            return {**calc, "action": "신규 투자 제외", "reason": reason,
+            return {**calc, "action": "후보 제외", "reason": reason,
                     "investable": investable, "hysteresis_applied": False,
                     "nav_premium_used_pct": premium, **_nav_price_fields(c, premium, premium_exclusion)}
         reason = _append_premium_exclusion("ETF 자체 판단 데이터 충족률이 기준 미달입니다.", premium_exclusion)
@@ -415,7 +422,7 @@ def classify_opportunity_action(item, market_risk_score=None, prev_action=None):
     ret_120d = _number(c.get("ret_120d_pct"))
     is_w14 = calc.get("scoring_model") == "CAND_COMP_A/1"
 
-    was_buy = prev_action in ("매수 검토", "분할 매수 검토")
+    was_buy = prev_action in ("매수 검토", "매수 검토(가격 주의)", "분할 매수 검토")
     buy_threshold = W14_BUY_EXIT_SCORE if was_buy else W14_BUY_ENTRY_SCORE
     if is_w14:
         buy_signal_ok = score >= buy_threshold and (ret_120d is None or ret_120d >= 0)
@@ -424,22 +431,22 @@ def classify_opportunity_action(item, market_risk_score=None, prev_action=None):
     hysteresis_applied = bool(was_buy and buy_signal_ok and score < W14_BUY_ENTRY_SCORE)
 
     if premium is not None and premium >= NAV_PREMIUM_BLOCK_PCT:
-        action, reason = "매수 대기", f"NAV 대비 프리미엄이 {premium:.2f}%로 높아 현재 가격의 추격매수를 보류합니다."
+        action, reason = "진입 보류", f"NAV 대비 프리미엄이 {premium:.2f}%로 높아(+{NAV_PREMIUM_BLOCK_PCT:.1f}% 이상) 현재 가격의 추격매수를 보류합니다."
         hysteresis_applied = False
     elif investable is False:
         failed_reasons = c.get("investability_failed_reasons") or []
         detail = ", ".join(str(x) for x in failed_reasons) if failed_reasons else "규모·유동성·상장기간·괴리율 기준 미충족"
-        action = "신규 투자 제외"
+        action = "후보 제외"
         reason = f"DC 투자 가능성 기준을 충족하지 못해 신규 매수 후보에서 제외합니다({detail})."
         hysteresis_applied = False
     elif buy_signal_ok:
         buf = " 직전 거래일 매수 후보 자격을 이탈 완충 구간으로 유지합니다." if hysteresis_applied else ""
         if premium is not None and premium >= NAV_PREMIUM_CAUTION_PCT:
-            action = "분할 매수 검토"
+            action = "매수 검토(가격 주의)"
             reason = (
-                "ETF 자체 위험조정 수익률·추세 지표가 양호하지만 NAV 프리미엄이 있어 분할 접근을 검토합니다."
+                f"ETF 자체 위험조정 수익률·추세 지표가 양호하지만 NAV 프리미엄({premium:.2f}%)이 있어 지정가·분할 체결 등 가격에 주의합니다."
                 if is_w14 else
-                "ETF 자체 가격·추세와 자금흐름 지표가 양호하지만 NAV 괴리가 있어 분할 접근을 검토합니다."
+                f"ETF 자체 가격·추세와 자금흐름 지표가 양호하지만 NAV 괴리({premium:.2f}%)가 있어 체결 가격에 주의합니다."
             ) + buf
         else:
             action = "매수 검토"
@@ -449,11 +456,11 @@ def classify_opportunity_action(item, market_risk_score=None, prev_action=None):
                 "ETF 자체 가격·추세와 자금흐름 지표가 함께 양호합니다."
             ) + buf
     elif score >= 60:
-        action, reason = "매수 대기", "ETF 자체 기회 신호는 관찰할 수준이나 추세와 여건의 추가 확인이 필요합니다."
+        action, reason = "진입 보류", "ETF 자체 기회 신호는 관찰할 수준이나 추세와 여건의 추가 확인이 필요합니다."
     elif score >= 45:
-        action, reason = "관망", "ETF 자체 기회 신호가 아직 충분히 강하지 않습니다."
+        action, reason = "보류·관찰", "ETF 자체 기회 신호가 아직 충분히 강하지 않습니다."
     else:
-        action, reason = "신규 투자 제외", "현재 ETF 자체 지표 조합에서 신규 투자 매력이 낮습니다."
+        action, reason = "후보 제외", "현재 ETF 자체 지표 조합에서 신규 투자 매력이 낮습니다."
     reason = _append_premium_exclusion(reason, premium_exclusion)
     return {**calc, "action": action, "reason": reason,
             "investable": investable, "hysteresis_applied": hysteresis_applied,
@@ -1268,7 +1275,7 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
         "valued_weight_total_pct": round(valued_total_pct, 2),
     }
 
-    buy_actions = [x for x in actions if not x["holding"] and x["action"] in ("매수 검토", "분할 매수 검토")]
+    buy_actions = [x for x in actions if not x["holding"] and x["action"] in ("매수 검토", "매수 검토(가격 주의)")]
     holding_actions = [x for x in actions if x["holding"]]
     return {
         "timestamp": (now or datetime.now(timezone.utc)).isoformat(),

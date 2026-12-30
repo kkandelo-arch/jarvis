@@ -52,7 +52,7 @@ class TestKrxInvestorFlowAndRecovery(unittest.TestCase):
             },
         }
         result = idc.classify_opportunity_action(item, 20)
-        self.assertEqual(result["action"], "신규 투자 제외")
+        self.assertEqual(result["action"], "후보 제외")
         self.assertIn("상장기간 부족", result["reason"])
 
     def test_investable_but_missing_data_remains_pending(self):

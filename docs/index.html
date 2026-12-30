@@ -1010,7 +1010,7 @@ header #quickAddHoldingBtn {
 <div id="subscribeOverlay">
   <div class="box">
     <h3 style="margin-top:0">🔔 알림 구독</h3>
-    <p style="font-size:13px;color:var(--text-sub)">위험경보 / 매수후보 발견 시 이 기기로 알림을 받습니다.</p>
+    <p style="font-size:13px;color:var(--text-sub)">위험경보 / 매수 검토 종목 발견 시 이 기기로 알림을 받습니다.</p>
     <div id="pushConnState" class="push-state-pill">현재 기기의 알림 연결 상태를 확인하는 중...</div>
     <button id="subscribeBtn">알림 구독하기</button>
     <textarea id="subJson" style="display:none" readonly></textarea>
@@ -1057,11 +1057,11 @@ header #quickAddHoldingBtn {
   </div>
   <div id="chatMessages">
     <div class="msg-row bot">
-      <div class="msg-bubble">안녕하세요! 오늘 위험도, 매수후보, 보유종목 손익 등 저장된 데이터 기준으로 답변해드려요. 무엇이 궁금하신가요?</div>
+      <div class="msg-bubble">안녕하세요! 오늘 위험도, 매수 검토 종목, 보유종목 손익 등 저장된 데이터 기준으로 답변해드려요. 무엇이 궁금하신가요?</div>
     </div>
   </div>
   <div class="chat-suggestions">
-    <button class="chip" data-q="오늘 매수후보 뭐야?">오늘 매수후보?</button>
+    <button class="chip" data-q="오늘 매수 검토 종목 뭐야?">오늘 매수 검토?</button>
     <button class="chip" data-q="지금 시장 위험도 어때?">시장 위험도?</button>
     <button class="chip" data-q="내 보유종목 손익 알려줘">보유종목 손익?</button>
   </div>
@@ -1120,7 +1120,9 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
 
 async function fetchJson(name) {
   try {
-    const res = await fetchWithTimeout(REPO_RAW + name + "?t=" + Date.now());
+    const isLocalHost = ["127.0.0.1", "localhost"].includes(window.location.hostname);
+    const baseUrl = isLocalHost ? "/data/" : REPO_RAW;
+    const res = await fetchWithTimeout(baseUrl + name + "?t=" + Date.now());
     if (!res.ok) return null;
     return await res.json();
   } catch (e) {
@@ -1184,7 +1186,7 @@ function originTag(origin) {
 function riskGuidance(level) {
   const map = {
     "안정": "평소 전략 유지 · 신규 매수 무리 없는 국면",
-    "주의": "변동성 확대 국면 · 신규 매수 시 분할매수 권장",
+    "주의": "변동성 확대 국면 · 신규 진입 시 신중히 검토 권장",
     "경고": "리스크 관리 강화 구간 · 신규 매수 신중히 판단",
     "위험": "방어적 포지션 검토 · 신규 매수는 보류 권장",
   };
@@ -1626,7 +1628,7 @@ async function loadDashboard() {
 
     function splitCurrentNewOpportunities(actions, heldTickerSet, latestPipeline, actionsTimestamp) {
       const candidates = (Array.isArray(actions) ? actions : []).filter(action =>
-        !heldTickerSet.has(String(action.ticker)) && ["매수 검토", "분할 매수 검토", "매수 대기"].includes(action.action)
+        !heldTickerSet.has(String(action.ticker)) && ["매수 검토", "진입 보류", "분할 매수 검토", "매수 대기"].includes(action.action)
       );
       const current = candidates.filter(action => getDecisionFreshnessView(action, latestPipeline, actionsTimestamp).isCurrent);
       const recorded = candidates.filter(action => !getDecisionFreshnessView(action, latestPipeline, actionsTimestamp).isCurrent);
@@ -1638,11 +1640,13 @@ async function loadDashboard() {
     }
     // END DECISION FRESHNESS UI HELPERS
 
-    const actionOrder = { "매도 검토": 0, "비중 축소 검토": 1, "분할 매수 검토": 2, "매수 검토": 3, "비중 확대 검토": 4, "보유 유지": 5, "매수 대기": 6, "관망": 7, "신규 투자 제외": 8, "판단보류": 9 };
+    const actionOrder = { "매도 검토": 0, "비중 축소 검토": 1, "매수 검토": 2, "추가 매수": 3, "비중 확대 검토": 3, "보유 유지": 4, "진입 보류": 5, "보류·관찰": 6, "후보 제외": 7, "판단보류": 8 };
     const actionBadge = (action) => {
       if (["매도 검토", "비중 축소 검토"].includes(action)) return "경고lv";
-      if (["매수 검토", "분할 매수 검토", "비중 확대 검토"].includes(action)) return "매수후보";
-      if (action === "판단보류") return "판단보류";
+      if (["매수 검토", "추가 매수", "비중 확대 검토"].includes(action)) return "매수후보";
+      if (action === "진입 보류") return "관심종목";
+      if (action === "판단보류" || action === "판단 보류") return "판단보류";
+      if (action === "후보 제외") return "제외권장";
       return "관망";
     };
     // 보유 목록은 사용자가 직접 관리하는 목록을 기준으로 연결한다.
@@ -1733,7 +1737,7 @@ async function loadDashboard() {
         : "";
       const invReasons = Array.isArray(a.investability_failed_reasons) ? a.investability_failed_reasons : [];
       const invHtml = a.investable === false
-        ? `<div class="decision-meta" style="color:#b45309">신규 투자 제외 사유: ${escapeHtml(invReasons.join(", ") || "투자 가능 기준 미충족")}</div>`
+        ? `<div class="decision-meta" style="color:#b45309">후보 제외 사유: ${escapeHtml(invReasons.join(", ") || "투자 가능 기준 미충족")}</div>`
         : "";
       const w14ScoreParts = [];
       if (w14.msci_momentum_score != null) w14ScoreParts.push(`위험조정 모멘텀 ${w14.msci_momentum_score}점(50%)`);
@@ -1778,7 +1782,7 @@ async function loadDashboard() {
     </div>`).join("");
     const analysisLabel = "ETF 자체 데이터 기준";
     const reduceHeldCount = currentHeldActions.filter(a => ["비중 축소 검토","매도 검토"].includes(a.action)).length;
-    const buyOnlyNewActions = newActions.filter(a => ["매수 검토","분할 매수"].includes(uiActionLabel(a.action_label || a.action, false)));
+    const buyOnlyNewActions = newActions.filter(a => uiActionLabel(a.action_label || a.action, false) === "매수 검토");
     html += `<section id="todayDecision" class="decision-dashboard">
       <div class="decision-heading">
         <div><div class="eyebrow">ETF JUDGEMENT</div><h2>오늘 먼저 확인할 투자 판단</h2><p>${analysisLabel} · 분석 기준 ${batchBadge(investmentActions.timestamp)}</p></div>
@@ -1803,8 +1807,8 @@ async function loadDashboard() {
         ${heldActions.length ? heldActions.map(actionRow).join("") : '<div class="decision-empty">등록된 보유종목이 없습니다. 아래 보유 ETF 영역에서 종목을 등록하면 보유 판정이 자동 연결됩니다.</div>'}
       </div>
       <div class="decision-section">
-        <div class="decision-section-title"><span>오늘의 신규 매수 후보</span><button type="button" class="decision-section-link" data-jump-tab="discovery">자동 발굴 ›</button></div>
-        ${buyOnlyNewActions.length ? buyOnlyNewActions.slice(0,3).map(actionRow).join("") + (buyOnlyNewActions.length > 3 ? `<div class="decision-meta" style="margin-top:6px">외 ${buyOnlyNewActions.length - 3}개 후보는 판단 탭에서 확인할 수 있습니다.</div>` : "") : '<div class="decision-empty">오늘은 신규 매수 검토·분할 매수 대상 ETF가 없습니다.</div>'}
+        <div class="decision-section-title"><span>오늘의 매수 검토 ETF</span><button type="button" class="decision-section-link" data-jump-tab="discovery">자동 발굴 ›</button></div>
+        ${buyOnlyNewActions.length ? buyOnlyNewActions.slice(0,3).map(actionRow).join("") + (buyOnlyNewActions.length > 3 ? `<div class="decision-meta" style="margin-top:6px">외 ${buyOnlyNewActions.length - 3}개 후보는 판단 탭에서 확인할 수 있습니다.</div>` : "") : '<div class="decision-empty">오늘은 신규 매수 검토 대상 ETF가 없습니다.</div>'}
         ${recordedNewActions.length ? `<details class="decision-evidence"><summary>참고: 직전 기준일 신규 후보 ${recordedNewActions.length}개</summary><div class="decision-evidence-body">${recordedNewActions.slice(0,10).map(actionRow).join("")}</div></details>` : ""}
       </div>
       <details class="decision-details">
@@ -1831,7 +1835,7 @@ async function loadDashboard() {
     html += `<section id="todayDecision" class="decision-dashboard"><div class="decision-heading"><div><div class="eyebrow">ETF JUDGEMENT</div><h2>오늘의 투자 판단</h2><p>투자 행동 분석 결과를 기다리고 있습니다.</p></div></div><div class="decision-empty">투자 의견 데이터가 아직 생성되지 않았습니다. 데이터 갱신 후 다시 확인하세요.</div></section>`;
   }
 
-  // === 판단 탭: ETF 행동판정 전체 보드 (행동 필요 종목 중심 · 신규 투자 제외 분리) ===
+  // === 판단 탭: ETF 행동판정 전체 보드 (행동 필요 종목 중심 · 후보 제외 분리) ===
   const rawActionsPool = Array.isArray(investmentActions?.actions) ? investmentActions.actions : [];
   const excludedActionCount = rawActionsPool.filter(x => String(x?.action || "").includes("제외")).length;
   const actionablePool = rawActionsPool.filter((x) => {
@@ -1841,18 +1845,20 @@ async function loadDashboard() {
     return x?.investable !== false;
   });
   const actionPriority = (x) => {
-    const act = String(x?.action_label || x?.action || "");
-    if (x?.holding && (act.includes("매도") || act.includes("축소"))) return 0;
-    if (x?.holding) return 1;
-    if (act.includes("분할") || act.includes("나눠")) return 3;
-    if (act.includes("매수 검토") || act.includes("매수후보")) return 2;
-    if (act.includes("매수 대기")) return 4;
-    return 5;
+    const isHeld = Boolean(x?.holding);
+    const lbl = uiActionLabel(x?.action || x?.action_label || "", isHeld);
+    if (isHeld && (lbl === "매도 검토" || lbl === "비중 축소")) return 0;
+    if (isHeld) return 1;
+    if (lbl === "매수 검토") return 2;
+    if (lbl === "진입 보류") return 3;
+    return 4;
   };
   const prioritizedActions = [...actionablePool].sort((a, b) => {
     const pa = actionPriority(a), pb = actionPriority(b);
     if (pa !== pb) return pa - pb;
-    return Number(b?.opportunity_score ?? b?.adjusted_score ?? -1) - Number(a?.opportunity_score ?? a?.adjusted_score ?? -1);
+    const sa = Number(a?.score ?? a?.opportunity_score ?? a?.adjusted_score ?? -1);
+    const sb = Number(b?.score ?? b?.opportunity_score ?? b?.adjusted_score ?? -1);
+    return sb - sa;
   });
   const boardHeldSet = new Set((holdingSource || []).map(h => String(h.ticker)));
   const boardPendingPool = rawActionsPool.filter((x) => {
@@ -1874,15 +1880,16 @@ async function loadDashboard() {
     dedupBoardActions.push(item);
   });
   const boardBucket = (item) => {
-    const act = String(item?.action || "");
-    const st = String(item?.action_label || item?.action || item?.status || "");
-    if (act === "판단보류" || st.includes("보류")) return "pending";
-    if (st.includes("매도") || st.includes("축소") || st.includes("청산")) return "reduce";
-    if (st.includes("분할") || st.includes("나눠")) return "split";
-    if (st.includes("매수 검토") || st.includes("매수후보") || st.includes("기회")) return "buy";
+    const isHeld = Boolean(item?.holding || boardHeldSet.has(String(item?.ticker || "")));
+    const raw = item?.action || item?.action_label || item?.status || "";
+    const lbl = uiActionLabel(raw, isHeld);
+    if (lbl === "판단 보류") return "pending";
+    if (lbl === "매도 검토" || lbl === "비중 축소") return "reduce";
+    if (lbl === "매수 검토" || lbl === "추가 매수") return "buy";
+    if (lbl === "진입 보류") return "wait";
     return "hold";
   };
-  const boardCounts = { all: 0, held: 0, reduce: 0, buy: 0, split: 0, hold: 0, pending: 0 };
+  const boardCounts = { all: 0, held: 0, reduce: 0, buy: 0, wait: 0, hold: 0, pending: 0 };
   dedupBoardActions.forEach((item) => {
     const b = boardBucket(item);
     boardCounts[b] += 1;
@@ -1901,7 +1908,7 @@ async function loadDashboard() {
     const flowBrief = formatInvestorFlowSummary(item);
     const flowTag = flowBrief ? `<span class="decision-board-tag">${escapeHtml(flowBrief)}</span>` : '';
     const dateTag = obsDate ? `<span class="decision-board-tag">기준일 ${obsDate}</span>` : '';
-    const badgeCls = bucket === "reduce" ? "경고" : bucket === "buy" ? "매수후보" : bucket === "split" ? "관심종목" : "관망";
+    const badgeCls = bucket === "reduce" ? "경고" : bucket === "buy" ? "매수후보" : bucket === "wait" ? "관심종목" : bucket === "pending" ? "판단보류" : "관망";
     const initialHide = bucket === "pending" ? ' style="display:none"' : "";
     return `<div class="decision-board-item stock-open-row" data-board-bucket="${bucket}" data-board-held="${isHeld ? "true" : "false"}" data-ticker="${ticker}" data-name="${name}" role="button" tabindex="0"${initialHide}>
       <div class="decision-board-top">
@@ -1920,8 +1927,8 @@ async function loadDashboard() {
       <button type="button" class="chip-filter" data-board-filter="held">보유 ${boardCounts.held}</button>
       <button type="button" class="chip-filter" data-board-filter="reduce">축소·매도 ${boardCounts.reduce}</button>
       <button type="button" class="chip-filter" data-board-filter="buy">매수 검토 ${boardCounts.buy}</button>
-      <button type="button" class="chip-filter" data-board-filter="split">분할 매수 ${boardCounts.split}</button>
-      <button type="button" class="chip-filter" data-board-filter="hold">유지·관망 ${boardCounts.hold}</button>
+      <button type="button" class="chip-filter" data-board-filter="wait">진입 보류 ${boardCounts.wait}</button>
+      <button type="button" class="chip-filter" data-board-filter="hold">보류·관찰 ${boardCounts.hold}</button>
       <button type="button" class="chip-filter" data-board-filter="pending">판단 보류 ${boardCounts.pending}</button>
     </div>
     <div class="decision-board-list" id="decisionBoardList">${boardRowsHtml}</div>
@@ -2117,16 +2124,29 @@ async function loadDashboard() {
     </div>`;
   }
 
-  // ④ 오늘의 발굴결과: 시장위험과 ETF 매수기회는 별도 표시
+  // ④ 오늘의 발굴결과: 시장위험과 ETF 매수기회는 별도 표시 (단일 최종 판단 기준 동기화)
   if (discovery && discovery.top5) {
     const mr = discovery.market_risk || {};
     const discoveryItems = discovery.all_results || [];
+    const discActionMap = new Map((Array.isArray(investmentActions?.actions) ? investmentActions.actions : []).map(a => [String(a.ticker), a]));
+    window.__jarvisActionMap = discActionMap;
+    const discFinalLabel = (r) => {
+      const act = discActionMap.get(String(r?.ticker || ""));
+      return uiActionLabel(act ? (act.opportunity_action || act.action || r?.decision) : r?.decision, false);
+    };
+    const discBadgeClass = (lbl) => {
+      if (lbl === "매수 검토") return "매수후보";
+      if (lbl === "진입 보류") return "관심종목";
+      if (lbl === "판단 보류") return "판단보류";
+      if (lbl === "후보 제외") return "제외권장";
+      return "관망";
+    };
     const counts = {
-      "매수기회": discoveryItems.filter(x => x.decision === "매수후보").length,
-      "관심": discoveryItems.filter(x => x.decision === "관심종목").length,
-      "관망": discoveryItems.filter(x => ["관망", "매수 대기"].includes(x.decision)).length,
-      "판단보류": discoveryItems.filter(x => x.decision === "판단보류").length,
-      "기회부족": discoveryItems.filter(x => x.decision === "제외권장").length,
+      "매수 검토": discoveryItems.filter(x => discFinalLabel(x) === "매수 검토").length,
+      "진입 보류": discoveryItems.filter(x => discFinalLabel(x) === "진입 보류").length,
+      "보류·관찰": discoveryItems.filter(x => discFinalLabel(x) === "보류·관찰").length,
+      "판단 보류": discoveryItems.filter(x => discFinalLabel(x) === "판단 보류").length,
+      "후보 제외": discoveryItems.filter(x => discFinalLabel(x) === "후보 제외").length,
     };
     const riskText = risk?.level || mr.level || "데이터부족";
     const riskScore = risk?.composite_score ?? mr.score ?? "-";
@@ -2166,11 +2186,12 @@ async function loadDashboard() {
           <div style="font-size:10px;color:var(--text-sub);margin-top:8px">가용 지표의 원래 가중치 비율로 재정규화합니다. 충족률 50% 미만이면 점수를 새로 산출하지 않습니다.</div>
         </div>
       </details>`;
-    const countHtml = ["매수기회","관심","관망","판단보류","기회부족"].map(k =>
+    const countHtml = ["매수 검토","진입 보류","보류·관찰","판단 보류","후보 제외"].map(k =>
       `<span class="tag">${k} ${counts[k] ?? 0}</span>`).join(" ");
     const sortNote = `<div style="font-size:11px;color:var(--text-sub);margin-bottom:10px">
       아래 점수는 7년 실측으로 검증된 위험조정 모멘텀(50%)·추세(30%)·저변동 안정성(20%) 기준입니다.
-      실제 매수·매도·보유 행동은 위의 오늘 투자 판단과 데이터 충족률을 우선 확인하세요. 데이터 충족률 65% 미만은 판단을 보류합니다.
+      급락 안전장치(1개월 -15%·3개월 -25%)와 NAV 괴리율 +2.0% 진입 보류 기준은 극단적 손실과 고가 매수를 막기 위한 방어 규칙입니다.
+      데이터 충족률 65% 미만은 판단을 보류합니다.
     </div>`;
     const validationBadge = (r) => {
       const v = r.backtest_confidence || {};
@@ -2210,7 +2231,7 @@ async function loadDashboard() {
         : "7년 실측 모델 기준 (위험조정 모멘텀·추세·저변동)";
       return `<div class="etf-detail" style="display:none;padding:10px 8px 14px;background:#f8fafc;border-top:1px solid var(--border)">
         <div style="font-weight:700;margin-bottom:6px">종목별 분석 근거</div>
-        ${metric("판정 / 조정점수", r.decision, r.adjusted_score == null ? "" : " · " + r.adjusted_score + "점")}
+        ${metric("최종 판단 / 기회점수", discFinalLabel(r), r.adjusted_score == null ? "" : " · " + r.adjusted_score + "점")}
         ${metric("데이터 충족률", r.coverage_pct, "%")}
         ${c.w14_msci_momentum_score != null ? metric("위험조정 모멘텀 (50%)", c.w14_msci_momentum_score, "점") : ""}
         ${c.w14_tsmom_score != null ? metric("추세 점수 (30%)", c.w14_tsmom_score, "점") : ""}
@@ -2319,7 +2340,7 @@ async function loadDashboard() {
             </div>
           </div>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0">
-            <span class="badge ${r.decision}">${r.decision}</span>
+            <span class="badge ${discBadgeClass(discFinalLabel(r))}">${discFinalLabel(r)}</span>
             ${compareBtnHtml(r.ticker)}
           </div>
         </div>
@@ -2333,7 +2354,7 @@ async function loadDashboard() {
             <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.name} <span style="color:var(--blue)">상세보기 ▾</span></span>
             <span style="display:flex;gap:6px;align-items:center;flex-shrink:0">
               ${r.adjusted_score == null ? "점수없음" : r.adjusted_score + "점"}
-              <span class="badge ${r.decision}" style="font-size:10px;padding:2px 8px">${uiActionLabel(r.decision, false)}</span>
+              <span class="badge ${discBadgeClass(discFinalLabel(r))}" style="font-size:10px;padding:2px 8px">${discFinalLabel(r)}</span>
               ${compareBtnHtml(r.ticker)}
             </span>
           </div>
@@ -2344,7 +2365,7 @@ async function loadDashboard() {
       <p class="card-title">ETF 자동 발굴 <span>${batchBadge(discovery.timestamp)}</span></p>
       <div class="tag-row" style="margin-bottom:8px">${countHtml}</div>
       <div style="font-size:12px;color:var(--text-sub);margin-bottom:8px;line-height:1.45">
-        유동성·투자적격 기준을 통과한 ETF를 지표별로 정렬해 비교할 수 있습니다. 주문 전 계좌(DC·IRP) 매매 가능 여부를 확인하세요.
+        유동성·투자적격 기준을 통과한 ETF를 지표별로 정렬해 비교할 수 있습니다. 7년 실측 모델 점수에 급락 안전장치(1개월 -15%·3개월 -25%)와 NAV 괴리율(+2.0% 진입 보류) 방어 규칙을 함께 적용하며, 주문 전 계좌(DC·IRP) 매매 가능 여부를 확인하세요.
       </div>
       <div class="rank-toolbar" id="discoveryRankBar">
         <div class="rank-toolbar-head">
@@ -2362,8 +2383,9 @@ async function loadDashboard() {
       </div>
       <div class="filter-chip-row" id="discoveryFilterChips" role="group" aria-label="발굴 등급 필터">
         <button type="button" class="chip-filter active" data-disc-filter="all">전체 (${discoveryItems.length})</button>
-        <button type="button" class="chip-filter" data-disc-filter="매수 검토">매수 검토 (${counts["매수기회"]})</button>
-        <button type="button" class="chip-filter" data-disc-filter="분할 매수">분할 매수 (${counts["관심"]})</button>
+        <button type="button" class="chip-filter" data-disc-filter="매수 검토">매수 검토 (${counts["매수 검토"]})</button>
+        <button type="button" class="chip-filter" data-disc-filter="진입 보류">진입 보류 (${counts["진입 보류"]})</button>
+        <button type="button" class="chip-filter" data-disc-filter="보류·관찰">보류·관찰 (${counts["보류·관찰"]})</button>
       </div>
       <div style="margin:8px 0 6px"><input id="discoveryQuickSearch" type="search" placeholder="ETF 이름 또는 종목코드 빠른 검색..." aria-label="발굴 ETF 검색" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border);border-radius:10px;font-size:13px;background:var(--card-bg);color:var(--text-main)"></div>
       <div id="discoveryRankedList"></div>
@@ -2869,20 +2891,19 @@ window.addEventListener("popstate", (event) => {
 
 function uiActionLabel(raw, isHolding = false) {
   const s = String(raw || "").trim();
-  if (!s) return isHolding ? "보유 유지" : "관망";
-  if (/자료\s*부족|판단\s*보류|보완\s*대기|미확보|자료\s*없음/.test(s)) return "판단 보류";
+  if (!s) return isHolding ? "보유 유지" : "보류·관찰";
+  if (/자료\s*부족|판단\s*보류|판단보류|보완\s*대기|미확보|자료\s*없음/.test(s)) return "판단 보류";
   if (isHolding) {
     if (/매도/.test(s)) return "매도 검토";
     if (/축소/.test(s)) return "비중 축소";
-    if (/추가\s*매수|매수\s*검토|매수기회|매수후보|분할/.test(s)) return "추가 매수";
-    if (/보유|유지|관망|중립/.test(s)) return "보유 유지";
+    if (/추가\s*매수|비중\s*확대|매수\s*검토|매수\s*후보|매수기회|매수후보/.test(s)) return "추가 매수";
+    if (/보유|유지|보류·관찰|관망|중립|진입\s*보류|매수\s*대기/.test(s)) return "보유 유지";
     return s;
   }
-  if (/투자\s*제외|제외|회피|매도|축소/.test(s)) return "투자 제외";
+  if (/후보\s*제외|투자\s*제외|제외|회피|기회부족|매도|축소/.test(s)) return "후보 제외";
   if (/진입\s*보류|매수\s*대기|신규\s*매수\s*대기/.test(s)) return "진입 보류";
-  if (/분할\s*매수|분할\s*진입|관심/.test(s)) return "분할 매수";
+  if (/보류·관찰|관망|중립|유지|관심/.test(s)) return "보류·관찰";
   if (/매수\s*검토|매수기회|매수후보|매수/.test(s)) return "매수 검토";
-  if (/관망|중립|유지/.test(s)) return "관망";
   return s;
 }
 
@@ -3048,11 +3069,18 @@ window.__jarvisRenderRankedDiscovery = function() {
   if (!listEl || !items.length) return;
   const st = window.__jarvisRankState;
   const classify = window.__jarvisClassifyTheme || (() => "기타 테마");
+  const effLabelOf = (item) => {
+    const act = window.__jarvisActionMap?.get(String(item?.ticker || ""));
+    return uiActionLabel(act ? (act.opportunity_action || act.action || item?.decision) : item?.decision, false);
+  };
+  const effBadgeClsOf = (lbl) => (
+    lbl === "매수 검토" ? "매수후보" : lbl === "진입 보류" ? "관심종목" : lbl === "판단 보류" ? "판단보류" : lbl === "후보 제외" ? "제외권장" : "관망"
+  );
   const filtered = items.filter((item) => {
     const c = item.components || {};
     if (st.investableOnly && c.investable !== true) return false;
     if (st.theme && classify(item.name) !== st.theme) return false;
-    if (st.decision !== "all" && !String(item.decision || "").includes(st.decision) && !uiActionLabel(item.decision, false).includes(st.decision)) return false;
+    if (st.decision !== "all" && effLabelOf(item) !== st.decision) return false;
     if (st.query) {
       const hay = `${item.name || ""} ${item.ticker || ""}`.toLowerCase();
       if (!hay.includes(st.query)) return false;
@@ -3091,7 +3119,7 @@ window.__jarvisRenderRankedDiscovery = function() {
         <div class="rank-sub">${escapeHtml(r.ticker || "")} · ${momTxt} · ${flowTxt}${aumTxt ? " · " + aumTxt : ""}</div>
       </div>
       <div class="rank-right">
-        <span class="badge ${escapeHtml(r.decision || "")}" style="font-size:10px;padding:2px 6px;margin-right:4px">${escapeHtml(uiActionLabel(r.decision, false))}</span><span class="rank-metric-pill">${__jarvisFormatRankMetric(r, st.sort)}</span>
+        <span class="badge ${effBadgeClsOf(effLabelOf(r))}" style="font-size:10px;padding:2px 6px;margin-right:4px">${escapeHtml(effLabelOf(r))}</span><span class="rank-metric-pill">${__jarvisFormatRankMetric(r, st.sort)}</span>
         <button type="button" class="compare-pick-btn${picked ? " is-picked" : ""}" data-compare-toggle="${escapeHtml(r.ticker || "")}">${picked ? "담김" : "+비교"}</button>
       </div>
     </div>`;
@@ -3248,7 +3276,7 @@ document.addEventListener("change", (event) => {
   }
 });
 
-mainRoot.addEventListener("click", (event) => {
+document.addEventListener("click", (event) => {
   const addButton = event.target.closest("#dashboardAddHoldingBtn, .js-add-holding-btn");
   if (addButton) {
     event.preventDefault();
@@ -3326,8 +3354,11 @@ mainRoot.addEventListener("click", (event) => {
     document.querySelectorAll("#discoveryFilterChips [data-disc-filter]").forEach((btn) => {
       btn.classList.toggle("active", btn === discFilterBtn);
     });
-    if (typeof renderRankedDiscovery === "function") {
-      renderRankedDiscovery();
+    if (window.__jarvisRankState) {
+      window.__jarvisRankState.decision = keyword;
+    }
+    if (typeof window.__jarvisRenderRankedDiscovery === "function") {
+      window.__jarvisRenderRankedDiscovery();
     }
     const section = document.getElementById("discoverySection");
     if (section) {

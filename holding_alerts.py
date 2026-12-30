@@ -28,7 +28,7 @@ ACTION_TAG = {
     "데이터 부족": "확인 필요(자료 부족)",
 }
 REPLACE_ACTIONS = {"비중 축소 검토", "매도 검토"}
-REPLACE_CANDIDATE_ACTIONS = {"매수 검토", "분할 매수 검토", "소액 분할 매수"}
+REPLACE_CANDIDATE_ACTIONS = {"매수 검토", "매수 검토(가격 주의)", "분할 매수 검토", "소액 분할 매수"}
 
 _BRAND_RE = re.compile(
     r"^(?:KODEX|TIGER|KBSTAR|RISE|ACE|SOL|HANARO|KOSEF|KIWOOM|PLUS|ARIRANG|TIMEFOLIO|WOORI|WON|KINDEX|SMART|FOCUS|파워|마이다스|에셋플러스|히어로즈|하나|1Q|KoAct)\s+",

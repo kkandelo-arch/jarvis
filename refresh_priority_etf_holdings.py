@@ -68,7 +68,7 @@ def build_priority_queue(actions, master):
         add(item.get("ticker"), item.get("name"), "보유")
 
     rows = actions.get("actions", [])
-    priority_order = {"매수 검토": 0, "매수 대기": 1, "관심 유지": 2}
+    priority_order = {"매수 검토": 0, "매수 검토(가격 주의)": 0, "진입 보류": 1, "매수 대기": 1, "관심 유지": 2}
     selected = [x for x in rows if x.get("action") in priority_order]
     selected.sort(key=lambda x: (
         priority_order[x.get("action")],
@@ -82,7 +82,7 @@ def build_priority_queue(actions, master):
 def _cache_ttl(priority):
     if priority == "보유":
         return 1
-    if priority == "매수 검토":
+    if priority in ("매수 검토", "매수 검토(가격 주의)"):
         return 3
     return 7
 

@@ -84,7 +84,7 @@ class S6W14DecisionAndAlertFixTests(unittest.TestCase):
     def test_uninvestable_etf_is_blocked_from_new_buy(self):
         item = w14_item(msci=95, tsmom=90, stab=85, investable=False, failed_reasons=["규모 부족(순자산 40.0억, 기준 100억 이상)"])
         res = idc.classify_opportunity_action(item)
-        self.assertEqual(res["action"], "신규 투자 제외")
+        self.assertEqual(res["action"], "후보 제외")
         self.assertIn("규모 부족", res["reason"])
 
     def test_crisis_bypass_triggers_sell_even_with_positive_inflow(self):
@@ -112,7 +112,7 @@ class S6W14DecisionAndAlertFixTests(unittest.TestCase):
     def test_hysteresis_buffer_keeps_buy_in_65_to_74_zone(self):
         item = w14_item(msci=70, tsmom=68, stab=65, ret_120d=6.0)
         without_prev = idc.classify_opportunity_action(item)
-        self.assertEqual(without_prev["action"], "매수 대기")
+        self.assertEqual(without_prev["action"], "진입 보류")
         with_prev = idc.classify_opportunity_action(item, prev_action="매수 검토")
         self.assertEqual(with_prev["action"], "매수 검토")
         self.assertTrue(with_prev["hysteresis_applied"])
@@ -125,7 +125,7 @@ class S6W14DecisionAndAlertFixTests(unittest.TestCase):
             "actions": [{"ticker": "AAA", "action": "매수 검토", "opportunity_action": "매수 검토", "judgment_target_date": "2026-12-23"}],
         }
         out = idc.build_investment_actions(disc, {}, [], {}, previous_actions=prev_same_day)
-        self.assertEqual(out["actions"][0]["action"], "매수 대기")
+        self.assertEqual(out["actions"][0]["action"], "진입 보류")
 
         prev_next_day = {
             "judgment_target_date": "2026-12-22",
@@ -178,9 +178,9 @@ class S6W14DecisionAndAlertFixTests(unittest.TestCase):
 
     def test_holding_alerts_accepts_staged_buy_and_excludes_uninvestable(self):
         actions = [
-            {"ticker": "H1", "name": "KODEX 보유", "holding_action": "매도 검토", "action": "신규 투자 제외", "score": 30, "judgment_target_date": "2026-12-23"},
+            {"ticker": "H1", "name": "KODEX 보유", "holding_action": "매도 검토", "action": "후보 제외", "score": 30, "judgment_target_date": "2026-12-23"},
             {"ticker": "C1", "name": "ACE 비적격", "action": "매수 검토", "score": 95, "investable": False},
-            {"ticker": "C2", "name": "TIGER 분할후보", "action": "분할 매수 검토", "score": 84, "investable": True},
+            {"ticker": "C2", "name": "TIGER 가격주의후보", "action": "매수 검토(가격 주의)", "score": 84, "investable": True},
         ]
         picked = ha.replacement_candidates(actions, ["H1"])
         self.assertEqual([x["ticker"] for x in picked], ["C2"])

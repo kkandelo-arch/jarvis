@@ -234,7 +234,7 @@ def _collect_priority_etf_tickers():
 
     actions_doc = _load(ACTIONS_PATH, {})
     for a in actions_doc.get("actions") or []:
-        if a.get("action") in ("매수 검토", "분할 매수 검토") or a.get("holding") is True:
+        if a.get("action") in ("매수 검토", "매수 검토(가격 주의)", "분할 매수 검토") or a.get("holding") is True:
             add(a.get("ticker"))
     return tickers[:40]
 

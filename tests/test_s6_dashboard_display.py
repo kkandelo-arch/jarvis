@@ -22,7 +22,7 @@ class S6DashboardDisplayTests(unittest.TestCase):
         self.assertIn("저변동·안정성", self.html)
         self.assertIn("3개월 고점 대비", self.html)
         self.assertIn("1년 고점 대비", self.html)
-        self.assertIn("신규 투자 제외 사유", self.html)
+        self.assertIn("후보 제외 사유", self.html)
 
     def test_backtest_unverified_noise_badge_removed(self):
         self.assertNotIn("백테스트 ${detail} · 참고용", self.html)
@@ -38,13 +38,15 @@ class S6DashboardDisplayTests(unittest.TestCase):
 
     def test_work_state_version_65(self):
         ws = (ROOT / "docs" / "JARVIS_WORK_STATE.md").read_text(encoding="utf-8")
-        self.assertIn("기록 버전: 65", ws)
+        m_ver = re.search(r"기록 버전:\s*(\d+)", ws)
+        self.assertIsNotNone(m_ver)
+        self.assertGreaterEqual(int(m_ver.group(1)), 65)
         self.assertIn("- v65 2026-12-29", ws)
 
     def test_added_ui_strings_have_no_emojis(self):
         pat = re.compile("[\U0001F300-\U0001FAFF\u2600-\u26FF\u2700-\u27BF]+")
         for line in self.html.splitlines():
-            if any(k in line for k in ("급락 안전장치", "위험조정 모멘텀", "신규 투자 제외 사유", "과거 성과 부진")):
+            if any(k in line for k in ("급락 안전장치", "위험조정 모멘텀", "후보 제외 사유", "과거 성과 부진")):
                 self.assertEqual(pat.findall(line), [], f"이모지 발견: {line}")
 
     def test_real_json_keys_bound_and_stale_keys_absent(self):

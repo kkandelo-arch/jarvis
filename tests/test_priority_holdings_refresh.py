@@ -8,7 +8,7 @@ class PriorityHoldingsQueueTests(unittest.TestCase):
         actions = {
             "portfolio": {"items": [{"ticker": "000001", "name": "Held"}]},
             "actions": [
-                {"ticker": "000004", "name": "Wait", "action": "매수 대기", "score": 99},
+                {"ticker": "000004", "name": "Wait", "action": "진입 보류", "score": 99},
                 {"ticker": "000003", "name": "Buy lower", "action": "매수 검토", "score": 70},
                 {"ticker": "000002", "name": "Buy higher", "action": "매수 검토", "score": 90},
             ],
@@ -29,7 +29,8 @@ class PriorityHoldingsQueueTests(unittest.TestCase):
     def test_cache_ttl_is_shorter_for_holdings_than_buy_wait(self):
         self.assertEqual(_cache_ttl("보유"), 1)
         self.assertEqual(_cache_ttl("매수 검토"), 3)
-        self.assertEqual(_cache_ttl("매수 대기"), 7)
+        self.assertEqual(_cache_ttl("매수 검토(가격 주의)"), 3)
+        self.assertEqual(_cache_ttl("진입 보류"), 7)
 
     def test_optional_float_handles_dash_and_formatted_numbers(self):
         self.assertIsNone(_optional_float("-"))
@@ -49,7 +50,7 @@ class PriorityHoldingsQueueTests(unittest.TestCase):
              "retry_after_hours": 72}, now
         ))
         self.assertEqual(_retry_after_hours("PDF없음", "보유"), 12)
-        self.assertEqual(_retry_after_hours("PDF없음", "매수 대기"), 72)
+        self.assertEqual(_retry_after_hours("PDF없음", "진입 보류"), 72)
         self.assertEqual(_retry_after_hours("조회오류", "매수 검토"), 24)
 
 

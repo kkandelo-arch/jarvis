@@ -173,7 +173,7 @@ document.body.innerHTML = cases.map(testCase => {{
             make_case("failed_previous_json", failed_previous, failed_pipeline),
         ])
         self.assertIn('id="nav_missing_sell" data-current-count="0" data-recorded-count="0" data-current-buy-count="0" data-current-held-count="1"', dom)
-        self.assertIn("\ub9e4\ub3c4 \uc5ec\ubd80 \uc810\uac80", dom)
+        self.assertIn("매도 검토", dom)
         self.assertIn("NAV 대비 매매 가격 미검증", dom)
         self.assertIn('id="stale_nav_opportunity" data-current-count="1" data-recorded-count="0" data-current-buy-count="1"', dom)
         self.assertIn("NAV 기준일(2026-11-27)", dom)

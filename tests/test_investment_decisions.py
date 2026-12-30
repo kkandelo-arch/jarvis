@@ -69,10 +69,16 @@ class InvestmentDecisionTests(unittest.TestCase):
         self.assertIn("자동 매수·축소·매도", rows[0]["decision_effect"])
 
     def test_action_labels_are_plain_language_without_changing_internal_actions(self):
-        self.assertEqual(action_display_label("매수 검토"), "신규 매수 후보")
-        self.assertEqual(action_display_label("매수 대기"), "지금은 매수 대기")
-        self.assertEqual(action_display_label("보유 유지"), "계속 보유")
-        self.assertEqual(action_display_label("판단보류"), "자료 부족 · 판단 보류")
+        self.assertEqual(action_display_label("매수 검토"), "매수 검토")
+        self.assertEqual(action_display_label("매수 검토(가격 주의)"), "매수 검토")
+        self.assertEqual(action_display_label("진입 보류"), "진입 보류")
+        self.assertEqual(action_display_label("보류·관찰"), "보류·관찰")
+        self.assertEqual(action_display_label("후보 제외"), "후보 제외")
+        self.assertEqual(action_display_label("비중 확대 검토"), "추가 매수")
+        self.assertEqual(action_display_label("보유 유지"), "보유 유지")
+        self.assertEqual(action_display_label("비중 축소 검토"), "비중 축소")
+        self.assertEqual(action_display_label("매도 검토"), "매도 검토")
+        self.assertEqual(action_display_label("판단보류"), "판단 보류")
 
     def test_missing_52_week_history_is_not_scored_as_zero(self):
         item = {
@@ -122,15 +128,15 @@ class InvestmentDecisionTests(unittest.TestCase):
     def test_large_nav_premium_blocks_new_buy_even_when_opportunity_score_is_high(self):
         item = self.item(momentum=8, supply=100, momentum_score=95, band_score=90)
         item["components"].update({
-            "close": 103.5, "nav": 100, "premium_discount_pct": 3.5,
+            "close": 102.2, "nav": 100, "premium_discount_pct": 2.2,
             "close_as_of": "2026-11-30", "nav_as_of": "2026-11-30",
             "observation_date": "2026-11-30", "judgment_target_date": "2026-11-30",
         })
         result = classify_opportunity_action(item, 20)
-        self.assertEqual(result["action"], "매수 대기")
+        self.assertEqual(result["action"], "진입 보류")
         self.assertIn("프리미엄", result["reason"])
 
-    def test_moderate_nav_premium_changes_buy_to_staged_entry(self):
+    def test_moderate_nav_premium_changes_buy_to_price_caution(self):
         item = self.item(momentum=8, supply=100, momentum_score=95, band_score=90)
         item["components"].update({
             "close": 101.5, "nav": 100, "premium_discount_pct": 1.5,
@@ -138,7 +144,7 @@ class InvestmentDecisionTests(unittest.TestCase):
             "observation_date": "2026-11-30", "judgment_target_date": "2026-11-30",
         })
         result = classify_opportunity_action(item, 20)
-        self.assertEqual(result["action"], "분할 매수 검토")
+        self.assertEqual(result["action"], "매수 검토(가격 주의)")
 
     def test_large_nav_premium_prevents_holding_expansion(self):
         item = self.item(momentum=8, supply=100, momentum_score=95, band_score=90)
