@@ -196,9 +196,9 @@ Jarvis는 퇴직연금 DC제도에서 투자 대상으로 삼는 국내 상장 E
 
 ---
 
-## 14. 2026-12-29 ~ 2026-12-30 누적 개발·검증 현황 (기준: `JARVIS_WORK_STATE.md` v66)
+## 14. 2026-12-29 ~ 2026-12-30 누적 개발·검증 현황 (기준: `JARVIS_WORK_STATE.md` v67)
 
-> 참고: 2026-12-03 이후 장기 작업·결정·PR 이력은 `docs/JARVIS_WORK_STATE.md`(현재 v66)와 `docs/JARVIS_DECISION_IMPLEMENTATION_LOG.md`에서 통합 관리된다.
+> 참고: 2026-12-03 이후 장기 작업·결정·PR 이력은 `docs/JARVIS_WORK_STATE.md`(현재 v67)와 `docs/JARVIS_DECISION_IMPLEMENTATION_LOG.md`에서 통합 관리된다.
 
 ### 14.1 2026-12-29 v65 후속 반영 (PR #98~#100)
 - `a8dcce6c` (PR #98): S6-3 실제 JSON 키 교정·보유 한정 급락 경고·모바일 테스트 한도 정비.
@@ -220,3 +220,11 @@ Jarvis는 퇴직연금 DC제도에서 투자 대상으로 삼는 국내 상장 E
 - **단위테스트**: `512 / 512` 전체 통과.
 - **실제 Chrome 구동 검증**: 모바일(390×844) · 데스크톱(1280×900) 전 항목 PASS (JS 예외·콘솔 error 0건, 3탭·상세 모달 가로 넘침 0px, 매수 검토 3곳 20건·배지 일치, 진입 보류 랭킹 121개·전체목록 131건, 빠른검색 `반도체` 15건, 상세·챗봇 모달 정상, 구 용어·구 배지 0건).
 - **배포 전 잔여 확인**: 로컬 `data/investment_actions.json` 타임스탬프가 `data/daily_data_pipeline.json` `completed_at`보다 이후이므로, 커밋 전 `data/investment_actions.json` 원복(코드·기록만 배포) 또는 로컬 파이프라인 전체 재실행으로 정합성 확보 필요.
+
+### 14.4 2026-12-30 배포·CI 확정 및 실운영 Cloudflare Worker 복구 (v67)
+- **배포 및 CI 확정**: `2b5cf521`(S8 본 작업), `68d6ec1a`(UI 검증 문구 정합), `e50bd28d`(localhost UI 검증 격리) 푸시 완료. GitHub Actions `Investment decision regression tests`(run `52740537094`), `Jarvis production UI validation`(run `52740537088`), `pages build and deployment`(run `52740536168`) 모두 `completed/success`.
+- **실운영 Cloudflare Worker (`dc-jarvis-chat.kkandelo.workers.dev`) 3건 복구·검증**:
+  - `GET /holdings`: `HTTP 200` 최신 보유종목(`0183J0`, `0218J0`) 반환 및 CORS `GET` 허용.
+  - `POST /quote`: 네이버 실시간 시세 2중 폴백(`SERVICE_ITEM` + `m.stock.naver.com/basic`) 및 등락 부호(`rf`) 보정으로 `069500`, `0183J0`, `0218J0` 실시간 시세 정상 조회.
+  - `POST /subscribe`: 웹 푸시 구독 자동 저장 라우트 활성화 및 검증 정상 동작 확인.
+- **저장소 백업**: 운영 Worker 전체 코드를 `cloudflare/dc_jarvis_worker.js`로 저장소 관리 편입.
