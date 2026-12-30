@@ -54,5 +54,6 @@ jobs:
           git config user.name "dc-jarvis-bot"
           git config user.email "actions@github.com"
           git add data/risk_alerts.json data/notification_state.json
+          if [ -f data/push_status.json ]; then git add data/push_status.json; fi
           git diff --cached --quiet || git commit -m "리스크 알림 자동 갱신"
           bash ci/push_with_retry.sh

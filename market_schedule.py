@@ -162,3 +162,23 @@ def is_fetched_before_publish(date_key, fetched_at, holidays=KRX_HOLIDAYS, sourc
     )
     ready_at = datetime.combine(next_session, dt_time(ready_hour, 0), tzinfo=KST)
     return fetched.astimezone(KST) < ready_at
+EXTRA_HOLIDAYS_PATH = "data/krx_holidays_extra.json"
+
+
+def load_all_holidays(extra_path=EXTRA_HOLIDAYS_PATH):
+    """Return built-in KRX_HOLIDAYS merged with auto-synced future holidays if present."""
+    merged = set(KRX_HOLIDAYS)
+    if extra_path and os.path.exists(extra_path):
+        try:
+            import json as _json
+            with open(extra_path, "r", encoding="utf-8") as f:
+                payload = _json.load(f)
+            raw_dates = payload.get("holidays", []) if isinstance(payload, dict) else (payload if isinstance(payload, list) else [])
+            for item in raw_dates:
+                try:
+                    merged.add(date.fromisoformat(str(item)[:10]))
+                except ValueError:
+                    continue
+        except Exception:
+            pass
+    return frozenset(merged)

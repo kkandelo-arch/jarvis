@@ -552,6 +552,31 @@ header #quickAddHoldingBtn {
   border: 1px dashed var(--border);
   border-radius: 12px;
 }
+.icon-btn { position: relative; }
+.icon-btn.has-alert::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 0 2px var(--card, #111827);
+}
+.push-state-pill {
+  display: block;
+  padding: 9px 11px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 0 0 10px;
+  background: rgba(148,163,184,0.12);
+  color: var(--text);
+}
+.push-state-pill.ok { background: rgba(16,185,129,0.14); color: #10b981; }
+.push-state-pill.warn { background: rgba(245,158,11,0.16); color: #f59e0b; }
+.push-state-pill.err { background: rgba(239,68,68,0.16); color: #ef4444; }
 #copySubJsonBtn {
   display: none;
   width: 100%;
@@ -927,6 +952,7 @@ header #quickAddHoldingBtn {
   <div class="box">
     <h3 style="margin-top:0">🔔 알림 구독</h3>
     <p style="font-size:13px;color:var(--text-sub)">위험경보 / 매수후보 발견 시 이 기기로 알림을 받습니다.</p>
+    <div id="pushConnState" class="push-state-pill">현재 기기의 알림 연결 상태를 확인하는 중...</div>
     <button id="subscribeBtn">알림 구독하기</button>
     <textarea id="subJson" style="display:none" readonly></textarea>
     <button type="button" id="copySubJsonBtn">구독 정보 복사</button>
@@ -1004,7 +1030,7 @@ header #quickAddHoldingBtn {
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-12-30-02"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-12-30-03"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -1180,7 +1206,7 @@ async function pollUntilFresh(requestedAt) {
 
 async function loadDashboard() {
  try {
-  const [risk, discovery, portfolio, alerts, health, backtest, holdingsConfig, watchlistConfig, top30Config, rankingConfig, investmentActions, holdingsRefresh, pipelineStatus, listingMaster, productDetails, dcEtfPreScreen, holdingsCoverage, companySignals, krxInvestorFlow] = await Promise.all([
+  const [risk, discovery, portfolio, alerts, health, backtest, holdingsConfig, watchlistConfig, top30Config, rankingConfig, investmentActions, holdingsRefresh, pipelineStatus, listingMaster, productDetails, dcEtfPreScreen, holdingsCoverage, companySignals, krxInvestorFlow, pushStatusData, serverPushSub] = await Promise.all([
     fetchJson("risk_score.json"),
     fetchJson("etf_discovery.json"),
     fetchJson("portfolio_snapshot.json"),
@@ -1200,8 +1226,12 @@ async function loadDashboard() {
     fetchJson("etf_holdings_coverage.json"),
     fetchJson("constituent_market_signals.json"),
     fetchJson("krx_investor_flow.json").catch(() => null),
+    fetchJson("push_status.json").catch(() => null),
+    fetchJson("push_subscription.json").catch(() => null),
   ]);
   window.__jarvisKrxInvestorFlow = krxInvestorFlow || null;
+  window.__jarvisPushStatus = pushStatusData || health?.push_status || null;
+  window.__jarvisServerPushSub = serverPushSub || null;
 
   // 보유종목 원본을 기준으로 표시하고, 평가 스냅샷은 가격/손익 보조자료로만 사용
   const holdingSource = Array.isArray(holdingsConfig) ? holdingsConfig : [];
@@ -1905,26 +1935,59 @@ async function loadDashboard() {
       </div>
     `;
     }).join("");
-    html += `<div class="card" id="portfolioSection">
-      <p class="card-title">보유종목 (${rows.length}개) <span>${liveData ? liveBadge(liveData.fetched_at) : "🕐 저장 가격 기준 중"}</span></p>
-      <button class="manage-add-btn" id="dashboardAddHoldingBtn" type="button" style="width:100%;margin:0 0 8px">＋ 보유종목 추가</button>
+    const portfolioCardBody = `
+      <p class="card-title">내 보유종목 (${rows.length}개) <span>${liveData ? liveBadge(liveData.fetched_at) : "🕐 저장 가격 기준 중"}</span></p>
+      <div class="item-reason" style="margin-bottom:8px">실제 DC 계좌에 보유 중인 ETF입니다. 감시종목과 구분해 손익·수급·매도 판단을 최우선 관리합니다.</div>
+      <button class="manage-add-btn js-add-holding-btn" id="dashboardAddHoldingBtn" type="button" style="width:100%;margin:0 0 8px">＋ 보유종목 추가</button>
       ${pricedRows.length ? `<div class="risk-score"><span class="num ${totalPct !== null ? pnlClass(totalPct) : ""}">${totalPct !== null ? pnlSign(totalPct) : "-"}</span><span style="color:var(--text-sub);font-size:13px">${totalPct !== null ? (totalPnl>=0?"+":"")+fmtNum(Math.round(totalPnl))+"원" : "손익 계산 미확정"}</span></div><div style="font-size:12px;color:var(--text-sub);margin-top:2px">저장 가격 기준 ${pricedRows.length}/${rows.length}개 · 손익 계산 가능 ${pnlRows.length}/${rows.length}개 · 평가금액 ${fmtNum(totalEval)}원</div>` : ""}
       ${itemsHtml}
-    </div>`;
+    `;
+    html += `<div class="card" id="portfolioSection">${portfolioCardBody}</div>`;
+    html += `<div class="card" id="assetsHoldingsSection">${portfolioCardBody.replace('id="dashboardAddHoldingBtn"', 'id="assetsAddHoldingBtn"')}</div>`;
   } else {
-    html += `<div class="card" id="portfolioSection"><p class="card-title">보유종목</p><button class="manage-add-btn" id="dashboardAddHoldingBtn" type="button" style="width:100%;margin:0 0 8px">＋ 보유종목 추가</button><div class="empty">등록된 보유종목이 없습니다</div></div>`;
+    const emptyPortBody = `<p class="card-title">내 보유종목</p><div class="item-reason" style="margin-bottom:8px">실제 DC 계좌에 보유 중인 ETF를 등록하면 감시종목과 분리해 최우선 관리합니다.</div><button class="manage-add-btn js-add-holding-btn" id="dashboardAddHoldingBtn" type="button" style="width:100%;margin:0 0 8px">＋ 보유종목 추가</button><div class="empty">등록된 보유종목이 없습니다</div>`;
+    html += `<div class="card" id="portfolioSection">${emptyPortBody}</div>`;
+    html += `<div class="card" id="assetsHoldingsSection">${emptyPortBody.replace('id="dashboardAddHoldingBtn"', 'id="assetsAddHoldingBtn"')}</div>`;
   }
 
-  // 사용자가 직접 등록한 감시종목은 가격변동 발생 여부와 관계없이 목록 표시
+  // 사용자가 직접 등록한 감시종목 + 자동 급변 감시 대상 (보유종목과 명확히 구분)
   const customWatch = Array.isArray(watchlistConfig) ? watchlistConfig : [];
   const defaultWatch = Array.isArray(top30Config?.top30) ? top30Config.top30 : [];
   const watchRows = [...customWatch, ...defaultWatch.filter(x => !customWatch.some(w => w.ticker === x.ticker))];
   html += `<div class="card" id="watchlistSection">
-    <p class="card-title">내 감시 목록 (${watchRows.length}개)</p>
-    <div class="item-reason" style="margin-bottom:8px">직접 등록 ${customWatch.length}개 · 기본 분산 감시목록 ${defaultWatch.length}개</div>
-    <div class="item-reason" style="margin-bottom:8px">기본 목록은 거래대금 상위 후보에서 동일 기초지수·테마 중복과 단일 카테고리 쏠림을 줄여 선정합니다. 매수 추천 순위가 아닙니다.</div>
-    ${watchRows.length ? watchRows.map(w => `<div class="item-row stock-open-row" data-ticker="${w.ticker}" data-name="${w.name}" role="button" tabindex="0" aria-label="${w.name} 상세보기" style="cursor:pointer"><div><div class="item-name">${w.name} <span style="color:var(--blue);font-size:10px">상세보기 ›</span></div><div class="item-reason">${w.ticker}${customWatch.some(c=>c.ticker===w.ticker) ? " · 직접 등록" : " · " + (w.category || "기본 감시")}</div></div></div>`).join("") : '<div class="empty">등록된 감시종목이 없습니다</div>'}
+    <p class="card-title">내 감시종목 (${watchRows.length}개) <span>가격 급변·진입 시점 모니터링</span></p>
+    <div class="item-reason" style="margin-bottom:6px">직접 등록 ${customWatch.length}개 · 자동 급변 감시(거래대금 상위) ${defaultWatch.length}개</div>
+    <div class="item-reason" style="margin-bottom:8px">보유종목과 별도로 가격 급등락·위험 경보를 지켜보는 감시 목록입니다. 자동 급변 감시 ${defaultWatch.length}개는 거래대금 상위 ETF에서 지수·테마 중복을 줄여 자동 선정하며, 매수 추천 순위가 아닙니다.</div>
+    <button class="manage-add-btn js-open-manage-btn" type="button" style="width:100%;margin:0 0 8px">＋ 감시종목 추가·편집</button>
+    ${watchRows.length ? watchRows.map(w => `<div class="item-row stock-open-row" data-ticker="${w.ticker}" data-name="${w.name}" role="button" tabindex="0" aria-label="${w.name} 상세보기" style="cursor:pointer"><div><div class="item-name">${w.name} <span style="color:var(--blue);font-size:10px">상세보기 ›</span></div><div class="item-reason">${w.ticker}${customWatch.some(c=>c.ticker===w.ticker) ? " · 직접 등록 감시" : " · 자동 급변 감시(" + (w.category || "대표") + ")"}</div></div></div>`).join("") : '<div class="empty">등록된 감시종목이 없습니다</div>'}
   </div>`;
+
+  // 운영 자동화 · 알림 연결 상태 요약 (내 자산 탭 하단 데이터·시스템 상태 최상단)
+  {
+    const pushSt = window.__jarvisPushStatus || null;
+    const pushBadge = pushSt?.status === "expired"
+      ? "⚠️ 구독 만료 · 상단 🔔 재연결 필요"
+      : (pushSt?.status === "ok"
+        ? "✅ 정상 발송 중" + (pushSt.last_ok_at ? " (" + timeAgo(pushSt.last_ok_at) + ")" : "")
+        : (serverPushSub?.endpoint ? "✅ 서버 구독 등록됨" : "⚠️ 미구독 · 상단 🔔 설정 필요"));
+    const cutoverDay = health?.krx_open_api_last_day || "2027-01-29";
+    const cutoverLabel = health?.cutover_status === "verified_portal"
+      ? "✅ 공공데이터포털 자동 전환 완료"
+      : (health?.cutover_status === "attention_needed"
+        ? "⚠️ 전환 후 데이터 확인 필요"
+        : `✅ ${cutoverDay} 자동 전환 예약됨`);
+    const holUntil = health?.holiday_list_until || "2027-12-31";
+    const holLabel = health?.holiday_list_warning
+      ? `⚠️ ${holUntil}까지 등록 (자동 갱신 재시도/확인 필요)`
+      : `✅ ${holUntil}까지 확보 · 만료 45일 전 자동 갱신`;
+    html += `<div class="card" id="opsAutomationSection">
+      <p class="card-title">자동 운영 · 점검 현황 <span>사람 개입 최소화</span></p>
+      <div class="item-row"><div><div class="item-name" style="font-size:13px">푸시 알림 연결</div><div class="item-reason">${pushBadge}</div></div><button type="button" class="quick-filter-chip js-open-push-modal" style="margin:0">알림 확인</button></div>
+      <div class="item-row"><div><div class="item-name" style="font-size:13px">KRX → 공공데이터포털 전환</div><div class="item-reason">${cutoverLabel}</div></div></div>
+      <div class="item-row"><div><div class="item-name" style="font-size:13px">KRX 휴장일 캘린더</div><div class="item-reason">${holLabel}</div></div></div>
+      <div class="item-row"><div><div class="item-name" style="font-size:13px">외부 API 키·인증 감시</div><div class="item-reason">인증 오류(401/403) 감지 시 만료된 키 이름과 복구 링크를 자동 알림</div></div></div>
+    </div>`;
+  }
 
   // ② 리밸런싱 검토 (보유종목 최우선 정렬)
   if (alerts && alerts.alerts) {
@@ -2667,7 +2730,7 @@ function organizeDashboardScreens() {
     } else if (["decisionBoardSection", "discoverySection", "themeFlowSection", "marketIndicesSection", "companySignalsSection"].includes(id)) {
       key = "discovery";
     } else if (
-      ["watchlistSection", "discoveryDataStatus", "krxEtfListScope", "cuDataDetails", "refreshRequestPanel", "krxMarketHealthDetails", "pipelineStatusSummary"].includes(id)
+      ["assetsHoldingsSection", "watchlistSection", "opsAutomationSection", "discoveryDataStatus", "krxEtfListScope", "cuDataDetails", "refreshRequestPanel", "krxMarketHealthDetails", "pipelineStatusSummary"].includes(id)
       || content.includes("자동 수집 파이프라인")
       || content.includes("KRX CU 바스켓 구성수량 추적")
     ) {
@@ -2692,12 +2755,19 @@ function organizeDashboardScreens() {
       if (el) discoveryScreen.appendChild(el);
     });
   }
-  // 내 자산 탭 순서: 내 감시 목록을 최상단에 배치하고 아래에 데이터·시스템 점검 표시
+  // 내 자산 탭 순서: ① 내 보유종목 -> ② 내 감시종목 -> ③ 자동 운영·데이터·시스템 상태
   const dataScreen = screens.get("data");
   if (dataScreen) {
-    const wl = dataScreen.querySelector("#watchlistSection");
     const headingEl = dataScreen.querySelector(".tab-screen-heading");
-    if (wl && headingEl) headingEl.insertAdjacentElement("afterend", wl);
+    const topOrder = ["assetsHoldingsSection", "watchlistSection", "opsAutomationSection"];
+    let anchorEl = headingEl;
+    topOrder.forEach((secId) => {
+      const el = dataScreen.querySelector(`#${secId}`);
+      if (el && anchorEl) {
+        anchorEl.insertAdjacentElement("afterend", el);
+        anchorEl = el;
+      }
+    });
   }
 
   main.replaceChildren(...definitions.map(([key]) => screens.get(key)));
@@ -2709,6 +2779,9 @@ function organizeDashboardScreens() {
   }
   setActiveTab(selectedTab, { scroll: false });
   history.replaceState({ jarvisTab: selectedTab }, "", `#tab=${selectedTab}`);
+  if (typeof inspectPushConnection === "function") {
+    inspectPushConnection().catch(() => {});
+  }
 }
 
 bottomNav?.addEventListener("click", (event) => {
@@ -3116,10 +3189,22 @@ document.addEventListener("change", (event) => {
 });
 
 mainRoot.addEventListener("click", (event) => {
-  const addButton = event.target.closest("#dashboardAddHoldingBtn");
+  const addButton = event.target.closest("#dashboardAddHoldingBtn, .js-add-holding-btn");
   if (addButton) {
     event.preventDefault();
     document.getElementById("quickAddHoldingBtn").click();
+    return;
+  }
+  const manageOpenBtn = event.target.closest(".js-open-manage-btn");
+  if (manageOpenBtn) {
+    event.preventDefault();
+    document.getElementById("manageBtn")?.click();
+    return;
+  }
+  const pushOpenBtn = event.target.closest(".js-open-push-modal");
+  if (pushOpenBtn) {
+    event.preventDefault();
+    document.getElementById("bellBtn")?.click();
     return;
   }
   const jumpBtn = event.target.closest("[data-jump-tab]");
@@ -3277,7 +3362,74 @@ function urlBase64ToUint8Array(base64String) {
 }
 
 const overlay = document.getElementById("subscribeOverlay");
-document.getElementById("bellBtn").addEventListener("click", () => { overlay.style.display = "flex"; });
+const bellBtnEl = document.getElementById("bellBtn");
+
+async function inspectPushConnection() {
+  const stateEl = document.getElementById("pushConnState");
+  const btnEl = document.getElementById("subscribeBtn");
+  const jsonEl = document.getElementById("subJson");
+  const copyBtn = document.getElementById("copySubJsonBtn");
+  const serverSub = window.__jarvisServerPushSub || await fetchJson("push_subscription.json").catch(() => null);
+  const pushSt = window.__jarvisPushStatus || await fetchJson("push_status.json").catch(() => null);
+  window.__jarvisServerPushSub = serverSub;
+  window.__jarvisPushStatus = pushSt;
+
+  const setBanner = (cls, msg, alertDot, btnText) => {
+    if (stateEl) {
+      stateEl.className = "push-state-pill " + cls;
+      stateEl.textContent = msg;
+    }
+    if (bellBtnEl) bellBtnEl.classList.toggle("has-alert", Boolean(alertDot));
+    if (btnEl && btnText) btnEl.textContent = btnText;
+  };
+
+  if (pushSt?.status === "expired") {
+    setBanner("err", "⚠️ 서버에서 알림 구독 만료(410)가 감지되었습니다. 아래 버튼을 눌러 다시 연결해 주세요.", true, "알림 다시 연결하기");
+    return { matched: false, expired: true, serverSub, browserSub: null };
+  }
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+    setBanner("warn", "이 브라우저는 웹 푸시 알림을 지원하지 않습니다. (iOS는 홈 화면에 추가 후 실행)", false, "알림 구독하기");
+    return { matched: false, expired: false, serverSub, browserSub: null };
+  }
+  if (typeof Notification !== "undefined" && Notification.permission === "denied") {
+    setBanner("err", "⚠️ 브라우저 알림 권한이 차단되어 있습니다. 기기 설정에서 알림을 허용해 주세요.", true, "알림 권한 다시 요청");
+    return { matched: false, expired: false, serverSub, browserSub: null };
+  }
+
+  try {
+    const reg = await navigator.serviceWorker.getRegistration("sw.js") || await navigator.serviceWorker.getRegistration();
+    const browserSub = reg ? await reg.pushManager.getSubscription() : null;
+    const browserEndpoint = browserSub?.endpoint || "";
+    const serverEndpoint = serverSub?.endpoint || "";
+
+    if (browserEndpoint && serverEndpoint && browserEndpoint === serverEndpoint) {
+      if (jsonEl) jsonEl.style.display = "none";
+      if (copyBtn) copyBtn.style.display = "none";
+      setBanner("ok", "✅ 이 기기는 자비스 서버에 정상 연결되어 있습니다. 별도 조치 없이 지금처럼 알림을 계속 받으실 수 있습니다.", false, "알림 연결 다시 확인");
+      return { matched: true, expired: false, serverSub, browserSub };
+    }
+    if (browserEndpoint && serverEndpoint && browserEndpoint !== serverEndpoint) {
+      setBanner("warn", "⚠️ 이 기기의 알림 주소가 서버 등록 정보와 다릅니다. 아래 버튼을 눌러 이 기기로 갱신하세요.", true, "이 기기로 알림 연결하기");
+      return { matched: false, expired: false, serverSub, browserSub };
+    }
+    if (serverEndpoint && !browserEndpoint) {
+      setBanner("warn", "ℹ️ 서버에는 다른 기기(또는 이전 세션)가 연결되어 있습니다. 이 기기에서 받으려면 아래 버튼을 누르세요.", false, "이 기기 알림 구독하기");
+      return { matched: false, expired: false, serverSub, browserSub: null };
+    }
+    setBanner("warn", "아직 알림이 연결되지 않았습니다. 아래 버튼을 눌러 알림을 켜세요.", true, "알림 구독하기");
+    return { matched: false, expired: false, serverSub, browserSub: null };
+  } catch (_) {
+    setBanner("", "알림 상태를 확인하지 못했습니다. 아래 버튼으로 연결을 확인해 주세요.", false, "알림 구독하기");
+    return { matched: false, expired: false, serverSub, browserSub: null };
+  }
+}
+
+bellBtnEl.addEventListener("click", () => {
+  overlay.style.display = "flex";
+  const statusEl = document.getElementById("subStatus");
+  if (statusEl) statusEl.textContent = "";
+  inspectPushConnection();
+});
 document.getElementById("closeOverlay").addEventListener("click", () => { overlay.style.display = "none"; });
 overlay.addEventListener("click", (event) => { if (event.target === overlay) overlay.style.display = "none"; });
 document.getElementById("copySubJsonBtn")?.addEventListener("click", async () => {
@@ -3297,7 +3449,8 @@ document.getElementById("copySubJsonBtn")?.addEventListener("click", async () =>
 document.getElementById("subscribeBtn").addEventListener("click", async () => {
   const statusEl = document.getElementById("subStatus");
   const jsonEl = document.getElementById("subJson");
-  statusEl.textContent = "구독 진행 중...";
+  const copyBtn = document.getElementById("copySubJsonBtn");
+  statusEl.textContent = "알림 연결 확인 및 구독 진행 중...";
   try {
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
       throw new Error("이 브라우저는 알림을 지원하지 않습니다.");
@@ -3307,16 +3460,60 @@ document.getElementById("subscribeBtn").addEventListener("click", async () => {
 
     const registration = await navigator.serviceWorker.register("sw.js");
     await navigator.serviceWorker.ready;
-    const subscription = await registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-    });
+    let subscription = await registration.pushManager.getSubscription();
+    const prevState = await inspectPushConnection();
 
-    jsonEl.value = JSON.stringify(subscription.toJSON(), null, 2);
+    // 서버에서 만료(410) 감지된 경우 기존 브라우저 구독을 해지 후 새로 발급
+    if (prevState.expired && subscription) {
+      try { await subscription.unsubscribe(); } catch (_) {}
+      subscription = null;
+    }
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+      });
+    }
+
+    const subObj = subscription.toJSON();
+    // 이미 서버와 동일한 정상 구독이면 추가 조치 없이 즉시 완료
+    if (!prevState.expired && prevState.serverSub?.endpoint && prevState.serverSub.endpoint === subObj.endpoint) {
+      if (jsonEl) jsonEl.style.display = "none";
+      if (copyBtn) copyBtn.style.display = "none";
+      statusEl.textContent = "✅ 이미 서버에 정상 등록된 기기입니다. 추가 조치 없이 지금처럼 알림을 계속 받으실 수 있습니다.";
+      await inspectPushConnection();
+      return;
+    }
+
+    // Worker 자동 저장(/subscribe) 우선 시도
+    let autoSaved = false;
+    try {
+      const saveRes = await fetchWithTimeout(WORKER_BASE + "/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subscription: subObj }),
+      }, 10000);
+      if (saveRes.ok) {
+        const body = await saveRes.json().catch(() => ({}));
+        if (body.ok || body.saved) autoSaved = true;
+      }
+    } catch (_) {}
+
+    if (autoSaved) {
+      window.__jarvisServerPushSub = subObj;
+      window.__jarvisPushStatus = { status: "ok", updated_at: new Date().toISOString() };
+      if (jsonEl) jsonEl.style.display = "none";
+      if (copyBtn) copyBtn.style.display = "none";
+      statusEl.textContent = "✅ 알림 구독이 자비스 서버에 자동 저장되었습니다! 추가 조치 없이 바로 알림을 받으실 수 있습니다.";
+      await inspectPushConnection();
+      return;
+    }
+
+    // Worker /subscribe 미배포 시에만 수동 복사 폴백 노출
+    jsonEl.value = JSON.stringify(subObj, null, 2);
     jsonEl.style.display = "block";
-    const copyBtn = document.getElementById("copySubJsonBtn");
     if (copyBtn) copyBtn.style.display = "block";
-    statusEl.textContent = "✅ 구독 완료! 아래 내용을 복사해서 data/push_subscription.json에 붙여넣으세요.";
+    statusEl.textContent = "⚠️ 기기 구독은 완료됐지만 서버 자동 저장(/subscribe)이 아직 비활성입니다. 아래 내용을 복사해 data/push_subscription.json에 저장하거나 Worker에 /subscribe를 1회 추가해 주세요.";
   } catch (err) {
     statusEl.textContent = "❌ 오류: " + err.message;
   }

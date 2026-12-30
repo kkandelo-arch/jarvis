@@ -20,6 +20,7 @@ DAILY_STATUS_PATH = "data/daily_data_pipeline.json"
 HEALTH_PATH = "data/system_health.json"
 STATE_PATH = "data/ops_alert_state.json"
 DASHBOARD_URL = "https://kkandelo-arch.github.io/jarvis/"
+GITHUB_SECRETS_URL = "https://github.com/kkandelo-arch/jarvis/settings/secrets/actions"
 STATE_RULE = "증상 기반 운영 이상 알림: 일반 증상 KST 하루 1회·같은 서명 재발송 없음, 휴장일 만료 7일 쿨다운 (S7+, B48)"
 HOLIDAY_COOLDOWN_DAYS = 7
 ACTIONABLE_STALE_PREFIXES = ("오래됨", "파일없음", "확인불가", "확인 불가")
@@ -77,6 +78,50 @@ def _should_send(state, alert_key, signature, today_kst, cooldown_days=1):
     return not (0 <= elapsed < cooldown_days and last_sig == signature)
 
 
+def diagnose_auth_secret(error_text):
+    """오류 메시지에서 만료/차단된 외부 API 키 또는 계정 Secret 이름을 자동 추정한다."""
+    raw = str(error_text or "")
+    low = raw.lower()
+    if not raw.strip():
+        return None
+    auth_markers = (
+        "401", "403", "unauthorized", "forbidden", "invalid key", "invalid_key",
+        "service_key_is_not_registered", "service access denied", "unregistered",
+        "limited_number_of_service_requests", "api key", "apikey", "인증", "비밀번호", "로그인 실패",
+    )
+    if not any(m in low for m in auth_markers):
+        return None
+    if any(k in low for k in ("data.go.kr", "공공데이터", "service_key", "servicekey", "portal")):
+        return {
+            "secret": "DATA_GO_KR_SERVICE_KEY",
+            "label": "공공데이터포털 API 키",
+            "url": GITHUB_SECRETS_URL,
+        }
+    if any(k in low for k in ("dart", "opendart", "금융감독원")):
+        return {
+            "secret": "DART_API_KEY",
+            "label": "DART 전자공시 API 키",
+            "url": GITHUB_SECRETS_URL,
+        }
+    if "fred" in low:
+        return {
+            "secret": "FRED_API_KEY",
+            "label": "FRED 거시경제 API 키",
+            "url": GITHUB_SECRETS_URL,
+        }
+    if any(k in low for k in ("krx", "data.krx.co.kr", "로그인")):
+        return {
+            "secret": "KRX_ID / KRX_PW / KRX_API_KEY",
+            "label": "KRX 로그인·API 인증정보",
+            "url": GITHUB_SECRETS_URL,
+        }
+    return {
+        "secret": "GitHub Actions Secrets",
+        "label": "외부 데이터 API 인증키",
+        "url": GITHUB_SECRETS_URL,
+    }
+
+
 def build_daily_failure_alerts(daily_doc, pipeline_outcome, state, now=None):
     now_kst = _now_kst(now)
     today = now_kst.date()
@@ -91,11 +136,17 @@ def build_daily_failure_alerts(daily_doc, pipeline_outcome, state, now=None):
     if not _should_send(state, "daily_pipeline_failed", sig, today, cooldown_days=1):
         return []
     title = f"🚨 DC 자비스 운영 이상 · Daily 파이프라인 실패 ({today.isoformat()})"
+    auth_diag = diagnose_auth_secret(f"{step} {err}")
+    action_line = (
+        f"조치: {auth_diag['label']}({auth_diag['secret']}) 만료/인증 오류 의심 → {auth_diag['url']} 에서 키 갱신"
+        if auth_diag
+        else "조치: GitHub Actions Daily 로그를 확인하세요."
+    )
     body = (
         f"증상: Daily 파이프라인이 완료되지 못했습니다 (상태: {outcome or doc_status})\n"
         f"중단 단계: {step} | 대상 거래일: {target}\n"
         f"원인: {str(err)[:160]}\n"
-        f"조치: GitHub Actions Daily 로그를 확인하세요."
+        f"{action_line}"
     )
     return [{
         "key": "daily_pipeline_failed",

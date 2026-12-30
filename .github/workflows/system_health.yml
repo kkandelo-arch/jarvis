@@ -30,6 +30,10 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt
+      - name: KRX 다음 연도 휴장일 자동 갱신
+        env:
+          DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
+        run: python sync_krx_holidays.py
       - name: 자가검증 실행
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -49,5 +53,7 @@ jobs:
           git config user.email "actions@github.com"
           git add data/system_health.json
           if [ -f data/ops_alert_state.json ]; then git add data/ops_alert_state.json; fi
+          if [ -f data/krx_holidays_extra.json ]; then git add data/krx_holidays_extra.json; fi
+          if [ -f data/push_status.json ]; then git add data/push_status.json; fi
           git diff --cached --quiet || git commit -m "시스템 자가검증 결과 갱신"
           bash ci/push_with_retry.sh

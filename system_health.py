@@ -13,6 +13,7 @@ from market_schedule import (
     CLOSE_DONE_HM_KST,
     KRX_HOLIDAYS,
     KRX_OPEN_API_LAST_DAY,
+    load_all_holidays,
     KST,
     active_default_source,
     publish_hour_kst,
@@ -45,9 +46,10 @@ CALENDAR_SESSIONS = []  # get_latest_trading_day가 쓴 거래일 목록 (risk_s
 HOLIDAY_LIST_MARGIN_DAYS = 30
 
 
-def holiday_list_warning(today):
-    """KRX_HOLIDAYS 마지막 날짜 30일 전부터 목록 갱신 경고 (W9, B22)."""
-    return today >= max(KRX_HOLIDAYS) - timedelta(days=HOLIDAY_LIST_MARGIN_DAYS)
+def holiday_list_warning(today, holidays=None):
+    """휴장일 목록 마지막 날짜 30일 전부터 목록 갱신 경고 (W9, B22)."""
+    hols = KRX_HOLIDAYS if holidays is None else holidays
+    return today >= max(hols) - timedelta(days=HOLIDAY_LIST_MARGIN_DAYS)
 
 
 def _to_date(x):
@@ -338,9 +340,11 @@ def main():
     now_kst = datetime.now(KST)
     expected_trading_day = get_latest_trading_day()
     previous_trading_day = get_previous_trading_day(expected_trading_day)
-    holiday_warning = holiday_list_warning(now_kst.date())
+    effective_holidays = load_all_holidays()
+    holiday_list_until = max(effective_holidays)
+    holiday_warning = holiday_list_warning(now_kst.date(), holidays=effective_holidays)
     if holiday_warning:
-        print(f"[경고] KRX_HOLIDAYS 목록이 {max(KRX_HOLIDAYS)}까지만 있습니다. 다음 휴장일을 추가하세요")
+        print(f"[경고] KRX_HOLIDAYS 목록이 {holiday_list_until}까지만 있습니다. 다음 휴장일을 추가하세요")
     print(f"[디버그] 기대 거래일: {expected_trading_day}, 직전 거래일: {previous_trading_day}, 현재(KST): {now_kst}")
     print(f"[디버그] FORCE_ALL={FORCE_ALL}")
 
@@ -415,13 +419,20 @@ def main():
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "expected_trading_day": expected_trading_day.isoformat(),
         "previous_trading_day": previous_trading_day.isoformat(),
-        "holiday_list_until": max(KRX_HOLIDAYS).isoformat(),
+        "holiday_list_until": holiday_list_until.isoformat(),
         "holiday_list_warning": holiday_warning,
+        "holiday_auto_sync_enabled": True,
         "force_all": FORCE_ALL,
         "calendar_source": "weekday_fallback" if CALENDAR_FALLBACK else "market_schedule",
         "publish_hour_kst": publish_hour_kst(now_kst),
         "market_data_default_source": active_default_source(now_kst),
         "krx_open_api_last_day": KRX_OPEN_API_LAST_DAY.isoformat(),
+        "cutover_status": (
+            "scheduled"
+            if now_kst.date() < KRX_OPEN_API_LAST_DAY
+            else ("verified_portal" if not any_stale else "attention_needed")
+        ),
+        "push_status": _read_optional_json("data/push_status.json") or None,
         "any_stale": any_stale,
         "checks": results,
     }
