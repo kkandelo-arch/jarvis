@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-30T11:17:14.798704+00:00",
-  "collected_at_kst": "2026-12-30 20:17:14 KST",
+  "timestamp": "2026-12-30T12:48:57.900265+00:00",
+  "collected_at_kst": "2026-12-30 21:48:57 KST",
   "holdings_source_mode": "etfro_full_list_reference",
   "etfro_fallback_stats": {
     "etfro_etf_count": 1206,
@@ -121,7 +121,7 @@
   "dart_unmapped_rows": 0,
   "dart_mapping_coverage_pct": null,
   "unmapped_stock_codes_sample": [],
-  "queried_count": 100,
+  "queried_count": 0,
   "company_count": 100,
   "disclosure_count": 126,
   "category_counts": {
@@ -138,7 +138,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:15:57.782048+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "006650",
       "aggregate_weight": 0.01452,
       "etf_tickers": [
@@ -168,7 +168,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:15:58.966232+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "006340",
       "aggregate_weight": 0.117981,
       "etf_tickers": [
@@ -205,7 +205,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:15:59.758577+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "036580",
       "aggregate_weight": 0.000147,
       "etf_tickers": [
@@ -225,7 +225,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:00.546831+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "036200",
       "aggregate_weight": 0.026107,
       "etf_tickers": [
@@ -243,7 +243,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:01.307914+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "036220",
       "aggregate_weight": 0.000916,
       "etf_tickers": [
@@ -257,7 +257,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:02.065546+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "042000",
       "aggregate_weight": 0.074738,
       "etf_tickers": [
@@ -281,7 +281,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:02.903368+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "041510",
       "aggregate_weight": 1.240362,
       "etf_tickers": [
@@ -337,7 +337,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:03.868197+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "036620",
       "aggregate_weight": 0.045527,
       "etf_tickers": [
@@ -524,7 +524,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:04.831846+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "036460",
       "aggregate_weight": 0.411782,
       "etf_tickers": [
@@ -642,7 +642,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:05.582428+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "038390",
       "aggregate_weight": 0.007144,
       "etf_tickers": [
@@ -685,7 +685,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:06.343175+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "036570",
       "aggregate_weight": 1.770997,
       "etf_tickers": [
@@ -834,7 +834,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:07.110133+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "437730",
       "aggregate_weight": 0.688883,
       "etf_tickers": [
@@ -906,7 +906,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:07.906528+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "039200",
       "aggregate_weight": 0.318149,
       "etf_tickers": [
@@ -956,7 +956,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:08.651174+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "043150",
       "aggregate_weight": 0.008759,
       "etf_tickers": [
@@ -972,7 +972,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:09.385857+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "035600",
       "aggregate_weight": 0.033447,
       "etf_tickers": [
@@ -988,7 +988,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:10.121649+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "036800",
       "aggregate_weight": 0.081779,
       "etf_tickers": [
@@ -1006,7 +1006,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:10.925256+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "035760",
       "aggregate_weight": 0.514058,
       "etf_tickers": [
@@ -1049,7 +1049,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:11.674635+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "042420",
       "aggregate_weight": 0.008046,
       "etf_tickers": [
@@ -1093,7 +1093,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:12.629841+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "035420",
       "aggregate_weight": 4.43927,
       "etf_tickers": [
@@ -1270,7 +1270,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:13.359166+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "006910",
       "aggregate_weight": 0.006272,
       "etf_tickers": [
@@ -1301,7 +1301,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:14.129567+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "039560",
       "aggregate_weight": 0.002423,
       "etf_tickers": [
@@ -1315,7 +1315,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:14.892094+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "041830",
       "aggregate_weight": 0.200137,
       "etf_tickers": [
@@ -1338,7 +1338,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:15.737599+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "039130",
       "aggregate_weight": 0.175896,
       "etf_tickers": [
@@ -1381,7 +1381,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:16.459246+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "041920",
       "aggregate_weight": 0.007438,
       "etf_tickers": [
@@ -1452,7 +1452,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:17.238109+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "033790",
       "aggregate_weight": 0.089317,
       "etf_tickers": [
@@ -1484,7 +1484,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:17.978616+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "046970",
       "aggregate_weight": 0.068131,
       "etf_tickers": [
@@ -1498,7 +1498,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:19.179002+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "039490",
       "aggregate_weight": 1.733031,
       "etf_tickers": [
@@ -1699,7 +1699,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:19.971892+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "046120",
       "aggregate_weight": 0.013132,
       "etf_tickers": [
@@ -1713,7 +1713,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:20.701772+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "053800",
       "aggregate_weight": 0.825767,
       "etf_tickers": [
@@ -1771,7 +1771,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:21.460134+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "039440",
       "aggregate_weight": 0.040732,
       "etf_tickers": [
@@ -1788,7 +1788,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:22.192126+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "052710",
       "aggregate_weight": 0.05561,
       "etf_tickers": [
@@ -1920,7 +1920,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:22.957881+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "060980",
       "aggregate_weight": 0.065385,
       "etf_tickers": [
@@ -1948,7 +1948,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:23.702861+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "079430",
       "aggregate_weight": 0.000171,
       "etf_tickers": [
@@ -1984,7 +1984,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:24.444185+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "036540",
       "aggregate_weight": 0.358828,
       "etf_tickers": [
@@ -2135,7 +2135,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:25.332620+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "064350",
       "aggregate_weight": 1.400688,
       "etf_tickers": [
@@ -2259,7 +2259,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:26.135034+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "049800",
       "aggregate_weight": 4.5e-05,
       "etf_tickers": [
@@ -2277,7 +2277,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:26.876739+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "054040",
       "aggregate_weight": 0.000168,
       "etf_tickers": [
@@ -2291,7 +2291,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:27.700285+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "086980",
       "aggregate_weight": 0.034158,
       "etf_tickers": [
@@ -2376,7 +2376,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:28.505944+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "079160",
       "aggregate_weight": 0.053977,
       "etf_tickers": [
@@ -2403,7 +2403,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:29.308377+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "052330",
       "aggregate_weight": 0.000489,
       "etf_tickers": [
@@ -2417,7 +2417,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:30.042115+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "075180",
       "aggregate_weight": 7.2e-05,
       "etf_tickers": [
@@ -2436,7 +2436,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:30.762345+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "053300",
       "aggregate_weight": 0.022707,
       "etf_tickers": [
@@ -2450,7 +2450,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:31.522598+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "069510",
       "aggregate_weight": 4.2e-05,
       "etf_tickers": [
@@ -2549,7 +2549,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:32.307934+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "047810",
       "aggregate_weight": 1.840633,
       "etf_tickers": [
@@ -2696,7 +2696,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:33.034165+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "048410",
       "aggregate_weight": 0.076995,
       "etf_tickers": [
@@ -2771,7 +2771,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:33.902585+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "043260",
       "aggregate_weight": 0.13876,
       "etf_tickers": [
@@ -2872,7 +2872,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:34.630256+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "045390",
       "aggregate_weight": 0.000196,
       "etf_tickers": [
@@ -2902,7 +2902,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:35.366585+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "053610",
       "aggregate_weight": 0.042213,
       "etf_tickers": [
@@ -2921,7 +2921,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:36.146428+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "064550",
       "aggregate_weight": 0.000198,
       "etf_tickers": [
@@ -3008,7 +3008,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:36.872085+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "171090",
       "aggregate_weight": 0.211052,
       "etf_tickers": [
@@ -3051,7 +3051,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:37.600420+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "078020",
       "aggregate_weight": 0.015206,
       "etf_tickers": [
@@ -3067,7 +3067,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:38.314271+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "064850",
       "aggregate_weight": 0.045342,
       "etf_tickers": [
@@ -3082,7 +3082,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:39.066000+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "194370",
       "aggregate_weight": 0.027191,
       "etf_tickers": [
@@ -3123,7 +3123,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:39.808183+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "047920",
       "aggregate_weight": 0.026141,
       "etf_tickers": [
@@ -3255,7 +3255,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:40.674557+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "272210",
       "aggregate_weight": 1.921456,
       "etf_tickers": [
@@ -3388,7 +3388,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:41.460514+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "100790",
       "aggregate_weight": 0.036976,
       "etf_tickers": [
@@ -3421,7 +3421,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:42.226772+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "051630",
       "aggregate_weight": 0.00015,
       "etf_tickers": [
@@ -3438,7 +3438,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:43.000161+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "042520",
       "aggregate_weight": 0.048494,
       "etf_tickers": [
@@ -3454,7 +3454,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:43.738273+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "053210",
       "aggregate_weight": 0.000589,
       "etf_tickers": [
@@ -3475,7 +3475,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:44.497842+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "052400",
       "aggregate_weight": 0.188365,
       "etf_tickers": [
@@ -3528,7 +3528,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:45.242196+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "052420",
       "aggregate_weight": 0.000766,
       "etf_tickers": [
@@ -3542,7 +3542,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:45.995469+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "039570",
       "aggregate_weight": 0.00031,
       "etf_tickers": [
@@ -3562,7 +3562,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:46.740613+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "048910",
       "aggregate_weight": 0.059431,
       "etf_tickers": [
@@ -3732,7 +3732,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:47.473738+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "058730",
       "aggregate_weight": 0.000202,
       "etf_tickers": [
@@ -3781,7 +3781,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:48.218651+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "051910",
       "aggregate_weight": 2.87947,
       "etf_tickers": [
@@ -3922,7 +3922,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:48.977686+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "051900",
       "aggregate_weight": 0.625012,
       "etf_tickers": [
@@ -4045,7 +4045,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:49.741409+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "060280",
       "aggregate_weight": 0.128903,
       "etf_tickers": [
@@ -4109,7 +4109,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:50.611319+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "069640",
       "aggregate_weight": 1.5e-05,
       "etf_tickers": [
@@ -4124,7 +4124,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:51.357256+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "060250",
       "aggregate_weight": 0.073928,
       "etf_tickers": [
@@ -4155,7 +4155,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:52.093145+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "089470",
       "aggregate_weight": 0.000825,
       "etf_tickers": [
@@ -4177,7 +4177,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:52.856863+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "056190",
       "aggregate_weight": 0.128645,
       "etf_tickers": [
@@ -4218,7 +4218,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:53.623210+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "122900",
       "aggregate_weight": 0.065502,
       "etf_tickers": [
@@ -4243,7 +4243,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:54.379110+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "086280",
       "aggregate_weight": 1.367763,
       "etf_tickers": [
@@ -4462,7 +4462,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:55.146294+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "082740",
       "aggregate_weight": 0.625773,
       "etf_tickers": [
@@ -4557,7 +4557,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:55.952637+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "054950",
       "aggregate_weight": 0.045669,
       "etf_tickers": [
@@ -4588,7 +4588,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:56.717609+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "078000",
       "aggregate_weight": 0.000181,
       "etf_tickers": [
@@ -4622,7 +4622,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:57.465125+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "068790",
       "aggregate_weight": 0.010682,
       "etf_tickers": [
@@ -4638,7 +4638,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:16:58.204203+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "079980",
       "aggregate_weight": 0.000598,
       "etf_tickers": [
@@ -4688,7 +4688,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:58.929499+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "307950",
       "aggregate_weight": 1.405526,
       "etf_tickers": [
@@ -4833,7 +4833,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:16:59.713276+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "071280",
       "aggregate_weight": 0.019619,
       "etf_tickers": [
@@ -4862,7 +4862,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:17:00.453654+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "050890",
       "aggregate_weight": 0.18017,
       "etf_tickers": [
@@ -4900,7 +4900,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:17:01.185102+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "060570",
       "aggregate_weight": 0.009041,
       "etf_tickers": [
@@ -4943,7 +4943,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:17:01.929612+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "100590",
       "aggregate_weight": 0.00104,
       "etf_tickers": [
@@ -4957,7 +4957,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:17:02.659576+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "095570",
       "aggregate_weight": 0.013654,
       "etf_tickers": [
@@ -5009,7 +5009,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:17:03.414573+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "089890",
       "aggregate_weight": 0.059951,
       "etf_tickers": [
@@ -5028,7 +5028,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:17:04.156435+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "070960",
       "aggregate_weight": 0.000145,
       "etf_tickers": [
@@ -5063,7 +5063,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:17:04.960246+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "151860",
       "aggregate_weight": 4e-05,
       "etf_tickers": [
@@ -5134,7 +5134,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:17:05.680414+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "062040",
       "aggregate_weight": 0.789148,
       "etf_tickers": [
@@ -5293,7 +5293,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:17:06.434588+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "059090",
       "aggregate_weight": 0.132961,
       "etf_tickers": [
@@ -5320,7 +5320,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:17:07.168905+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "063440",
       "aggregate_weight": 0.004024,
       "etf_tickers": [
@@ -5334,7 +5334,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:17:07.947128+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "111380",
       "aggregate_weight": 1.7e-05,
       "etf_tickers": [
@@ -5405,7 +5405,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:17:08.681926+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "317400",
       "aggregate_weight": 0.004288,
       "etf_tickers": [
@@ -5427,7 +5427,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:17:09.423950+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "051370",
       "aggregate_weight": 0.001059,
       "etf_tickers": [
@@ -5457,7 +5457,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:17:10.202919+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "058470",
       "aggregate_weight": 1.397797,
       "etf_tickers": [
@@ -5555,7 +5555,7 @@
         }
       ],
       "checked_at": "2026-12-30T11:17:10.930818+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "047400",
       "aggregate_weight": 2.5e-05,
       "etf_tickers": [
@@ -5571,7 +5571,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:17:11.657706+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "089010",
       "aggregate_weight": 0.000256,
       "etf_tickers": [
@@ -5586,7 +5586,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:17:12.385257+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "079900",
       "aggregate_weight": 0.013162,
       "etf_tickers": [
@@ -5617,7 +5617,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:17:13.140372+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "131290",
       "aggregate_weight": 0.48291,
       "etf_tickers": [
@@ -5678,7 +5678,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:17:13.903284+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "058860",
       "aggregate_weight": 0.000294,
       "etf_tickers": [
@@ -5698,7 +5698,7 @@
       "status": "정상",
       "disclosures": [],
       "checked_at": "2026-12-30T11:17:14.643005+00:00",
-      "cache_used": false,
+      "cache_used": true,
       "stock_code": "058850",
       "aggregate_weight": 0.000366,
       "etf_tickers": [
