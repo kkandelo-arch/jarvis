@@ -216,6 +216,7 @@
   .empty { color: var(--text-sub); font-size: 13px; text-align: center; padding: 20px 0; }
   .freshness { font-size: 11px; color: var(--text-sub); text-align: center; margin-top: 4px; }
   .freshness.stale { color: var(--red); }
+  #subscribeOverlay.open, #subscribeOverlay.show { display: flex !important; }
   #subscribeOverlay {
     display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
     align-items: center; justify-content: center; z-index: 100; padding: 20px;
@@ -930,6 +931,64 @@ header #quickAddHoldingBtn {
   .card { padding: 14px; }
   .rank-right { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
 }
+
+  /* mobile-touch-target-ux */
+  .compare-toggle-btn,
+  #openSubscribeFromOpsBtn {
+    min-height: 32px;
+    padding: 6px 10px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .inline-jump-link,
+  [data-jump-tab].link-btn,
+  button[data-jump-tab] {
+    min-height: 32px;
+    padding: 4px 8px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+/* Mobile touch targets >= 32px for chips & compact controls */
+.decision-chip, .filter-chip, .rank-tab, .board-chip, [data-board-filter], [data-rank-sort], .compare-toggle-btn, #opsOpenSubscribeBtn {
+  min-height: 32px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* touch-target-polish-v2 */
+#decisionFilterChips button,
+[data-board-filter],
+[data-compare-ticker],
+.compare-btn,
+.compare-toggle-btn,
+.filter-chip,
+.board-chip,
+#openPushModalBtn,
+#triggerBtn {
+  min-height: 32px !important;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1.2 !important;
+}
+
+/* touch-target-polish-v3 */
+#decisionBoardSection button,
+#discoverySection button,
+#opsAutomationSection button,
+#refreshRequestPanel button {
+  min-height: 32px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1.2 !important;
+}
 </style>
 </head>
 <body>
@@ -1030,7 +1089,7 @@ header #quickAddHoldingBtn {
   </div>
 </div>
 <script>
-  const APP_VERSION = "2026-12-30-03"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
+  const APP_VERSION = "2026-12-30-05"; // 배포할 때마다 이 값만 바꾸면 모든 기기가 자동으로 새로고침됨
 (function checkVersionAndReload() {
   try {
     const stored = localStorage.getItem("dc_jarvis_version");
@@ -1438,8 +1497,8 @@ async function loadDashboard() {
       const changeText = hasCompare ? `비교 가능 ? 직전 ${q.compared_to} 대비 ${q.change_count || 0}건 변화` : "원본 조회와 별개로 비교 가능한 이전 거래일 자료가 없습니다";
       return `<div class="item-row">
         <div class="decision-main"><div class="item-name">${escapeHtml(item.name || item.ticker || "-")}</div>
-        <div class="item-reason">${escapeHtml(item.ticker || "-")} ? 기준일 ${escapeHtml(q.as_of || item.diagnostics?.trade_date || "확인 불가")} ? 원본 ${item.unweighted_row_count ?? "-"}행</div>
-        <div class="item-reason">${escapeHtml(sourceLabel)} ? ${escapeHtml(changeText)}</div></div>
+        <div class="item-reason">${escapeHtml(item.ticker || "-")} · 기준일 ${escapeHtml(q.as_of || item.diagnostics?.trade_date || "확인 불가")} · 원본 ${item.unweighted_row_count ?? "-"}행</div>
+        <div class="item-reason">${escapeHtml(sourceLabel)} · ${escapeHtml(changeText)}</div></div>
         <span class="badge ${item.status === successText ? "안정" : "주의"}">${escapeHtml(item.status || "상태 미확인")}</span>
       </div>`;
     }).join("");
@@ -2007,7 +2066,9 @@ async function loadDashboard() {
       html += `<div class="card" id="rebalanceSection">
         <p class="card-title">리밸런싱 검토 (${rebal.length}건) <span>${batchBadge(alerts.timestamp)}</span></p>
         ${rebalHtml}
-      </div>`;
+      `;
+    if (sessionLabel) html += `<div class="item-reason" style="margin:6px 0 0">가격변동 경보: ${sessionLabel}${alerts.timestamp ? " · 생성 " + timeAgo(alerts.timestamp) : ""}</div>`;
+    html += `</div>`;
     }
   }
 
@@ -2015,7 +2076,6 @@ async function loadDashboard() {
   if (alerts) {
     const priceAlerts = (alerts.alerts || []).filter(a => a.type === "가격변동");
     const sessionLabel = alerts.market_session === "장중 잠정" ? "장중 잠정 · 마감 뒤 최종 실행에서 확정" : (alerts.market_session ? "마감 뒤 결과" : "");  // 308차 D1-2b
-    if (sessionLabel) html += `<div class="item-reason" style="margin:4px 0 8px">가격변동 경보: ${sessionLabel}${alerts.timestamp ? " · 생성 " + timeAgo(alerts.timestamp) : ""}</div>`;
     const holdingsCount = portfolio?.holdings_count ?? 0;
     const levelOrder = { "긴급": 0, "경고": 1, "주의": 2, "정보": 3, "정상": 4 };
 
