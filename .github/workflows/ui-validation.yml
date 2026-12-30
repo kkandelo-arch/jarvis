@@ -82,7 +82,7 @@ jobs:
           grep -q '자동 급변 감시(거래대금 상위)' docs/index.html
           grep -q 'function organizeDashboardScreens' docs/index.html
           grep -q 'function setActiveTab' docs/index.html
-          grep -q '시장 공통 DC 적격 유니버스' docs/index.html
+          grep -q '법률상 적격성 인증이나 증권사별 주문가능 검증이 아닙니다' docs/index.html
           ! grep -q '미래에셋증권 DC 거래 가능 목록' docs/index.html
           test -f data/push_status.json
       - name: Run headless Chromium UI/UX check (mobile + desktop)
