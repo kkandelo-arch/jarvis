@@ -1,17 +1,17 @@
 {
-  "timestamp": "2026-12-30T06:14:53.186129+00:00",
+  "timestamp": "2026-12-30T07:15:03.370378+00:00",
   "source": "KRX PDF (upstream pykrx authenticated session)",
   "selection": "portfolio_then_buy_review_then_buy_wait",
   "max_per_run": 20,
   "queue_count": 142,
-  "skipped_fresh": 20,
+  "skipped_fresh": 21,
   "skipped_recent_failure": 4,
   "attempted": 20,
   "success": 20,
-  "weighted_success": 20,
-  "weight_unavailable": 0,
+  "weighted_success": 19,
+  "weight_unavailable": 1,
   "failed": 0,
-  "remaining_uncached_or_stale": 98,
+  "remaining_uncached_or_stale": 97,
   "results": [
     {
       "ticker": "448490",
@@ -261,17 +261,257 @@
       "weight_source": "VALU_AMT"
     },
     {
-      "ticker": "497880",
-      "name": "SOL CD금리&머니마켓액티브",
-      "brand": "SOL",
+      "ticker": "0218J0",
+      "name": "RISE 미국우주&로봇TOP2미국채혼합50",
+      "brand": "RISE",
       "priority": "매수 대기",
       "score": 68,
-      "status": "성공",
-      "as_of": "2026-12-29",
-      "row_count": 52,
-      "weighted_row_count": 51,
-      "weight_sum": 1.0,
-      "weight_source": "VALU_AMT"
+      "status": "가중치 미제공",
+      "unweighted_row_count": 12,
+      "quantity_change": {
+        "as_of": "20261229",
+        "compared_to": "20261222",
+        "change_count": 10,
+        "changes": [
+          {
+            "code": "US3814305294",
+            "name": "GOLDMAN SACHS ACCESS TREASUR",
+            "change": "수량증가",
+            "previous_quantity": 85.72,
+            "current_quantity": 86.11,
+            "quantity_delta": 0.39000000000000057
+          },
+          {
+            "code": "US46138G8886",
+            "name": "INVESCO SHORT TERM TREASURY",
+            "change": "수량증가",
+            "previous_quantity": 81.3,
+            "current_quantity": 81.81,
+            "quantity_delta": 0.5100000000000051
+          },
+          {
+            "code": "US4642886794",
+            "name": "ISHARES 0-1 YEAR TREASURY BO",
+            "change": "수량증가",
+            "previous_quantity": 388.94,
+            "current_quantity": 392.04,
+            "quantity_delta": 3.1000000000000227
+          },
+          {
+            "code": "US46436E7186",
+            "name": "ISHARES 0-3 MONTH TREASURY B",
+            "change": "수량증가",
+            "previous_quantity": 426.22,
+            "current_quantity": 429.49,
+            "quantity_delta": 3.269999999999982
+          },
+          {
+            "code": "US74933W4520",
+            "name": "F/M US TREASURY 3 MONTH BILL",
+            "change": "수량증가",
+            "previous_quantity": 172.13,
+            "current_quantity": 172.46,
+            "quantity_delta": 0.3300000000000125
+          },
+          {
+            "code": "US78468R5239",
+            "name": "SS SPDRB B 3-12M T-BILL ETF",
+            "change": "수량증가",
+            "previous_quantity": 86.39,
+            "current_quantity": 87.14,
+            "quantity_delta": 0.75
+          },
+          {
+            "code": "US78468R6633",
+            "name": "SS SPDR BB 1-3M T-BILL ETF",
+            "change": "수량증가",
+            "previous_quantity": 468.26,
+            "current_quantity": 472.03,
+            "quantity_delta": 3.769999999999982
+          },
+          {
+            "code": "US84615Q1031",
+            "name": "SPACE EXPLORATION TECH CORP",
+            "change": "수량감소",
+            "previous_quantity": 620.68,
+            "current_quantity": 559.35,
+            "quantity_delta": -61.32999999999993
+          },
+          {
+            "code": "US88160R1014",
+            "name": "TESLA INC",
+            "change": "수량증가",
+            "previous_quantity": 202.08,
+            "current_quantity": 216.34,
+            "quantity_delta": 14.259999999999991
+          },
+          {
+            "code": "US9220408457",
+            "name": "VANGUARD 0-3M T-BILL ETF",
+            "change": "수량증가",
+            "previous_quantity": 113.7,
+            "current_quantity": 114.21,
+            "quantity_delta": 0.5099999999999909
+          }
+        ],
+        "interpretation": "CU당 구성수량 변화이며 비중·자금유입·실제 보유량 변화로 단정하지 않음"
+      },
+      "diagnostics": {
+        "ticker": "0218J0",
+        "etf_isin": "KR70218J0001",
+        "isin_source": "listing_master",
+        "trade_date": "20261229",
+        "status": "구성비중·평가금액 미제공",
+        "trading_days_checked": 1,
+        "row_count": 12,
+        "columns": [
+          "티커",
+          "구성종목표준코드",
+          "MKT_ID",
+          "SECUGRP_ID",
+          "구성종목명",
+          "계약수",
+          "금액",
+          "시가총액",
+          "비중"
+        ],
+        "amount_rows": 0,
+        "ratio_rows": 0,
+        "raw_samples": [
+          {
+            "티커": "US74933W4520",
+            "구성종목표준코드": "US74933W4520",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "F/M US TREASURY 3 MONTH BILL",
+            "계약수": "172.46",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US3814305294",
+            "구성종목표준코드": "US3814305294",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "GOLDMAN SACHS ACCESS TREASUR",
+            "계약수": "86.11",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US46138G8886",
+            "구성종목표준코드": "US46138G8886",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "INVESCO SHORT TERM TREASURY",
+            "계약수": "81.81",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US4642886794",
+            "구성종목표준코드": "US4642886794",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ISHARES 0-1 YEAR TREASURY BO",
+            "계약수": "392.04",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US46436E7186",
+            "구성종목표준코드": "US46436E7186",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ISHARES 0-3 MONTH TREASURY B",
+            "계약수": "429.49",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US84615Q1031",
+            "구성종목표준코드": "US84615Q1031",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "SPACE EXPLORATION TECH CORP",
+            "계약수": "559.35",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US78468R6633",
+            "구성종목표준코드": "US78468R6633",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "SS SPDR BB 1-3M T-BILL ETF",
+            "계약수": "472.03",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US78468R5239",
+            "구성종목표준코드": "US78468R5239",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "SS SPDRB B 3-12M T-BILL ETF",
+            "계약수": "87.14",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US88160R1014",
+            "구성종목표준코드": "US88160R1014",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "TESLA INC",
+            "계약수": "216.34",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US9220408457",
+            "구성종목표준코드": "US9220408457",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "VANGUARD 0-3M T-BILL ETF",
+            "계약수": "114.21",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "KRD010010001",
+            "구성종목표준코드": "KRD010010001",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "원화현금",
+            "계약수": "-",
+            "금액": null,
+            "시가총액": "2,082,213",
+            "비중": null
+          },
+          {
+            "티커": "CASH00000001",
+            "구성종목표준코드": "CASH00000001",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "설정현금액",
+            "계약수": "-",
+            "금액": null,
+            "시가총액": "462,059,097",
+            "비중": null
+          }
+        ]
+      }
     }
   ]
 }
