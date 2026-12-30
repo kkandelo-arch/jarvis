@@ -1574,7 +1574,22 @@ async function loadDashboard() {
         .map(x => `<div class="decision-meta">${escapeHtml(x.name || x.ticker)} · ${x.signal} · 편입비중 ${x.weight_pct}% · 5일 ${x.return_5d_pct ?? "-"}% · 20일 ${x.return_20d_pct ?? "-"}% · 거래량 ${x.volume_ratio_20d ?? "-"}배 · 거래대금 ${x.turnover_ratio_20d ?? "-"}배</div>`)
         .join("");
       const marketSummary = "국내주식 가격·거래활동: " + (m.status || "수집 대기") + " · 분석 커버리지 " + (m.coverage_pct ?? "-") + "% · 기준일 " + (m.as_of || "-");
-      const investorFlow = m.investor_net_buy_status || "외국인·기관 순매수 자료 미연결";
+      const renderInvestorFlowMeta = (rec) => {
+        const f = rec && rec.investor_flow;
+        if (!f) return m.investor_net_buy_status || "외국인·기관 순매수 자료 미연결";
+        const parts = [];
+        const ef = f.etf_flow || {};
+        if (ef.institution_net_eok != null || ef.foreign_net_eok != null) {
+          parts.push(`ETF 당일 기관 ${ef.institution_net_eok ?? "-"}억 · 외국인 ${ef.foreign_net_eok ?? "-"}억 · 개인 ${ef.individual_net_eok ?? "-"}억`);
+        }
+        const cf = f.constituent_flow || {};
+        if (cf.matched_domestic_count) {
+          parts.push(`국내 편입기업(${cf.matched_domestic_count}종목, 비중 ${cf.matched_domestic_weight_pct}%) 기관 ${cf.sum_institution_net_eok > 0 ? "+" : ""}${cf.sum_institution_net_eok}억 · 외국인 ${cf.sum_foreign_net_eok > 0 ? "+" : ""}${cf.sum_foreign_net_eok}억`);
+        }
+        const meta = [f.date_used ? `기준일 ${f.date_used}` : "", f.collected_at_kst ? `수집 ${f.collected_at_kst}` : ""].filter(Boolean).join(" · ");
+        return (parts.length ? parts.join(" / ") : "KRX 수급 자료 연결됨") + (meta ? ` (${meta})` : "");
+      };
+      const investorFlow = renderInvestorFlowMeta(a);
       return (companyRows || '<div class="decision-meta">검증된 기업별 실적 신호가 아직 없습니다.</div>') +
         `<div class="decision-meta">${exposure}</div><div class="decision-meta">${escapeHtml(marketSummary)}</div><div class="decision-meta">${escapeHtml(investorFlow)}</div>` +
         (marketRows || '<div class="decision-meta">주가·거래량 이력 축적 중이거나 가격 신호가 뚜렷하지 않습니다.</div>') +

@@ -6,7 +6,7 @@ volume and turnover, not foreign/institutional net-buy fields; those remain
 explicitly unavailable rather than inferred.
 """
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from krx_openapi import fetch_stock_daily_trade
@@ -16,6 +16,8 @@ MASTER_PATH = Path("data/krx_stock_master.json")
 ETF_MASTER_PATH = Path("data/etf_master_list.json")
 HISTORY_PATH = Path("data/constituent_stock_market_history.json")
 OUTPUT_PATH = Path("data/constituent_market_signals.json")
+INVESTOR_FLOW_PATH = Path("data/krx_investor_flow.json")
+KST = timezone(timedelta(hours=9))
 VALID_TYPES = {"FUND_HOLDINGS", "ACTUAL_FUND_HOLDINGS", "OFFICIAL_FUND_HOLDINGS", "ISSUER_HOLDINGS"}
 MARKETS = ("KOSPI", "KOSDAQ", "KONEX")
 HISTORY_LIMIT = 120
@@ -293,19 +295,35 @@ def build_etf_market_signals(holdings_cache, stock_master, history):
     return results
 
 
+
+def _investor_net_buy_status_text(flow_data=None):
+    flow = flow_data if isinstance(flow_data, dict) else _load(INVESTOR_FLOW_PATH, {})
+    if flow.get("status") in ("success", "success_with_warnings") and flow.get("stock_count", 0) > 0:
+        d = flow.get("date_used") or "기준일 미상"
+        kst = flow.get("collected_at_kst") or ""
+        kst_part = f" · 수집 {kst}" if kst else ""
+        return (
+            f"KRX 공식 외국인·기관 순매수 확보 ({d} 기준, 전 국내주식 {flow['stock_count']}종목"
+            f" · ETF {flow.get('etf_flow_count', 0)}종목{kst_part})"
+        )
+    return "KRX 일별 시세 API에 외국인·기관 순매수 필드가 없어 별도 공식 수급원천 연결 전까지 미확보"
+
 def main():
     holdings_cache = _load(HOLDINGS_PATH, {"holdings": {}})
     stock_master = _load(MASTER_PATH, {"stocks": []})
     etf_master = _load(ETF_MASTER_PATH, {})
     target_date = str(etf_master.get("date_used") or "")[:10].replace("-", "")
     history = _load(HISTORY_PATH, {})
+    flow_data = _load(INVESTOR_FLOW_PATH, {})
+    now_utc = datetime.now(timezone.utc)
+    collected_kst = now_utc.astimezone(KST).strftime("%Y-%m-%d %H:%M:%S KST")
     queue, _ = build_constituent_queue(holdings_cache, stock_master)
     if not any(verified_fund_holdings(x) for x in (holdings_cache.get("holdings") or {}).values()):
-        report = {"timestamp": datetime.now(timezone.utc).isoformat(), "status": "waiting_for_verified_holdings",
+        report = {"timestamp": now_utc.isoformat(), "collected_at_kst": collected_kst, "status": "waiting_for_verified_holdings",
                   "target_date": target_date or None, "verified_stock_count": 0, "current_quote_count": 0,
                   "companies": [], "results": {},
                   "company_signal_counts": {"risk": 0, "opportunity": 0, "other": 0},
-                  "investor_net_buy_status": "외국인·기관 순매수 데이터는 별도 공식 원천 검증 필요"}
+                  "investor_net_buy_status": _investor_net_buy_status_text(flow_data), "krx_investor_flow_date": flow_data.get("date_used"), "krx_investor_flow_collected_at_kst": flow_data.get("collected_at_kst")}
         _save(OUTPUT_PATH, report)
         print(json.dumps({k: report[k] for k in ("status", "verified_stock_count")}, ensure_ascii=False))
         return
@@ -327,7 +345,8 @@ def main():
     company_rows = build_company_market_signals(queue, history)
     results = build_etf_market_signals(holdings_cache, stock_master, history)
     report = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": now_utc.isoformat(),
+        "collected_at_kst": collected_kst,
         "status": "source_unavailable" if errors and not current else "source_unavailable" if not current else "success_with_warnings" if errors else "success",
         "target_date": target_date, "verified_stock_count": len(queue),
         "current_quote_count": len(current), "errors": errors,
@@ -337,7 +356,9 @@ def main():
             "opportunity": sum(1 for x in company_rows if x["signal"] == "상승·거래량 급증 관찰"),
             "other": sum(1 for x in company_rows if x["signal"] not in ("하락·거래량 급증 점검", "상승·거래량 급증 관찰")),
         },
-        "investor_net_buy_status": "KRX 일별 시세 API에 외국인·기관 순매수 필드가 없어 별도 공식 수급원천 연결 전까지 미확보",
+        "investor_net_buy_status": _investor_net_buy_status_text(flow_data),
+        "krx_investor_flow_date": flow_data.get("date_used"),
+        "krx_investor_flow_collected_at_kst": flow_data.get("collected_at_kst"),
     }
     _save(OUTPUT_PATH, report)
     print(json.dumps({k: report[k] for k in ("status", "target_date", "verified_stock_count", "current_quote_count", "errors")}, ensure_ascii=False))

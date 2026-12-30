@@ -399,6 +399,13 @@ def main():
             _save_status(status)
 
         _run_step("편입자산 출처·커버리지 감사", "holdings_source_audit.py", status)
+        try:
+            _run_step("KRX 무료 외국인·기관·개인 투자자 수급 수집", "krx_investor_flow.py", status)
+        except Exception as flow_error:
+            status.setdefault("warnings", []).append(
+                f"KRX investor flow collection failed; Daily continues: {type(flow_error).__name__}: {str(flow_error)[:240]}"
+            )
+            _save_status(status)
         _run_step("검증된 국내 편입기업 주가·거래활동 분석", "constituent_market_monitor.py", status)
         stock_market = _load("data/constituent_market_signals.json")
         if stock_market.get("status") in {"source_unavailable", "stock_master_missing"} and stock_market.get("verified_stock_count", 0):

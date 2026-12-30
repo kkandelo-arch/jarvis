@@ -15,6 +15,8 @@ API_URL = "https://opendart.fss.or.kr/api/list.json"
 SCORES_PATH = Path("data/dart_smart_scores.json")
 CACHE_PATH = Path("data/constituent_disclosures_cache.json")
 OUTPUT_PATH = Path("data/constituent_disclosures.json")
+ETFRO_PATH = Path("data/etfro_holdings.json")
+KST = timezone(timedelta(hours=9))
 MAX_COMPANIES = 100
 LOOKBACK_DAYS = 90
 CACHE_DAYS = 1
@@ -250,6 +252,53 @@ def fetch_company_disclosures(corp_code, corp_name, api_key, today=None, session
     }
 
 
+
+def build_etfro_fallback_company_queue(etfro_data, corp_map, portfolio_tickers=None, limit=MAX_COMPANIES):
+    """KRX 공식 PDF 미확보 시 ETFRO 전체 구성종목(full_list=True) 기반 국내 편입기업 보조 감시 큐를 생성한다."""
+    portfolio_tickers = {str(t) for t in (portfolio_tickers or [])}
+    mapping = (corp_map or {}).get("mapping", corp_map or {})
+    records = (etfro_data or {}).get("records") or {}
+    if not isinstance(records, dict):
+        return [], {"etfro_etf_count": 0, "etfro_mapped_companies": 0}
+    companies = {}
+    etf_count = 0
+    for etf_ticker, rec in records.items():
+        if rec.get("status") != "OK" or rec.get("full_list") is not True:
+            continue
+        etf_count += 1
+        for item in rec.get("rows") or []:
+            stock_code = str(item.get("code") or item.get("symbol") or "").strip().zfill(6)
+            if len(stock_code) != 6 or not stock_code.isdigit():
+                continue
+            mapped = mapping.get(stock_code)
+            if not mapped or not mapped.get("corp_code"):
+                continue
+            try:
+                weight = float(item.get("weight_pct") or 0.0) / 100.0
+            except (TypeError, ValueError):
+                weight = 0.0
+            if weight <= 0:
+                continue
+            corp_code = str(mapped["corp_code"]).zfill(8)
+            row = companies.setdefault(corp_code, {
+                "corp_code": corp_code,
+                "corp_name": mapped.get("corp_name") or item.get("name") or stock_code,
+                "stock_code": stock_code,
+                "aggregate_weight": 0.0,
+                "etf_tickers": [],
+                "priority_holding": False,
+                "holdings_source_mode": "etfro_full_list_reference",
+            })
+            row["aggregate_weight"] += weight
+            if str(etf_ticker) not in row["etf_tickers"]:
+                row["etf_tickers"].append(str(etf_ticker))
+            if str(etf_ticker) in portfolio_tickers:
+                row["priority_holding"] = True
+    rows = list(companies.values())
+    rows.sort(key=lambda x: (not x["priority_holding"], x["corp_code"]))
+    stats = {"etfro_etf_count": etf_count, "etfro_mapped_companies": len(rows)}
+    return (rows if limit is None else select_company_batch(rows, limit, rotation=0)), stats
+
 def main():
     api_key = os.environ.get("DART_API_KEY")
     if not api_key:
@@ -259,10 +308,20 @@ def main():
     portfolio = _load(Path("data/holdings.json"), [])
     portfolio_tickers = [x.get("ticker") for x in portfolio if x.get("ticker")]
     full_queue = build_company_queue(holdings_cache, corp_map, portfolio_tickers, limit=None)
+    mapping_stats = holdings_mapping_coverage(holdings_cache, corp_map)
+    holdings_source_mode = "verified_fund_holdings"
+    etfro_fallback_stats = {"etfro_etf_count": 0, "etfro_mapped_companies": 0}
+    if not full_queue:
+        etfro_data = _load(ETFRO_PATH, {})
+        etfro_queue, etfro_fallback_stats = build_etfro_fallback_company_queue(
+            etfro_data, corp_map, portfolio_tickers, limit=None
+        )
+        if etfro_queue:
+            full_queue = etfro_queue
+            holdings_source_mode = "etfro_full_list_reference"
     today = date.today()
     rotation_day = today.toordinal()
     queue = select_company_batch(full_queue, MAX_COMPANIES, rotation=rotation_day)
-    mapping_stats = holdings_mapping_coverage(holdings_cache, corp_map)
     cache = _load(CACHE_PATH, {"companies": {}}).get("companies", {})
     output = []
     queried = 0
@@ -303,8 +362,12 @@ def main():
         for disclosure in company.get("disclosures", []):
             category = disclosure["category"]
             category_counts[category] = category_counts.get(category, 0) + 1
+    now_utc = datetime.now(timezone.utc)
     report = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": now_utc.isoformat(),
+        "collected_at_kst": now_utc.astimezone(KST).strftime("%Y-%m-%d %H:%M:%S KST"),
+        "holdings_source_mode": holdings_source_mode,
+        "etfro_fallback_stats": etfro_fallback_stats,
         "source": "OpenDART 공시검색 API list.json",
         "lookback_days": LOOKBACK_DAYS,
         "max_companies": MAX_COMPANIES,
@@ -319,7 +382,7 @@ def main():
         "disclosure_count": sum(len(x.get("disclosures", [])) for x in output),
         "category_counts": category_counts,
         "failures": failures,
-        "status": ("waiting_for_verified_holdings" if mapping_stats["verified_etf_count"] == 0
+        "status": ("waiting_for_verified_holdings" if (mapping_stats["verified_etf_count"] == 0 and holdings_source_mode != "etfro_full_list_reference")
                    else "waiting_for_dart_company_mapping" if not full_queue
                    else "success_with_warnings" if failures else "success"),
         "companies": output,

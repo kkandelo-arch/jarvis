@@ -5,7 +5,7 @@
 """
 import json
 import os
-from datetime import date, datetime, timezone, timedelta
+from datetime import date, datetime, timedelta, timezone, timedelta
 
 # ETF 발굴 완료 후 DART 분석이 최신 투자 의견을 재생성하는 파이프라인 연계 버전.
 
@@ -395,6 +395,16 @@ def classify_opportunity_action(item, market_risk_score=None, prev_action=None):
     premium, premium_exclusion = _validated_nav_premium(c)
     investable = c.get("investable")
     if calc["score"] is None:
+        if investable is False:
+            failed_reasons = c.get("investability_failed_reasons") or []
+            detail = ", ".join(str(x) for x in failed_reasons) if failed_reasons else "상장기간·규모·유동성 기준 미충족"
+            reason = _append_premium_exclusion(
+                f"DC 투자 가능성 기준을 충족하지 못해 신규 매수 후보에서 제외합니다({detail}).",
+                premium_exclusion,
+            )
+            return {**calc, "action": "신규 투자 제외", "reason": reason,
+                    "investable": investable, "hysteresis_applied": False,
+                    "nav_premium_used_pct": premium, **_nav_price_fields(c, premium, premium_exclusion)}
         reason = _append_premium_exclusion("ETF 자체 판단 데이터 충족률이 기준 미달입니다.", premium_exclusion)
         return {**calc, "action": "판단보류", "reason": reason,
                 "investable": investable, "hysteresis_applied": False,
@@ -1024,7 +1034,26 @@ def _w14_summary_fields(components):
     }
 
 
-def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dart_data=None, disclosure_data=None, holdings_cache=None, corp_map=None, market_data=None, previous_actions=None):
+
+def _build_etf_investor_flow_info(ticker, investor_flow_data):
+    if not isinstance(investor_flow_data, dict):
+        return None
+    if investor_flow_data.get("status") not in ("success", "success_with_warnings"):
+        return None
+    tk = str(ticker or "").strip().upper()
+    etf_flow = (investor_flow_data.get("etf_flows") or {}).get(tk)
+    const_flow = (investor_flow_data.get("etf_constituent_flows") or {}).get(tk)
+    if not etf_flow and not const_flow:
+        return None
+    return {
+        "source": investor_flow_data.get("source"),
+        "date_used": investor_flow_data.get("date_used"),
+        "collected_at_kst": investor_flow_data.get("collected_at_kst"),
+        "etf_flow": etf_flow,
+        "constituent_flow": const_flow,
+    }
+
+def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dart_data=None, disclosure_data=None, holdings_cache=None, corp_map=None, market_data=None, previous_actions=None, investor_flow_data=None):
     results = discovery.get("all_results") or discovery.get("top5") or []
     results, dart_status = apply_dart_scores(discovery, dart_data or {}, now=now, disclosure_data=disclosure_data, holdings_cache=holdings_cache, corp_map=corp_map, market_data=market_data)
     by_ticker = {str(x.get("ticker")): x for x in results if x.get("ticker")}
@@ -1104,6 +1133,7 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
             "fund_flow_net_eok": source.get("components", {}).get("fund_flow_net_eok", source.get("components", {}).get("supply_net_eok")),
             "fund_flow_pct_20d": source.get("components", {}).get("fund_flow_pct_20d"),
             "fund_flow_score": source.get("components", {}).get("fund_flow_score", source.get("components", {}).get("supply_score")),
+            "investor_flow": _build_etf_investor_flow_info(ticker, investor_flow_data),
             "premium_discount_pct": opportunity.get("nav_premium_used_pct"),
             "nav_price_status": opportunity.get("nav_price_status"),
             "nav_price_notice": opportunity.get("nav_price_notice"),
@@ -1175,6 +1205,7 @@ def build_investment_actions(discovery, portfolio, holdings, risk, now=None, dar
             "fund_flow_net_eok": item.get("components", {}).get("fund_flow_net_eok", item.get("components", {}).get("supply_net_eok")),
             "fund_flow_pct_20d": item.get("components", {}).get("fund_flow_pct_20d"),
             "fund_flow_score": item.get("components", {}).get("fund_flow_score", item.get("components", {}).get("supply_score")),
+            "investor_flow": _build_etf_investor_flow_info(ticker, investor_flow_data),
             "premium_discount_pct": result.get("nav_premium_used_pct"),
             "nav_price_status": result.get("nav_price_status"),
             "nav_price_notice": result.get("nav_price_notice"),
@@ -1346,7 +1377,8 @@ def main():
     except RuntimeError as error:
         raise SystemExit(f"최신 판단 생성 중단; 마지막 정상 판단 보존: {error}") from error
     previous_actions = load("data/investment_actions.json", {})
-    result = build_investment_actions(discovery, portfolio, holdings, risk, dart_data=dart_data, disclosure_data=disclosure_data, holdings_cache=holdings_cache, corp_map=corp_map, market_data=market_data, previous_actions=previous_actions)
+    investor_flow_data = load("data/krx_investor_flow.json", {})
+    result = build_investment_actions(discovery, portfolio, holdings, risk, dart_data=dart_data, disclosure_data=disclosure_data, holdings_cache=holdings_cache, corp_map=corp_map, market_data=market_data, previous_actions=previous_actions, investor_flow_data=investor_flow_data)
     os.makedirs("data", exist_ok=True)
     save_investment_actions(discovery, result)
     print(json.dumps(result["summary"], ensure_ascii=False))
