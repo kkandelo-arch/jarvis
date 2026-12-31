@@ -235,3 +235,15 @@ Jarvis는 퇴직연금 DC제도에서 투자 대상으로 삼는 국내 상장 E
 - **v70 (2026-12-31, `2299fc5e`)**: 모바일 화면에서 자비스 판정·알림 기준을 바로 확인할 수 있도록 상단 `?` 기준 모달(`#guideModalOverlay`)과 `내 자산` 탭 하단 접이식 기준 카드(`#jarvisGuideCard`) 추가, Chrome 모바일(390×844·375×667) 및 GitHub Actions UI Validation·Pages 배포 통과.
 - **수정 내용**: 발굴 탭 `ETF 투자 판단` 보드에서 `holdingSource`의 보유종목(`holding_action`/`holding_reason`)을 최상단에 직접 연결해 신규 기준 `후보 제외`인 보유종목(`0183J0`, 보유 기준 `비중 축소`)이 누락되던 문제를 해소하고, 보유종목의 `보유 유지`·`추가 매수`를 전용 버킷(`held_keep`)으로 분리해 비보유 `보류·관찰` 칩 중복 노출을 제거.
 - **검증 및 배포**: 단위테스트 `512/512 PASS`, GitHub Actions `Jarvis production UI validation`(`52869259128`) · `Investment decision regression tests`(`52869259096`) · `pages build and deployment`(`52869256947`) 전 항목 통과 → 홈 KPI와 발굴 탭 칩 수치(`보유 2`, `축소·매도 1`, `매수 검토 20`, `판단 보류 0`) 완전 일치.
+
+### 14.6 2026-12-31 파이프라인 전면 안정화 및 2차 정밀 점검 보완 (v71)
+- **반영 커밋**: `9fcf8309` (1차 파이프라인 안정화, 30파일 +670/-154), `df2f2888` (2차 점검 잔여 보완, 5파일 +33/-6).
+- **핵심 변경**:
+  - **엄격·원자적 JSON I/O (`json_io.py`)**: `atomic_write_json`, `sanitize_json_value`를 신설하고 주요 산출물 저장부 및 캐시 저장 4곳(`backtest.py`, `dart_smart_score.py` 2곳, `etf_discovery.py`)에 비표준 `NaN`/`Infinity` 차단(`allow_nan=False`) 적용. `data/krx_stock_master.json`(2,884건)의 비표준 `NaN` 정제 완료.
+  - **KRX 공식 휴장일·KST 기준일 정합 및 포트폴리오 보강**: `portfolio_analysis.py`, `backtest.py`, `build_etf_master_list.py`, `build_stock_master_list.py`, `collect_etf_history_archive.py`(`weekdays()` 공휴일 제외 포함), `risk_monitor.py`, `risk_score.py`, `system_health.py` 등 18개 `.py` 정비.
+  - **GitHub Actions 워크플로우 8종 안정화**: `backtest.yml`, `build_etf_master_list.yml`, `dart_smart_score.yml`, `etf_discovery.yml`, `investment_decisions.yml`, `issuer_document_live_check.yml`, `portfolio_analysis.yml`, `refresh_priority_etf_holdings.yml`에 push 3회 재시도·동시성·타임아웃 정합(`portfolio_analysis.yml`의 공식 API 시크릿 4종 연결 정상 확인).
+  - **회귀 테스트 신설**: `tests/test_audit_fixes.py` 추가(전체 `data/**/*.json` 엄격 JSON 검증 등).
+- **검증 결과**:
+  - 단위테스트 `532 / 532 PASS` (`FAILURES=0, ERRORS=0, SKIPPED=0`, 기존 512 → 532).
+  - 2차 정밀 점검: `json_io` 참조 14곳 오류 0건, 환경변수 미설정 클린 import 18개·`SyntaxWarning` 0건, 수정 파일 내 naive `now()`/`today()` 0건, `data/**/*.json` 43개 전수 엄격 표준 JSON 오류 0건.
+  - 원격 배포·실가동 확인: `origin/main` 반영 완료(`df2f2888`), `9fcf8309` 이후 `DC 자비스 DART 스마트발굴`(run `52913830604`) `completed/success` 및 Pages 배포 정상 동작.

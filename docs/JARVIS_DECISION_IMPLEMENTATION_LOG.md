@@ -1270,3 +1270,20 @@
   - 실제 코드 기준 수치 반영: 60거래일·순자산 100억·20일 평균 거래대금 1억·괴리율 ±2.0%·커버리지 65%·진입/이탈 75/65점·NAV +1.0%/+2.0%·장중 09:07~15:52(15분)·일일 09:37/14:17·KRX 휴장일 미발송.
   - `APP_VERSION`을 `2026-12-31-01`로 갱신하여 모바일 자동 새로고침 적용.
 - **검증**: 단위테스트 9건 통과, 헤드리스 Chrome 모바일(390×844 / 375×667) DOM 확인, GitHub Actions `UI Validation` 및 GitHub Pages 실배포 확인 완료.
+
+### 2026-12-31 v71 — 파이프라인 전면 안정화 및 2차 정밀 점검 보완 (`9fcf8309`, `df2f2888`)
+- **배경**: 데이터 산출물 내 비표준 `NaN` 혼입, 파일 부분 기록(non-atomic write), 일부 스크립트의 KRX 휴장일·KST 기준일 불일치, 그리고 동시 실행 워크플로우의 `git push` 경합 실패 가능성을 일괄 제거하기 위해 전면 안정화 및 2차 정밀 점검을 실시함.
+- **1차 구현 (`9fcf8309`, 30 files changed, +670/-154)**:
+  - `json_io.py` 신설(`atomic_write_json`, `sanitize_json_value`) 및 주요 파이프라인 산출물 저장부 전환.
+  - `portfolio_analysis.py`, `backtest.py`, `build_dart_corp_map.py`, `build_etf_master_list.py`, `build_etf_ranking.py`, `build_stock_master_list.py`, `collect_etf_history_archive.py`, `constituent_disclosure_monitor.py`, `dart_smart_score.py`, `etf_discovery.py`, `holding_alerts.py`, `krx_etf_holdings.py`, `risk_monitor.py`, `risk_score.py`, `system_health.py`, `verify_dart_fund_disclosures.py` 정비(KST·KRX 휴장일 정합, 엄격 JSON I/O, 포트폴리오 공식 API/캐시 보강).
+  - 워크플로우 8종(`backtest.yml`, `build_etf_master_list.yml`, `dart_smart_score.yml`, `etf_discovery.yml`, `investment_decisions.yml`, `issuer_document_live_check.yml`, `portfolio_analysis.yml`, `refresh_priority_etf_holdings.yml`) 푸시 재시도·동시성·타임아웃 보강.
+  - `data/krx_stock_master.json`(2,884건) 비표준 `NaN` → `null` 정제 및 `data/portfolio_snapshot.json`, `data/portfolio_history.json`, `data/system_health.json` 재생성.
+  - `tests/test_audit_fixes.py` 신설(커밋된 전체 `data/*.json` 엄격 표준 JSON 검증 포함).
+- **2차 정밀 점검 및 잔여 보완 (`df2f2888`, 5 files changed, +33/-6)**:
+  - `.github/workflows/issuer_document_live_check.yml`: 브랜치 푸시 3회 재시도(fetch/reset/push) 추가.
+  - `backtest.py`(1곳), `dart_smart_score.py`(2곳), `etf_discovery.py`(1곳): 잔여 캐시 저장부 `sanitize_json_value` + `allow_nan=False` 적용.
+  - `collect_etf_history_archive.py`: `weekdays()`에 `KRX_HOLIDAYS` 제외 필터 추가.
+- **검증**:
+  - `python -m unittest discover -s tests`: `532 / 532 PASS` (`FAILURES=0, ERRORS=0, SKIPPED=0`).
+  - AST·정적·클린 환경 점검: `json_io` 참조 14곳 오류 0건, 환경변수 미설정 import 18개 오류 0건, `SyntaxWarning` 0건, 수정 파일 내 naive `now()`/`today()` 0건, `data/**/*.json` 43개 엄격 표준 JSON 오류 0건.
+  - 원격 반영 및 GitHub Actions 확인: `origin/main` 푸시 완료(`9fcf8309` → `df2f2888`), `DC 자비스 DART 스마트발굴`(run `52913830604`) `completed/success` 및 Pages 배포 정상 동작 확인.

@@ -1,8 +1,8 @@
 # 자비스 작업 기록 (작업 전 필수 확인)
 
-기록 버전: 69
-마지막 갱신: 2026-12-31 (v69, 발굴 탭 ETF 투자 판단 보드 보유·축소 건수 홈 KPI 정합성 수정 배포 완료)
-코드 기준 커밋: c333ef60 (발굴 탭 판단 보드 보유·축소 정합성 수정 `c333ef60`, S8 `2b5cf521`~`097a5bfe`·v68 PR 정리 포함). dc-jarvis-bot의 data 커밋과 기록만 바꾼 커밋은 제외
+기록 버전: 71
+마지막 갱신: 2026-12-31 (v71, 파이프라인 전면 안정화: 엄격·원자적 JSON I/O, KRX 휴장일·KST 정합, 워크플로우 push 3회 재시도 및 2차 보완 배포 완료)
+코드 기준 커밋: df2f2888 (파이프라인 안정화 `9fcf8309`·2차 보완 `df2f2888`, 직전 `9f15c8f9`·v70 `2299fc5e`·v69 `c333ef60` 포함). dc-jarvis-bot의 data 커밋과 기록만 바꾼 커밋은 제외
 
 ## 0. 이 파일을 쓰는 규칙
 - 사람·AI 모두 작업을 시작하기 전에 이 파일 전체를 읽는다.
@@ -258,6 +258,8 @@
 - 시세 이력 캐시: key etf-market-history-v2-Linux-<run_id>, path .cache/etf_market_history(yml 47, etf_discovery.py 199), 보존 400일(200), 정리 _prune_market_history_cache(409). 미저장 원인은 F13
 - schedule 지연: Daily가 23:37에 실행, system_health 11:00 cron이 다음 날 02:03에 실행, 장중 리스크 모니터 0회. 12-15 10:00 KST 기준 schedule 실행은 system_health 02:03 1건, Daily 미실행
 - 0102X0 진단: etf_isin KR70102X0002, isin_source listing_master (PR #24 반영 확인)
+
+- 파이프라인 안정화(v71, `9fcf8309`·`df2f2888`, F126): `json_io.py`(`atomic_write_json`, `sanitize_json_value`) 신설로 주요 산출물 및 캐시 4곳(`backtest.py`, `dart_smart_score.py` 2곳, `etf_discovery.py`)에 비표준 `NaN`/`Infinity` 차단(`allow_nan=False`)·원자적 저장 적용. 주요 수집·분석 스크립트 18개에 KST 기준일·`KRX_HOLIDAYS` 반영(`collect_etf_history_archive.py` `weekdays()` 휴장일 제외 포함), `portfolio_analysis.py` 공식 API/캐시 보강, 워크플로우 8종(`backtest`, `build_etf_master_list`, `dart_smart_score`, `etf_discovery`, `investment_decisions`, `issuer_document_live_check`, `portfolio_analysis`, `refresh_priority_etf_holdings`)에 push 3회 재시도·동시성·타임아웃 정합. `tests/test_audit_fixes.py` 신설로 단위테스트 532/532 PASS 및 `data/**/*.json` 43개 전수 엄격 표준 JSON 오류 0건 확인.
 
 ## 5. 작업 목록
 
@@ -592,8 +594,8 @@
 - v67 2026-12-30: S8(`2b5cf521`) 및 UI 검증 보정(`68d6ec1a`·`e50bd28d`) 푸시·CI/Pages 성공 확정, 실운영 Cloudflare Worker 3건(`GET /holdings`, `POST /quote` 2중 폴백, `POST /subscribe`) 배포 및 실측 검증 완료, Worker 원본 `cloudflare/dc_jarvis_worker.js` 백업, S8 완료 마감 및 구 W13 수급 제외 표기 정정(F122).
 - v68 2026-12-30: 오래된 OPEN PR 5건(`#1`, `#2`, `#3`, `#11`, `#12`) 일괄 종료 및 `#8`·`#13` 기존 `MERGED` 확인 → 저장소 OPEN PR 0건 확정(F123).
 - v69 2026-12-31: 발굴 탭 `ETF 투자 판단` 보드의 보유종목(`holding_action`) 연결 누락 및 `보유 유지`의 비보유 `보류·관찰` 중복 분류 수정(`docs/index.html`, 커밋 `c333ef60`). 홈 KPI↔발굴 칩 정합성(`보유 2`, `축소·매도 1`, `매수 검토 20`, `보류·관찰 0`) 복구, 단위테스트 512/512 및 CI/Pages 3종(`52869259128`, `52869259096`, `52869256947`) 통과(F124).
-
-
+- v70 2026-12-31: 모바일 판정·알림 기준 안내 모달(`?`, `#guideModalOverlay`) 및 `내 자산` 탭 접이식 기준 카드(`#jarvisGuideCard`) 추가·실배포(`docs/index.html`, `tests/test_auto_ops_and_assets_ui.py`, 커밋 `2299fc5e`, F125).
+- v71 2026-12-31: 파이프라인 전면 안정화(`9fcf8309`, 30파일 +670/-154) 및 2차 정밀 점검 보완(`df2f2888`, 5파일 +33/-6) 배포 완료(F126). `json_io.py`(`atomic_write_json`, `sanitize_json_value`) 신설 및 캐시 4곳(`backtest.py`, `dart_smart_score.py`, `etf_discovery.py`) 포함 `allow_nan=False` 엄격·원자적 JSON 저장 통일, `data/krx_stock_master.json`(2,884건) 비표준 `NaN` 정제, 주요 스크립트 18개 KRX 공식 휴장일·KST 기준일 정합(`collect_etf_history_archive.py` `weekdays()` 휴장일 제외 포함) 및 `portfolio_analysis.py` 보강, 워크플로우 8종 push 3회 재시도 적용(`issuer_document_live_check.yml` 포함). `tests/test_audit_fixes.py` 신설 → 단위테스트 532/532 PASS, 클린 환경 import·`SyntaxWarning`·naive now/today·`json_io` 참조(14곳)·`data/**/*.json`(43개) 엄격 JSON 모두 오류 0건, 원격 Actions(`DC 자비스 DART 스마트발굴` run `52913830604`) 성공 확인.
 
 ## 10. 이어서 할 작업 (다음 작업의 시작점)
 
@@ -704,3 +706,4 @@
 - 결정 대기: D3(6장, 196차), D4(6장, 257차, 화면 신선도 판정). 145차 결정(D1-3 PAT 무기한·이 저장소 Actions 쓰기만, D2=C1)과 251차 제안 1~5(252차 수용)는 끝났다. 274차: D4·D5 결정 완료(272차). 남은 결정은 W11 지수시세 API 실제 호출 여부(R6·R24).
 
 - **v70 (2026-12-31)**: 모바일 판정·알림 기준 안내 모달(`?`) 및 `내 자산` 탭 접이식 기준 카드 추가·실배포 (`2299fc5e`, F125)
+- **v71 (2026-12-31)**: 파이프라인 전면 안정화(엄격·원자적 JSON I/O `json_io.py`, KRX 휴장일·KST 정합, 워크플로우 8종 push 3회 재시도, `tests/test_audit_fixes.py` 532/532 PASS) 및 2차 보완 실배포 (`9fcf8309`, `df2f2888`, F126)
