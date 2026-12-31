@@ -1,6 +1,9 @@
 {
-  "status": "unknown",
-  "status_code": null,
-  "reason": "초기 상태 (다음 알림 발송 시 자동 갱신)",
-  "checked_at": "2026-12-30T09:29:47.152871+00:00"
+  "status": "ok",
+  "http_status": 201,
+  "detail": "[매도 검토] 내 ETF | PLUS 글로벌희토류&전략자원생산기업",
+  "updated_at": "2026-12-31T02:51:14.501293+00:00",
+  "last_ok_at": "2026-12-31T02:51:14.501293+00:00",
+  "expired_at": null,
+  "endpoint_hint": "https://fcm.googleapis.com/fcm/send/...GLtb7qsRI3"
 }

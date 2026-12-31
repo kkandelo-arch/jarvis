@@ -1,17 +1,17 @@
 {
-  "timestamp": "2026-12-31T01:47:44.760227+00:00",
+  "timestamp": "2026-12-31T02:49:37.269238+00:00",
   "source": "KRX PDF (upstream pykrx authenticated session)",
   "selection": "portfolio_then_buy_review_then_buy_wait",
   "max_per_run": 20,
   "queue_count": 151,
-  "skipped_fresh": 1,
+  "skipped_fresh": 20,
   "skipped_recent_failure": 2,
   "attempted": 20,
   "success": 20,
-  "weighted_success": 20,
-  "weight_unavailable": 0,
+  "weighted_success": 19,
+  "weight_unavailable": 1,
   "failed": 0,
-  "remaining_uncached_or_stale": 128,
+  "remaining_uncached_or_stale": 109,
   "results": [
     {
       "ticker": "448490",
@@ -79,32 +79,6 @@
       "weight_source": "VALU_AMT"
     },
     {
-      "ticker": "0232A0",
-      "name": "MIDAS 머니마켓액티브",
-      "brand": "MIDAS",
-      "priority": "매수 검토",
-      "score": 77,
-      "status": "성공",
-      "as_of": "2026-12-30",
-      "row_count": 137,
-      "weighted_row_count": 136,
-      "weight_sum": 1.0,
-      "weight_source": "VALU_AMT"
-    },
-    {
-      "ticker": "484890",
-      "name": "SOL 머니마켓액티브",
-      "brand": "SOL",
-      "priority": "매수 검토",
-      "score": 77,
-      "status": "성공",
-      "as_of": "2026-12-30",
-      "row_count": 29,
-      "weighted_row_count": 28,
-      "weight_sum": 1.0,
-      "weight_source": "VALU_AMT"
-    },
-    {
       "ticker": "471460",
       "name": "KIWOOM 국고채30년액티브",
       "brand": "KIWOOM",
@@ -118,19 +92,6 @@
       "weight_source": "VALU_AMT"
     },
     {
-      "ticker": "477080",
-      "name": "RISE CD금리액티브(합성)",
-      "brand": "RISE",
-      "priority": "매수 검토",
-      "score": 77,
-      "status": "성공",
-      "as_of": "2026-12-30",
-      "row_count": 6,
-      "weighted_row_count": 1,
-      "weight_sum": 1.0,
-      "weight_source": "COMPST_RTO"
-    },
-    {
       "ticker": "471230",
       "name": "KODEX 국고채10년액티브",
       "brand": "KODEX",
@@ -140,32 +101,6 @@
       "as_of": "2026-12-30",
       "row_count": 5,
       "weighted_row_count": 4,
-      "weight_sum": 1.0,
-      "weight_source": "VALU_AMT"
-    },
-    {
-      "ticker": "0184L0",
-      "name": "PLUS 중기종합채권(A-이상)액티브",
-      "brand": "PLUS",
-      "priority": "매수 검토",
-      "score": 76,
-      "status": "성공",
-      "as_of": "2026-12-30",
-      "row_count": 23,
-      "weighted_row_count": 22,
-      "weight_sum": 1.0,
-      "weight_source": "VALU_AMT"
-    },
-    {
-      "ticker": "439870",
-      "name": "KODEX 국고채30년액티브",
-      "brand": "KODEX",
-      "priority": "매수 검토",
-      "score": 76,
-      "status": "성공",
-      "as_of": "2026-12-30",
-      "row_count": 21,
-      "weighted_row_count": 19,
       "weight_sum": 1.0,
       "weight_source": "VALU_AMT"
     },
@@ -183,19 +118,6 @@
       "weight_source": "VALU_AMT"
     },
     {
-      "ticker": "445910",
-      "name": "TIGER MKF배당귀족",
-      "brand": "TIGER",
-      "priority": "매수 검토",
-      "score": 75,
-      "status": "성공",
-      "as_of": "2026-12-30",
-      "row_count": 31,
-      "weighted_row_count": 31,
-      "weight_sum": 1.0,
-      "weight_source": "COMPST_RTO"
-    },
-    {
       "ticker": "481430",
       "name": "RISE 국고채10년액티브",
       "brand": "RISE",
@@ -205,19 +127,6 @@
       "as_of": "2026-12-30",
       "row_count": 6,
       "weighted_row_count": 5,
-      "weight_sum": 1.0,
-      "weight_source": "VALU_AMT"
-    },
-    {
-      "ticker": "363570",
-      "name": "KODEX 장기종합채권(AA-이상)액티브",
-      "brand": "KODEX",
-      "priority": "매수 검토",
-      "score": 75,
-      "status": "성공",
-      "as_of": "2026-12-30",
-      "row_count": 39,
-      "weighted_row_count": 38,
       "weight_sum": 1.0,
       "weight_source": "VALU_AMT"
     },
@@ -233,19 +142,6 @@
       "weighted_row_count": 4,
       "weight_sum": 1.0,
       "weight_source": "VALU_AMT"
-    },
-    {
-      "ticker": "357870",
-      "name": "TIGER CD금리투자KIS(합성)",
-      "brand": "TIGER",
-      "priority": "매수 검토",
-      "score": 75,
-      "status": "성공",
-      "as_of": "2026-12-30",
-      "row_count": 8,
-      "weighted_row_count": 2,
-      "weight_sum": 1.0,
-      "weight_source": "COMPST_RTO"
     },
     {
       "ticker": "114100",
@@ -270,6 +166,269 @@
       "as_of": "2026-12-30",
       "row_count": 5,
       "weighted_row_count": 3,
+      "weight_sum": 1.0,
+      "weight_source": "VALU_AMT"
+    },
+    {
+      "ticker": "365780",
+      "name": "ACE 국고채10년",
+      "brand": "ACE",
+      "priority": "진입 보류",
+      "score": 74,
+      "status": "성공",
+      "as_of": "2026-12-30",
+      "row_count": 5,
+      "weighted_row_count": 3,
+      "weight_sum": 1.0,
+      "weight_source": "VALU_AMT"
+    },
+    {
+      "ticker": "457690",
+      "name": "KODEX 33-06 국고채액티브",
+      "brand": "KODEX",
+      "priority": "진입 보류",
+      "score": 73,
+      "status": "성공",
+      "as_of": "2026-12-30",
+      "row_count": 3,
+      "weighted_row_count": 2,
+      "weight_sum": 1.0,
+      "weight_source": "VALU_AMT"
+    },
+    {
+      "ticker": "451530",
+      "name": "TIGER 국고채30년스트립액티브",
+      "brand": "TIGER",
+      "priority": "진입 보류",
+      "score": 73,
+      "status": "성공",
+      "as_of": "2026-12-30",
+      "row_count": 5,
+      "weighted_row_count": 3,
+      "weight_sum": 1.0,
+      "weight_source": "VALU_AMT"
+    },
+    {
+      "ticker": "0227L0",
+      "name": "HANARO 미국에이전틱AI TOP2+",
+      "brand": "HANARO",
+      "priority": "진입 보류",
+      "score": 72,
+      "status": "가중치 미제공",
+      "unweighted_row_count": 12,
+      "quantity_change": {
+        "as_of": "20261230",
+        "compared_to": "20261224",
+        "change_count": 0,
+        "changes": [],
+        "interpretation": "CU당 구성수량 변화이며 비중·자금유입·실제 보유량 변화로 단정하지 않음"
+      },
+      "diagnostics": {
+        "ticker": "0227L0",
+        "etf_isin": "KR70227L0006",
+        "isin_source": "listing_master",
+        "trade_date": "20261230",
+        "status": "구성비중·평가금액 미제공",
+        "trading_days_checked": 1,
+        "row_count": 12,
+        "columns": [
+          "티커",
+          "구성종목표준코드",
+          "MKT_ID",
+          "SECUGRP_ID",
+          "구성종목명",
+          "계약수",
+          "금액",
+          "시가총액",
+          "비중"
+        ],
+        "amount_rows": 0,
+        "ratio_rows": 0,
+        "raw_samples": [
+          {
+            "티커": "US02079K3059",
+            "구성종목표준코드": "US02079K3059",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ALPHABET INC-CL A",
+            "계약수": "325.84",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US03703U1079",
+            "구성종목표준코드": "US03703U1079",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ANTHROPIC PBC-CL A",
+            "계약수": "748.27",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US0404132054",
+            "구성종목표준코드": "US0404132054",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "ARISTA NETWORKS INC",
+            "계약수": "103.14",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US22788C1053",
+            "구성종목표준코드": "US22788C1053",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "CROWDSTRIKE HOLDINGS INC - A",
+            "계약수": "75.35",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US23804L1035",
+            "구성종목표준코드": "US23804L1035",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "DATADOG INC - CLASS A",
+            "계약수": "109.86",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US24703L2025",
+            "구성종목표준코드": "US24703L2025",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "DELL TECHNOLOGIES -C",
+            "계약수": "62.18",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US30303M1027",
+            "구성종목표준코드": "US30303M1027",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "META PLATFORMS INC-CLASS A",
+            "계약수": "61.65",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US5949181045",
+            "구성종목표준코드": "US5949181045",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "MICROSOFT CORP",
+            "계약수": "71.36",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US6974351057",
+            "구성종목표준코드": "US6974351057",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "PALO ALTO NETWORKS INC",
+            "계약수": "50.35",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "US8334451098",
+            "구성종목표준코드": "US8334451098",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "SNOWFLAKE INC",
+            "계약수": "67.84",
+            "금액": null,
+            "시가총액": "-",
+            "비중": null
+          },
+          {
+            "티커": "KRD010010001",
+            "구성종목표준코드": "KRD010010001",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "원화현금",
+            "계약수": "-",
+            "금액": null,
+            "시가총액": "5,557,469",
+            "비중": null
+          },
+          {
+            "티커": "CASH00000001",
+            "구성종목표준코드": "CASH00000001",
+            "MKT_ID": "",
+            "SECUGRP_ID": "",
+            "구성종목명": "설정현금액",
+            "계약수": "-",
+            "금액": null,
+            "시가총액": "565,588,308",
+            "비중": null
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "438560",
+      "name": "SOL 국고채3년",
+      "brand": "SOL",
+      "priority": "진입 보류",
+      "score": 71,
+      "status": "성공",
+      "as_of": "2026-12-30",
+      "row_count": 10,
+      "weighted_row_count": 8,
+      "weight_sum": 1.0,
+      "weight_source": "VALU_AMT"
+    },
+    {
+      "ticker": "114260",
+      "name": "KODEX 국고채3년",
+      "brand": "KODEX",
+      "priority": "진입 보류",
+      "score": 70,
+      "status": "성공",
+      "as_of": "2026-12-30",
+      "row_count": 5,
+      "weighted_row_count": 3,
+      "weight_sum": 1.0,
+      "weight_source": "VALU_AMT"
+    },
+    {
+      "ticker": "153130",
+      "name": "KODEX 단기채권",
+      "brand": "KODEX",
+      "priority": "진입 보류",
+      "score": 69,
+      "status": "성공",
+      "as_of": "2026-12-30",
+      "row_count": 15,
+      "weighted_row_count": 13,
+      "weight_sum": 1.0,
+      "weight_source": "VALU_AMT"
+    },
+    {
+      "ticker": "273140",
+      "name": "KODEX 단기변동금리부채권액티브",
+      "brand": "KODEX",
+      "priority": "진입 보류",
+      "score": 69,
+      "status": "성공",
+      "as_of": "2026-12-30",
+      "row_count": 17,
+      "weighted_row_count": 15,
       "weight_sum": 1.0,
       "weight_source": "VALU_AMT"
     }
