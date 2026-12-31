@@ -387,3 +387,64 @@ class FundFlowZeroAumF102Test(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MarketPendingDatesS9Test(unittest.TestCase):
+    def test_cutoff_day_is_retryable(self):
+        from etf_discovery import _rejected_market_dates
+
+        self.assertEqual(
+            _rejected_market_dates({"20261230": {"rejected_reason": "invalid aum"}}, set(), "20261230"),
+            [{"date": "20261230", "status": "retry", "reason": "invalid aum", "retry_until": "20270106"}],
+        )
+
+    def test_older_rejection_survives_later_success(self):
+        from etf_discovery import _rejected_market_dates
+
+        result = _rejected_market_dates(
+            {"20261230": {"rejected_reason": "invalid aum"}, "20270104": {}},
+            {"20270104"},
+            "20261231",
+        )
+        self.assertEqual([(item["date"], item["status"]) for item in result], [("20261230", "excluded")])
+
+    def test_success_and_empty_without_reason_are_omitted(self):
+        from etf_discovery import _rejected_market_dates
+
+        result = _rejected_market_dates(
+            {"20261230": {"rejected_reason": "old reason"}, "20261231": {}},
+            {"20261230"},
+            "20261228",
+        )
+        self.assertEqual(result, [])
+
+    def test_fresh_and_expired_cached_rejection_keep_reason(self):
+        from tempfile import TemporaryDirectory
+        import etf_discovery as module
+
+        date = "20261230"
+        wanted = {"123456"}
+        daily = pd.DataFrame({"sample": [1]}, index=["123456"])
+        with TemporaryDirectory() as cache, patch.object(module, "MARKET_HISTORY_CACHE_DIR", cache), \
+             patch.object(module, "_market_response_metadata", return_value={"requested_date": date}), \
+             patch.object(module, "fetch_etf_daily_trade", return_value=daily) as fetch, \
+             patch("krx_openapi.etf_daily_frame_problem", return_value="invalid aum"):
+            with patch.object(module, "TODAY", datetime(2027, 1, 6)):
+                fresh = module._load_or_fetch_market_day(date, wanted, include_metadata=True)
+            with patch.object(module, "TODAY", datetime(2027, 1, 7)):
+                cached = module._load_or_fetch_market_day(date, wanted, include_metadata=True)
+            fetch.assert_called_once_with(date, timeout=12)
+
+        for rows, success, metadata in (fresh, cached):
+            self.assertEqual(rows, {})
+            self.assertFalse(success)
+            self.assertEqual(metadata["rejected_reason"], "invalid aum")
+
+    def test_ui_note_does_not_change_status_label(self):
+        from pathlib import Path
+
+        html = (Path(__file__).resolve().parents[1] / "docs" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("discovery?.market_data_pending_dates", html)
+        self.assertIn("escapeHtml(pendingDatesSummary + pendingDatesMore)", html)
+        self.assertIn("${pendingDatesNote}", html)
+        self.assertIn('    const dataStatusLabel = healthOutdated\n      ? "최신 수집 후 검증 미갱신"\n      : stale\n        ? `원천 데이터 확인 필요${staleDetail}`\n        : `원천 기준일 확인 완료${advisoryDetail}`;\n', html)

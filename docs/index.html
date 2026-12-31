@@ -1586,6 +1586,22 @@ async function loadDashboard() {
     const judgementTargetDate = (investmentActions?.actions || []).map(item => item.judgment_target_date).find(Boolean) || null;
     const staleDetail = staleItems.length ? ` (${Array.from(new Set(staleItems.map(checkDisplayName))).join(", ")})` : "";
     const advisoryDetail = !stale && advisoryItems.length ? ` (${Array.from(new Set(advisoryItems.map(checkDisplayName))).join(", ")} 마감 반영 대기)` : "";
+    const rawPendingDates = discovery?.market_data_pending_dates;
+    const pendingDates = Array.isArray(rawPendingDates)
+      ? rawPendingDates.filter(item => typeof item?.date === "string" && ["retry", "excluded"].includes(item.status))
+      : [];
+    const pendingDatesSummary = pendingDates.slice(0, 3).map(item => {
+      const status = item.status === "excluded"
+        ? "재시도 기간 지나 계산에서 제외"
+        : item.retry_until ? `${displayDate(item.retry_until)}까지 재시도` : "다음 수집에서 재시도";
+      const reason = typeof item.reason === "string" ? item.reason.trim() : "";
+      const shortReason = reason.length > 60 ? `${reason.slice(0, 60)}…` : reason;
+      return `${displayDate(item.date)}(${status}${shortReason ? `, ${shortReason}` : ""})`;
+    }).join(" · ");
+    const pendingDatesMore = pendingDates.length > 3 ? ` 외 ${pendingDates.length - 3}일` : "";
+    const pendingDatesNote = pendingDates.length
+      ? `<div class="item-reason">KRX 일별 응답 보류: ${escapeHtml(pendingDatesSummary + pendingDatesMore)}</div>`
+      : "";
     const dataStatusLabel = healthOutdated
       ? "최신 수집 후 검증 미갱신"
       : stale
@@ -1593,6 +1609,7 @@ async function loadDashboard() {
         : `원천 기준일 확인 완료${advisoryDetail}`;
     html += `<div id="dataStatus" class="freshness ${stale ? 'stale' : ''}">
       <div>데이터 상태: ${dataStatusLabel}</div>
+      ${pendingDatesNote}
       <div>판단 기준일 ${judgementTargetDate ? displayDate(judgementTargetDate) : "기준일 확인 불가"} · 기대 거래일 ${displayDate(health.expected_trading_day || "")}</div>
       ${healthOutdated ? `<div class="item-reason">최근 수집 완료 ${timeAgo(pipelineStatus.completed_at)} · 검증 필요 ${timeAgo(health.timestamp)}</div>` : ""}
     </div>`;

@@ -408,6 +408,8 @@ def _load_or_fetch_market_day(date_key, wanted, include_metadata=False):
                 payload = json.load(f)
             rows = payload.get("rows", {})
             metadata = _cached_market_metadata(payload, date_key)
+            if payload.get("rejected_reason"):
+                metadata["rejected_reason"] = payload["rejected_reason"]
             refresh_reason = None
             if payload.get("success"):
                 refresh_reason = _cached_market_day_refresh_reason(date_key, payload, rows)
@@ -443,6 +445,7 @@ def _load_or_fetch_market_day(date_key, wanted, include_metadata=False):
                 if problem:
                     print(f"[경고] KRX ETF 일별 응답 {date_key} 저장 거부: {problem}")
                     payload = {"success": False, **metadata, "rejected_reason": problem, "rows": {}}
+                    metadata["rejected_reason"] = problem
                 else:
                     payload = {"success": True, **metadata, "rows": rows}
             temp = path + ".tmp"
@@ -465,6 +468,26 @@ def _prune_market_history_cache():
                 os.remove(os.path.join(MARKET_HISTORY_CACHE_DIR, filename))
     except FileNotFoundError:
         pass
+
+
+def _rejected_market_dates(metadata_by_date, successful_date_keys, retry_cutoff):
+    """Report unsuccessful days with a recorded rejection within this lookup."""
+    rejected = []
+    for date_key in sorted(metadata_by_date, reverse=True):
+        reason = (metadata_by_date[date_key] or {}).get("rejected_reason")
+        if date_key in successful_date_keys or not reason:
+            continue
+        retry_until = (
+            datetime.strptime(date_key, "%Y%m%d")
+            + timedelta(days=MARKET_HISTORY_CACHE_RETRY_DAYS)
+        ).strftime("%Y%m%d")
+        rejected.append({
+            "date": date_key,
+            "reason": reason,
+            "status": "retry" if date_key >= retry_cutoff else "excluded",
+            "retry_until": retry_until,
+        })
+    return rejected
 
 
 def load_etf_market_history(tickers, lookback_days=380, include_collection_metadata=False):
@@ -534,7 +557,9 @@ def load_etf_market_history(tickers, lookback_days=380, include_collection_metad
             "close_status": "unavailable",
             "nav_status": "unavailable",
         }
-        return frames, latest_metadata
+        retry_cutoff = (TODAY - timedelta(days=MARKET_HISTORY_CACHE_RETRY_DAYS)).strftime("%Y%m%d")
+        rejected_dates = _rejected_market_dates(metadata_by_date, successful_date_keys, retry_cutoff)
+        return frames, dict(latest_metadata, rejected_dates=rejected_dates)
     return frames
 
 
@@ -1342,6 +1367,7 @@ def main():
         "market_data_source_date_status": market_collection.get("source_date_status"),
         "market_data_close_status": market_collection.get("close_status"),
         "market_data_nav_status": market_collection.get("nav_status"),
+        "market_data_pending_dates": market_collection.get("rejected_dates", []),
         "market_data_latest_date_ticker_count": latest_date_ticker_count,
         "market_data_universe_count": len(universe),
         "market_data_latest_date_coverage_pct": round(latest_date_ticker_count / len(universe) * 100, 1) if universe else 0,
