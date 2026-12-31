@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-31T03:40:07.723541+00:00",
+  "timestamp": "2026-12-31T06:11:24.931085+00:00",
   "engine_version": "2.0",
   "judgment_target_date": "2026-12-29",
   "decision_evidence_schema_version": 1,
@@ -56,7 +56,7 @@
     "valued_weight_total_pct": 0
   },
   "dart_status": {
-    "timestamp": "2026-12-31T03:40:07.217011+00:00",
+    "timestamp": "2026-12-31T06:11:24.384300+00:00",
     "fresh": true,
     "scoring_model": "financial_quality_v3_all_holdings_multi_market",
     "matched_etf_count": 0
@@ -101197,9 +101197,9 @@
       "dart_freshness_coverage_pct": null,
       "dart_report_periods": [],
       "dart_oldest_filing_date": null,
-      "dart_holdings_composition_type": null,
-      "dart_holdings_weight_source": null,
-      "dart_holdings_weight_coverage_pct": null,
+      "dart_holdings_composition_type": "CU_BASKET",
+      "dart_holdings_weight_source": "VALU_AMT",
+      "dart_holdings_weight_coverage_pct": 98.08,
       "dart_holdings_unweighted_count": 0,
       "dart_holdings_unweighted_items": [],
       "dart_holdings_definition": null,
@@ -101208,7 +101208,7 @@
         "not_applicable": false,
         "status": "실제 편입자료 검증 대기",
         "reason": "구성종목 원천·기준일·전체성·비중이 검증되지 않아 기업 실적·공시 신호를 ETF 판정에 반영하지 않습니다.",
-        "as_of": null,
+        "as_of": "2026-12-29",
         "risk_weight_pct": null,
         "opportunity_weight_pct": null,
         "analyzed_weight_pct": 0,
@@ -444020,8 +444020,8 @@
   "source_timestamps": {
     "discovery": "2026-12-31T03:38:04.408932+00:00",
     "portfolio": null,
-    "risk": "2026-12-31T03:37:56.826213+00:00",
-    "dart": "2026-12-31T03:40:07.217011+00:00"
+    "risk": "2026-12-31T06:09:20.337303+00:00",
+    "dart": "2026-12-31T06:11:24.384300+00:00"
   },
   "disclaimer": "의견은 ETF 자체 데이터 기반의 규칙형 위기·기회 판정이며 자동 주문은 수행하지 않습니다. 구성 종목 분석은 보조 근거로만 사용합니다."
 }
