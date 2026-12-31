@@ -1261,3 +1261,12 @@
   - `python -m unittest discover -s tests`: `512 / 512` 통과.
   - 실제 데이터 기준 보드 칩 정합성 확인: `전체 62`, `보유 2`(`0183J0 비중 축소`, `0218J0 보유 유지`), `축소·매도 1`, `매수 검토 20`, `진입 보류 40`, `보류·관찰 0`, `판단 보류 0`.
   - GitHub Actions `Jarvis production UI validation`(run `52869259128`), `Investment decision regression tests`(run `52869259096`), `pages build and deployment`(run `52869256947`) 모두 `completed/success`.
+
+### 2026-12-31 v70 — 모바일 판정·알림 기준 안내 UI 추가 및 실배포 (`2299fc5e`)
+- **배경**: 장중 알림 등급(`주의/경고/긴급`), 신규 상장 ETF 편입 컷오프, NAV 괴리율 방어 등 핵심 기준을 휴대폰 화면에서 바로 확인할 수 있도록 요청됨.
+- **구현 (`docs/index.html`, `tests/test_auto_ops_and_assets_ui.py`)**:
+  - 상단 헤더 `?` 버튼(`#guideBtn`) → 전체 기준 팝업 모달(`#guideModalOverlay`, `닫기`/배경/`Esc` 지원) 추가.
+  - `내 자산` 탭 하단에 `자비스 판정·알림 기준 안내` 접이식 카드(`#jarvisGuideCard`, 4개 `<details>` 아코디언) 추가.
+  - 실제 코드 기준 수치 반영: 60거래일·순자산 100억·20일 평균 거래대금 1억·괴리율 ±2.0%·커버리지 65%·진입/이탈 75/65점·NAV +1.0%/+2.0%·장중 09:07~15:52(15분)·일일 09:37/14:17·KRX 휴장일 미발송.
+  - `APP_VERSION`을 `2026-12-31-01`로 갱신하여 모바일 자동 새로고침 적용.
+- **검증**: 단위테스트 9건 통과, 헤드리스 Chrome 모바일(390×844 / 375×667) DOM 확인, GitHub Actions `UI Validation` 및 GitHub Pages 실배포 확인 완료.

@@ -196,7 +196,7 @@ Jarvis는 퇴직연금 DC제도에서 투자 대상으로 삼는 국내 상장 E
 
 ---
 
-## 14. 2026-12-29 ~ 2026-12-31 누적 개발·검증 현황 (기준: `JARVIS_WORK_STATE.md` v69)
+## 14. 2026-12-29 ~ 2026-12-31 누적 개발·검증 현황 (기준: `JARVIS_WORK_STATE.md` v70)
 
 > 참고: 2026-12-03 이후 장기 작업·결정·PR 이력은 `docs/JARVIS_WORK_STATE.md`(현재 v69)와 `docs/JARVIS_DECISION_IMPLEMENTATION_LOG.md`에서 통합 관리된다.
 
@@ -232,5 +232,6 @@ Jarvis는 퇴직연금 DC제도에서 투자 대상으로 삼는 국내 상장 E
 
 ### 14.5 2026-12-31 발굴 탭 투자 판단 보드 보유·축소 정합성 수정 (v69)
 - **커밋**: `c333ef60` (`docs/index.html` 단독 수정).
+- **v70 (2026-12-31, `2299fc5e`)**: 모바일 화면에서 자비스 판정·알림 기준을 바로 확인할 수 있도록 상단 `?` 기준 모달(`#guideModalOverlay`)과 `내 자산` 탭 하단 접이식 기준 카드(`#jarvisGuideCard`) 추가, Chrome 모바일(390×844·375×667) 및 GitHub Actions UI Validation·Pages 배포 통과.
 - **수정 내용**: 발굴 탭 `ETF 투자 판단` 보드에서 `holdingSource`의 보유종목(`holding_action`/`holding_reason`)을 최상단에 직접 연결해 신규 기준 `후보 제외`인 보유종목(`0183J0`, 보유 기준 `비중 축소`)이 누락되던 문제를 해소하고, 보유종목의 `보유 유지`·`추가 매수`를 전용 버킷(`held_keep`)으로 분리해 비보유 `보류·관찰` 칩 중복 노출을 제거.
 - **검증 및 배포**: 단위테스트 `512/512 PASS`, GitHub Actions `Jarvis production UI validation`(`52869259128`) · `Investment decision regression tests`(`52869259096`) · `pages build and deployment`(`52869256947`) 전 항목 통과 → 홈 KPI와 발굴 탭 칩 수치(`보유 2`, `축소·매도 1`, `매수 검토 20`, `판단 보류 0`) 완전 일치.
