@@ -14,6 +14,7 @@ from sec_company_facts import get_sec_company_quality
 from krx_etf_holdings import fetch_krx_etf_holdings
 from zoneinfo import ZoneInfo
 from json_io import atomic_write_json
+from json_io import sanitize_json_value
 
 DART_API_KEY = os.environ.get("DART_API_KEY", "").strip()
 BASE_URL = "https://opendart.fss.or.kr/api"
@@ -132,7 +133,7 @@ def save_etf_holdings_cache():
     temp = HOLDINGS_CACHE_PATH + ".tmp"
     payload = {"updated_at": datetime.now(timezone.utc).isoformat(), "holdings": ETF_HOLDINGS_CACHE}
     with open(temp, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump(sanitize_json_value(payload), f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     os.replace(temp, HOLDINGS_CACHE_PATH)
 
 def get_top_holdings(ticker, allow_fetch=True):
@@ -346,7 +347,7 @@ def save_company_cache():
                "updated_at": datetime.now(timezone.utc).isoformat(),
                "companies": PERSISTENT_COMPANY_CACHE}
     with open(temp, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump(sanitize_json_value(payload), f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     os.replace(temp, CACHE_PATH)
 
 

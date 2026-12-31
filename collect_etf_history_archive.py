@@ -43,9 +43,13 @@ def default_end(now=None):
 
 
 def weekdays(start, end):
+    try:
+        from market_schedule import KRX_HOLIDAYS
+    except Exception:
+        KRX_HOLIDAYS = frozenset()
     day = start
     while day <= end:
-        if day.weekday() < 5:
+        if day.weekday() < 5 and day not in KRX_HOLIDAYS:
             yield day
         day += dt.timedelta(days=1)
 

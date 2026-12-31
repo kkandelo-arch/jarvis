@@ -20,6 +20,7 @@ from krx_openapi import describe_active_etf_market_source, fetch_etf_daily_trade
 from market_schedule import is_fetched_before_publish
 
 from send_push import send_notification
+from json_io import sanitize_json_value
 
 CONFIDENCE_MULTIPLIER = {
     "높음": 1.10,
@@ -446,7 +447,7 @@ def _load_or_fetch_market_day(date_key, wanted, include_metadata=False):
                     payload = {"success": True, **metadata, "rows": rows}
             temp = path + ".tmp"
             with open(temp, "w", encoding="utf-8") as f:
-                json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+                json.dump(sanitize_json_value(payload), f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
             os.replace(temp, path)
             return result(payload["rows"], payload["success"], metadata)
         except Exception as exc:

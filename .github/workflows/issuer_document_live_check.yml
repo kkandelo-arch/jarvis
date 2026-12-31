@@ -66,4 +66,24 @@ jobs:
             exit 0
           fi
           git commit -m "Refresh verified issuer ETF document links"
-          git push origin "HEAD:$TARGET_BRANCH"
+          push_ok=false
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:$TARGET_BRANCH"; then
+              push_ok=true
+              break
+            fi
+            echo "Push race detected (attempt $attempt/3); resyncing."
+            git fetch origin "$TARGET_BRANCH"
+            git reset --hard "origin/$TARGET_BRANCH"
+            cp /tmp/issuer_etf_documents.json data/issuer_etf_documents.json
+            git add data/issuer_etf_documents.json
+            if git diff --cached --quiet; then
+              push_ok=true
+              break
+            fi
+            git commit -m "Refresh verified issuer ETF document links"
+          done
+          if [ "$push_ok" != "true" ]; then
+            echo "Could not publish issuer document index after 3 attempts."
+            exit 1
+          fi

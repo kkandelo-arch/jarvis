@@ -14,6 +14,7 @@ from datetime import datetime, timedelta, timezone
 import pandas as pd
 
 import krx_openapi
+from json_io import sanitize_json_value
 
 KST = timezone(timedelta(hours=9))
 DEFAULT_OUTPUT_PATH = "data/backtest_result.json"
@@ -126,7 +127,7 @@ def _save_day_closes_to_cache(cache_dir, bas_dd, df):
                 pass
         tmp_path = f"{fpath}.tmp.{os.getpid()}"
         with open(tmp_path, "w", encoding="utf-8") as f:
-            json.dump({"bas_dd": bas_dd, "rows": rows}, f, ensure_ascii=False)
+            json.dump(sanitize_json_value({"bas_dd": bas_dd, "rows": rows}), f, ensure_ascii=False, allow_nan=False)
         os.replace(tmp_path, fpath)
     except Exception:
         pass
