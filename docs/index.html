@@ -1838,10 +1838,36 @@ async function loadDashboard() {
 
   // === 판단 탭: ETF 행동판정 전체 보드 (행동 필요 종목 중심 · 후보 제외 분리) ===
   const rawActionsPool = Array.isArray(investmentActions?.actions) ? investmentActions.actions : [];
-  const excludedActionCount = rawActionsPool.filter(x => String(x?.action || "").includes("제외")).length;
+  const boardHeldSet = new Set((holdingSource || []).map(h => String(h.ticker)));
+  const boardActionByTicker = new Map(rawActionsPool.map(a => [String(a?.ticker || ""), a]));
+  const boardHeldActions = (holdingSource || []).map((h) => {
+    const a = boardActionByTicker.get(String(h.ticker));
+    if (!a) {
+      return {
+        ticker: h.ticker,
+        name: h.name || h.ticker,
+        holding: true,
+        action: "판단보류",
+        action_label: "자료 부족 · 판단 보류",
+        reason: "해당 ETF의 최신 분석 결과가 없어 판정을 보류합니다.",
+        score: null,
+      };
+    }
+    return {
+      ...a,
+      holding: true,
+      action: a.holding_action || (a.holding ? a.action : "판단보류"),
+      action_label: a.holding_action_label || (a.holding ? a.action_label : "자료 부족 · 판단 보류"),
+      reason: a.holding_reason || (a.holding ? a.reason : "보유 ETF 판정 자료가 아직 연결되지 않았습니다."),
+    };
+  });
+  const excludedActionCount = rawActionsPool.filter(
+    x => !boardHeldSet.has(String(x?.ticker || "")) && String(x?.action || "").includes("제외")
+  ).length;
   const actionablePool = rawActionsPool.filter((x) => {
+    const ticker = String(x?.ticker || "");
+    if (boardHeldSet.has(ticker)) return false;
     const act = String(x?.action || "");
-    if (x?.holding) return true;
     if (!act || act.includes("제외") || act.includes("판단보류")) return false;
     return x?.investable !== false;
   });
@@ -1854,6 +1880,13 @@ async function loadDashboard() {
     if (lbl === "진입 보류") return 3;
     return 4;
   };
+  const prioritizedHeldActions = [...boardHeldActions].sort((a, b) => {
+    const pa = actionPriority(a), pb = actionPriority(b);
+    if (pa !== pb) return pa - pb;
+    const sa = Number(a?.score ?? a?.opportunity_score ?? a?.adjusted_score ?? -1);
+    const sb = Number(b?.score ?? b?.opportunity_score ?? b?.adjusted_score ?? -1);
+    return sb - sa;
+  });
   const prioritizedActions = [...actionablePool].sort((a, b) => {
     const pa = actionPriority(a), pb = actionPriority(b);
     if (pa !== pb) return pa - pb;
@@ -1861,13 +1894,13 @@ async function loadDashboard() {
     const sb = Number(b?.score ?? b?.opportunity_score ?? b?.adjusted_score ?? -1);
     return sb - sa;
   });
-  const boardHeldSet = new Set((holdingSource || []).map(h => String(h.ticker)));
   const boardPendingPool = rawActionsPool.filter((x) => {
-    const effAct = boardHeldSet.has(String(x?.ticker)) ? (x?.holding_action || (x?.holding ? x?.action : null)) : x?.action;
-    return effAct === "판단보류";
+    const ticker = String(x?.ticker || "");
+    if (boardHeldSet.has(ticker)) return false;
+    return x?.action === "판단보류";
   });
   const allBoardActions = [
-    ...(Array.isArray(investmentActions?.held_actions) ? investmentActions.held_actions : []),
+    ...prioritizedHeldActions,
     ...(Array.isArray(investmentActions?.new_opportunities) ? investmentActions.new_opportunities : []),
     ...prioritizedActions.slice(0, 60),
     ...boardPendingPool,
@@ -1886,6 +1919,7 @@ async function loadDashboard() {
     const lbl = uiActionLabel(raw, isHeld);
     if (lbl === "판단 보류") return "pending";
     if (lbl === "매도 검토" || lbl === "비중 축소") return "reduce";
+    if (isHeld) return "held_keep";
     if (lbl === "매수 검토" || lbl === "추가 매수") return "buy";
     if (lbl === "진입 보류") return "wait";
     return "hold";
@@ -1893,7 +1927,7 @@ async function loadDashboard() {
   const boardCounts = { all: 0, held: 0, reduce: 0, buy: 0, wait: 0, hold: 0, pending: 0 };
   dedupBoardActions.forEach((item) => {
     const b = boardBucket(item);
-    boardCounts[b] += 1;
+    if (Object.prototype.hasOwnProperty.call(boardCounts, b)) boardCounts[b] += 1;
     if (b !== "pending") boardCounts.all += 1;
     if (item?.holding || boardHeldSet.has(String(item?.ticker || ""))) boardCounts.held += 1;
   });
@@ -1909,7 +1943,7 @@ async function loadDashboard() {
     const flowBrief = formatInvestorFlowSummary(item);
     const flowTag = flowBrief ? `<span class="decision-board-tag">${escapeHtml(flowBrief)}</span>` : '';
     const dateTag = obsDate ? `<span class="decision-board-tag">기준일 ${obsDate}</span>` : '';
-    const badgeCls = bucket === "reduce" ? "경고" : bucket === "buy" ? "매수후보" : bucket === "wait" ? "관심종목" : bucket === "pending" ? "판단보류" : "관망";
+    const badgeCls = bucket === "reduce" ? "경고" : (bucket === "buy" || label === "추가 매수") ? "매수후보" : bucket === "wait" ? "관심종목" : bucket === "pending" ? "판단보류" : "관망";
     const initialHide = bucket === "pending" ? ' style="display:none"' : "";
     return `<div class="decision-board-item stock-open-row" data-board-bucket="${bucket}" data-board-held="${isHeld ? "true" : "false"}" data-ticker="${ticker}" data-name="${name}" role="button" tabindex="0"${initialHide}>
       <div class="decision-board-top">
