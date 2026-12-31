@@ -11,6 +11,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: daily-investment-data
+  cancel-in-progress: false
+
 jobs:
   build-list:
     runs-on: ubuntu-latest

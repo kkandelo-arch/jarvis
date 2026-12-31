@@ -125,6 +125,23 @@ def _extract_ticker_close(row):
         return ticker, None
 
 
+def _normalize_cached_rows(raw_rows):
+    if isinstance(raw_rows, list):
+        return raw_rows
+    if isinstance(raw_rows, dict):
+        normalized = []
+        for code, val in raw_rows.items():
+            ticker = str(code).strip().zfill(6)
+            if isinstance(val, dict):
+                row = dict(val)
+                row.setdefault("ISU_SRT_CD", ticker)
+                normalized.append(row)
+            else:
+                normalized.append({"ISU_SRT_CD": ticker, "close": val})
+        return normalized
+    return None
+
+
 def _load_cached_rows(date_str, cache_dir):
     path = Path(cache_dir) / f"{date_str}.json"
     if not path.exists():
@@ -132,12 +149,12 @@ def _load_cached_rows(date_str, cache_dir):
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
         if isinstance(payload, dict):
-            rows = payload.get("rows")
-            if isinstance(rows, list):
-                return rows
-            data = payload.get("data")
-            if isinstance(data, list):
-                return data
+            if payload.get("success") is False:
+                return None
+            for key in ("rows", "data"):
+                normalized = _normalize_cached_rows(payload.get(key))
+                if normalized is not None:
+                    return normalized
         elif isinstance(payload, list):
             return payload
     except Exception:
@@ -150,10 +167,20 @@ def _save_cached_rows(date_str, rows, cache_dir):
         cdir = Path(cache_dir)
         cdir.mkdir(parents=True, exist_ok=True)
         path = cdir / f"{date_str}.json"
-        path.write_text(
+        if path.exists():
+            try:
+                existing = json.loads(path.read_text(encoding="utf-8"))
+                # etf_discovery의 rich 메타 캐시(success/fetched_at)는 축약 포맷으로 덮어쓰지 않는다.
+                if isinstance(existing, dict) and ("success" in existing or "fetched_at" in existing):
+                    return
+            except Exception:
+                pass
+        tmp_path = cdir / f"{date_str}.json.tmp.{os.getpid()}"
+        tmp_path.write_text(
             json.dumps({"date": date_str, "rows": rows}, ensure_ascii=False),
             encoding="utf-8",
         )
+        os.replace(tmp_path, path)
     except Exception:
         pass
 
@@ -180,17 +207,45 @@ def load_etf_close_series(
 
     for idx, date_str in enumerate(dates):
         rows = _load_cached_rows(date_str, cache_dir)
+        cache_path = Path(cache_dir) / f"{date_str}.json"
+        has_rich_cache = False
+        if rows is None and cache_path.exists():
+            try:
+                payload = json.loads(cache_path.read_text(encoding="utf-8"))
+                if isinstance(payload, dict):
+                    if "fetched_at" in payload or "success" in payload:
+                        has_rich_cache = True
+                    cached_rows = payload.get("rows")
+                    if payload.get("success") is False:
+                        rows = []
+                    elif isinstance(cached_rows, dict):
+                        rows = [
+                            {"ticker": str(k), **v}
+                            for k, v in cached_rows.items()
+                            if isinstance(v, dict)
+                        ]
+            except Exception:
+                rows = None
         if rows is None:
             is_recent_tail = idx >= max(0, len(dates) - max_api_fetches)
             if not is_recent_tail or api_calls >= max_api_fetches:
                 continue
             api_calls += 1
             try:
-                rows = fetch_fn(date_str)
+                fetched = fetch_fn(date_str)
             except Exception as err:
                 safe_print(f"[경고] {date_str} 공식 ETF 시세 조회 실패: {err}")
                 continue
-            if isinstance(rows, list) and rows:
+            if isinstance(fetched, pd.DataFrame):
+                if krx_openapi.etf_daily_frame_problem(fetched, requested_date=date_str):
+                    continue
+                rows = [
+                    {"ticker": str(ticker), **row_dict}
+                    for ticker, row_dict in fetched.to_dict(orient="index").items()
+                ]
+            else:
+                rows = fetched
+            if isinstance(rows, list) and rows and not has_rich_cache and not cache_path.exists():
                 _save_cached_rows(date_str, rows, cache_dir)
         if not isinstance(rows, list):
             continue

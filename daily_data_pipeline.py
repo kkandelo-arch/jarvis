@@ -194,7 +194,27 @@ def compare_listing_masters(basic_info, finder_info):
     }
 
 
+def _extract_last_success(prev):
+    if not isinstance(prev, dict):
+        return None
+    if prev.get("status") in {"success", "success_with_warnings"} and prev.get("completed_at"):
+        return {
+            "completed_at": prev.get("completed_at"),
+            "target_market_date": prev.get("target_market_date"),
+            "status": prev.get("status"),
+            "data_dates": dict(prev.get("data_dates") or {}),
+        }
+    existing = prev.get("last_success")
+    return dict(existing) if isinstance(existing, dict) else None
+
+
 def main():
+    prev_status = {}
+    if Path(STATUS_PATH).exists():
+        try:
+            prev_status = _load(STATUS_PATH)
+        except Exception:
+            prev_status = {}
     status = {
         "pipeline_version": PIPELINE_VERSION,
         "timestamp": _now(),
@@ -208,6 +228,7 @@ def main():
         "error": None,
         "source_availability": source_availability(),
         "skipped_steps": [],
+        "last_success": _extract_last_success(prev_status),
     }
     _save_status(status)
     try:
@@ -445,6 +466,7 @@ def main():
         status["status"] = "success_with_warnings" if status["warnings"] else "success"
         status["current_step"] = None
         status["updated_at"] = _now()
+        status["last_success"] = _extract_last_success(status)
         _save_status(status)
         print(json.dumps(status, ensure_ascii=False, indent=2))
     except Exception as exc:

@@ -432,9 +432,10 @@ def _load_or_fetch_market_day(date_key, wanted, include_metadata=False):
             else:
                 daily = daily.copy()
                 daily.index = daily.index.astype(str)
+                from krx_openapi import etf_daily_frame_problem
                 selected = daily.loc[daily.index.intersection(wanted)]
                 rows = json.loads(selected.to_json(orient="index"))
-                problem = _market_rows_problem(rows)
+                problem = etf_daily_frame_problem(daily, requested_date=date_key) or _market_rows_problem(rows)
                 if problem:
                     print(f"[경고] KRX ETF 일별 응답 {date_key} 저장 거부: {problem}")
                     payload = {"success": False, **metadata, "rejected_reason": problem, "rows": {}}

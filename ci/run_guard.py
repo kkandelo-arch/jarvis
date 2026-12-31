@@ -37,9 +37,9 @@ FILES = {
 
 
 def load_holidays(path=None):
-    """market_schedule.KRX_HOLIDAYS를 반환한다 (명시된 파일에 직접 정의가 있으면 우선 읽는다)."""
+    """정적·동적 병합 KRX 휴장일을 반환한다 (명시된 파일에 직접 정의가 있으면 우선 읽는다)."""
     if path is None:
-        return ms.KRX_HOLIDAYS
+        return ms.load_all_holidays()
     with open(path, encoding="utf-8") as f:
         tree = ast.parse(f.read())
     for node in ast.walk(tree):

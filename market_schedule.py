@@ -98,20 +98,23 @@ def cache_ready_hour_kst(now=None, source=None, env=None):
     return PORTAL_CACHE_READY_HOUR_KST if resolved == "portal" else KRX_CACHE_READY_HOUR_KST
 
 
-def is_trading_day(d, holidays=KRX_HOLIDAYS):
-    return d.weekday() < 5 and d not in holidays
+def is_trading_day(d, holidays=None):
+    cal = load_all_holidays() if holidays is None else holidays
+    return d.weekday() < 5 and d not in cal
 
 
-def prev_trading_day(d, holidays=KRX_HOLIDAYS):
+def prev_trading_day(d, holidays=None):
+    cal = load_all_holidays() if holidays is None else holidays
     cur = d - timedelta(days=1)
-    while not is_trading_day(cur, holidays):
+    while not is_trading_day(cur, cal):
         cur -= timedelta(days=1)
     return cur
 
 
-def next_trading_day(d, holidays=KRX_HOLIDAYS):
+def next_trading_day(d, holidays=None):
+    cal = load_all_holidays() if holidays is None else holidays
     cur = d + timedelta(days=1)
-    while not is_trading_day(cur, holidays):
+    while not is_trading_day(cur, cal):
         cur += timedelta(days=1)
     return cur
 
@@ -139,7 +142,7 @@ def _parse_date_key(date_key):
     return date.fromisoformat(s[:10])
 
 
-def is_fetched_before_publish(date_key, fetched_at, holidays=KRX_HOLIDAYS, source=None, env=None):
+def is_fetched_before_publish(date_key, fetched_at, holidays=None, source=None, env=None):
     """True when fetched_at precedes the next trading day's finalized publish hour (KST).
 
     Uses KRX_HOLIDAYS and source-specific ready hour (KRX 08:00 / portal 13:00 KST)
@@ -163,15 +166,23 @@ def is_fetched_before_publish(date_key, fetched_at, holidays=KRX_HOLIDAYS, sourc
     ready_at = datetime.combine(next_session, dt_time(ready_hour, 0), tzinfo=KST)
     return fetched.astimezone(KST) < ready_at
 EXTRA_HOLIDAYS_PATH = "data/krx_holidays_extra.json"
+_EXTRA_HOLIDAYS_CACHE = {"key": None, "holidays": None}
 
 
-def load_all_holidays(extra_path=EXTRA_HOLIDAYS_PATH):
+def load_all_holidays(extra_path=None):
     """Return built-in KRX_HOLIDAYS merged with auto-synced future holidays if present."""
+    resolved_path = EXTRA_HOLIDAYS_PATH if extra_path is None else extra_path
+    exists = bool(resolved_path and os.path.exists(resolved_path))
+    mtime = os.path.getmtime(resolved_path) if exists else None
+    cache_key = (resolved_path, exists, mtime)
+    if _EXTRA_HOLIDAYS_CACHE["key"] == cache_key and _EXTRA_HOLIDAYS_CACHE["holidays"] is not None:
+        return _EXTRA_HOLIDAYS_CACHE["holidays"]
+
     merged = set(KRX_HOLIDAYS)
-    if extra_path and os.path.exists(extra_path):
+    if exists:
         try:
             import json as _json
-            with open(extra_path, "r", encoding="utf-8") as f:
+            with open(resolved_path, "r", encoding="utf-8") as f:
                 payload = _json.load(f)
             raw_dates = payload.get("holidays", []) if isinstance(payload, dict) else (payload if isinstance(payload, list) else [])
             for item in raw_dates:
@@ -181,4 +192,7 @@ def load_all_holidays(extra_path=EXTRA_HOLIDAYS_PATH):
                     continue
         except Exception:
             pass
-    return frozenset(merged)
+    result = frozenset(merged)
+    _EXTRA_HOLIDAYS_CACHE["key"] = cache_key
+    _EXTRA_HOLIDAYS_CACHE["holidays"] = result
+    return result

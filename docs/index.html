@@ -1728,7 +1728,11 @@ async function loadDashboard() {
         return result("unknown", "최신 판단 보류");
       }
       if (decisionAt < startedAt) return result("stale", "최신 판단 보류");
-      if (decisionAt > completedAt) return result("unknown", "최신 판단 보류");
+      // 같은 거래일(pipelineTarget === target)에 대해 daily 완료 후
+      // 후속 워크플로우(etf_discovery/dart_smart_score/investment_decisions)가
+      // investment_actions.json을 재계산한 경우(24시간 이내)는 정상 현재 판단으로 인정
+      const MAX_SAME_DAY_RECALC_MS = 24 * 60 * 60 * 1000;
+      if (decisionAt > completedAt + MAX_SAME_DAY_RECALC_MS) return result("unknown", "최신 판단 보류");
       return result("current", "현재 판단");
     }
 

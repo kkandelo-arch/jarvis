@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 import pandas as pd
 import requests
 
-from krx_openapi import fetch_etf_daily_trade
+from krx_openapi import describe_active_etf_market_source, etf_daily_frame_problem, fetch_etf_daily_trade
 from etf_brand import enrich_etf_master, summarize_brands
 
 
@@ -55,17 +55,8 @@ def _verified_response_date(candidate, frame):
 
 
 def _market_frame_problem(frame):
-    """Return a reason when NAV or 순자산총액 has too few positive values (unfinalized KRX day)."""
-    for field in ("NAV", "순자산총액"):
-        if field not in frame.columns:
-            continue
-        numeric = pd.to_numeric(frame[field], errors="coerce").dropna()
-        if numeric.empty:
-            continue
-        positive = int((numeric > 0).sum())
-        if positive < len(numeric) * MIN_POSITIVE_VALUE_RATIO:
-            return f"{field} 양수 {positive}/{len(numeric)}"
-    return None
+    """Return a reason when close/NAV/순자산총액 has too few positive values (unfinalized KRX day)."""
+    return etf_daily_frame_problem(frame, min_positive_ratio=MIN_POSITIVE_VALUE_RATIO)
 
 
 def find_recent_trading_date(api_fetcher=None, session=None, now=None):
@@ -133,6 +124,7 @@ def build_etf_master_payload(date_used, etfs, response_source_date=None):
         "coverage_scope": "daily_trading_records_only",
         "listing_status_included": False,
         "source": "KRX Open API etf_bydd_trd",
+        "actual_source": describe_active_etf_market_source(),
         "brand_classification_source": "KRX ETF name prefix",
         "brand_counts": brand_counts,
         "etfs": etfs,

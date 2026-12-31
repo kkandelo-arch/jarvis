@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: weekly-backtest
+  cancel-in-progress: false
+
 jobs:
   backtest:
     runs-on: ubuntu-latest

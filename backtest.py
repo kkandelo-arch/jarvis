@@ -112,6 +112,9 @@ def _save_day_closes_to_cache(cache_dir, bas_dd, df):
             try:
                 with open(fpath, "r", encoding="utf-8") as f:
                     existing = json.load(f)
+                # etf_discovery가 저장한 rich 메타 캐시(success/fetched_at 포함)는 축약본으로 덮어쓰지 않는다.
+                if isinstance(existing, dict) and ("success" in existing or "fetched_at" in existing):
+                    return
                 prev_rows = existing.get("rows") if isinstance(existing, dict) else {}
                 if isinstance(prev_rows, dict):
                     merged = dict(prev_rows)
@@ -119,8 +122,10 @@ def _save_day_closes_to_cache(cache_dir, bas_dd, df):
                     rows = merged
             except Exception:
                 pass
-        with open(fpath, "w", encoding="utf-8") as f:
+        tmp_path = f"{fpath}.tmp.{os.getpid()}"
+        with open(tmp_path, "w", encoding="utf-8") as f:
             json.dump({"bas_dd": bas_dd, "rows": rows}, f, ensure_ascii=False)
+        os.replace(tmp_path, fpath)
     except Exception:
         pass
 
@@ -160,7 +165,22 @@ def fetch_close_series_map(
                 continue
             if df is None or len(df) == 0 or "종가" not in df.columns:
                 continue
-            _save_day_closes_to_cache(cache_dir, bas_dd, df)
+            if krx_openapi.etf_daily_frame_problem(df, requested_date=bas_dd):
+                continue
+            _existing_cache_path = os.path.join(cache_dir, f"{bas_dd}.json")
+            _preserve_rich = False
+            if os.path.isfile(_existing_cache_path):
+                try:
+                    with open(_existing_cache_path, "r", encoding="utf-8") as _cf:
+                        _existing_payload = json.load(_cf)
+                    if isinstance(_existing_payload, dict) and (
+                        "fetched_at" in _existing_payload or "success" in _existing_payload
+                    ):
+                        _preserve_rich = True
+                except Exception:
+                    pass
+            if not _preserve_rich:
+                _save_day_closes_to_cache(cache_dir, bas_dd, df)
             for t in wanted:
                 if t in df.index:
                     raw_val = df.loc[t, "종가"]

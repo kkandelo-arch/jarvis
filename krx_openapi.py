@@ -432,3 +432,36 @@ def _fetch_krx_records(endpoint, bas_dd, api_key=None, session=None, timeout=30)
                 _note_zero_rows(endpoint, date, exc)
                 return records
     return _stock_portal_records(endpoint, date, session, timeout)
+
+
+def etf_daily_frame_problem(frame, requested_date=None, min_positive_ratio=0.9):
+    """공식 일별 ETF 전종목 시세 DataFrame의 미확정/결손 여부를 단일 기준으로 판정한다.
+
+    반환값:
+      - None: 유효한 확정 시세
+      - str: 거부 사유 문자열
+    """
+    if frame is None or getattr(frame, "empty", True):
+        return "empty"
+
+    if requested_date is not None and "기준일" in frame.columns:
+        want = "".join(ch for ch in str(requested_date) if ch.isdigit())[-8:]
+        actual_dates = {
+            "".join(ch for ch in str(v) if ch.isdigit())[-8:]
+            for v in frame["기준일"].dropna().unique()
+        }
+        actual_dates.discard("")
+        if want and actual_dates and actual_dates != {want}:
+            return f"기준일 불일치 (요청 {want}, 수신 {sorted(actual_dates)})"
+
+    for field in ("종가", "NAV", "순자산총액"):
+        if field not in frame.columns:
+            continue
+        numeric = pd.to_numeric(frame[field], errors="coerce").dropna()
+        if numeric.empty:
+            continue
+        positive = int((numeric > 0).sum())
+        if positive < len(numeric) * min_positive_ratio:
+            return f"{field} 양수 {positive}/{len(numeric)}"
+
+    return None

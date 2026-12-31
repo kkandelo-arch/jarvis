@@ -22,7 +22,7 @@ on:
     branches: [main]
 
 concurrency:
-  group: investment-data-pipeline-${{ github.ref }}
+  group: daily-investment-data
   cancel-in-progress: false
 
 permissions:
