@@ -11,6 +11,7 @@ from datetime import date, datetime, timedelta, timezone
 import pandas as pd
 import requests
 import yfinance as yf
+from json_io import atomic_write_json
 
 try:
     import market_schedule as ms
@@ -472,6 +473,7 @@ def build_risk_result(components, market_indices=None, now=None):
         source_label = "Yahoo Finance KOSPI index history; FRED for macro components"
     return {
         "timestamp": (now or datetime.now(timezone.utc)).isoformat(),
+        "fetched_at": (now or datetime.now(timezone.utc)).isoformat(),
         "market_data_as_of": market_data_as_of,
         "market_data_source": source_label,
         "composite_score": composite,
@@ -611,10 +613,7 @@ def main():
     path = DEFAULT_RISK_SCORE_PATH
     previous = load_existing_risk_score(path)
     result = preserve_newer_kospi_snapshot(result, previous)
-    temp_path = path + ".tmp"
-    with open(temp_path, "w", encoding="utf-8") as file:
-        json.dump(result, file, ensure_ascii=False, indent=2)
-    os.replace(temp_path, path)
+    atomic_write_json(path, result, indent=2)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 

@@ -1,6 +1,8 @@
 """Live discovery smoke test for OpenDART fund prospectus disclosures."""
+from datetime import datetime
 import io
 import json
+from zoneinfo import ZoneInfo
 import os
 import re
 import sys
@@ -70,7 +72,7 @@ def fetch_fund_disclosures(api_key, corp_code, detail_type, timeout=20, max_page
         "crtfc_key": api_key,
         "corp_code": corp_code,
         "bgn_de": START_DATE,
-        "end_de": date.today().strftime("%Y%m%d"),
+        "end_de": datetime.now(ZoneInfo("Asia/Seoul")).date().strftime("%Y%m%d"),
         "last_reprt_at": "Y",
         "pblntf_ty": "G",
         "pblntf_detail_ty": detail_type,

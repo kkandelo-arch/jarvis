@@ -5,6 +5,8 @@ DC 자비스 - 장중 급변동 / 1년 가격대 리밸런싱 모니터링 (공�
 - 이모지 없이 직관적인 한글 대괄호 태그와 쉬운 설명으로 푸시 알림 발송
 """
 import json
+from json_io import atomic_write_json
+from market_schedule import is_trading_day
 import os
 import sys
 import urllib.request
@@ -75,7 +77,7 @@ def is_excluded_etf(name):
 def _market_session(now_utc=None):
     now_utc = now_utc or datetime.now(timezone.utc)
     kst = now_utc + timedelta(hours=9)
-    if kst.weekday() < 5:
+    if is_trading_day(kst.date()):
         hhmm = kst.hour * 100 + kst.minute
         if 900 <= hhmm <= 1540:
             return "intraday_provisional"
@@ -87,7 +89,7 @@ def _recent_weekdays(end_date, lookback_days):
     cur = end_date
     start = end_date - timedelta(days=lookback_days)
     while cur >= start:
-        if cur.weekday() < 5:
+        if is_trading_day(cur):
             days.append(cur.strftime("%Y%m%d"))
         cur -= timedelta(days=1)
     days.reverse()
@@ -406,11 +408,7 @@ def load_notify_state():
 
 
 def save_notify_state(state):
-    NOTIFY_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    NOTIFY_STATE_PATH.write_text(
-        json.dumps(state, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
+    atomic_write_json(NOTIFY_STATE_PATH, state)
 
 
 def should_notify(state, key, level):
@@ -588,8 +586,7 @@ def main():
         "alerts": alerts,
     }
 
-    RISK_ALERTS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    RISK_ALERTS_PATH.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
+    atomic_write_json(RISK_ALERTS_PATH, output)
     safe_print(json.dumps(output, ensure_ascii=False, indent=2))
 
     notify_state = load_notify_state()

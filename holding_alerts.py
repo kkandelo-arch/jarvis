@@ -8,6 +8,7 @@
 """
 import argparse
 import json
+from json_io import atomic_write_json
 import os
 import re
 import sys
@@ -56,8 +57,7 @@ def _load(path, default):
 
 def _save(path, data):
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    atomic_write_json(path, data)
 
 
 def held_tickers(holdings):

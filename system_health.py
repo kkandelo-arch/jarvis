@@ -2,6 +2,7 @@
 DC 자비스 - 시스템 자가검증 (v2.3 - 거래일 판정을 30일 범위 조회로 교체, 연휴 길이 무관하게 안전)
 """
 import json
+from json_io import atomic_write_json
 import os
 import time
 from datetime import datetime, timezone, timedelta
@@ -438,8 +439,7 @@ def main():
     }
 
     os.makedirs("data", exist_ok=True)
-    with open("data/system_health.json", "w", encoding="utf-8") as f:
-        json.dump(output, f, ensure_ascii=False, indent=2)
+    atomic_write_json("data/system_health.json", output)
 
     print(json.dumps(output, ensure_ascii=False, indent=2))
 

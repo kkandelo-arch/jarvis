@@ -2,6 +2,8 @@
 DC 자비스 - ETF 랭킹 수집 (v1.5 - 레이트리밋 방지: 요청 간격 + 재시도)
 """
 import json
+from json_io import atomic_write_json
+from zoneinfo import ZoneInfo
 import os
 import time
 from datetime import datetime, timedelta, timezone
@@ -14,7 +16,7 @@ EXCLUDE_KEYWORDS = [
     "(H)",
 ]
 
-TODAY = datetime.now()
+TODAY = datetime.now(ZoneInfo("Asia/Seoul"))
 # 306차 D1-2b: 조회 종료일은 마감 확정(15:40 KST, run_guard·B21과 같음)이 지난 날만 오늘로 둔다.
 # 장중에 수동 dispatch해도 오늘 장중 값이 랭킹·data_as_of에 들어가지 않는다. runner 시계는 UTC라 KST로 판단한다.
 _NOW_KST = datetime.now(timezone(timedelta(hours=9)))
@@ -131,10 +133,8 @@ def main():
     }
 
     os.makedirs("data", exist_ok=True)
-    with open("data/etf_ranking.json", "w", encoding="utf-8") as f:
-        json.dump(output_full, f, ensure_ascii=False, indent=2)
-    with open("data/etf_top30.json", "w", encoding="utf-8") as f:
-        json.dump(output_top30, f, ensure_ascii=False, indent=2)
+    atomic_write_json("data/etf_ranking.json", output_full)
+    atomic_write_json("data/etf_top30.json", output_top30)
 
     print(f"[디버그] 총 {len(ranked)}개 순위 산정 완료, 상위 30개 저장")
     print(json.dumps(top30[:10], ensure_ascii=False, indent=2))

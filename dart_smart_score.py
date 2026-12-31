@@ -12,8 +12,10 @@ from datetime import datetime, timedelta, timezone
 import requests
 from sec_company_facts import get_sec_company_quality
 from krx_etf_holdings import fetch_krx_etf_holdings
+from zoneinfo import ZoneInfo
+from json_io import atomic_write_json
 
-DART_API_KEY = os.environ["DART_API_KEY"]
+DART_API_KEY = os.environ.get("DART_API_KEY", "").strip()
 BASE_URL = "https://opendart.fss.or.kr/api"
 FINANCIAL_URL = f"{BASE_URL}/fnlttSinglAcntAll.json"
 MULTI_FINANCIAL_URL = f"{BASE_URL}/fnlttMultiAcnt.json"
@@ -34,7 +36,8 @@ BULK_API_BATCH_COUNT = 0
 BULK_API_COMPANY_COUNT = 0
 BULK_API_AVAILABLE = None
 DEEP_ANALYSIS_CORP_CODES = set()
-CUR_YEAR = datetime.now().year
+KST = ZoneInfo("Asia/Seoul")
+CUR_YEAR = datetime.now(KST).year
 FS_DIV_ATTEMPTS = ["CFS", "OFS"]
 
 def select_fundamental_candidates(discovery):
@@ -269,7 +272,7 @@ def report_title_matches(report_name, code):
 
 def discover_latest_filing(corp_code, corp_name):
     """기업별 정기공시 목록을 한 번 조회해 최신 회계기간과 접수일을 찾는다."""
-    today = datetime.now().strftime("%Y%m%d")
+    today = datetime.now(KST).strftime("%Y%m%d")
     params = {
         "crtfc_key": DART_API_KEY, "corp_code": corp_code,
         "bgn_de": f"{max(2015, CUR_YEAR - 3)}0101", "end_de": today,
@@ -735,6 +738,8 @@ def preload_deep_company_quality(holdings_by_etf, corp_map):
 
 
 def main():
+    if not DART_API_KEY:
+        raise RuntimeError("DART_API_KEY 환경변수가 설정되지 않았습니다.")
     load_company_cache()
     load_etf_holdings_cache()
     universe = load_universe()
@@ -845,7 +850,8 @@ def main():
                 "dart_applicable": None, "dart_applicable_weight_pct": None,
                 "holdings": [], "status": f"수집 오류: {type(exc).__name__}"})
 
-    output = {"timestamp": datetime.now(timezone.utc).isoformat(),
+    now_iso = datetime.now(timezone.utc).isoformat()
+    output = {"timestamp": now_iso, "fetched_at": now_iso,
               "engine_version": "3.0", "scoring_model": "financial_quality_v3_all_holdings_multi_market",
               "analysis_scope": "보유 ETF + 거래대금 상위 30개 + 1차 발굴 매수후보/고득점 관심종목",
               "candidate_rule": "매수후보 전체 및 adjusted_score 60점 이상 관심종목",
@@ -857,10 +863,7 @@ def main():
               "dart_bulk_api_available": BULK_API_AVAILABLE,
               "freshness_rule_days": 180, "scored_count": len(results), "results": results}
     os.makedirs("data", exist_ok=True)
-    temp = "data/dart_smart_scores.json.tmp"
-    with open(temp, "w", encoding="utf-8") as f:
-        json.dump(output, f, ensure_ascii=False, indent=2)
-    os.replace(temp, "data/dart_smart_scores.json")
+    atomic_write_json("data/dart_smart_scores.json", output, indent=2)
     print(f"[완료] ETF {len(results)}개 DART 재무품질 평가 저장")
 
 if __name__ == "__main__":

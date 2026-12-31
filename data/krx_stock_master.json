@@ -18817,7 +18817,7 @@
       "security_type": "사회간접자본투융자회사",
       "stock_type": "보통주",
       "listing_date": "20060315",
-      "par_value": NaN,
+      "par_value": null,
       "listed_shares": 478921993
     },
     {
@@ -19675,7 +19675,7 @@
       "security_type": "투자회사",
       "stock_type": "보통주",
       "listing_date": "20070409",
-      "par_value": NaN,
+      "par_value": null,
       "listed_shares": 92834331
     },
     {
@@ -34261,7 +34261,7 @@
       "security_type": "사회간접자본투융자회사",
       "stock_type": "보통주",
       "listing_date": "20241129",
-      "par_value": NaN,
+      "par_value": null,
       "listed_shares": 122545548
     },
     {
@@ -37251,7 +37251,7 @@
       "security_type": "외국주권",
       "stock_type": "보통주",
       "listing_date": "20100423",
-      "par_value": NaN,
+      "par_value": null,
       "listed_shares": 11062278
     },
     {
@@ -37303,7 +37303,7 @@
       "security_type": "외국주권",
       "stock_type": "보통주",
       "listing_date": "20160630",
-      "par_value": NaN,
+      "par_value": null,
       "listed_shares": 46029706
     },
     {
@@ -37316,7 +37316,7 @@
       "security_type": "외국주권",
       "stock_type": "보통주",
       "listing_date": "20160818",
-      "par_value": NaN,
+      "par_value": null,
       "listed_shares": 32703157
     },
     {
@@ -37329,7 +37329,7 @@
       "security_type": "외국주권",
       "stock_type": "보통주",
       "listing_date": "20161025",
-      "par_value": NaN,
+      "par_value": null,
       "listed_shares": 92751685
     },
     {
@@ -37342,7 +37342,7 @@
       "security_type": "외국주권",
       "stock_type": "보통주",
       "listing_date": "20161104",
-      "par_value": NaN,
+      "par_value": null,
       "listed_shares": 109767266
     },
     {
@@ -37355,7 +37355,7 @@
       "security_type": "외국주권",
       "stock_type": "보통주",
       "listing_date": "20170810",
-      "par_value": NaN,
+      "par_value": null,
       "listed_shares": 12808335
     },
     {
@@ -37368,7 +37368,7 @@
       "security_type": "외국주권",
       "stock_type": "보통주",
       "listing_date": "20181130",
-      "par_value": NaN,
+      "par_value": null,
       "listed_shares": 35582732
     },
     {
@@ -37381,7 +37381,7 @@
       "security_type": "주식예탁증권",
       "stock_type": "보통주",
       "listing_date": "20130530",
-      "par_value": NaN,
+      "par_value": null,
       "listed_shares": 35173834
     },
     {
@@ -37420,7 +37420,7 @@
       "security_type": "주식예탁증권",
       "stock_type": "보통주",
       "listing_date": "20180406",
-      "par_value": NaN,
+      "par_value": null,
       "listed_shares": 46721440
     },
     {
@@ -37433,7 +37433,7 @@
       "security_type": "주식예탁증권",
       "stock_type": "보통주",
       "listing_date": "20200818",
-      "par_value": NaN,
+      "par_value": null,
       "listed_shares": 13017059
     },
     {
@@ -37459,7 +37459,7 @@
       "security_type": "주식예탁증권",
       "stock_type": "보통주",
       "listing_date": "20210205",
-      "par_value": NaN,
+      "par_value": null,
       "listed_shares": 60096155
     },
     {

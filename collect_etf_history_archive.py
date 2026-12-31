@@ -15,6 +15,7 @@ import gzip
 import hashlib
 import io
 import json
+from json_io import atomic_write_json
 import os
 import re
 import time
@@ -120,11 +121,12 @@ def write_year(directory, year, columns, rows, done, failed):
         writer.writerow({c: row.get(c, "") for c in fields})
     with open(data_path(directory, year), "wb") as fh:
         fh.write(gzip_bytes(text.getvalue()))
-    with open(days_path(directory, year), "w", encoding="utf-8", newline="\n") as fh:
-        json.dump({"schema_version": SCHEMA_VERSION, "year": year,
-                   "done": dict(sorted(done.items())), "failed": dict(sorted(failed.items()))},
-                  fh, ensure_ascii=False, indent=1)
-        fh.write("\n")
+    atomic_write_json(
+        days_path(directory, year),
+        {"schema_version": SCHEMA_VERSION, "year": year,
+         "done": dict(sorted(done.items())), "failed": dict(sorted(failed.items()))},
+        indent=1,
+    )
     return rows
 
 
@@ -269,10 +271,7 @@ def main(argv=None):
 
     summary = collect(start, end, args.dir, fetch, pause=args.pause, max_seconds=args.max_minutes * 60)
     manifest = build_manifest(args.dir, start, end, summary, args.tag)
-    os.makedirs(os.path.dirname(args.manifest) or ".", exist_ok=True)
-    with open(args.manifest, "w", encoding="utf-8", newline="\n") as fh:
-        json.dump(manifest, fh, ensure_ascii=False, indent=2)
-        fh.write("\n")
+    atomic_write_json(args.manifest, manifest)
     run, tot = manifest["this_run"], manifest["totals"]
     print(f"[요약] 이번 요청 {run['requested']}일 | 새 행 {run['new_rows']} | 0행 {run['zero_new']} "
           f"| 실패 {run['failed_new']} | 남은 날 {run['pending_count']}")

@@ -2,8 +2,10 @@
 import json
 import os
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from krx_openapi import fetch_stock_basic_info
+from json_io import atomic_write_json
 
 REQUIRED_MARKETS = ("KOSPI", "KOSDAQ")
 OPTIONAL_MARKETS = ("KONEX",)
@@ -11,7 +13,7 @@ OPTIONAL_MARKETS = ("KONEX",)
 
 def find_recent_stock_master():
     for offset in range(7):
-        date = (datetime.now() - timedelta(days=offset)).strftime("%Y%m%d")
+        date = (datetime.now(ZoneInfo("Asia/Seoul")) - timedelta(days=offset)).strftime("%Y%m%d")
         frames = {}
         try:
             for market in REQUIRED_MARKETS:
@@ -78,12 +80,8 @@ def main():
         "source": "KRX Open API stk/ksq/knx_isu_base_info",
         "stocks": rows,
     }
-    os.makedirs("data", exist_ok=True)
     path = "data/krx_stock_master.json"
-    temp = path + ".tmp"
-    with open(temp, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
-    os.replace(temp, path)
+    atomic_write_json(path, result, indent=2)
     print(f"[완료] KRX 국내 주식 마스터 {len(rows)}개 저장 (기준일: {date_used})")
 
 

@@ -11,8 +11,9 @@ import zipfile
 from datetime import datetime, timezone
 
 import requests
+from json_io import atomic_write_json
 
-DART_API_KEY = os.environ["DART_API_KEY"]
+DART_API_KEY = os.environ.get("DART_API_KEY", "").strip()
 CORP_CODE_URL = "https://opendart.fss.or.kr/api/corpCode.xml"
 
 
@@ -47,7 +48,10 @@ def extract_corp_xml(response_bytes):
 
 def main():
     print("[디버그] DART 기업고유번호 목록 다운로드 시도...")
-    resp = requests.get(CORP_CODE_URL, params={"crtfc_key": DART_API_KEY}, timeout=30)
+    api_key = DART_API_KEY or os.environ.get("DART_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("DART_API_KEY 환경변수가 설정되지 않았습니다.")
+    resp = requests.get(CORP_CODE_URL, params={"crtfc_key": api_key}, timeout=30)
     resp.raise_for_status()
 
     print(f"[디버그] 응답 크기: {len(resp.content)} bytes, content-type: {resp.headers.get('content-type')}")
@@ -81,8 +85,7 @@ def main():
     os.makedirs("data", exist_ok=True)
     output_path = "data/dart_corp_map.json"
     temp_path = output_path + ".tmp"
-    with open(temp_path, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
+    atomic_write_json(temp_path, result)
     os.replace(temp_path, output_path)
 
     print("[디버그] 저장 완료")

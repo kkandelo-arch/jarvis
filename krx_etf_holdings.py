@@ -5,6 +5,7 @@ The authenticated KRX Data Marketplace PDF endpoint is therefore queried
 once per ETF for its latest available trading date; no historical date sweep.
 """
 import json
+from market_schedule import is_trading_day
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -68,7 +69,7 @@ def latest_etf_trading_dates(tickers, today=None, max_calendar_days=14):
     base = today or datetime.now(ZoneInfo("Asia/Seoul"))
     for offset in range(max_calendar_days):
         candidate = base - timedelta(days=offset)
-        if candidate.weekday() >= 5:
+        if not is_trading_day(candidate.date()):
             continue
         day = candidate.strftime("%Y%m%d")
         frame = fetch_etf_daily_trade(day)

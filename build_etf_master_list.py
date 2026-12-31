@@ -13,6 +13,8 @@ import requests
 
 from krx_openapi import describe_active_etf_market_source, etf_daily_frame_problem, fetch_etf_daily_trade
 from etf_brand import enrich_etf_master, summarize_brands
+from zoneinfo import ZoneInfo
+from json_io import atomic_write_json
 
 
 LOOKBACK_CALENDAR_DAYS = 7
@@ -68,7 +70,7 @@ def find_recent_trading_date(api_fetcher=None, session=None, now=None):
     """
     fetcher = api_fetcher or fetch_etf_daily_trade
     client = session or requests.Session()
-    current = now or datetime.now()
+    current = now or datetime.now(ZoneInfo("Asia/Seoul"))
     consecutive_timeouts = 0
 
     for offset in range(LOOKBACK_CALENDAR_DAYS):
@@ -114,8 +116,10 @@ def build_etf_master_payload(date_used, etfs, response_source_date=None):
     if not date_used or response_source_date != date_used:
         raise ValueError("Cannot save KRX ETF snapshot without a matching verified response date.")
     brand_counts = summarize_brands(etfs)
+    now_iso = datetime.now(timezone.utc).isoformat()
     return {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": now_iso,
+        "fetched_at": now_iso,
         "date_used": date_used,
         "response_source_date": response_source_date,
         "date_verification_status": "verified",
@@ -152,10 +156,7 @@ def main():
 
     os.makedirs("data", exist_ok=True)
     filepath = "data/etf_master_list.json"
-    temp = filepath + ".tmp"
-    with open(temp, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
-    os.replace(temp, filepath)
+    atomic_write_json(filepath, result, indent=2)
 
     print(f"[완료] KRX ETF 일별매매정보 응답 {len(etfs)}개 저장 (기준일: {date_used}); 전체 상장 마스터가 아님")
     print("[브랜드별 ETF 수] " + ", ".join(f"{brand}: {count}" for brand, count in brand_counts.items()))

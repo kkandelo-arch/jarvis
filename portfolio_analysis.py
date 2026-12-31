@@ -2,12 +2,27 @@
 DC 자비스 - 포트폴리오 분석 모듈 (3단계)
 holdings.json(보유종목)을 읽어서 현재가 기준 평가손익을 계산
 결과는 data/portfolio_snapshot.json 에 저장, 이력은 data/portfolio_history.json 에 누적
+
+가격 조회 우선순위:
+  1) 이미 수집된 data/etf_discovery.json (최신 KRX/포털 확정 종가)
+  2) 승인된 KRX Open API (krx_openapi.fetch_etf_daily_trade)
+  3) pykrx 폴백 (구형 환경 호환)
 """
 import json
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
-from pykrx import stock
+from json_io import atomic_write_json
+from market_schedule import is_trading_day
+
+KST = ZoneInfo("Asia/Seoul")
+
+# 구형 테스트 호환용 심볼 유지 (pykrx 미설치 환경에서도 import 가능)
+try:
+    from pykrx import stock
+except Exception:
+    stock = None
 
 
 def load_holdings():
@@ -19,14 +34,92 @@ def load_holdings():
         return []
 
 
-def get_current_price(ticker):
+def _load_discovery_price_index(path="data/etf_discovery.json"):
+    """이미 수집된 etf_discovery.json에서 ticker -> (price, as_of) 인덱스를 구축한다."""
     try:
-        today = datetime.now().strftime("%Y%m%d")
-        ohlcv = stock.get_etf_ohlcv_by_date(today, today, ticker)
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except Exception:
+        return {}, None
+    as_of = data.get("market_data_as_of") or data.get("source_as_of")
+    index = {}
+    for bucket_key in ("all_etfs", "etfs", "candidates", "top_etfs"):
+        rows = data.get(bucket_key)
+        if not isinstance(rows, list):
+            continue
+        for item in rows:
+            if not isinstance(item, dict):
+                continue
+            ticker = str(item.get("ticker") or "").strip()
+            if not ticker or ticker in index:
+                continue
+            price = item.get("close")
+            if price is None:
+                price = item.get("current_price")
+            if price is None:
+                price = item.get("price")
+            try:
+                price_val = float(price) if price is not None else None
+            except (TypeError, ValueError):
+                price_val = None
+            if price_val is not None and price_val > 0:
+                item_as_of = item.get("price_as_of") or item.get("market_data_as_of") or as_of
+                index[ticker] = (price_val, str(item_as_of)[:10] if item_as_of else None)
+    return index, as_of
+
+
+def _fetch_price_from_krx_openapi(ticker, max_calendar_days=10):
+    """승인된 KRX Open API에서 최근 거래일 종가를 조회한다."""
+    try:
+        from krx_openapi import fetch_etf_daily_trade
+    except Exception:
+        return None, None
+    base = datetime.now(KST).date()
+    for offset in range(max_calendar_days):
+        candidate = base - timedelta(days=offset)
+        if not is_trading_day(candidate):
+            continue
+        day = candidate.strftime("%Y%m%d")
+        try:
+            frame = fetch_etf_daily_trade(day)
+        except Exception:
+            continue
+        if frame is None or frame.empty:
+            continue
+        if str(ticker) in frame.index:
+            row = frame.loc[str(ticker)]
+            close_val = row.get("close") if hasattr(row, "get") else None
+            if close_val is None and hasattr(row, "get"):
+                close_val = row.get("종가")
+            try:
+                val = float(close_val)
+                if val > 0:
+                    return val, candidate.isoformat()
+            except (TypeError, ValueError):
+                continue
+    return None, None
+
+
+def get_current_price(ticker, discovery_index=None):
+    ticker_key = str(ticker).strip()
+    if discovery_index is None:
+        discovery_index, _ = _load_discovery_price_index()
+    if ticker_key in discovery_index:
+        return discovery_index[ticker_key]
+
+    price, price_as_of = _fetch_price_from_krx_openapi(ticker_key)
+    if price is not None:
+        return price, price_as_of
+
+    if stock is None:
+        return None, None
+    try:
+        now_kst = datetime.now(KST)
+        today = now_kst.strftime("%Y%m%d")
+        ohlcv = stock.get_etf_ohlcv_by_date(today, today, ticker_key)
         if ohlcv.empty:
-            from datetime import timedelta
-            start = (datetime.now() - timedelta(days=7)).strftime("%Y%m%d")
-            ohlcv = stock.get_etf_ohlcv_by_date(start, today, ticker)
+            start = (now_kst - timedelta(days=7)).strftime("%Y%m%d")
+            ohlcv = stock.get_etf_ohlcv_by_date(start, today, ticker_key)
             if ohlcv.empty:
                 return None, None
         valid_close = ohlcv["종가"].dropna()
@@ -36,19 +129,21 @@ def get_current_price(ticker):
         price_as_of = price_date.date().isoformat() if hasattr(price_date, "date") else str(price_date)[:10]
         return float(valid_close.iloc[-1]), price_as_of
     except Exception as e:
-        print(f"[경고] {ticker} 현재가 조회 실패: {e}")
+        print(f"[경고] {ticker_key} 현재가 조회 실패: {e}")
         return None, None
 
 
 def main():
     holdings = load_holdings()
     print(f"[디버그] 보유종목 {len(holdings)}개 로드")
+    discovery_index, _ = _load_discovery_price_index()
 
     items = []
     total_cost = 0
     total_value = 0
     priced_cost = 0
     priced_count = 0
+    used_sources = set()
 
     for h in holdings:
         ticker = h["ticker"]
@@ -57,10 +152,15 @@ def main():
         avg_price = h["avg_price"]
         cost = qty * avg_price
 
-        current_price, price_as_of = get_current_price(ticker)
+        if str(ticker).strip() in discovery_index:
+            current_price, price_as_of = discovery_index[str(ticker).strip()]
+            used_sources.add("etf_discovery")
+        else:
+            current_price, price_as_of = get_current_price(ticker, discovery_index={})
+            if current_price is not None:
+                used_sources.add("krx_openapi_or_fallback")
+
         if current_price is None:
-            # 현재가 조회 실패를 보유종목 부재로 취급하지 않는다.
-            # 종목/수량/매입가는 유지하고 평가 관련 값만 미확정으로 둔다.
             items.append({
                 "ticker": ticker,
                 "name": name,
@@ -107,10 +207,18 @@ def main():
     price_dates = [x["price_as_of"] for x in items if x.get("price_as_of")]
     market_data_as_of = min(price_dates) if valuation_complete and price_dates else None
 
+    now_utc = datetime.now(timezone.utc)
+    now_iso = now_utc.isoformat()
+    source_label = (
+        "KRX ETF daily snapshot (etf_discovery)"
+        if used_sources == {"etf_discovery"}
+        else "KRX ETF Open API / etf_discovery"
+    )
     snapshot = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": now_iso,
+        "fetched_at": now_iso,
         "market_data_as_of": market_data_as_of,
-        "market_data_source": "KRX ETF OHLCV via pykrx",
+        "market_data_source": source_label,
         "holdings_count": len(items),
         "priced_holdings_count": priced_count,
         "valuation_complete": valuation_complete,
@@ -121,9 +229,7 @@ def main():
         "items": items,
     }
 
-    os.makedirs("data", exist_ok=True)
-    with open("data/portfolio_snapshot.json", "w", encoding="utf-8") as f:
-        json.dump(snapshot, f, ensure_ascii=False, indent=2)
+    atomic_write_json("data/portfolio_snapshot.json", snapshot, indent=2)
 
     history_path = "data/portfolio_history.json"
     try:
@@ -132,14 +238,13 @@ def main():
     except Exception:
         raw_history = []
 
-    # 하루 3회 실행되면서 같은 날짜가 중복 기록되던 문제 정리:
-    # 날짜별로 마지막 값만 남기고, 오늘자는 이번 실행 값으로 덮어씀(upsert)
     by_date = {}
     for entry in raw_history:
         if entry.get("date"):
             by_date[entry["date"]] = entry
 
-    today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    # KST 기준일(또는 시장 기준일)로 이력 기록
+    today_str = market_data_as_of or datetime.now(KST).strftime("%Y-%m-%d")
     if valuation_complete:
         by_date[today_str] = {
             "date": today_str,
@@ -155,9 +260,7 @@ def main():
     if dedup_count > 0:
         print(f"[디버그] 기존 중복 기록 {dedup_count}건 정리됨 (날짜별 1건으로 통합)")
 
-    with open(history_path, "w", encoding="utf-8") as f:
-        json.dump(history, f, ensure_ascii=False, indent=2)
-
+    atomic_write_json(history_path, history, indent=2)
     print(json.dumps(snapshot, ensure_ascii=False, indent=2))
 
 

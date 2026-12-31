@@ -6,11 +6,14 @@ DC 자비스 - ETF 발굴 엔진 (v2.5 - 병렬 시세수집/일별 캐시/추�
 결과는 data/etf_discovery.json 에 저장됨
 """
 import json
+from json_io import atomic_write_json
+from market_schedule import is_trading_day
 import os
 import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 from krx_openapi import describe_active_etf_market_source, fetch_etf_daily_trade
@@ -26,7 +29,7 @@ CONFIDENCE_MULTIPLIER = {
     "검증전": 0.85,
 }
 
-TODAY = datetime.now()
+TODAY = datetime.now(ZoneInfo("Asia/Seoul")).replace(tzinfo=None)
 FROM_1Y = (TODAY - timedelta(days=380)).strftime("%Y%m%d")
 FROM_20D = (TODAY - timedelta(days=40)).strftime("%Y%m%d")
 TO = TODAY.strftime("%Y%m%d")
@@ -470,7 +473,7 @@ def load_etf_market_history(tickers, lookback_days=380, include_collection_metad
     dates = []
     for offset in range(lookback_days - 1, -1, -1):
         day = TODAY - timedelta(days=offset)
-        if day.weekday() < 5:
+        if is_trading_day(day.date()):
             dates.append((day, day.strftime("%Y%m%d")))
 
     successful_days = 0
@@ -1121,9 +1124,7 @@ def main():
             "all_results": [],
             "note": "Jarvis의 간소화 ETF 분석 유니버스가 준비되지 않아 분석을 중단했습니다. 검증되지 않은 KRX 전체 ETF를 분석대상으로 사용하지 않습니다.",
         }
-        os.makedirs("data", exist_ok=True)
-        with open("data/etf_discovery.json", "w", encoding="utf-8") as f:
-            json.dump(blocked_output, f, ensure_ascii=False, indent=2)
+        atomic_write_json("data/etf_discovery.json", blocked_output)
         raise SystemExit("[중단] Jarvis ETF 분석 유니버스가 준비되지 않았습니다.")
     print(f"[디버그] 총 스캔 대상 {len(universe)}개")
 
@@ -1380,9 +1381,7 @@ def main():
         "rule": "같은 KST 날짜에 같은 종목명 매수후보 알림은 1회 (W11 B', 315차)",
     }
 
-    os.makedirs("data", exist_ok=True)
-    with open("data/etf_discovery.json", "w", encoding="utf-8") as f:
-        json.dump(output, f, ensure_ascii=False, indent=2)
+    atomic_write_json("data/etf_discovery.json", output)
 
     print(json.dumps(top5, ensure_ascii=False, indent=2))
 

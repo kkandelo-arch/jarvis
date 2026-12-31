@@ -5,6 +5,8 @@ W14-3(7년 비교 실측) 검증 지표인 위험조정 모멘텀 + 추세 점�
 전 종목 수집 실패 시 기존 data/backtest_result.json을 덮어쓰지 않고 보존합니다.
 """
 import json
+from json_io import atomic_write_json
+from market_schedule import is_trading_day
 import math
 import os
 from datetime import datetime, timedelta, timezone
@@ -135,7 +137,7 @@ def _business_dates_back(lookback_days=DEFAULT_LOOKBACK_DAYS, now=None):
     out = []
     for offset in range(lookback_days, -1, -1):
         d = base - timedelta(days=offset)
-        if d.weekday() < 5:
+        if is_trading_day(d):
             out.append(d.strftime("%Y%m%d"))
     return out
 
@@ -308,9 +310,7 @@ def run_backtest(
         "valid_ticker_count": valid_count,
         "results": results,
     }
-    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
-    with open(output_path, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2)
+    atomic_write_json(output_path, payload)
     print(f"[완료] {output_path} 저장 ({valid_count}개 유효 종목)")
     return payload
 

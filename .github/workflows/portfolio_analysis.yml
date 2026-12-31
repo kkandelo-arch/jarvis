@@ -1,10 +1,19 @@
 name: DC 자비스 포트폴리오 분석
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "portfolio_analysis.py"
+      - "data/holdings.json"
   workflow_dispatch: {}
 
 permissions:
   contents: write
+
+concurrency:
+  group: daily-investment-data
+  cancel-in-progress: false
 
 jobs:
   analyze-portfolio:
@@ -18,6 +27,8 @@ jobs:
       - run: pip install -r requirements.txt
       - name: 포트폴리오 분석 실행
         env:
+          KRX_OPEN_API_KEY: ${{ secrets.KRX_OPEN_API_KEY }}
+          DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
           KRX_ID: ${{ secrets.KRX_ID }}
           KRX_PW: ${{ secrets.KRX_PW }}
         run: python portfolio_analysis.py
@@ -26,6 +37,29 @@ jobs:
           git config user.name "dc-jarvis-bot"
           git config user.email "actions@github.com"
           git add data/portfolio_snapshot.json data/portfolio_history.json
-          git diff --cached --quiet || git commit -m "포트폴리오 평가 자동 갱신"
-          git pull --no-rebase -X ours
-          git push
+          if git diff --cached --quiet; then
+            echo "저장할 변경사항 없음"
+            exit 0
+          fi
+          git commit -m "포트폴리오 평가 자동 갱신"
+          push_ok=false
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              if ! git merge --no-edit -X ours origin/main; then
+                git merge --abort || true
+                echo "Sync with origin/main failed (attempt $attempt/3); retrying."
+                continue
+              fi
+            fi
+            if git push origin HEAD:main; then
+              push_ok=true
+              break
+            fi
+            echo "Push race detected (attempt $attempt/3); retrying."
+          done
+          if [ "$push_ok" != "true" ]; then
+            echo "Could not publish changes to main after 3 attempts."
+            exit 1
+          fi

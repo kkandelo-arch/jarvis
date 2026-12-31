@@ -61,6 +61,29 @@ jobs:
           git config user.name "dc-jarvis-bot"
           git config user.email "actions@github.com"
           git add data/etf_discovery.json data/investment_actions.json
-          git diff --cached --quiet || git commit -m "ETF 데이터 및 투자 행동 의견 자동 갱신"
-          git pull --no-rebase -X ours
-          git push
+          if git diff --cached --quiet; then
+            echo "저장할 변경사항 없음"
+            exit 0
+          fi
+          git commit -m "ETF 데이터 및 투자 행동 의견 자동 갱신"
+          push_ok=false
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              if ! git merge --no-edit -X ours origin/main; then
+                git merge --abort || true
+                echo "Sync with origin/main failed (attempt $attempt/3); retrying."
+                continue
+              fi
+            fi
+            if git push origin HEAD:main; then
+              push_ok=true
+              break
+            fi
+            echo "Push race detected (attempt $attempt/3); retrying."
+          done
+          if [ "$push_ok" != "true" ]; then
+            echo "Could not publish changes to main after 3 attempts."
+            exit 1
+          fi

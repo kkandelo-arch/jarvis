@@ -4,6 +4,7 @@ Only companies mapped from complete, source-verified FUND_HOLDINGS are queried.
 The filing title is a triage signal, never an automatic buy/sell instruction.
 """
 import json
+from zoneinfo import ZoneInfo
 import os
 import time
 from datetime import date, datetime, timedelta, timezone
@@ -207,7 +208,7 @@ def _save(path, payload):
 
 
 def fetch_company_disclosures(corp_code, corp_name, api_key, today=None, session=requests):
-    today = today or date.today()
+    today = today or datetime.now(ZoneInfo("Asia/Seoul")).date()
     start = today - timedelta(days=LOOKBACK_DAYS)
     params = {
         "crtfc_key": api_key,
@@ -319,7 +320,7 @@ def main():
         if etfro_queue:
             full_queue = etfro_queue
             holdings_source_mode = "etfro_full_list_reference"
-    today = date.today()
+    today = datetime.now(ZoneInfo("Asia/Seoul")).date()
     rotation_day = today.toordinal()
     queue = select_company_batch(full_queue, MAX_COMPANIES, rotation=rotation_day)
     cache = _load(CACHE_PATH, {"companies": {}}).get("companies", {})
