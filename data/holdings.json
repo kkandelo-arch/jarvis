@@ -12,5 +12,12 @@
     "quantity": 1,
     "avg_price": 9003,
     "purchase_date": "2026-11-30"
+  },
+  {
+    "ticker": "415920",
+    "name": "PLUS 글로벌희토류&전략자원생산기업",
+    "quantity": 1,
+    "avg_price": 4489,
+    "purchase_date": "2026-12-31"
   }
 ]
