@@ -109,5 +109,25 @@ class TestAutoOpsAndAssetsUi(unittest.TestCase):
         self.assertIn('WORKER_BASE + "/subscribe"', html)
 
 
+    def test_guide_modal_and_assets_guide_card_present(self):
+        html = (Path(__file__).resolve().parents[1] / "docs" / "index.html").read_text(encoding="utf-8")
+        for token in (
+            'id="guideBtn"',
+            'id="guideModalOverlay"',
+            'id="jarvisGuideCard"',
+            "보수적 추세추종형",
+            "상장 이력 60거래일 이상",
+            "순자산총액 100억 원 이상",
+            "20일 평균 거래대금 1억 원 이상",
+            "가격 괴리율 절댓값 2.0% 이내",
+            "커버리지 65% 이상",
+            "09:07 ~ 15:52",
+            "주말·KRX 휴장일 미발송",
+            "75점 이상",
+            "65점 이상",
+        ):
+            self.assertIn(token, html)
+
+
 if __name__ == "__main__":
     unittest.main()
