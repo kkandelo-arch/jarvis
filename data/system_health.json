@@ -1,28 +1,31 @@
 {
-  "timestamp": "2026-12-31T01:47:06.851412+00:00",
+  "timestamp": "2026-12-31T02:55:17.280725+00:00",
   "expected_trading_day": "2026-12-29",
   "previous_trading_day": "2026-12-28",
   "holiday_list_until": "2027-12-31",
   "holiday_list_warning": false,
   "holiday_auto_sync_enabled": true,
-  "force_all": true,
+  "force_all": false,
   "calendar_source": "market_schedule",
   "publish_hour_kst": 11,
   "market_data_default_source": "krx",
   "krx_open_api_last_day": "2027-01-29",
   "cutover_status": "scheduled",
   "push_status": {
-    "status": "unknown",
-    "status_code": null,
-    "reason": "초기 상태 (다음 알림 발송 시 자동 갱신)",
-    "checked_at": "2026-12-30T09:29:47.152871+00:00"
+    "status": "ok",
+    "http_status": 201,
+    "detail": "[매도 검토] 내 ETF | PLUS 글로벌희토류&전략자원생산기업",
+    "updated_at": "2026-12-31T02:55:17.100434+00:00",
+    "last_ok_at": "2026-12-31T02:55:17.100434+00:00",
+    "expired_at": null,
+    "endpoint_hint": "https://fcm.googleapis.com/fcm/send/...GLtb7qsRI3"
   },
-  "any_stale": true,
+  "any_stale": false,
   "checks": [
     {
       "file": "data/etf_master_list.json",
-      "last_updated_utc": "2026-12-30T12:47:51.459208+00:00",
-      "last_updated_kst": "2026-12-30T21:47:51.459208+09:00",
+      "last_updated_utc": "2026-12-31T02:52:13.702403+00:00",
+      "last_updated_kst": "2026-12-31T11:52:13.702403+09:00",
       "data_as_of": "20261229",
       "source_as_of": "20261229",
       "source_time_field": "date_used",
@@ -33,32 +36,28 @@
       "date_field": "date_used",
       "expected_trading_day": "2026-12-29",
       "previous_trading_day": "2026-12-28",
-      "status": "정상",
-      "retrigger_requested": true,
-      "retrigger_reason": "강제 전체갱신"
+      "status": "정상"
     },
     {
       "file": "data/etf_discovery.json",
-      "last_updated_utc": "2026-12-30T12:48:01.828360+00:00",
-      "last_updated_kst": "2026-12-30T21:48:01.828360+09:00",
+      "last_updated_utc": "2026-12-31T02:52:28.153616+00:00",
+      "last_updated_kst": "2026-12-31T11:52:28.153616+09:00",
       "data_as_of": "2026-12-29",
       "source_as_of": "2026-12-29",
       "source_time_field": "source_as_of",
       "fetched_at": "2026-12-29T23:13:08.667045+00:00",
       "fetch_time_field": "fetched_at",
-      "data_age_hours": 26.57,
+      "data_age_hours": 27.7,
       "freshness_status": "정상",
       "date_field": "market_data_as_of",
       "expected_trading_day": "2026-12-29",
       "previous_trading_day": "2026-12-28",
-      "status": "정상",
-      "retrigger_requested": true,
-      "retrigger_reason": "강제 전체갱신"
+      "status": "정상"
     },
     {
       "file": "data/risk_score.json",
-      "last_updated_utc": "2026-12-30T12:47:54.165011+00:00",
-      "last_updated_kst": "2026-12-30T21:47:54.165011+09:00",
+      "last_updated_utc": "2026-12-31T02:52:16.329905+00:00",
+      "last_updated_kst": "2026-12-31T11:52:16.329905+09:00",
       "data_as_of": "2026-12-30",
       "source_as_of": "2026-12-30",
       "source_time_field": "market_data_as_of",
@@ -69,14 +68,12 @@
       "date_field": "market_data_as_of",
       "expected_trading_day": "2026-12-29",
       "previous_trading_day": "2026-12-28",
-      "status": "정상",
-      "retrigger_requested": true,
-      "retrigger_reason": "강제 전체갱신"
+      "status": "정상"
     },
     {
       "file": "data/dart_smart_scores.json",
-      "last_updated_utc": "2026-12-30T12:48:57.292966+00:00",
-      "last_updated_kst": "2026-12-30T21:48:57.292966+09:00",
+      "last_updated_utc": "2026-12-31T02:53:27.971192+00:00",
+      "last_updated_kst": "2026-12-31T11:53:27.971192+09:00",
       "data_as_of": null,
       "source_as_of": null,
       "source_time_field": null,
@@ -87,9 +84,7 @@
       "date_field": null,
       "expected_trading_day": "2026-12-29",
       "previous_trading_day": "2026-12-28",
-      "status": "정상",
-      "retrigger_requested": true,
-      "retrigger_reason": "강제 전체갱신"
+      "status": "정상"
     },
     {
       "file": "data/etf_discovery.json",
@@ -101,7 +96,7 @@
       "source_time_field": "source_as_of",
       "fetched_at": "2026-12-29T23:13:08.667045+00:00",
       "fetch_time_field": "fetched_at",
-      "data_age_hours": 26.57,
+      "data_age_hours": 27.7,
       "freshness_status": "정상",
       "date_field": "source_as_of",
       "expected_trading_day": "2026-12-29",
@@ -116,9 +111,7 @@
         "step": "KRX ETF 일별매매자료 기준일 갱신",
         "error": null
       },
-      "status": "정상",
-      "retrigger_requested": true,
-      "retrigger_reason": "강제 전체갱신"
+      "status": "정상"
     },
     {
       "file": "data/etf_discovery.json",
@@ -130,7 +123,7 @@
       "source_time_field": "source_as_of",
       "fetched_at": "2026-12-29T23:13:08.667045+00:00",
       "fetch_time_field": "fetched_at",
-      "data_age_hours": 26.57,
+      "data_age_hours": 27.7,
       "freshness_status": "정상",
       "date_field": "source_as_of",
       "expected_trading_day": "2026-12-29",
@@ -145,9 +138,7 @@
         "step": "KRX ETF 일별매매자료 기준일 갱신",
         "error": null
       },
-      "status": "정상",
-      "retrigger_requested": true,
-      "retrigger_reason": "강제 전체갱신"
+      "status": "정상"
     }
   ]
 }

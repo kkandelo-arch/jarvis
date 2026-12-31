@@ -1,12 +1,12 @@
 {
-  "timestamp": "2026-12-30T12:48:54.496721+00:00",
-  "collected_at_kst": "2026-12-30 21:48:54 KST",
+  "timestamp": "2026-12-31T02:53:23.384293+00:00",
+  "collected_at_kst": "2026-12-31 11:53:23 KST",
   "status": "success",
   "date_used": "2026-12-29",
   "source": "KRX 정보데이터시스템 무료 공식 조회 (MDCSTAT02401/04801/04901)",
   "auth_required": false,
   "stock_count": 2659,
-  "etf_flow_count": 22,
+  "etf_flow_count": 23,
   "etf_constituent_flow_count": 577,
   "etf_market_flow": {
     "institution_net_krw": 57297834411,
@@ -38,6 +38,16 @@
       "individual_net_eok": 0.4,
       "other_corp_net_krw": 1552100,
       "other_corp_net_eok": 0.02
+    },
+    "415920": {
+      "institution_net_krw": -71356596,
+      "institution_net_eok": -0.71,
+      "foreign_net_krw": -7216236,
+      "foreign_net_eok": -0.07,
+      "individual_net_krw": 78962602,
+      "individual_net_eok": 0.79,
+      "other_corp_net_krw": -389770,
+      "other_corp_net_eok": -0.0
     },
     "418670": {
       "institution_net_krw": -2002222343,
