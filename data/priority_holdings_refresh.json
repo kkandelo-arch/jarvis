@@ -1,17 +1,17 @@
 {
-  "timestamp": "2026-12-31T06:10:45.272410+00:00",
+  "timestamp": "2026-12-31T06:16:41.743602+00:00",
   "source": "KRX PDF (upstream pykrx authenticated session)",
   "selection": "portfolio_then_buy_review_then_buy_wait",
   "max_per_run": 20,
   "queue_count": 151,
-  "skipped_fresh": 24,
+  "skipped_fresh": 25,
   "skipped_recent_failure": 6,
   "attempted": 20,
   "success": 20,
   "weighted_success": 20,
   "weight_unavailable": 0,
   "failed": 0,
-  "remaining_uncached_or_stale": 101,
+  "remaining_uncached_or_stale": 100,
   "results": [
     {
       "ticker": "448490",
@@ -261,15 +261,15 @@
       "weight_source": "VALU_AMT"
     },
     {
-      "ticker": "0119H0",
-      "name": "KODEX 28-12 회사채(AA-이상)액티브",
+      "ticker": "218420",
+      "name": "KODEX 미국S&P500에너지(합성)",
       "brand": "KODEX",
       "priority": "진입 보류",
       "score": 68,
       "status": "성공",
       "as_of": "2026-12-29",
-      "row_count": 52,
-      "weighted_row_count": 51,
+      "row_count": 5,
+      "weighted_row_count": 3,
       "weight_sum": 1.0,
       "weight_source": "VALU_AMT"
     }

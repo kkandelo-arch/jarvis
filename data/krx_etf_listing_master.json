@@ -1,5 +1,5 @@
 {
-  "collected_at": "2026-12-31T03:37:51.311612+00:00",
+  "collected_at": "2026-12-31T06:15:51.303307+00:00",
   "source": "KRX Data Marketplace ETF 전종목 기본정보",
   "source_url": "https://data.krx.co.kr/?scrnId=02080511",
   "request_endpoint": "https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd",

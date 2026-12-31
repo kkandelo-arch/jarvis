@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-31T03:38:57.585259+00:00",
-  "collected_at_kst": "2026-12-31 12:38:57 KST",
+  "timestamp": "2026-12-31T06:16:55.467320+00:00",
+  "collected_at_kst": "2026-12-31 15:16:55 KST",
   "status": "waiting_for_verified_holdings",
   "target_date": "20261229",
   "verified_stock_count": 0,
@@ -12,7 +12,7 @@
     "opportunity": 0,
     "other": 0
   },
-  "investor_net_buy_status": "KRX 공식 외국인·기관 순매수 확보 (2026-12-29 기준, 전 국내주식 2659종목 · ETF 23종목 · 수집 2026-12-31 12:38:57 KST)",
+  "investor_net_buy_status": "KRX 공식 외국인·기관 순매수 확보 (2026-12-29 기준, 전 국내주식 2659종목 · ETF 23종목 · 수집 2026-12-31 15:16:55 KST)",
   "krx_investor_flow_date": "2026-12-29",
-  "krx_investor_flow_collected_at_kst": "2026-12-31 12:38:57 KST"
+  "krx_investor_flow_collected_at_kst": "2026-12-31 15:16:55 KST"
 }

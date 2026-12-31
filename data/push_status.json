@@ -1,9 +1,9 @@
 {
   "status": "ok",
   "http_status": 201,
-  "detail": "[매도 검토] 내 ETF | PLUS 글로벌희토류&전략자원생산기업",
-  "updated_at": "2026-12-31T02:55:17.100434+00:00",
-  "last_ok_at": "2026-12-31T02:55:17.100434+00:00",
+  "detail": "[매수후보 발견] TIGER 미국AI소프트웨어TOP4Plus (75점)",
+  "updated_at": "2026-12-31T06:16:03.383321+00:00",
+  "last_ok_at": "2026-12-31T06:16:03.383321+00:00",
   "expired_at": null,
   "endpoint_hint": "https://fcm.googleapis.com/fcm/send/...GLtb7qsRI3"
 }
