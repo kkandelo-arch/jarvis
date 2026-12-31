@@ -8,6 +8,7 @@ import os
 import re
 from datetime import datetime, timedelta, timezone
 
+import pandas as pd
 import requests
 
 from krx_openapi import fetch_etf_daily_trade
@@ -18,6 +19,7 @@ LOOKBACK_CALENDAR_DAYS = 7
 CONNECT_TIMEOUT_SECONDS = 10
 READ_TIMEOUT_SECONDS = 45
 MAX_CONSECUTIVE_READ_TIMEOUTS = 2
+MIN_POSITIVE_VALUE_RATIO = 0.9
 
 
 def _normalize_krx_date(value):
@@ -50,6 +52,20 @@ def _verified_response_date(candidate, frame):
     if response_date != candidate:
         raise ValueError(f"KRX response date mismatch: requested {candidate}, received {response_date}.")
     return response_date
+
+
+def _market_frame_problem(frame):
+    """Return a reason when NAV or 순자산총액 has too few positive values (unfinalized KRX day)."""
+    for field in ("NAV", "순자산총액"):
+        if field not in frame.columns:
+            continue
+        numeric = pd.to_numeric(frame[field], errors="coerce").dropna()
+        if numeric.empty:
+            continue
+        positive = int((numeric > 0).sum())
+        if positive < len(numeric) * MIN_POSITIVE_VALUE_RATIO:
+            return f"{field} 양수 {positive}/{len(numeric)}"
+    return None
 
 
 def find_recent_trading_date(api_fetcher=None, session=None, now=None):
@@ -92,6 +108,10 @@ def find_recent_trading_date(api_fetcher=None, session=None, now=None):
             # A non-empty response for another date is not evidence that the
             # requested date was a holiday. Stop rather than looking farther back.
             verified_date = _verified_response_date(candidate, frame)
+            problem = _market_frame_problem(frame)
+            if problem:
+                print(f"[경고] {candidate} KRX ETF 일별매매정보 미확정 응답 건너뜀: {problem}")
+                continue
             print(f"[정보] {candidate} 기준 KRX ETF 일별매매정보 응답 {len(frame)}개 확인")
             return verified_date, frame
 

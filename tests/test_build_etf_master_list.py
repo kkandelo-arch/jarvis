@@ -106,5 +106,75 @@ class TestRecentKrxEtfTradingDate(unittest.TestCase):
             build_etf_master_payload("20261202", [], response_source_date="20261201")
 
 
+
+    def test_unfinalized_zero_aum_day_is_skipped_for_verified_prior_day(self):
+        import pandas as pd
+        from datetime import datetime
+        from build_etf_master_list import find_recent_trading_date
+
+        unfinalized = pd.DataFrame(
+            [{"기준일": "20261230", "종목명": "TEST A", "NAV": 10000.0, "순자산총액": 0}],
+            index=["0000A0"],
+        )
+        finalized = pd.DataFrame(
+            [{"기준일": "20261229", "종목명": "TEST A", "NAV": 10000.0, "순자산총액": 50000000000}],
+            index=["0000A0"],
+        )
+        calls = []
+
+        def fake_fetcher(candidate, session=None, timeout=None):
+            calls.append(candidate)
+            if candidate == "20261231":
+                return pd.DataFrame()
+            if candidate == "20261230":
+                return unfinalized
+            if candidate == "20261229":
+                return finalized
+            return pd.DataFrame()
+
+        date_used, frame = find_recent_trading_date(
+            api_fetcher=fake_fetcher,
+            now=datetime(2026, 12, 31, 11, 0, 0),
+        )
+        self.assertEqual(date_used, "20261229")
+        self.assertEqual(len(frame), 1)
+        self.assertEqual(calls[:3], ["20261231", "20261230", "20261229"])
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_find_recent_trading_date_skips_unfinalized_zero_aum():
+    """KRX가 순자산총액 0인 미확정 일별 응답을 주면 건너뛰고 직전 확정 거래일을 선택한다."""
+    import pandas as pd
+    from datetime import datetime
+    from build_etf_master_list import find_recent_trading_date
+
+    def fake_fetcher(candidate, session=None, timeout=None):
+        if candidate == "20261231":
+            return pd.DataFrame()
+        if candidate == "20261230":
+            return pd.DataFrame(
+                [
+                    {"기준일": "20261230", "종목명": "KODEX 200", "NAV": 40000.0, "순자산총액": 0.0},
+                    {"기준일": "20261230", "종목명": "TIGER 200", "NAV": 39000.0, "순자산총액": 0.0},
+                ],
+                index=["069500", "102110"],
+            )
+        if candidate == "20261229":
+            return pd.DataFrame(
+                [
+                    {"기준일": "20261229", "종목명": "KODEX 200", "NAV": 39800.0, "순자산총액": 5_000_000_000_000.0},
+                    {"기준일": "20261229", "종목명": "TIGER 200", "NAV": 38800.0, "순자산총액": 2_000_000_000_000.0},
+                ],
+                index=["069500", "102110"],
+            )
+        return pd.DataFrame()
+
+    date_used, frame = find_recent_trading_date(
+        api_fetcher=fake_fetcher,
+        now=datetime(2026, 12, 31, 11, 0),
+    )
+    assert date_used == "20261229"
+    assert len(frame) == 2
