@@ -196,9 +196,9 @@ Jarvis는 퇴직연금 DC제도에서 투자 대상으로 삼는 국내 상장 E
 
 ---
 
-## 14. 2026-12-29 ~ 2026-12-30 누적 개발·검증 현황 (기준: `JARVIS_WORK_STATE.md` v68)
+## 14. 2026-12-29 ~ 2026-12-31 누적 개발·검증 현황 (기준: `JARVIS_WORK_STATE.md` v69)
 
-> 참고: 2026-12-03 이후 장기 작업·결정·PR 이력은 `docs/JARVIS_WORK_STATE.md`(현재 v68)와 `docs/JARVIS_DECISION_IMPLEMENTATION_LOG.md`에서 통합 관리된다.
+> 참고: 2026-12-03 이후 장기 작업·결정·PR 이력은 `docs/JARVIS_WORK_STATE.md`(현재 v69)와 `docs/JARVIS_DECISION_IMPLEMENTATION_LOG.md`에서 통합 관리된다.
 
 ### 14.1 2026-12-29 v65 후속 반영 (PR #98~#100)
 - `a8dcce6c` (PR #98): S6-3 실제 JSON 키 교정·보유 한정 급락 경고·모바일 테스트 한도 정비.
@@ -229,3 +229,8 @@ Jarvis는 퇴직연금 DC제도에서 투자 대상으로 삼는 국내 상장 E
   - `POST /subscribe`: 웹 푸시 구독 자동 저장 라우트 활성화 및 검증 정상 동작 확인.
 - **저장소 백업**: 운영 Worker 전체 코드를 `cloudflare/dc_jarvis_worker.js`로 저장소 관리 편입.
 - **구 PR 일괄 정리 (v68)**: 오래된 OPEN PR 5건(`#1`, `#2`, `#3`, `#11`, `#12`)을 최신 `main(v67)` 대체 완료 사유로 종료하고, `#8`·`#13`은 기존 `MERGED` 상태임을 확인 → 현재 저장소 OPEN PR **0건**.
+
+### 14.5 2026-12-31 발굴 탭 투자 판단 보드 보유·축소 정합성 수정 (v69)
+- **커밋**: `c333ef60` (`docs/index.html` 단독 수정).
+- **수정 내용**: 발굴 탭 `ETF 투자 판단` 보드에서 `holdingSource`의 보유종목(`holding_action`/`holding_reason`)을 최상단에 직접 연결해 신규 기준 `후보 제외`인 보유종목(`0183J0`, 보유 기준 `비중 축소`)이 누락되던 문제를 해소하고, 보유종목의 `보유 유지`·`추가 매수`를 전용 버킷(`held_keep`)으로 분리해 비보유 `보류·관찰` 칩 중복 노출을 제거.
+- **검증 및 배포**: 단위테스트 `512/512 PASS`, GitHub Actions `Jarvis production UI validation`(`52869259128`) · `Investment decision regression tests`(`52869259096`) · `pages build and deployment`(`52869256947`) 전 항목 통과 → 홈 KPI와 발굴 탭 칩 수치(`보유 2`, `축소·매도 1`, `매수 검토 20`, `판단 보류 0`) 완전 일치.

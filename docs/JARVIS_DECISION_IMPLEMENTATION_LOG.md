@@ -1245,3 +1245,19 @@
 - **커밋·배포 전 주의 (`data/investment_actions.json`)**:
   - 로컬 단독 재실행 시각(`2026-12-30T10:43:56Z`)이 `data/daily_data_pipeline.json`의 `completed_at`(`2026-12-30T07:15:25Z`)보다 이후이므로, 그대로 커밋·배포하면 `getDecisionFreshnessView()` 신선도 게이트가 홈 상단 `오늘 매수 후보`를 `0`으로 잠금.
   - 코드·기록만 커밋(`data/investment_actions.json` 원복)하거나 로컬 파이프라인 전체 재실행 후 동시 커밋 필요.
+
+---
+
+## 2026-12-31 발굴 탭 ETF 투자 판단 보드 보유·축소 정합성 수정 (v69)
+
+- **반영 커밋**: `c333ef60` (`docs/index.html`)
+- **원인**:
+  - 발굴 탭 `ETF 투자 판단` 보드가 `data/investment_actions.json`의 원본 `action`만 참조하면서, 신규 기준 `후보 제외`지만 보유 기준 `비중 축소 검토`인 보유종목(`0183J0`)이 보드에서 제외되어 홈 KPI(`보유 2`, `축소·매도 1`)와 발굴 탭 칩(`보유 1`, `축소·매도 0`)이 불일치.
+  - 보유종목(`0218J0`)의 `보유 유지`가 비보유용 `보류·관찰(hold)` 버킷으로 분류되어 `보유`와 `보류·관찰` 양쪽에 중복 표시.
+- **수정**:
+  - `holdingSource`를 기준으로 `holding_action`·`holding_action_label`·`holding_reason`을 홈 탭과 동일하게 조립해 보드 최상단에 항상 포함(`boardHeldActions`).
+  - `boardBucket()`에서 보유종목의 `보유 유지`·`추가 매수`를 `held_keep` 버킷으로 분리해 비보유 `매수 검토`/`진입 보류`/`보류·관찰` 칩에 섞이지 않도록 정리.
+- **검증**:
+  - `python -m unittest discover -s tests`: `512 / 512` 통과.
+  - 실제 데이터 기준 보드 칩 정합성 확인: `전체 62`, `보유 2`(`0183J0 비중 축소`, `0218J0 보유 유지`), `축소·매도 1`, `매수 검토 20`, `진입 보류 40`, `보류·관찰 0`, `판단 보류 0`.
+  - GitHub Actions `Jarvis production UI validation`(run `52869259128`), `Investment decision regression tests`(run `52869259096`), `pages build and deployment`(run `52869256947`) 모두 `completed/success`.
